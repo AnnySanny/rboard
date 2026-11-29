@@ -1,14 +1,21 @@
 import {
+    useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from "react";
 
 import {
     collection,
-    onSnapshot,
+    getDocsFromServer,
     query,
     where,
+    orderBy,
+    limit,
+    startAfter,
+    documentId,
+    Timestamp,
 } from "firebase/firestore";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
@@ -27,6 +34,91 @@ import ListingImageGallery from "../../components/listings/ListingImageGallery";
 import ListingAdditionalLinksDisplay from "../../components/listings/ListingAdditionalLinksDisplay";
 import RealEstateListingCard from "../../components/partners/realEstate/RealEstateListingCard";
 import ProductListingCard from "../../components/partners/retail/ProductListingCard";
+const PAGE_SIZE = 10;
+
+const CACHE_DURATION = 5 * 60 * 1000;
+
+const getCacheKey = (uid) =>
+    `rboard:user-listings:v1:${uid}`;
+
+// Отримання кешу
+
+const getCachedListings = (uid) => {
+    try {
+        const raw = localStorage.getItem(
+            getCacheKey(uid)
+        );
+
+        if (!raw) return null;
+
+        const cached = JSON.parse(raw, (key, value) => {
+            if (
+                value?.__rboardTimestamp === true
+            ) {
+                return new Timestamp(
+                    value.seconds,
+                    value.nanoseconds
+                );
+            }
+
+            return value;
+        });
+
+        if (
+            !Array.isArray(cached.listings) ||
+            !Number.isFinite(cached.cachedAt) ||
+            Date.now() - cached.cachedAt >= CACHE_DURATION ||
+            (cached.hasMore && !cached.cursor)
+        ) {
+            localStorage.removeItem(getCacheKey(uid));
+
+            return null;
+        }
+
+        return cached;
+
+    } catch {
+        return null;
+    }
+};
+
+// Збереження кешу
+
+const saveCachedListings = (session) => {
+    try {
+        const data = {
+            listings: session.items,
+            cursor: session.cursor,
+            hasMore: session.hasMore,
+            cachedAt: session.cachedAt,
+        };
+
+        localStorage.setItem(
+            getCacheKey(session.uid),
+
+            JSON.stringify(data, function (key, value) {
+                const original = this[key];
+
+                if (original instanceof Timestamp) {
+                    return {
+                        __rboardTimestamp: true,
+                        seconds: original.seconds,
+                        nanoseconds: original.nanoseconds,
+                    };
+                }
+
+                return value;
+            })
+        );
+
+    } catch (error) {
+        console.warn(
+            "Не вдалося кешувати оголошення:",
+            error
+        );
+    }
+};
+
 const LISTING_TYPES = [
     "Усі типи",
     "Продаж",
@@ -308,6 +400,59 @@ const getSafeUrl = (value, type) => {
 
     return `https://${rawValue}`;
 };
+
+const normalizeListing = (document) => {
+    const data = document.data();
+
+    return {
+        ...data,
+
+        id: document.id,
+
+        title: data.title || "",
+
+        comment: data.comment || "",
+
+        type: data.type || "Інше",
+
+        authorName: data.authorName || "",
+
+        contact:
+            data.contactOriginal ||
+            data.contact ||
+            "",
+
+        contactOriginal:
+            data.contactOriginal || "",
+
+        additionalContacts:
+            data.additionalContacts &&
+                typeof data.additionalContacts === "object"
+                ? data.additionalContacts
+                : {},
+
+        additionalLinks:
+            Array.isArray(data.additionalLinks)
+                ? data.additionalLinks
+                : [],
+
+        city: data.city || null,
+
+        street: data.street || "",
+
+        status: data.status || "pending",
+
+        views: Number(data.views ?? 0),
+
+        createdAt: data.createdAt || null,
+
+        expiresAt: data.expiresAt || null,
+
+        images: Array.isArray(data.images)
+            ? data.images
+            : [],
+    };
+};
 const UserListings = () => {
     const {
         canCollectBoots,
@@ -354,6 +499,20 @@ const UserListings = () => {
     const [listings, setListings] =
         useState([]);
 
+    const [loadingMore, setLoadingMore] =
+        useState(false);
+
+    const [hasMore, setHasMore] =
+        useState(false);
+
+    const [visibleCount, setVisibleCount] =
+        useState(PAGE_SIZE);
+
+    const [loadMoreError, setLoadMoreError] =
+        useState("");
+
+    const sessionRef = useRef(null);
+
     const [loading, setLoading] =
         useState(true);
 
@@ -380,156 +539,301 @@ const UserListings = () => {
         showStatistics,
         setShowStatistics,
     ] = useState(false);
-    useEffect(() => {
-        let unsubscribeListings = null;
+    // Завантаження оголошень з Firestore
 
-        const unsubscribeAuth =
-            onAuthStateChanged(
-                auth,
-                (currentUser) => {
-                    if (unsubscribeListings) {
-                        unsubscribeListings();
-                        unsubscribeListings = null;
-                    }
+    const loadListings = useCallback(async (
+        session,
+        loadAll = false,
+        initial = false
+    ) => {
+        if (
+            !session ||
+            sessionRef.current !== session ||
+            auth.currentUser?.uid !== session.uid ||
+            session.loading
+        ) {
+            return false;
+        }
 
-                    if (!currentUser) {
-                        setListings([]);
-                        setLoading(false);
-                        setLoadError(
-                            "Не вдалося визначити користувача."
-                        );
+        if (!session.hasMore) return true;
 
-                        return;
-                    }
+        session.loading = true;
 
-                    setLoading(true);
-                    setLoadError("");
+        if (initial) {
+            setLoading(true);
+            setLoadError("");
+        } else {
+            setLoadingMore(true);
+            setLoadMoreError("");
+        }
 
-                    const listingsQuery = query(
-                        collection(db, "listings"),
-                        where(
-                            "author.uid",
-                            "==",
-                            currentUser.uid
-                        )
-                    );
+        const isCurrentSession = () =>
+            sessionRef.current === session &&
+            auth.currentUser?.uid === session.uid;
 
-                    unsubscribeListings =
-                        onSnapshot(
-                            listingsQuery,
-                            (snapshot) => {
-                                const receivedListings =
-                                    snapshot.docs.map(
-                                        (document) => {
-                                            const data =
-                                                document.data();
+        try {
+            const constraints = [
+                where("author.uid", "==", session.uid),
 
-                                            return {
-                                                ...data,
-                                                id: document.id,
+                orderBy("createdAt", "desc"),
 
-                                                title:
-                                                    data.title ||
-                                                    "",
+                orderBy(documentId(), "desc"),
+            ];
 
-                                                comment:
-                                                    data.comment ||
-                                                    "",
+            // Продовжуємо з останнього документа
 
-                                                type:
-                                                    data.type ||
-                                                    "Інше",
+            if (session.cursor) {
+                constraints.push(
+                    startAfter(
+                        session.cursor.createdAt,
+                        session.cursor.id
+                    )
+                );
+            }
 
-                                                authorName:
-                                                    data.authorName ||
-                                                    "",
+            // Якщо не потрібні всі оголошення —
+            // завантажуємо лише наступні 10
 
-                                                contact:
-                                                    data.contactOriginal ||
-                                                    data.contact ||
-                                                    "",
+            if (!loadAll) {
+                constraints.push(limit(PAGE_SIZE));
+            }
 
-                                                contactOriginal:
-                                                    data.contactOriginal ||
-                                                    "",
-
-                                                additionalContacts:
-                                                    data.additionalContacts &&
-                                                        typeof data.additionalContacts ===
-                                                        "object"
-                                                        ? data.additionalContacts
-                                                        : {},
-                                                additionalLinks:
-                                                    Array.isArray(data.additionalLinks)
-                                                        ? data.additionalLinks
-                                                        : [],
-                                                city:
-                                                    data.city ||
-                                                    null,
-
-                                                street:
-                                                    data.street ||
-                                                    "",
-
-                                                status:
-                                                    data.status ||
-                                                    "pending",
-
-                                                views:
-                                                    Number(
-                                                        data.views ??
-                                                        0
-                                                    ),
-
-                                                createdAt:
-                                                    data.createdAt ||
-                                                    null,
-
-                                                expiresAt:
-                                                    data.expiresAt ||
-                                                    null,
-
-                                                images:
-                                                    Array.isArray(
-                                                        data.images
-                                                    )
-                                                        ? data.images
-                                                        : [],
-                                            };
-                                        }
-                                    );
-
-                                setListings(
-                                    receivedListings
-                                );
-
-                                setLoading(false);
-                                setLoadError("");
-                            },
-                            (error) => {
-                                console.error(
-                                    "Помилка завантаження оголошень:",
-                                    error
-                                );
-
-                                setLoadError(
-                                    "Не вдалося завантажити ваші оголошення."
-                                );
-
-                                setLoading(false);
-                            }
-                        );
-                }
+            const listingsQuery = query(
+                collection(db, "listings"),
+                ...constraints
             );
 
-        return () => {
-            unsubscribeAuth();
+            const snapshot = await getDocsFromServer(
+                listingsQuery
+            );
 
-            if (unsubscribeListings) {
-                unsubscribeListings();
+            if (!isCurrentSession()) {
+                return false;
             }
-        };
+
+            const receivedListings =
+                snapshot.docs.map(normalizeListing);
+
+            // Об'єднання без дублікатів
+
+            const uniqueListings = new Map(
+                session.items.map((listing) => [
+                    listing.id,
+                    listing,
+                ])
+            );
+
+            receivedListings.forEach((listing) => {
+                if (!session.deletedIds.has(listing.id)) {
+                    uniqueListings.set(
+                        listing.id,
+                        listing
+                    );
+                }
+            });
+
+            session.items = [...uniqueListings.values()];
+
+            // Зберігаємо курсор останнього документа
+
+            if (snapshot.docs.length > 0) {
+                const lastDocument =
+                    snapshot.docs[snapshot.docs.length - 1];
+
+                session.cursor = {
+                    createdAt: lastDocument.data().createdAt,
+                    id: lastDocument.id,
+                };
+            }
+
+            session.hasMore =
+                !loadAll &&
+                snapshot.size === PAGE_SIZE;
+
+            // Дозавантаження не продовжує термін
+            // дії кешу попередніх оголошень
+
+            if (!session.cachedAt) {
+                session.cachedAt = Date.now();
+            }
+
+            setListings(session.items);
+
+            setHasMore(session.hasMore);
+
+            saveCachedListings(session);
+
+            return true;
+
+        } catch (error) {
+            if (!isCurrentSession()) {
+                return false;
+            }
+
+            console.error(
+                "Помилка завантаження оголошень:",
+                error
+            );
+
+            if (initial) {
+                setLoadError(
+                    "Не вдалося завантажити ваші оголошення."
+                );
+            } else {
+                setLoadMoreError(
+                    "Не вдалося завантажити решту оголошень."
+                );
+            }
+
+            return false;
+
+        } finally {
+            session.loading = false;
+
+            if (isCurrentSession()) {
+                setLoading(false);
+                setLoadingMore(false);
+            }
+        }
+
     }, []);
+
+    // Початкове завантаження
+
+    useEffect(() => {
+        const unsubscribeAuth = onAuthStateChanged(
+            auth,
+            (currentUser) => {
+                // Скидаємо попередню сесію
+
+                sessionRef.current = null;
+
+                setListings([]);
+                setHasMore(false);
+                setVisibleCount(PAGE_SIZE);
+                setLoadingMore(false);
+                setLoadMoreError("");
+                setLoadError("");
+
+                setSearch("");
+                setTypeFilter("Усі типи");
+                setStatusFilter("all");
+                setSortOrder("newest");
+                setShowStatistics(false);
+
+                if (!currentUser) {
+                    setLoading(false);
+
+                    setLoadError(
+                        "Не вдалося визначити користувача."
+                    );
+
+                    return;
+                }
+
+                const uid = currentUser.uid;
+
+                const cached = getCachedListings(uid);
+
+                const session = {
+                    uid,
+
+                    items: cached?.listings || [],
+
+                    cursor: cached?.cursor || null,
+
+                    hasMore: cached?.hasMore ?? true,
+
+                    cachedAt: cached?.cachedAt || 0,
+
+                    loading: false,
+
+                    deletedIds: new Set(),
+                };
+
+                sessionRef.current = session;
+
+                // Якщо кеш актуальний —
+                // не робимо запит до Firestore
+
+                if (cached) {
+                    setListings(session.items);
+
+                    setHasMore(session.hasMore);
+
+                    setLoading(false);
+
+                    return;
+                }
+
+                // Якщо кешу немає —
+                // завантажуємо перші 10
+
+                loadListings(session, false, true);
+            }
+        );
+
+        return () => {
+            sessionRef.current = null;
+
+            unsubscribeAuth();
+        };
+
+    }, [loadListings]);
+
+    const needsAllListings = Boolean(
+        search.trim() ||
+        typeFilter !== "Усі типи" ||
+        statusFilter !== "all" ||
+        sortOrder !== "newest" ||
+        showStatistics
+    );
+
+    // Дозавантаження для глобальної фільтрації
+
+    useEffect(() => {
+        if (
+            !needsAllListings ||
+            !hasMore ||
+            loading ||
+            loadingMore ||
+            loadError ||
+            loadMoreError
+        ) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            loadListings(
+                sessionRef.current,
+                true
+            );
+        }, 400);
+
+        return () => clearTimeout(timeout);
+
+    }, [
+        needsAllListings,
+        hasMore,
+        loading,
+        loadingMore,
+        loadError,
+        loadMoreError,
+        search,
+        loadListings,
+    ]);
+
+    // Скидання кількості видимих карток
+    // при зміні параметрів пошуку
+
+    useEffect(() => {
+        setVisibleCount(PAGE_SIZE);
+    }, [
+        search,
+        typeFilter,
+        statusFilter,
+        sortOrder,
+    ]);
 
     const filteredListings =
         useMemo(() => {
@@ -643,6 +947,54 @@ const UserListings = () => {
             sortOrder,
         ]);
 
+
+    // Оголошення, які відображаються
+
+    const visibleListings = useMemo(() => {
+        return filteredListings.slice(
+            0,
+            visibleCount
+        );
+    }, [
+        filteredListings,
+        visibleCount,
+    ]);
+
+    const canLoadMore =
+        visibleCount < filteredListings.length ||
+        hasMore;
+
+    // Завантаження наступної сторінки
+
+    const handleLoadMore = async () => {
+        if (loadingMore) return;
+
+        // Якщо наступні оголошення вже є в кеші,
+        // запит до Firestore не потрібний
+
+        if (visibleCount < filteredListings.length) {
+            setVisibleCount(
+                (previous) => previous + PAGE_SIZE
+            );
+
+            return;
+        }
+
+        if (!hasMore) return;
+
+        const session = sessionRef.current;
+
+        const success = await loadListings(session);
+
+        if (
+            success &&
+            sessionRef.current === session
+        ) {
+            setVisibleCount(
+                (previous) => previous + PAGE_SIZE
+            );
+        }
+    };
     const getCityName = (city) => {
         if (!city) {
             return "";
@@ -794,7 +1146,29 @@ const UserListings = () => {
                     "Не вдалося видалити оголошення."
                 );
             }
+            // Видаляємо оголошення зі списку та кешу
 
+            const session = sessionRef.current;
+
+            if (session?.uid === currentUser.uid) {
+                session.deletedIds.add(listing.id);
+
+                session.items = session.items.filter(
+                    (item) => item.id !== listing.id
+                );
+
+                setListings(session.items);
+
+                saveCachedListings(session);
+            } else {
+                try {
+                    localStorage.removeItem(
+                        getCacheKey(currentUser.uid)
+                    );
+                } catch {
+                    // localStorage може бути недоступним
+                }
+            }
             await Swal.fire({
                 toast: true,
                 position: "top-end",
@@ -856,7 +1230,10 @@ const UserListings = () => {
                                     !loadError && (
                                         <div className="flex flex-wrap items-center gap-3">
                                             <div className="shrink-0 rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700">
-                                                Оголошень:{" "}
+                                                {hasMore
+                                                    ? "Завантажено: "
+                                                    : "Оголошень: "}
+
                                                 {listings.length}
                                             </div>
 
@@ -896,12 +1273,22 @@ const UserListings = () => {
                             </div>
                         </section>
                         {showStatistics && (
-                            <UserListingsStatistics
-                                listings={listings}
-                                onClose={() =>
-                                    setShowStatistics(false)
-                                }
-                            />
+                            hasMore ? (
+                                <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
+
+                                    {loadMoreError
+                                        ? "Не вдалося завантажити дані статистики."
+                                        : "Завантаження статистики..."}
+
+                                </section>
+                            ) : (
+                                <UserListingsStatistics
+                                    listings={listings}
+                                    onClose={() =>
+                                        setShowStatistics(false)
+                                    }
+                                />
+                            )
                         )}
                         {canCollectBoots && !hasFound("c9m4r7v2k8") && (
                             <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-8">
@@ -1118,8 +1505,8 @@ const UserListings = () => {
                         {/* Порожній результат */}
                         {!loading &&
                             !loadError &&
-                            filteredListings.length ===
-                            0 && (
+                            (!needsAllListings || !hasMore) &&
+                            filteredListings.length === 0 && (
                                 <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
                                     <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
                                         <svg
@@ -1155,7 +1542,7 @@ const UserListings = () => {
                             filteredListings.length >
                             0 && (
                                 <div className="space-y-4">
-                                    {filteredListings.map(
+                                    {visibleListings.map(
                                         (listing) => {
 
                                             if (
@@ -1424,13 +1811,13 @@ const UserListings = () => {
 
                                                                 <p
                                                                     className={`
-            mt-2 whitespace-pre-line break-words
-            text-sm leading-6 text-slate-700
-            ${expandedDescriptionId === listing.id
+                                                                mt-2 whitespace-pre-line break-words
+                                                                text-sm leading-6 text-slate-700
+                                                                ${expandedDescriptionId === listing.id
                                                                             ? ""
                                                                             : "line-clamp-2 sm:line-clamp-none"
                                                                         }
-        `}
+                                                            `}
                                                                 >
                                                                     {listing.comment || "Опис не вказано"}
                                                                 </p>
@@ -1446,11 +1833,11 @@ const UserListings = () => {
                                                                             )
                                                                         }
                                                                         className="
-                mt-2 inline-flex items-center
-                text-sm font-semibold text-blue-600
-                transition hover:text-blue-700
-                sm:hidden
-            "
+                                                                            mt-2 inline-flex items-center
+                                                                            text-sm font-semibold text-blue-600
+                                                                            transition hover:text-blue-700
+                                                                            sm:hidden
+                                                                        "
                                                                     >
                                                                         {expandedDescriptionId === listing.id
                                                                             ? "Згорнути ↑"
@@ -1508,6 +1895,83 @@ const UserListings = () => {
                                     )}
                                 </div>
                             )}
+
+                        {/* Пагінація */}
+
+                        {!loading &&
+                            !loadError &&
+                            canLoadMore &&
+                            !(needsAllListings && hasMore) && (
+                                <div className="flex flex-col items-center gap-2 py-3">
+
+                                    <button
+                                        type="button"
+                                        onClick={handleLoadMore}
+                                        disabled={loadingMore}
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                    >
+
+                                        {loadingMore && (
+                                            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                                        )}
+
+                                        {loadingMore
+                                            ? "Завантаження..."
+                                            : "Завантажити ще"}
+
+                                    </button>
+
+                                    <p className="text-xs text-slate-400">
+                                        Показано {visibleListings.length}
+                                        {!hasMore &&
+                                            ` із ${filteredListings.length}`}
+                                    </p>
+
+                                </div>
+                            )}
+
+                        {/* Дозавантаження для пошуку та статистики */}
+
+                        {needsAllListings && hasMore && !loadError &&
+                            !loadMoreError && (
+                                <div className="flex items-center justify-center gap-2 py-4 text-sm text-slate-500">
+
+                                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
+
+                                    Завантаження даних для фільтрації...
+
+                                </div>
+                            )}
+
+                        {/* Помилка дозавантаження */}
+
+                        {loadMoreError && (
+                            <div className="flex flex-col items-center gap-3 py-4">
+
+                                <p className="text-center text-sm text-red-600">
+                                    {loadMoreError}
+                                </p>
+
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (needsAllListings) {
+                                            loadListings(
+                                                sessionRef.current,
+                                                true
+                                            );
+                                        } else {
+                                            handleLoadMore();
+                                        }
+                                    }}
+                                    className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
+                                >
+                                    Повторити
+                                </button>
+
+                            </div>
+                        )}
+
                     </div>
                 </div>
             </main>

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import {
     ChevronDown,
@@ -890,7 +890,268 @@ const HELP_KEYWORDS = {
     ],
 
 };
+const reelColors = [0, 60, 140, 180, 250, 300];
 
+const getRandomSymbol = () =>
+    Math.floor(Math.random() * reelColors.length);
+
+const HolidayReels = ({ onCollect, disabled }) => {
+    const [symbols, setSymbols] = useState([1, 3, 5]);
+    const [strips, setStrips] = useState([]);
+    const [spinning, setSpinning] = useState(false);
+    const [spinCount, setSpinCount] = useState(0);
+
+    const [winningSpin] = useState(
+        () => 15 + Math.floor(Math.random() * 6)
+    );
+
+    const timerRef = useRef(null);
+
+    const won =
+        !spinning &&
+        spinCount >= winningSpin &&
+        symbols.every((symbol) => symbol === 0);
+
+    useEffect(() => {
+        return () => {
+            clearTimeout(timerRef.current);
+        };
+    }, []);
+
+    const handleSpin = () => {
+        if (
+            disabled ||
+            spinning ||
+            won ||
+            timerRef.current !== null
+        ) {
+            return;
+        }
+
+        const nextSpin = spinCount + 1;
+
+        let result;
+
+        if (nextSpin >= winningSpin) {
+            result = [0, 0, 0];
+        } else {
+            result = [
+                getRandomSymbol(),
+                getRandomSymbol(),
+                getRandomSymbol(),
+            ];
+
+            if (
+                result[0] === result[1] &&
+                result[1] === result[2]
+            ) {
+                result[2] =
+                    (result[2] + 1) % reelColors.length;
+            }
+        }
+
+        const nextStrips = result.map((symbol, index) => [
+            symbols[index],
+            ...Array.from(
+                { length: 6 },
+                getRandomSymbol
+            ),
+            symbol,
+        ]);
+
+        setStrips(nextStrips);
+        setSpinning(true);
+
+        timerRef.current = setTimeout(() => {
+            setSymbols(result);
+            setSpinCount(nextSpin);
+            setSpinning(false);
+            timerRef.current = null;
+        }, 900);
+    };
+
+    return (
+        <section className="mx-auto w-full max-w-5xl px-4 pt-8 sm:px-6 sm:pt-12">
+
+            <style>{`
+                @keyframes holidayReelMove {
+                    from {
+                        transform: translateY(0);
+                    }
+                    to {
+                        transform: translateY(-700%);
+                    }
+                }
+
+                .holiday-reel-moving {
+                    animation-name: holidayReelMove;
+                    animation-timing-function: cubic-bezier(
+                        0.12, 0.65, 0.25, 1
+                    );
+                    animation-fill-mode: forwards;
+                }
+
+                @media (prefers-reduced-motion: reduce) {
+                    .holiday-reel-moving {
+                        animation: none;
+                        transform: translateY(-700%);
+                    }
+                }
+            `}</style>
+
+            <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-10">
+
+                <div className="text-center">
+                    <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+                        Святкова рулетка!
+                    </h2>
+
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                        Прокручуй барабани та збери три
+                        однакові сині чобітки в одному ряду!
+                        Не хвилюйся, потрібна комбінація
+                        гарантовано випаде за 20 прокруток.
+                    </p>
+                </div>
+
+                <div className={`mx-auto mt-7 max-w-xl rounded-3xl border-2 p-3 transition-colors duration-500 sm:p-5 ${
+                    won
+                        ? "border-emerald-400 bg-emerald-100"
+                        : "border-blue-200 bg-slate-900"
+                }`}>
+
+                    <div className="grid grid-cols-3 gap-2 sm:gap-4">
+
+                        {symbols.map((symbol, index) => (
+                            <div
+                                key={index}
+                                className={`relative h-24 overflow-hidden rounded-2xl border-2 bg-white shadow-inner sm:h-40 ${
+                                    won
+                                        ? "border-emerald-400"
+                                        : "border-slate-200"
+                                }`}
+                            >
+
+                                {spinning ? (
+                                    <div
+                                        className="holiday-reel-moving flex h-full flex-col"
+                                        style={{
+                                            animationDuration:
+                                                `${550 + index * 150}ms`,
+                                        }}
+                                    >
+                                        {strips[index].map(
+                                            (item, itemIndex) => (
+                                                <div
+                                                    key={itemIndex}
+                                                    className="flex h-full shrink-0 items-center justify-center p-2 sm:p-4"
+                                                >
+                                                    <img
+                                                        src="/images/contest-boot.png"
+                                                        alt=""
+                                                        draggable={false}
+                                                        style={{
+                                                            filter: `hue-rotate(${reelColors[item]}deg)`,
+                                                        }}
+                                                        className="h-full w-full select-none object-contain"
+                                                    />
+                                                </div>
+                                            )
+                                        )}
+                                    </div>
+                                ) : (
+                                    <div className="flex h-full items-center justify-center p-2 sm:p-4">
+                                        <img
+                                            src="/images/contest-boot.png"
+                                            alt=""
+                                            draggable={false}
+                                            style={{
+                                                filter: `hue-rotate(${reelColors[symbol]}deg)`,
+                                            }}
+                                            className={`h-full w-full select-none object-contain drop-shadow-md ${
+                                                won
+                                                    ? "motion-safe:animate-pulse"
+                                                    : ""
+                                            }`}
+                                        />
+                                    </div>
+                                )}
+
+                                <div className="pointer-events-none absolute inset-x-0 top-0 h-3 bg-gradient-to-b from-slate-200/80 to-transparent" />
+
+                                <div className="pointer-events-none absolute inset-x-0 bottom-0 h-3 bg-gradient-to-t from-slate-200/80 to-transparent" />
+
+                            </div>
+                        ))}
+
+                    </div>
+
+                </div>
+
+                <div className="mt-6 flex flex-col items-center">
+
+                    <p
+                        aria-live="polite"
+                        className={`text-center text-sm font-bold sm:text-base ${
+                            won
+                                ? "text-emerald-600"
+                                : "text-slate-600"
+                        }`}
+                    >
+                        {won
+                            ? "Вітаємо! Три однакові чобітки!"
+                            : spinning
+                                ? "Барабани обертаються..."
+                                : spinCount === 0
+                                    ? "Спробуй зібрати комбінацію!"
+                                    : "Продовжуй, ти наближаєшся до мети!"}
+                    </p>
+
+                    {won ? (
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            onClick={onCollect}
+                            className="mt-5 rounded-2xl bg-emerald-600 px-8 py-3.5 text-base font-black text-white shadow-lg transition hover:bg-emerald-700 active:scale-95 disabled:opacity-50 sm:px-12"
+                        >
+                            Забрати чобіток!
+                        </button>
+                    ) : (
+                        <button
+                            type="button"
+                            disabled={disabled || spinning}
+                            onClick={handleSpin}
+                            className="mt-5 rounded-2xl bg-blue-600 px-8 py-3.5 text-base font-black text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 active:scale-95 disabled:cursor-wait disabled:opacity-50 sm:px-12"
+                        >
+                            {spinning
+                                ? "Прокручуємо..."
+                                : "Прокрутити"}
+                        </button>
+                    )}
+
+                    <span className="mt-4 text-xs font-semibold text-slate-400 sm:text-sm">
+                        Виконано прокруток: {spinCount}
+                    </span>
+
+                    <div className="mt-3 h-2 w-full max-w-xs overflow-hidden rounded-full bg-blue-100">
+                        <div
+                            className={`h-full rounded-full transition-all duration-500 ${
+                                won
+                                    ? "bg-emerald-500"
+                                    : "bg-blue-600"
+                            }`}
+                            style={{
+                                width: `${won ? 100 : spinCount / 20 * 100}%`,
+                            }}
+                        />
+                    </div>
+
+                </div>
+
+            </div>
+        </section>
+    );
+};
 const Help = () => {
     const {
     canCollectBoots,
@@ -1015,7 +1276,12 @@ const Help = () => {
                         </div>
                     </div>
                 </section>
-
+{canCollectBoots && !hasFound("f9k2m7v4r8") && (
+    <HolidayReels
+        onCollect={() => claimItem("f9k2m7v4r8")}
+        disabled={Boolean(claimingBootId)}
+    />
+)}
                 <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
                     {/* ACCESS INFO */}
                     <div className="mb-8 grid gap-3 sm:grid-cols-2">

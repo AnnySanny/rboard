@@ -103,7 +103,38 @@ const UserHome = () => {
     const [loading, setLoading] =
         useState(true);
     const [isPartner, setIsPartner] = useState(false);
+    const [tapStep, setTapStep] = useState(0);
 
+    const tapMessages = [
+        "Клікни / тапни на мене!",
+        "Ще разок!",
+        "Ще один раз і все...",
+        "Ну добре, фінальний! 😄",
+    ];
+
+    const tapSizes = [
+        "h-40 w-40 sm:h-56 sm:w-56",
+        "h-32 w-32 sm:h-40 sm:w-40",
+        "h-24 w-24 sm:h-28 sm:w-28",
+        "h-16 w-16 sm:h-20 sm:w-20",
+    ];
+
+    const handleTapItem = async () => {
+        if (
+            !canCollectBoots ||
+            hasFound("h9v4n7r2p8") ||
+            claimingBootId
+        ) {
+            return;
+        }
+
+        if (tapStep < 3) {
+            setTapStep((previous) => Math.min(previous + 1, 3));
+            return;
+        }
+
+        await claimItem("h9v4n7r2p8");
+    };
     /*
      * =========================================
      * ЖИВИЙ ЧАС
@@ -525,7 +556,36 @@ const UserHome = () => {
                         </div>
                     </section>
 
+                    {canCollectBoots && !hasFound("h9v4n7r2p8") && (
+                        <div className="mt-8 flex w-full flex-col items-center justify-center gap-3 py-4">
 
+                            <div
+                                key={tapStep}
+                                aria-live="polite"
+                                className="rounded-2xl border border-blue-100 bg-white px-5 py-2.5 text-center text-sm font-bold text-blue-600 shadow-md sm:text-base"
+                            >
+                                {claimingBootId === "h9v4n7r2p8"
+                                    ? "Забираємо чобіток..."
+                                    : tapMessages[tapStep]}
+                            </div>
+
+                            <button
+                                type="button"
+                                disabled={Boolean(claimingBootId)}
+                                onClick={handleTapItem}
+                                aria-label={tapMessages[tapStep]}
+                                className={`${tapSizes[tapStep]} max-w-full shrink-0 cursor-pointer touch-manipulation select-none transition-all duration-500 ease-in-out active:scale-90 disabled:opacity-50 motion-reduce:transition-none`}
+                            >
+                                <img
+                                    src="/images/contest-boot.png"
+                                    alt=""
+                                    draggable={false}
+                                    className="pointer-events-none h-full w-full object-contain drop-shadow-lg"
+                                />
+                            </button>
+
+                        </div>
+                    )}
                     {/* =================================
                         СТАТИСТИКА
                     ================================== */}

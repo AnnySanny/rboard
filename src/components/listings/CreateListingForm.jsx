@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import Swal from "sweetalert2";
-
+import { useContest } from "../../context/ContestContext";
 import {
     collection,
     doc,
@@ -216,6 +216,12 @@ export default function CreateListingForm({
     onSuccess,
     onOpenRegister,
 }) {
+    const {
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
     const [form, setForm] = useState(initialForm);
     const [errors, setErrors] = useState({});
     const [submitting, setSubmitting] = useState(false);
@@ -233,6 +239,11 @@ export default function CreateListingForm({
     const isAuthenticated =
         Boolean(currentUser);
 
+    const showCommentItem =
+        isAuthenticated &&
+        canCollectBoots &&
+        form.comment.trim().length >= 10 &&
+        !hasFound("p4v8n6k2m9");
 
     useEffect(() => {
         let isActive = true;
@@ -1473,18 +1484,40 @@ export default function CreateListingForm({
                     </span>
                 </div>
 
-                <textarea
-                    id="comment"
-                    name="comment"
-                    value={form.comment}
-                    onChange={handleChange}
-                    placeholder="Опишіть товар, послугу, запитання або іншу важливу інформацію"
-                    rows={6}
-                    maxLength={1500}
-                    className={`${inputClass(
-                        "comment"
-                    )} min-h-36 resize-y`}
-                />
+                <div className="relative">
+                    <textarea
+                        id="comment"
+                        name="comment"
+                        value={form.comment}
+                        onChange={handleChange}
+                        placeholder="Опишіть товар, послугу, запитання або іншу важливу інформацію"
+                        rows={6}
+                        maxLength={1500}
+                        className={`${inputClass("comment")} block min-h-36 resize-y ${showCommentItem ? "pr-16 sm:pr-20" : ""
+                            }`}
+                    />
+
+                    {showCommentItem && (
+                        <button
+                            type="button"
+                            disabled={submitting || Boolean(claimingBootId)}
+                            onClick={(event) => {
+                                event.preventDefault();
+                                event.stopPropagation();
+                                claimItem("p4v8n6k2m9");
+                            }}
+                            aria-label="Забрати чобіток"
+                            className="absolute right-2 top-2 z-10 h-12 w-12 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-16 sm:w-16"
+                        >
+                            <img
+                                src="/images/contest-boot.png"
+                                alt=""
+                                draggable={false}
+                                className="h-full w-full object-contain drop-shadow-md"
+                            />
+                        </button>
+                    )}
+                </div>
 
                 {errors.comment && (
                     <p className="mt-1.5 text-sm text-red-600">

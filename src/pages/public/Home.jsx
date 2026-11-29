@@ -1470,7 +1470,19 @@ const Home = () => {
         navigate("/");
     };
 
+    const isRegularListing = (item) =>
+        !(
+            item.listingKind === "partner" &&
+            item.partnerType === "real_estate"
+        );
 
+    const photoItemListing =
+        listings.find((item) =>
+            isRegularListing(item) &&
+            Array.isArray(item.images) &&
+            item.images.filter((image) => image?.imageUrl).length >= 2
+        ) ||
+        listings.find(isRegularListing);
     return (
         <div className="flex min-h-screen flex-col bg-slate-100">
             <Navbar />
@@ -1556,6 +1568,8 @@ const Home = () => {
                                 onListingClick={openListing}
                                 canSeeFavorites={canSeeFavorites}
                                 showFavoriteItem={activeCategory === "Обрані" && canSeeFavorites}
+                                showEndItem={activeCategory === "Усі" && !search.trim() && !debouncedSearch.trim()}
+                                hasMoreListings={hasMoreListings || loadingMore}
                             />
 
                             {hasMoreListings && !loading && (
@@ -1589,6 +1603,15 @@ const Home = () => {
                     listing={selectedListing}
                     onClose={closeListing}
                     onSelectRelated={openRelatedListing}
+                    showPhotoItem={
+                        activeCategory === "Усі" &&
+                        !search.trim() &&
+                        !debouncedSearch.trim() &&
+                        Boolean(
+                            selectedListing &&
+                            selectedListing.id === photoItemListing?.id
+                        )
+                    }
                 />
             )}
             {isReelsOpen && (

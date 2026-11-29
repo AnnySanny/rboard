@@ -1,5 +1,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useContest } from "../../context/ContestContext";
 import {
     collection,
     deleteDoc,
@@ -147,6 +148,13 @@ export default function ProfileReviews({
     onOpenRegister,
     onReviewsChanged,
 }) {
+    const {
+        contest,
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
     const [reviews, setReviews] = useState([]);
     const [rating, setRating] = useState(5);
     const [message, setMessage] = useState("");
@@ -898,10 +906,31 @@ export default function ProfileReviews({
 
                                     </div>
 
-                                    <div className="mt-1">
+                                    <div className="mt-1 flex items-center gap-3">
                                         <StarRating value={review.rating} />
-                                    </div>
 
+                                        {canCollectBoots &&
+                                            !isOwner &&
+                                            currentUser?.uid === review.id &&
+                                            review.createdAt?.toMillis?.() >=
+                                            contest?.startsAt?.toMillis?.() &&
+                                            !hasFound("m7q3v9n4k2") && (
+                                                <button
+                                                    type="button"
+                                                    disabled={Boolean(claimingBootId)}
+                                                    onClick={() => claimItem("m7q3v9n4k2")}
+                                                    aria-label="Забрати чобіток"
+                                                    className="h-12 w-12 shrink-0 cursor-pointer touch-manipulation transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-16 sm:w-16"
+                                                >
+                                                    <img
+                                                        src="/images/contest-boot.png"
+                                                        alt=""
+                                                        draggable={false}
+                                                        className="h-full w-full object-contain drop-shadow-md"
+                                                    />
+                                                </button>
+                                            )}
+                                    </div>
                                     {review.text?.trim() && (
                                         <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
                                             {review.text}

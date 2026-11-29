@@ -3,6 +3,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import { createPortal } from "react-dom";
+import { useContest } from "../../../context/ContestContext";
 import {
     collection,
     getDocs,
@@ -1359,7 +1360,407 @@ function PartnerRelatedListings({
         </section>
     );
 }
+const EstateRadar = ({
+    children,
+    available,
+    onCollect,
+    disabled,
+    modalRef,
+}) => {
+    const [active, setActive] = useState(false);
+    const [scan, setScan] = useState(null);
+    const [revealed, setRevealed] = useState(false);
 
+    const [target] = useState(() => ({
+        x: 0.18 + Math.random() * 0.64,
+        y: 0.15 + Math.random() * 0.65,
+    }));
+
+    const scanAt = (element, x, y) => {
+        if (disabled || revealed || !active) return;
+
+        const rect = element.getBoundingClientRect();
+
+        const px = Math.max(0, Math.min(1, x));
+        const py = Math.max(0, Math.min(1, y));
+
+        const distance = Math.hypot(
+            (px - target.x) * rect.width,
+            (py - target.y) * rect.height
+        );
+
+        const signal = Math.max(
+            1,
+            Math.min(
+                99,
+                Math.round(
+                    100 * (
+                        1 - distance /
+                        Math.hypot(rect.width, rect.height)
+                    )
+                )
+            )
+        );
+
+        setScan({
+            x: px,
+            y: py,
+            distance,
+            signal,
+        });
+
+        if (distance <= 35) {
+            setRevealed(true);
+
+            Swal.fire({
+                toast: true,
+                position: "top-end",
+                icon: "success",
+                title: "Радар виявив чобіток!",
+                text: "Натисни на нього, щоб забрати!",
+                showConfirmButton: false,
+                timer: 3500,
+                timerProgressBar: true,
+            });
+        }
+    };
+
+    const handlePointer = (event) => {
+        if (!event.isPrimary) return;
+
+        const rect =
+            event.currentTarget.getBoundingClientRect();
+
+        scanAt(
+            event.currentTarget,
+            (event.clientX - rect.left) / rect.width,
+            (event.clientY - rect.top) / rect.height
+        );
+    };
+
+    const handleKeyDown = (event) => {
+        const rect =
+            event.currentTarget.getBoundingClientRect();
+
+        let x = scan?.x ?? 0.5;
+        let y = scan?.y ?? 0.5;
+
+        switch (event.key) {
+            case "ArrowLeft":
+                x -= 24 / rect.width;
+                break;
+            case "ArrowRight":
+                x += 24 / rect.width;
+                break;
+            case "ArrowUp":
+                y -= 24 / rect.height;
+                break;
+            case "ArrowDown":
+                y += 24 / rect.height;
+                break;
+            default:
+                return;
+        }
+
+        event.preventDefault();
+
+        scanAt(event.currentTarget, x, y);
+    };
+
+    const movePage = (direction) => {
+        const element = modalRef.current;
+
+        if (!element) return;
+
+        element.scrollBy({
+            top: direction * element.clientHeight * 0.55,
+            behavior: "auto",
+        });
+
+        setScan(null);
+    };
+
+    const distance = scan?.distance ?? Infinity;
+
+    const color = revealed
+        ? "#16a34a"
+        : distance <= 120
+            ? "#ef4444"
+            : distance <= 280
+                ? "#f59e0b"
+                : "#2861ed";
+
+    const pulseDuration = Math.max(
+        0.5,
+        Math.min(2, distance / 180)
+    );
+
+    const signal = revealed ? 100 : scan?.signal || 0;
+
+    const status = revealed
+        ? "Чобіток знайдено!"
+        : distance <= 120
+            ? "Дуже близько!"
+            : distance <= 280
+                ? "Сигнал посилюється!"
+                : scan
+                    ? "Слабкий сигнал..."
+                    : "Починай сканування!";
+
+    return (
+        <>
+            {available && (
+                <div className="sticky top-0 z-[45] border-b border-blue-100 bg-white/95 p-3 shadow-sm backdrop-blur-md sm:px-7 sm:py-4">
+
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+
+                        <div className="flex min-w-0 items-center gap-3">
+
+                            <div className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50">
+
+                                <svg
+                                    viewBox="0 0 40 40"
+                                    className="h-9 w-9"
+                                    fill="none"
+                                    stroke={color}
+                                    strokeWidth="1.6"
+                                >
+                                    <circle cx="20" cy="20" r="17" />
+                                    <circle cx="20" cy="20" r="11" />
+                                    <circle cx="20" cy="20" r="5" />
+
+                                    <path d="M20 3V37 M3 20H37" />
+
+                                    <g className="origin-center motion-safe:animate-spin">
+                                        <path
+                                            d="M20 20V3"
+                                            strokeWidth="2.5"
+                                        />
+                                        <path
+                                            d="M20 20V3 A17 17 0 0 1 37 20Z"
+                                            fill={color}
+                                            opacity="0.15"
+                                            stroke="none"
+                                        />
+                                    </g>
+                                </svg>
+
+                            </div>
+
+                            <div>
+                                <h3 className="text-sm font-black text-slate-900 sm:text-base">
+                                    Святковий рентген
+                                </h3>
+
+                                <p className="text-xs text-slate-500">
+                                    Тут щось заховано...
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <button
+                            type="button"
+                            disabled={disabled}
+                            aria-pressed={active}
+                            onClick={() => {
+                                setActive((previous) => !previous);
+                                setScan(null);
+                            }}
+                            className={`rounded-xl px-4 py-2.5 text-xs font-bold text-white transition active:scale-95 disabled:opacity-50 sm:text-sm ${active
+                                ? "bg-slate-700 hover:bg-slate-800"
+                                : "bg-blue-600 hover:bg-blue-700"
+                                }`}
+                        >
+                            {active
+                                ? "Вимкнути рентген"
+                                : "Увімкнути рентген"}
+                        </button>
+
+                    </div>
+
+                    {active && (
+                        <div className="mt-3">
+
+                            <p className="text-xs leading-5 text-slate-500">
+                                Води курсором або пальцем по деталях
+                                оголошення. Що сильніший сигнал,
+                                то ближче чобіток!
+                            </p>
+
+                            <div className="mt-3 flex items-center justify-between gap-2">
+
+                                <span
+                                    aria-live="polite"
+                                    className="text-xs font-bold sm:text-sm"
+                                    style={{ color }}
+                                >
+                                    {status}
+                                </span>
+
+                                <span
+                                    className="text-sm font-black"
+                                    style={{ color }}
+                                >
+                                    {signal}%
+                                </span>
+
+                            </div>
+
+                            <div className="mt-2 h-2 overflow-hidden rounded-full bg-slate-100">
+
+                                <div
+                                    className="h-full rounded-full transition-all duration-150"
+                                    style={{
+                                        width: `${signal}%`,
+                                        backgroundColor: color,
+                                    }}
+                                />
+
+                            </div>
+
+                            <div className="mt-3 flex justify-center gap-2">
+
+                                <button
+                                    type="button"
+                                    onClick={() => movePage(-1)}
+                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600"
+                                >
+                                    ↑ Вище
+                                </button>
+
+                                <button
+                                    type="button"
+                                    onClick={() => movePage(1)}
+                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600"
+                                >
+                                    ↓ Нижче
+                                </button>
+
+                            </div>
+
+                        </div>
+                    )}
+
+                </div>
+            )}
+
+            <div className="relative">
+
+                {children}
+
+                {available && active && (
+                    <div
+                        tabIndex={0}
+                        onPointerDown={handlePointer}
+                        onPointerMove={handlePointer}
+                        onPointerLeave={() => setScan(null)}
+                        onPointerCancel={() => setScan(null)}
+                        onKeyDown={handleKeyDown}
+                        aria-label="Зона пошуку чобітка. Для руху радара можна використовувати стрілки клавіатури."
+                        className={`absolute inset-0 z-30 touch-none select-none bg-slate-900/10 outline-none ${revealed
+                            ? "cursor-default"
+                            : "cursor-none"
+                            }`}
+                    >
+
+                        {scan && !revealed && (
+                            <div
+                                className="pointer-events-none absolute z-10 h-28 w-28 -translate-x-1/2 -translate-y-1/2 sm:h-36 sm:w-36"
+                                style={{
+                                    left: `${scan.x * 100}%`,
+                                    top: `${scan.y * 100}%`,
+                                }}
+                            >
+
+                                <div
+                                    className="absolute inset-0 rounded-full border-2 motion-safe:animate-pulse"
+                                    style={{
+                                        borderColor: color,
+                                        backgroundColor: `${color}18`,
+                                        boxShadow: `0 0 25px ${color}55`,
+                                        animationDuration: `${pulseDuration}s`,
+                                    }}
+                                />
+
+                                <div
+                                    className="absolute inset-3 rounded-full border"
+                                    style={{ borderColor: color }}
+                                />
+
+                                <div
+                                    className="absolute inset-7 rounded-full border"
+                                    style={{ borderColor: color }}
+                                />
+
+                                <div
+                                    className="absolute left-1/2 top-0 h-full w-px"
+                                    style={{ backgroundColor: color }}
+                                />
+
+                                <div
+                                    className="absolute left-0 top-1/2 h-px w-full"
+                                    style={{ backgroundColor: color }}
+                                />
+
+                                <div
+                                    className="absolute inset-0 rounded-full motion-safe:animate-spin"
+                                    style={{
+                                        background: `conic-gradient(
+                                            from 0deg,
+                                            transparent 0deg,
+                                            transparent 260deg,
+                                            ${color}55 360deg
+                                        )`,
+                                        animationDuration: `${pulseDuration}s`,
+                                    }}
+                                />
+
+                                <div
+                                    className="absolute left-1/2 top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 bg-white"
+                                    style={{
+                                        borderColor: color,
+                                    }}
+                                />
+
+                            </div>
+                        )}
+
+                    </div>
+                )}
+
+                {available && revealed && (
+                    <button
+                        type="button"
+                        disabled={disabled}
+                        onClick={(event) => {
+                            event.stopPropagation();
+                            onCollect();
+                        }}
+                        aria-label="Забрати фінальний чобіток"
+                        className="absolute z-40 h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer touch-manipulation transition-transform hover:scale-110 disabled:opacity-50 motion-safe:animate-pulse sm:h-28 sm:w-28"
+                        style={{
+                            left: `${target.x * 100}%`,
+                            top: `${target.y * 100}%`,
+                        }}
+                    >
+
+                        <div className="absolute inset-0 rounded-full bg-emerald-400/30 blur-xl" />
+
+                        <img
+                            src="/images/contest-boot.png"
+                            alt=""
+                            draggable={false}
+                            className="relative h-full w-full object-contain drop-shadow-xl"
+                        />
+
+                    </button>
+                )}
+
+            </div>
+        </>
+    );
+};
 export default function RealEstateDetailsModal({
     listing,
     onClose,
@@ -1367,7 +1768,12 @@ export default function RealEstateDetailsModal({
 }) {
     const navigate = useNavigate();
     const modalRef = useRef(null);
-
+    const {
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
     const [currentUser, setCurrentUser] = useState(undefined);
     const [currentTime, setCurrentTime] = useState(Date.now());
 
@@ -1642,270 +2048,281 @@ export default function RealEstateDetailsModal({
                 </header>
 
                 {/* Основна частина */}
-                <div className="grid gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
+                <EstateRadar
+                    key={listing.id}
+                    available={
+                        canCollectBoots &&
+                        !hasFound("z9m6k3v8r2")
+                    }
+                    onCollect={() => claimItem("z9m6k3v8r2")}
+                    disabled={Boolean(claimingBootId)}
+                    modalRef={modalRef}
+                >
+                        <div className="grid gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
 
-                    {/* Ліва колонка */}
-                    <section className="min-w-0">
-                        {/* Ціна */}
+                            {/* Ліва колонка */}
+                            <section className="min-w-0">
+                                {/* Ціна */}
 
-                        <div className="border-b border-slate-100 pb-4">
-                            <p className="text-xs font-medium text-slate-500">
-                                Вартість об'єкта
-                            </p>
+                                <div className="border-b border-slate-100 pb-4">
+                                    <p className="text-xs font-medium text-slate-500">
+                                        Вартість об'єкта
+                                    </p>
 
-                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                                <div className="flex flex-wrap items-baseline gap-1.5">
-                                    <span className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                                        {price}
-                                    </span>
+                                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                                        <div className="flex flex-wrap items-baseline gap-1.5">
+                                            <span className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                                                {price}
+                                            </span>
 
-                                    {priceSuffix && (
-                                        <span className="text-xs font-medium text-slate-500">
-                                            {priceSuffix}
-                                        </span>
-                                    )}
+                                            {priceSuffix && (
+                                                <span className="text-xs font-medium text-slate-500">
+                                                    {priceSuffix}
+                                                </span>
+                                            )}
+                                        </div>
+
+                                        {realEstate.negotiable === true && (
+                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                                                <CheckCircle2 size={13} />
+                                                Можливий торг
+                                            </span>
+                                        )}
+                                    </div>
                                 </div>
 
-                                {realEstate.negotiable === true && (
-                                    <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                                        <CheckCircle2 size={13} />
-                                        Можливий торг
-                                    </span>
-                                )}
-                            </div>
-                        </div>
 
+                                {/* Характеристики */}
 
-                        {/* Характеристики */}
+                                {/* Характеристики нерухомості */}
+                                <div className="mt-5">
+                                    <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                                        Характеристики нерухомості
+                                    </h3>
 
-                        {/* Характеристики нерухомості */}
-                        <div className="mt-5">
-                            <h3 className="mb-2 text-sm font-semibold text-slate-800">
-                                Характеристики нерухомості
-                            </h3>
-
-                            <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
-                                <InfoItem
-                                    icon={
-                                        isLand
-                                            ? Trees
-                                            : isCommercial
-                                                ? Building2
-                                                : House
-                                    }
-                                    label="Тип об'єкта"
-                                    value={
-                                        isLand
-                                            ? "Земельна ділянка"
-                                            : isCommercial
-                                                ? "Комерція"
-                                                : "Будинок"
-                                    }
-                                />
-
-                                {!isLand && hasValue(realEstate.buildingArea) && (
-                                    <InfoItem
-                                        icon={Ruler}
-                                        label={
-                                            isCommercial
-                                                ? "Площа приміщення"
-                                                : "Площа будинку"
-                                        }
-                                        value={`${formatNumber(realEstate.buildingArea)} м²`}
-                                    />
-                                )}
-
-                                {hasValue(realEstate.landArea) && (
-                                    <InfoItem
-                                        icon={Trees}
-                                        label="Площа ділянки"
-                                        value={`${formatNumber(realEstate.landArea)} сот.`}
-                                    />
-                                )}
-
-                                {!isLand && hasValue(realEstate.floors) && (
-                                    <InfoItem
-                                        icon={Layers3}
-                                        label="Поверхи"
-                                        value={`${formatNumber(realEstate.floors)} пов.`}
-                                    />
-                                )}
-                            </div>
-                        </div>
-
-
-                        {/* Опис, якщо є */}
-                        {(listing.comment || listing.description) && (
-                            <div className="mt-6">
-                                <h3 className="text-base font-black text-slate-950">
-                                    Опис об'єкта
-                                </h3>
-
-                                <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
-                                    {listing.comment || listing.description}
-                                </p>
-                            </div>
-                        )}
-
-                        {/* Та сама галерея, що в стандартній модалці */}
-                        <ListingImageGallery
-                            images={listing.images || []}
-                        />
-
-                        {/* Відеоогляд */}
-                        <FacebookVideo
-                            video={video}
-                            listingId={listing.id}
-                        />
-                    </section>
-
-                    {/* Права колонка: контакти та чат */}
-                    <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                        <h3 className="text-base font-black text-slate-950">
-                            Контактна інформація
-                        </h3>
-
-                        <div className="mt-5 space-y-5">
-                            <ListingAuthor listing={listing} />
-
-                            {phoneRows.length === 0 &&
-                                socialLinks.length === 0 ? (
-                                <p className="text-xs font-semibold text-slate-600">
-                                    Контакти не вказано
-                                </p>
-                            ) : (
-                                <div className="space-y-4">
-                                    {phoneRows.length > 0 && (
-                                        <div>
-                                            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                                Телефон та месенджери
-                                            </p>
-
-                                            <div className="space-y-2">
-                                                {phoneRows.map((row) => (
-                                                    <div
-                                                        key={row.normalized}
-                                                        className="rounded-xl border border-slate-200 bg-white p-2.5"
-                                                    >
-                                                        <div className="flex flex-wrap gap-1.5">
-                                                            {row.services.map(
-                                                                (service) => (
-                                                                    <span
-                                                                        key={service}
-                                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
-                                                                    >
-                                                                        <span className="text-blue-600">
-                                                                            {getServiceIcon(service)}
-                                                                        </span>
-
-                                                                        {serviceLabels[service]}
-                                                                    </span>
-                                                                )
-                                                            )}
-                                                        </div>
-
-                                                        <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
-                                                            <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
-                                                                {row.value}
-                                                            </span>
-
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleCopyContact(
-                                                                        row.value
-                                                                    )
-                                                                }
-                                                                aria-label="Скопіювати номер"
-                                                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
-                                                            >
-                                                                <Copy size={15} />
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-
-                                    {socialLinks.length > 0 && (
-                                        <div className="border-t border-slate-200 pt-3">
-                                            <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                                Інші способи зв'язку
-                                            </p>
-
-                                            <div className="flex flex-wrap gap-1.5">
-                                                {socialLinks.map(
-                                                    (contact, index) => {
-                                                        const href =
-                                                            contact.href ||
-                                                            (contact.service === "email"
-                                                                ? `mailto:${contact.value}`
-                                                                : contact.value.startsWith("http")
-                                                                    ? contact.value
-                                                                    : null);
-
-                                                        if (!href) return null;
-
-                                                        return (
-                                                            <a
-                                                                key={`${contact.service}-${index}`}
-                                                                href={href}
-                                                                target={
-                                                                    contact.service === "email"
-                                                                        ? undefined
-                                                                        : "_blank"
-                                                                }
-                                                                rel={
-                                                                    contact.service === "email"
-                                                                        ? undefined
-                                                                        : "noopener noreferrer"
-                                                                }
-                                                                className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
-                                                                    "border-slate-200 bg-white text-slate-700"
-                                                                    }`}
-                                                            >
-                                                                {getServiceIcon(
-                                                                    contact.service
-                                                                )}
-
-                                                                {serviceLabels[
-                                                                    contact.service
-                                                                ] || contact.service}
-                                                            </a>
-                                                        );
-                                                    }
-                                                )}
-                                            </div>
-                                        </div>
-                                    )}
-                                </div>
-                            )}
-
-                            {Array.isArray(listing.additionalLinks) &&
-                                listing.additionalLinks.length > 0 && (
-                                    <div className="border-t border-slate-200 pt-4">
-                                        <ListingAdditionalLinksDisplay
-                                            links={listing.additionalLinks}
+                                    <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+                                        <InfoItem
+                                            icon={
+                                                isLand
+                                                    ? Trees
+                                                    : isCommercial
+                                                        ? Building2
+                                                        : House
+                                            }
+                                            label="Тип об'єкта"
+                                            value={
+                                                isLand
+                                                    ? "Земельна ділянка"
+                                                    : isCommercial
+                                                        ? "Комерція"
+                                                        : "Будинок"
+                                            }
                                         />
+
+                                        {!isLand && hasValue(realEstate.buildingArea) && (
+                                            <InfoItem
+                                                icon={Ruler}
+                                                label={
+                                                    isCommercial
+                                                        ? "Площа приміщення"
+                                                        : "Площа будинку"
+                                                }
+                                                value={`${formatNumber(realEstate.buildingArea)} м²`}
+                                            />
+                                        )}
+
+                                        {hasValue(realEstate.landArea) && (
+                                            <InfoItem
+                                                icon={Trees}
+                                                label="Площа ділянки"
+                                                value={`${formatNumber(realEstate.landArea)} сот.`}
+                                            />
+                                        )}
+
+                                        {!isLand && hasValue(realEstate.floors) && (
+                                            <InfoItem
+                                                icon={Layers3}
+                                                label="Поверхи"
+                                                value={`${formatNumber(realEstate.floors)} пов.`}
+                                            />
+                                        )}
+                                    </div>
+                                </div>
+
+
+                                {/* Опис, якщо є */}
+                                {(listing.comment || listing.description) && (
+                                    <div className="mt-6">
+                                        <h3 className="text-base font-black text-slate-950">
+                                            Опис об'єкта
+                                        </h3>
+
+                                        <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
+                                            {listing.comment || listing.description}
+                                        </p>
                                     </div>
                                 )}
 
-                            {authorUid &&
-                                currentUser?.uid !== authorUid && (
-                                    <button
-                                        type="button"
-                                        onClick={handleOpenChat}
-                                        disabled={currentUser === undefined}
-                                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
-                                    >
-                                        <MessageCircle size={18} />
-                                        Написати автору
-                                    </button>
-                                )}
+                                {/* Та сама галерея, що в стандартній модалці */}
+                                <ListingImageGallery
+                                    images={listing.images || []}
+                                />
+
+                                {/* Відеоогляд */}
+                                <FacebookVideo
+                                    video={video}
+                                    listingId={listing.id}
+                                />
+                            </section>
+
+                            {/* Права колонка: контакти та чат */}
+                            <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                                <h3 className="text-base font-black text-slate-950">
+                                    Контактна інформація
+                                </h3>
+
+                                <div className="mt-5 space-y-5">
+                                    <ListingAuthor listing={listing} />
+
+                                    {phoneRows.length === 0 &&
+                                        socialLinks.length === 0 ? (
+                                        <p className="text-xs font-semibold text-slate-600">
+                                            Контакти не вказано
+                                        </p>
+                                    ) : (
+                                        <div className="space-y-4">
+                                            {phoneRows.length > 0 && (
+                                                <div>
+                                                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                                        Телефон та месенджери
+                                                    </p>
+
+                                                    <div className="space-y-2">
+                                                        {phoneRows.map((row) => (
+                                                            <div
+                                                                key={row.normalized}
+                                                                className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                                            >
+                                                                <div className="flex flex-wrap gap-1.5">
+                                                                    {row.services.map(
+                                                                        (service) => (
+                                                                            <span
+                                                                                key={service}
+                                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
+                                                                            >
+                                                                                <span className="text-blue-600">
+                                                                                    {getServiceIcon(service)}
+                                                                                </span>
+
+                                                                                {serviceLabels[service]}
+                                                                            </span>
+                                                                        )
+                                                                    )}
+                                                                </div>
+
+                                                                <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
+                                                                    <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
+                                                                        {row.value}
+                                                                    </span>
+
+                                                                    <button
+                                                                        type="button"
+                                                                        onClick={() =>
+                                                                            handleCopyContact(
+                                                                                row.value
+                                                                            )
+                                                                        }
+                                                                        aria-label="Скопіювати номер"
+                                                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
+                                                                    >
+                                                                        <Copy size={15} />
+                                                                    </button>
+                                                                </div>
+                                                            </div>
+                                                        ))}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {socialLinks.length > 0 && (
+                                                <div className="border-t border-slate-200 pt-3">
+                                                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                                        Інші способи зв'язку
+                                                    </p>
+
+                                                    <div className="flex flex-wrap gap-1.5">
+                                                        {socialLinks.map(
+                                                            (contact, index) => {
+                                                                const href =
+                                                                    contact.href ||
+                                                                    (contact.service === "email"
+                                                                        ? `mailto:${contact.value}`
+                                                                        : contact.value.startsWith("http")
+                                                                            ? contact.value
+                                                                            : null);
+
+                                                                if (!href) return null;
+
+                                                                return (
+                                                                    <a
+                                                                        key={`${contact.service}-${index}`}
+                                                                        href={href}
+                                                                        target={
+                                                                            contact.service === "email"
+                                                                                ? undefined
+                                                                                : "_blank"
+                                                                        }
+                                                                        rel={
+                                                                            contact.service === "email"
+                                                                                ? undefined
+                                                                                : "noopener noreferrer"
+                                                                        }
+                                                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
+                                                                            "border-slate-200 bg-white text-slate-700"
+                                                                            }`}
+                                                                    >
+                                                                        {getServiceIcon(
+                                                                            contact.service
+                                                                        )}
+
+                                                                        {serviceLabels[
+                                                                            contact.service
+                                                                        ] || contact.service}
+                                                                    </a>
+                                                                );
+                                                            }
+                                                        )}
+                                                    </div>
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {Array.isArray(listing.additionalLinks) &&
+                                        listing.additionalLinks.length > 0 && (
+                                            <div className="border-t border-slate-200 pt-4">
+                                                <ListingAdditionalLinksDisplay
+                                                    links={listing.additionalLinks}
+                                                />
+                                            </div>
+                                        )}
+
+                                    {authorUid &&
+                                        currentUser?.uid !== authorUid && (
+                                            <button
+                                                type="button"
+                                                onClick={handleOpenChat}
+                                                disabled={currentUser === undefined}
+                                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                                            >
+                                                <MessageCircle size={18} />
+                                                Написати автору
+                                            </button>
+                                        )}
+                                </div>
+                            </aside>
                         </div>
-                    </aside>
-                </div>
+                </EstateRadar>
 
                 {/* Схожі об'єкти саме цього партнера */}
                 <PartnerRelatedListings

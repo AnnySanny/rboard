@@ -1,6 +1,337 @@
 import Navbar from "../../components/pageComponent/Navbar";
 import Footer from "../../components/pageComponent/Footer";
 import { useContest } from "../../context/ContestContext";
+import { useState, useRef } from "react";
+const mergeLevels = {
+    1: {
+        name: "Зелений",
+        filter: "hue-rotate(260deg)",
+    },
+    2: {
+        name: "Помаранчевий",
+        filter: "hue-rotate(170deg)",
+    },
+    3: {
+        name: "Фіолетовий",
+        filter: "hue-rotate(60deg)",
+    },
+    4: {
+        name: "Червоний",
+        filter: "hue-rotate(140deg)",
+    },
+    5: {
+        name: "Синій",
+        filter: "none",
+    },
+};
+
+const MergeChallenge = ({ onCollect, disabled }) => {
+    const [items, setItems] = useState(
+        () => Array(16).fill(1)
+    );
+
+    const [selected, setSelected] = useState(null);
+    const [dragging, setDragging] = useState(null);
+
+    const [message, setMessage] = useState(
+        "Об'єднай два однакові чобітки!"
+    );
+
+    const gestureRef = useRef(null);
+    const boardRef = useRef(null);
+
+    const completed = items.includes(5);
+
+    const mergeItems = (from, to) => {
+        if (disabled || from === to) return;
+
+        const first = items[from];
+        const second = items[to];
+
+        if (!first || !second || first !== second || first === 5) {
+            setMessage("Об'єднувати можна лише однакові чобітки!");
+            setSelected(null);
+            return;
+        }
+
+        setItems((previous) =>
+            previous.map((item, index) => {
+                if (index === from) return null;
+                if (index === to) return second + 1;
+
+                return item;
+            })
+        );
+
+        setSelected(null);
+
+        setMessage(
+              second + 1 === 5
+                ? "Вітаємо! Натисни на синій чобіток, щоб забрати його!"
+                : "Чудово! Продовжуй об'єднувати!"
+        );
+    };
+
+    const handleSelect = async (index) => {
+        if (disabled || !items[index]) return;
+
+        if (items[index] === 5) {
+            await onCollect();
+            return;
+        }
+
+        if (selected === index) {
+            setSelected(null);
+            return;
+        }
+
+        if (selected === null) {
+            setSelected(index);
+            setMessage("Тепер обери чобіток такого самого кольору.");
+            return;
+        }
+
+        mergeItems(selected, index);
+    };
+
+    const handlePointerDown = (event, index) => {
+        if (
+            disabled ||
+            !event.isPrimary ||
+            event.button !== 0
+        ) {
+            return;
+        }
+
+        gestureRef.current = {
+            index,
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            startY: event.clientY,
+            moved: false,
+        };
+
+        event.currentTarget.setPointerCapture(
+            event.pointerId
+        );
+    };
+
+    const handlePointerMove = (event) => {
+        const gesture = gestureRef.current;
+
+        if (
+            disabled ||
+            !gesture ||
+            gesture.pointerId !== event.pointerId ||
+            items[gesture.index] === 5
+        ) {
+            return;
+        }
+
+        const distance = Math.hypot(
+            event.clientX - gesture.startX,
+            event.clientY - gesture.startY
+        );
+
+        if (distance > 8) {
+            gesture.moved = true;
+        }
+
+        if (!gesture.moved) return;
+
+        setDragging({
+            index: gesture.index,
+            level: items[gesture.index],
+            x: event.clientX,
+            y: event.clientY,
+        });
+    };
+
+    const handlePointerUp = (event) => {
+        const gesture = gestureRef.current;
+
+        if (
+            !gesture ||
+            gesture.pointerId !== event.pointerId
+        ) {
+            return;
+        }
+
+        gestureRef.current = null;
+        setDragging(null);
+
+        if (disabled) return;
+
+        if (!gesture.moved) {
+            handleSelect(gesture.index);
+            return;
+        }
+
+        const target = document
+            .elementFromPoint(event.clientX, event.clientY)
+            ?.closest("[data-merge-slot]");
+
+        if (
+            !target ||
+            !boardRef.current?.contains(target)
+        ) {
+            return;
+        }
+
+        const targetIndex = Number(
+            target.dataset.mergeSlot
+        );
+
+        mergeItems(gesture.index, targetIndex);
+    };
+
+    const cancelGesture = () => {
+        gestureRef.current = null;
+        setDragging(null);
+    };
+
+    return (
+        <section className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6 sm:pb-20">
+            <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm sm:p-10">
+
+                <div className="text-center">
+                    <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+                        Об'єднуй чобітки!
+                    </h2>
+
+                    <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base sm:leading-7">
+                        Перетягуй чобіток до іншого чобітка
+                        такого самого кольору або натискай
+                        на них по черзі. Об'єднуй їх, поки
+                        не отримаєш справжній синій чобіток!
+                    </p>
+                </div>
+
+                <div className="mx-auto mt-6 flex max-w-md items-center justify-center gap-2 sm:gap-4">
+                    {[1, 2, 3, 4].map((level) => (
+                        <div
+                            key={level}
+                            className="flex items-center gap-2 sm:gap-4"
+                        >
+                            <img
+                                src="/images/contest-boot.png"
+                                alt={mergeLevels[level].name}
+                                draggable={false}
+                                style={{
+                                    filter: mergeLevels[level].filter,
+                                }}
+                                className="h-8 w-8 object-contain sm:h-14 sm:w-14"
+                            />
+
+                            {level !== 4 && (
+                                <span className="font-bold text-slate-400">
+                                    →
+                                </span>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                <div
+                    ref={boardRef}
+                    className="mx-auto mt-6 grid max-w-lg grid-cols-4 gap-2 rounded-3xl border border-blue-100 bg-blue-100/40 p-2 sm:gap-4 sm:p-5"
+                >
+                    {items.map((level, index) => (
+                        <div
+                            key={index}
+                            data-merge-slot={index}
+                            className={`relative flex aspect-square min-w-0 items-center justify-center rounded-2xl border-2 transition-colors ${selected === index
+                                ? "border-blue-500 bg-blue-100"
+                                : level
+                                    ? "border-white bg-white shadow-sm"
+                                    : "border-dashed border-blue-200 bg-white/30"
+                                }`}
+                        >
+                            {level && (
+                                <button
+                                    type="button"
+                                    disabled={disabled}
+                                    onPointerDown={(event) =>
+                                        handlePointerDown(event, index)
+                                    }
+                                    onPointerMove={handlePointerMove}
+                                    onPointerUp={handlePointerUp}
+                                    onPointerCancel={cancelGesture}
+                                    onLostPointerCapture={cancelGesture}
+                                    onClick={(event) => {
+                                        if (event.detail === 0) {
+                                            handleSelect(index);
+                                        }
+                                    }}
+                                    aria-label={`${mergeLevels[level].name} чобіток, рівень ${level}`}
+                                    aria-pressed={selected === index}
+                                    className={`relative flex h-full w-full touch-none select-none items-center justify-center rounded-2xl p-1.5 outline-none focus-visible:ring-4 focus-visible:ring-blue-400 sm:p-3 ${level === 4
+                                        ? "cursor-pointer motion-safe:animate-pulse"
+                                        : "cursor-grab active:cursor-grabbing"
+                                        } ${dragging?.index === index
+                                            ? "opacity-25"
+                                            : ""
+                                        }`}
+                                >
+                                    <img
+                                        src="/images/contest-boot.png"
+                                        alt=""
+                                        draggable={false}
+                                        style={{
+                                            filter: mergeLevels[level].filter,
+                                        }}
+                                        className="pointer-events-none h-full w-full object-contain drop-shadow-md"
+                                    />
+
+                                    <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[10px] font-black text-slate-600 sm:h-6 sm:w-6 sm:text-xs">
+                                        {level}
+                                    </span>
+                                </button>
+                            )}
+                        </div>
+                    ))}
+                </div>
+
+                {dragging && (
+                    <div
+                        className="pointer-events-none fixed z-[120] h-20 w-20 -translate-x-1/2 -translate-y-1/2 sm:h-28 sm:w-28"
+                        style={{
+                            left: dragging.x,
+                            top: dragging.y,
+                        }}
+                    >
+                        <img
+                            src="/images/contest-boot.png"
+                            alt=""
+                            draggable={false}
+                            style={{
+                                filter: mergeLevels[dragging.level].filter,
+                            }}
+                            className="h-full w-full object-contain drop-shadow-xl"
+                        />
+                    </div>
+                )}
+
+                <div className="mt-6 text-center">
+                    <p
+                        aria-live="polite"
+                        className={`text-sm font-bold sm:text-base ${completed
+                            ? "text-emerald-600"
+                            : "text-blue-600"
+                            }`}
+                    >
+                        {disabled ? "Зачекай..." : message}
+                    </p>
+
+                    <p className="mt-2 text-xs text-slate-400">
+                        Залишилося чобітків: {items.filter(Boolean).length}
+                    </p>
+                </div>
+
+            </div>
+        </section>
+    );
+};
 const Rules = () => {
     const {
         canCollectBoots,
@@ -139,7 +470,12 @@ const Rules = () => {
                         </div>
                     </div>
                 </section>
-
+                {canCollectBoots && !hasFound("b8v3k7n5r2") && (
+                    <MergeChallenge
+                        onCollect={() => claimItem("b8v3k7n5r2")}
+                        disabled={Boolean(claimingBootId)}
+                    />
+                )}
                 {/* Спілкування */}
                 <section className="border-y border-slate-200 bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">

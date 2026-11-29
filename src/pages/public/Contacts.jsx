@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import {
   collection,
   doc,
@@ -31,6 +31,529 @@ const getVisitorId = () => {
   }
 
   return visitorId;
+};
+const SnowmanChallenge = ({ onCollect, disabled }) => {
+  const [phase, setPhase] = useState("idle");
+  const [progress, setProgress] = useState(0);
+
+  const pointerRef = useRef(null);
+
+  const gameRef = useRef({
+    phase: "idle",
+    progress: 0,
+    budget: 0,
+    last: null,
+    anchor: null,
+    graceUntil: 0,
+  });
+
+  const startGame = () => {
+    if (disabled) return;
+
+    gameRef.current = {
+      phase: "green",
+      progress: 0,
+      budget: 0,
+      last: null,
+      anchor: null,
+      graceUntil: 0,
+    };
+
+    setProgress(0);
+    setPhase("green");
+  };
+
+  useEffect(() => {
+    if (
+      phase !== "green" &&
+      phase !== "red" &&
+      phase !== "failed"
+    ) {
+      return;
+    }
+
+    const duration =
+      phase === "green"
+        ? 1500 + Math.random() * 1000
+        : phase === "red"
+          ? 1000 + Math.random() * 1000
+          : 1600;
+
+    const timer = setTimeout(() => {
+      const game = gameRef.current;
+
+      if (game.phase !== phase) return;
+
+      if (phase === "green") {
+        game.phase = "red";
+        game.anchor = game.last;
+        game.graceUntil = performance.now() + 220;
+
+        setPhase("red");
+      } else {
+        game.phase = "green";
+        game.budget = 0;
+        game.last = null;
+        game.anchor = null;
+
+        setPhase("green");
+      }
+    }, duration);
+
+    return () => clearTimeout(timer);
+  }, [phase]);
+
+  const failAttempt = () => {
+    const game = gameRef.current;
+
+    if (game.phase !== "red") return;
+
+    game.phase = "failed";
+    game.progress = 0;
+    game.budget = 0;
+    game.last = null;
+    game.anchor = null;
+
+    setProgress(0);
+    setPhase("failed");
+
+    Swal.fire({
+      toast: true,
+      position: "top-end",
+      icon: "error",
+      title: "Йой, сніговик тебе помітив!",
+      text: "На червоне світло потрібно завмерти!",
+      showConfirmButton: false,
+      timer: 2200,
+      timerProgressBar: true,
+    });
+  };
+
+  const advance = (amount) => {
+    const game = gameRef.current;
+
+    if (game.phase !== "green" || disabled) return;
+
+    const movement = Math.max(
+      0,
+      Math.min(amount, 0.4 - game.budget)
+    );
+
+    game.budget += movement;
+
+    game.progress = Math.min(
+      1,
+      game.progress + movement
+    );
+
+    setProgress(game.progress);
+
+    if (game.progress >= 1) {
+      game.phase = "ready";
+      setPhase("ready");
+    }
+  };
+
+  const handlePointerDown = (event) => {
+    const game = gameRef.current;
+
+    if (
+      disabled ||
+      !event.isPrimary ||
+      event.pointerType === "mouse" ||
+      !["green", "red"].includes(game.phase)
+    ) {
+      return;
+    }
+
+    pointerRef.current = event.pointerId;
+
+    game.last = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+
+    game.anchor = game.last;
+
+    event.currentTarget.setPointerCapture(
+      event.pointerId
+    );
+  };
+
+  const handlePointerMove = (event) => {
+    const game = gameRef.current;
+
+    if (
+      disabled ||
+      !event.isPrimary ||
+      !["green", "red"].includes(game.phase)
+    ) {
+      return;
+    }
+
+    if (
+      event.pointerType !== "mouse" &&
+      pointerRef.current !== event.pointerId
+    ) {
+      return;
+    }
+
+    const point = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+
+    const previous = game.last;
+    game.last = point;
+
+    if (game.phase === "red") {
+      if (
+        performance.now() < game.graceUntil ||
+        !game.anchor
+      ) {
+        game.anchor = point;
+        return;
+      }
+
+      const distance = Math.hypot(
+        point.x - game.anchor.x,
+        point.y - game.anchor.y
+      );
+
+      if (distance > 8) {
+        failAttempt();
+      }
+
+      return;
+    }
+
+    if (!previous) return;
+
+    const height =
+      event.currentTarget.getBoundingClientRect().height;
+
+    const movement = Math.max(
+      0,
+      (previous.y - point.y) / height
+    );
+
+    advance(movement * 1.6);
+  };
+
+  const releasePointer = (event) => {
+    if (pointerRef.current !== event.pointerId) {
+      return;
+    }
+
+    pointerRef.current = null;
+    gameRef.current.last = null;
+    gameRef.current.anchor = null;
+  };
+
+  const handleKeyDown = (event) => {
+    if (
+      disabled ||
+      !["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"]
+        .includes(event.key)
+    ) {
+      return;
+    }
+
+    const game = gameRef.current;
+
+    if (!["green", "red"].includes(game.phase)) {
+      return;
+    }
+
+    event.preventDefault();
+
+    if (game.phase === "red") {
+      if (performance.now() >= game.graceUntil) {
+        failAttempt();
+      }
+
+      return;
+    }
+
+    if (event.key === "ArrowUp") {
+      advance(0.05);
+    }
+  };
+
+  const isGreen = phase === "green";
+  const isRed = phase === "red";
+  const isReady = phase === "ready";
+
+  const status =
+    phase === "idle"
+      ? "Готовий до випробування?"
+      : isGreen
+        ? "Рухайся!"
+        : isRed
+          ? "Завмри!"
+          : isReady
+            ? "Ти дістався чобітка!"
+            : "Починаємо спочатку...";
+
+  return (
+    <section className="mx-auto w-full max-w-6xl px-4 pb-12 sm:px-6 sm:pb-20">
+
+      <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-4 shadow-sm sm:p-8">
+
+        <div className="text-center">
+          <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+            Не розбуди сніговика!
+          </h2>
+
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
+            Рухай курсором або пальцем вгору,
+            коли сніговик відвернувся.
+            Якщо він дивиться на тебе — завмри!
+            Дістанься чобітка та забери його.
+          </p>
+        </div>
+
+        <div className="mt-5 flex flex-col items-center">
+
+          <svg
+            viewBox="0 0 120 120"
+            className="h-24 w-24 sm:h-32 sm:w-32"
+            aria-hidden="true"
+          >
+            <circle
+              cx="60"
+              cy="85"
+              r="30"
+              fill="white"
+              stroke="#cbd5e1"
+              strokeWidth="2"
+            />
+
+            <circle
+              cx="60"
+              cy="38"
+              r="25"
+              fill="white"
+              stroke="#cbd5e1"
+              strokeWidth="2"
+            />
+
+            <rect
+              x="42"
+              y="2"
+              width="36"
+              height="18"
+              rx="4"
+              fill="#1e293b"
+            />
+
+            <rect
+              x="30"
+              y="16"
+              width="60"
+              height="8"
+              rx="3"
+              fill="#334155"
+            />
+
+            {isGreen ? (
+              <>
+                <circle
+                  cx="73"
+                  cy="34"
+                  r="3"
+                  fill="#334155"
+                />
+
+                <path
+                  d="M80 38 L99 43 L80 47 Z"
+                  fill="#f97316"
+                />
+              </>
+            ) : (
+              <>
+                <circle cx="51" cy="34" r="3" fill="#334155" />
+                <circle cx="69" cy="34" r="3" fill="#334155" />
+
+                <path
+                  d="M60 39 L76 43 L60 47 Z"
+                  fill="#f97316"
+                />
+
+                <path
+                  d="M50 49 Q60 57 70 49"
+                  fill="none"
+                  stroke="#475569"
+                  strokeWidth="2"
+                />
+              </>
+            )}
+
+            <path
+              d="M36 60 Q60 70 84 60"
+              fill="none"
+              stroke="#2861ed"
+              strokeWidth="9"
+            />
+
+            <circle cx="60" cy="83" r="4" fill="#64748b" />
+            <circle cx="60" cy="98" r="4" fill="#64748b" />
+          </svg>
+
+          <div
+            aria-live="polite"
+            className={`mt-2 rounded-full px-6 py-2 text-sm font-black transition-colors sm:text-base ${isGreen
+                ? "bg-emerald-100 text-emerald-700"
+                : isRed || phase === "failed"
+                  ? "bg-red-100 text-red-700"
+                  : "bg-blue-100 text-blue-700"
+              }`}
+          >
+            {isGreen ? "🟢 " : isRed ? "🔴 " : ""}
+            {status}
+          </div>
+
+        </div>
+
+        {isReady ? (
+          <div className="mt-6 flex flex-col items-center">
+
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={onCollect}
+              aria-label="Забрати чобіток"
+              className="h-36 w-36 cursor-pointer touch-manipulation transition-transform hover:scale-110 active:scale-90 disabled:opacity-50 motion-safe:animate-pulse sm:h-48 sm:w-48"
+            >
+              <img
+                src="/images/contest-boot.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full object-contain drop-shadow-xl"
+              />
+            </button>
+
+            <p className="mt-4 text-center font-bold text-emerald-600">
+              Вітаємо! Натисни на чобіток,
+              щоб забрати його!
+            </p>
+
+          </div>
+        ) : (
+          <div
+            tabIndex={0}
+            onPointerDown={handlePointerDown}
+            onPointerMove={handlePointerMove}
+            onPointerUp={releasePointer}
+            onPointerCancel={releasePointer}
+            onLostPointerCapture={releasePointer}
+            onPointerLeave={(event) => {
+              if (event.pointerType === "mouse") {
+                gameRef.current.last = null;
+                gameRef.current.anchor = null;
+              }
+            }}
+            onKeyDown={handleKeyDown}
+            aria-label="Ігрове поле. Рухайтеся вгору на зелене світло."
+            className={`relative mx-auto mt-6 h-80 w-full max-w-2xl touch-none select-none overflow-hidden rounded-3xl border-2 outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-blue-300 sm:h-96 ${isGreen
+                ? "cursor-crosshair border-emerald-300 bg-emerald-50"
+                : isRed || phase === "failed"
+                  ? "cursor-crosshair border-red-300 bg-red-50"
+                  : "border-blue-100 bg-slate-100"
+              }`}
+            style={{
+              backgroundImage: `
+                                radial-gradient(
+                                    circle,
+                                    rgba(255,255,255,0.95) 2px,
+                                    transparent 3px
+                                ),
+                                radial-gradient(
+                                    circle,
+                                    rgba(255,255,255,0.8) 3px,
+                                    transparent 4px
+                                )
+                            `,
+              backgroundSize: "25px 29px, 43px 47px",
+              backgroundPosition: "0 0, 12px 15px",
+            }}
+          >
+
+            <div className="pointer-events-none absolute bottom-[12%] left-1/2 top-[24%] w-1 -translate-x-1/2 border-l-2 border-dashed border-slate-300" />
+
+            {phase !== "failed" && (
+              <img
+                src="/images/contest-boot.png"
+                alt=""
+                draggable={false}
+                className="pointer-events-none absolute left-1/2 top-2 h-16 w-16 -translate-x-1/2 object-contain drop-shadow-lg sm:h-20 sm:w-20"
+              />
+            )}
+
+            <div className="pointer-events-none absolute left-5 right-5 top-[23%] border-t-2 border-dashed border-emerald-400" />
+
+            <span className="pointer-events-none absolute right-3 top-[25%] text-[10px] font-black uppercase text-emerald-600 sm:text-xs">
+              Фініш
+            </span>
+
+            <div
+              className="pointer-events-none absolute left-1/2 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-4 border-white bg-blue-600 text-xl font-black text-white shadow-lg sm:h-14 sm:w-14"
+              style={{
+                top: `${88 - progress * 64}%`,
+              }}
+            >
+              ↑
+            </div>
+
+            <div className="pointer-events-none absolute bottom-3 left-5 right-5 border-t-2 border-dashed border-slate-400" />
+
+            <span className="pointer-events-none absolute bottom-6 right-3 text-[10px] font-black uppercase text-slate-400 sm:text-xs">
+              Старт
+            </span>
+
+          </div>
+        )}
+
+        {phase === "idle" && (
+          <div className="mt-6 flex justify-center">
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={startGame}
+              className="rounded-2xl bg-blue-600 px-8 py-3.5 font-black text-white shadow-lg transition hover:bg-blue-700 active:scale-95 disabled:opacity-50"
+            >
+              Почати гру
+            </button>
+          </div>
+        )}
+
+        <div className="mx-auto mt-6 max-w-sm">
+
+          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+            <span>Шлях до чобітка</span>
+            <span>{Math.round(progress * 100)}%</span>
+          </div>
+
+          <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-blue-100">
+            <div
+              className={`h-full rounded-full transition-all duration-150 ${isReady
+                  ? "bg-emerald-500"
+                  : isRed
+                    ? "bg-red-500"
+                    : "bg-blue-600"
+                }`}
+              style={{
+                width: `${progress * 100}%`,
+              }}
+            />
+          </div>
+
+        </div>
+
+      </div>
+
+    </section>
+  );
 };
 const Contacts = () => {
   const {
@@ -639,6 +1162,12 @@ const Contacts = () => {
             </div>
           </div>
         </section>
+        {canCollectBoots && !hasFound("v7r2n9k5m3") && (
+          <SnowmanChallenge
+            onCollect={() => claimItem("v7r2n9k5m3")}
+            disabled={Boolean(claimingBootId) || submitting}
+          />
+        )}
       </main>
 
       <Footer />

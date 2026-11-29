@@ -1,6 +1,7 @@
 import { useNavigate, Link } from "react-router-dom";
 
 import Navbar from "../../components/pageComponent/Navbar";
+import Footer from "../../components/pageComponent/Footer";
 import CreateListingForm from "../../components/listings/CreateListingForm";
 import { useContest } from "../../context/ContestContext";
 const CreateListing = () => {
@@ -69,7 +70,9 @@ const CreateListing = () => {
                     </div>
                 </div>
             </main>
+             <Footer />
         </div>
+       
     );
 };
 

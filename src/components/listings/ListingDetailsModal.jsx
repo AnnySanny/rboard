@@ -443,6 +443,7 @@ const ListingDetailsModal = ({
   listing,
   onClose,
   onSelectRelated,
+  showPhotoItem = false,
 }) => {
   const navigate = useNavigate();
 
@@ -855,6 +856,7 @@ const ListingDetailsModal = ({
 
             <ListingImageGallery
               images={listing.images}
+              showPhotoItem={showPhotoItem}
             />
           </section>
 

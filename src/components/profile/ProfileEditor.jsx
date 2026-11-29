@@ -531,15 +531,19 @@ export default function ProfileEditor({
       }
 
       // 3. Публічні дані без прихованих полів.
-      const publicData = createPublicProfile(
-        {
-          ...privateData,
-          phone: form.phone,
-          updatedAt: serverTimestamp(),
-        },
-        profile.createdAt || null
-      );
+      const publicData = {
+        ...createPublicProfile(
+          {
+            ...privateData,
+            phone: form.phone,
+            updatedAt: serverTimestamp(),
+          },
+          profile.createdAt || null
+        ),
 
+        partner: profile.partner === true,
+        partnerType: profile.partnerType || "",
+      };
       // 4. Обидва документи зберігаємо атомарно.
       const batch = writeBatch(db);
 

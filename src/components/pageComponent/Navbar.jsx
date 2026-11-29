@@ -19,6 +19,17 @@ import {
     Info,
     Instagram,
     Ellipsis,
+    House,
+    LayoutDashboard,
+    ClipboardList,
+    MessageCircle,
+    CircleHelp,
+    Handshake,
+    HeartHandshake,
+    LayoutList,
+    Mail,
+    LogIn,
+    UserPlus,
 } from "lucide-react";
 
 import {
@@ -868,16 +879,24 @@ const Navbar = () => {
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Головна
+                                        <span className="flex items-center gap-2">
+                                            <House size={17} />
+                                            Головна
+                                        </span>
                                     </NavLink>
+
                                     <NavLink
                                         to="/user"
                                         end
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Особистий кабінет
+                                        <span className="flex items-center gap-2">
+                                            <LayoutDashboard size={17} />
+                                            Особистий кабінет
+                                        </span>
                                     </NavLink>
+
                                     <NavLink
                                         to="/create-listing"
                                         onClick={closeMobileMenu}
@@ -885,7 +904,6 @@ const Navbar = () => {
                                     >
                                         <span className="flex items-center gap-2">
                                             <Plus size={17} />
-
                                             Додати оголошення
                                         </span>
                                     </NavLink>
@@ -895,7 +913,10 @@ const Navbar = () => {
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Мої оголошення
+                                        <span className="flex items-center gap-2">
+                                            <ClipboardList size={17} />
+                                            Мої оголошення
+                                        </span>
                                     </NavLink>
 
                                     <NavLink
@@ -904,13 +925,18 @@ const Navbar = () => {
                                         className={mobileNavLinkClass}
                                     >
                                         <span className="flex items-center justify-between gap-3">
-                                            <span>Чати</span>
+
+                                            <span className="flex items-center gap-2">
+                                                <MessageCircle size={17} />
+                                                Чати
+                                            </span>
 
                                             {unreadCount > 0 && (
                                                 <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">
                                                     {unreadLabel}
                                                 </span>
                                             )}
+
                                         </span>
                                     </NavLink>
 
@@ -919,7 +945,10 @@ const Navbar = () => {
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Допомога
+                                        <span className="flex items-center gap-2">
+                                            <CircleHelp size={17} />
+                                            Допомога
+                                        </span>
                                     </NavLink>
 
                                     {isPartner && (
@@ -928,17 +957,24 @@ const Navbar = () => {
                                             onClick={closeMobileMenu}
                                             className={mobileNavLinkClass}
                                         >
-                                            <span className="partner-gradient-text">
-                                                Партнерство
+                                            <span className="flex items-center gap-2">
+                                                <Handshake size={17} />
+                                                <span className="partner-gradient-text">
+                                                    Партнерство
+                                                </span>
                                             </span>
                                         </NavLink>
                                     )}
 
                                     <NavLink
                                         to="/fundraisers"
-                                        className={fundraiserNavClass}
+                                        onClick={closeMobileMenu}
+                                        className={fundraiserMobileClass}
                                     >
-                                        Збір для ЗСУ
+                                        <span className="flex items-center gap-2">
+                                            <HeartHandshake size={17} />
+                                            Збір для ЗСУ
+                                        </span>
                                     </NavLink>
 
                                     <NavLink
@@ -948,7 +984,6 @@ const Navbar = () => {
                                     >
                                         <span className="flex items-center gap-2">
                                             <User size={17} />
-
                                             Профіль
                                         </span>
                                     </NavLink>
@@ -983,23 +1018,32 @@ const Navbar = () => {
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Оголошення
+                                        <span className="flex items-center gap-2">
+                                            <LayoutList size={17} />
+                                            Оголошення
+                                        </span>
                                     </NavLink>
-
 
                                     <NavLink
                                         to="/about"
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Про сервіс
+                                        <span className="flex items-center gap-2">
+                                            <Info size={17} />
+                                            Про сервіс
+                                        </span>
                                     </NavLink>
+
                                     <NavLink
                                         to="/partners"
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Партнери
+                                        <span className="flex items-center gap-2">
+                                            <Handshake size={17} />
+                                            Партнери
+                                        </span>
                                     </NavLink>
 
                                     <NavLink
@@ -1007,22 +1051,34 @@ const Navbar = () => {
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Контакти
+                                        <span className="flex items-center gap-2">
+                                            <Mail size={17} />
+                                            Контакти
+                                        </span>
                                     </NavLink>
+
                                     <NavLink
                                         to="/help"
                                         onClick={closeMobileMenu}
                                         className={mobileNavLinkClass}
                                     >
-                                        Допомога
+                                        <span className="flex items-center gap-2">
+                                            <CircleHelp size={17} />
+                                            Допомога
+                                        </span>
                                     </NavLink>
+
                                     <NavLink
                                         to="/fundraisers"
                                         onClick={closeMobileMenu}
                                         className={fundraiserMobileClass}
                                     >
-                                        Збір для ЗСУ
+                                        <span className="flex items-center gap-2">
+                                            <HeartHandshake size={17} />
+                                            Збір для ЗСУ
+                                        </span>
                                     </NavLink>
+
                                 </nav>
 
                                 <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
@@ -1030,17 +1086,18 @@ const Navbar = () => {
                                     <button
                                         type="button"
                                         onClick={openLoginModal}
-                                        className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
                                     >
+                                        <LogIn size={17} />
                                         Вхід
                                     </button>
-
 
                                     <button
                                         type="button"
                                         onClick={openRegisterModal}
-                                        className="rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                        className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
                                     >
+                                        <UserPlus size={17} />
                                         Реєстрація
                                     </button>
 

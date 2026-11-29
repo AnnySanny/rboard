@@ -11,9 +11,12 @@ import {
     Eye,
     LoaderCircle,
     AlertCircle,
+    MessageCircle,
 } from "lucide-react";
-
-import { db } from "../../firebase";
+import SelectListingModal from "./SelectListingModal";
+import { auth, db } from "../../firebase";
+import { useNavigate } from "react-router-dom";
+import Swal from "sweetalert2";
 
 const isActiveListing = (listing) => {
     if (listing.status !== "approved") {
@@ -38,11 +41,13 @@ const isActiveListing = (listing) => {
 export default function ProfileListingStats({
     profileUid,
     isOwner = false,
+    showMessageButton = false,
 }) {
+    const navigate = useNavigate();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
-
+    const [chatSelection, setChatSelection] = useState(null);
     useEffect(() => {
         if (!profileUid) {
             setStats(null);
@@ -78,13 +83,21 @@ export default function ProfileListingStats({
 
                 if (!active) return;
 
-                const listings = snapshot.docs.map(
-                    (item) => item.data()
-                );
+                const listings = snapshot.docs.map((item) => ({
+                    ...item.data(),
+                    id: item.id,
+                }));
 
-                const activeCount = listings.filter(
-                    isActiveListing
-                ).length;
+                const activeListings = listings
+                    .filter(isActiveListing)
+                    .map((item) => ({
+                        id: item.id,
+                        title: item.title || "Оголошення без назви",
+                        status: item.status,
+                        expiresAt: item.expiresAt,
+                    }));
+
+                const activeCount = activeListings.length;
 
                 const rejectedCount = isOwner
                     ? listings.filter(
@@ -111,6 +124,7 @@ export default function ProfileListingStats({
                     active: activeCount,
                     rejected: rejectedCount,
                     views: totalViews,
+                    activeListings,
                 });
             } catch (err) {
                 if (!active) return;
@@ -134,6 +148,68 @@ export default function ProfileListingStats({
             active = false;
         };
     }, [profileUid, isOwner]);
+
+    const handleOpenChat = async () => {
+        const currentUser = auth.currentUser;
+
+        if (!currentUser) {
+            await Swal.fire({
+                icon: "info",
+                title: "Потрібна авторизація",
+                text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
+                confirmButtonText: "Зрозуміло",
+                confirmButtonColor: "#2563eb",
+            });
+
+            return;
+        }
+
+        if (
+            !profileUid ||
+            isOwner ||
+            currentUser.uid === profileUid
+        ) {
+            return;
+        }
+
+        setChatSelection({
+            profileUid,
+            viewerUid: currentUser.uid,
+        });
+    };
+
+    const handleConfirmChat = (listingId) => {
+        const currentUser = auth.currentUser;
+
+        if (
+            !currentUser ||
+            !chatSelection ||
+            currentUser.uid !== chatSelection.viewerUid ||
+            chatSelection.profileUid !== profileUid ||
+            currentUser.uid === profileUid ||
+            isOwner
+        ) {
+            return "Не вдалося відкрити чат. Спробуйте ще раз.";
+        }
+
+        const listing = stats?.activeListings?.find(
+            (item) => item.id === listingId
+        );
+
+        if (!listing || !isActiveListing(listing)) {
+            return "Це оголошення вже неактивне.";
+        }
+
+        const params = new URLSearchParams({
+            to: profileUid,
+            listing: listing.id,
+        });
+
+        setChatSelection(null);
+
+        navigate(`/user/chats?${params.toString()}`);
+    };
+
 
     if (loading) {
         return (
@@ -201,8 +277,31 @@ export default function ProfileListingStats({
                         {stats.views.toLocaleString("uk-UA")}
                     </span>
                 </div>
-
+                {showMessageButton && !isOwner && (
+                    <button
+                        type="button"
+                        onClick={handleOpenChat}
+                        className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 sm:ml-auto sm:w-auto"
+                    >
+                        <MessageCircle size={18} />
+                        Написати автору
+                    </button>
+                )}
             </div>
+
+            {showMessageButton &&
+                !isOwner &&
+                chatSelection?.profileUid === profileUid && (
+                    <SelectListingModal
+                        listings={
+                            (stats.activeListings || [])
+                                .filter(isActiveListing)
+                        }
+                        onClose={() => setChatSelection(null)}
+                        onConfirm={handleConfirmChat}
+                    />
+                )}
+
 
         </div>
     );

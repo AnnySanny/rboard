@@ -93,6 +93,7 @@ const ListingsSection = ({
             <RealEstateCard
               listing={listing}
               onClick={() => onListingClick(listing)}
+              canSeeFavorites={canSeeFavorites}
             />
           </div>
         ) : (

@@ -192,7 +192,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                 </div>
 
                 {/* Navigation */}
-                <nav className="flex-1 overflow-y-auto p-4">
+                <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
                     <div className="space-y-1">
                         {menuItems.map((item) => {
                             const Icon = item.icon;
@@ -226,7 +226,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                 </nav>
 
                 {/* Logout */}
-                <div className="border-t border-slate-200 p-4">
+               <div className="shrink-0 border-t border-slate-200 p-4">
                     <button
                         type="button"
                         onClick={handleLogout}
@@ -282,8 +282,11 @@ const AdminNavbar = ({ onOpenTab }) => {
             {/* ============================= */}
 
             {mobileMenuOpen && (
-                <div className="fixed inset-x-0 top-16 z-40 border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden">
-                    <nav className="space-y-1">
+                <div
+                    className="fixed inset-x-0 top-16 z-40 flex max-h-[calc(100vh-4rem)] flex-col overflow-hidden border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden"
+                    style={{ maxHeight: "calc(100dvh - 4rem)" }}
+                >
+                    <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-1">
                         {menuItems.map((item) => {
                             const Icon = item.icon;
                             const active = isActive(
@@ -315,7 +318,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                     </nav>
 
                     {/* Mobile logout */}
-                    <div className="mt-3 border-t border-slate-100 pt-3">
+                    <div className="mt-3 shrink-0 border-t border-slate-100 bg-white pt-3 pb-[env(safe-area-inset-bottom)]">
                         <button
                             type="button"
                             onClick={handleLogout}

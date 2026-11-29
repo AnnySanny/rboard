@@ -1,4 +1,4 @@
-
+import FavoriteButton from "../../listings/FavoriteButton";
 import {
     House,
     MapPin,
@@ -50,6 +50,7 @@ const hasPositiveValue = (value) =>
 export default function RealEstateCard({
     listing,
     onClick,
+    canSeeFavorites = false,
 }) {
     if (!listing) return null;
 
@@ -90,7 +91,8 @@ export default function RealEstateCard({
 
     const Container = isClickable ? "button" : "article";
 
-    return (
+return (
+    <div className="relative h-full min-w-0">
         <Container
             {...(isClickable ? { type: "button" } : {})}
             onClick={
@@ -282,5 +284,13 @@ export default function RealEstateCard({
 
             </div>
         </Container>
+
+        {canSeeFavorites && (
+            <div className="absolute bottom-12 right-2 z-30">
+                <FavoriteButton listing={listing} />
+            </div>
+        )}
+
+    </div>
     );
 }

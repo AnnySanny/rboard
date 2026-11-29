@@ -330,8 +330,8 @@ const WinterWheel = ({ onCollect, disabled }) => {
             <div className="mx-auto mt-6 h-2.5 max-w-sm overflow-hidden rounded-full bg-blue-100">
                 <div
                     className={`h-full rounded-full transition-all duration-500 ${completed
-                            ? "bg-emerald-500"
-                            : "bg-blue-600"
+                        ? "bg-emerald-500"
+                        : "bg-blue-600"
                         }`}
                     style={{
                         width: `${(12 - sections.length) / 12 * 100}%`,
@@ -883,8 +883,10 @@ export default function UserProfile({
 
                                                 {/* Статистика оголошень користувача */}
                                                 <ProfileListingStats
+                                                    key={`${profileUid}-${isOwner}`}
                                                     profileUid={profileUid}
                                                     isOwner={isOwner}
+                                                    showMessageButton={!adminView && !isOwner}
                                                 />
                                             </div>
                                         </div>

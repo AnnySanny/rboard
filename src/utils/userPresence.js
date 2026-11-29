@@ -143,22 +143,31 @@ export const startUserPresence = (uid) => {
       handleOnline
     );
 
-    stopping = (async () => {
-      if (writing) {
-        await writing;
-      }
+stopping = (async () => {
+  if (writing) {
+    await writing;
+  }
 
-      if (!created) return;
+  if (!created || auth.currentUser?.uid !== uid) {
+    return;
+  }
 
-      try {
-        await deleteDoc(presenceRef);
-      } catch (error) {
-        console.error(
-          "Помилка видалення сесії:",
-          error
-        );
-      }
-    })();
+  try {
+    await deleteDoc(presenceRef);
+  } catch (error) {
+    if (
+      error.code === "permission-denied" &&
+      auth.currentUser?.uid !== uid
+    ) {
+      return;
+    }
+
+    console.error(
+      "Помилка видалення сесії:",
+      error
+    );
+  }
+})();
 
     return stopping;
   };

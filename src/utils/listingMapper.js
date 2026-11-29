@@ -10,13 +10,26 @@ export const mapListingDocument = (document) => {
         description: data.comment || "",
 
         category: data.type || "Інше",
+        type: data.type || "Інше",
         listingKind: data.listingKind || "standard",
+
+        partnerType: data.partnerType || "",
+
+        partnerUid: data.partnerUid || null,
+
         realEstate:
             data.realEstate &&
                 typeof data.realEstate === "object"
                 ? data.realEstate
                 : {},
-        partnerType: data.partnerType || "",
+
+        product:
+            data.product &&
+                typeof data.product === "object"
+                ? data.product
+                : {},
+
+
         city: data.city?.name || "",
 
         region: data.city?.region || "",
@@ -57,7 +70,7 @@ export const mapListingDocument = (document) => {
                 : null,
 
         views: Number(data.views ?? 0),
-
+        status: data.status || "",
         createdAt:
             data.createdAt?.toDate?.() ||
             null,

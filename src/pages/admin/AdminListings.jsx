@@ -17,6 +17,7 @@ import {
 import { FaFacebookF } from "react-icons/fa";
 import FacebookPostModal from "../../components/admin/FacebookPostModal";
 import PartnerListingDetails from "../../components/admin/listings/PartnerListingDetails";
+import ProductListingDetails from "../../components/admin/listings/ProductListingDetails";
 import { db, auth } from "../../firebase";
 import ListingImageGallery from "../../components/listings/ListingImageGallery";
 import ListingAdditionalLinksDisplay from "../../components/listings/ListingAdditionalLinksDisplay";
@@ -1288,6 +1289,14 @@ const AdminListings = () => {
 
                 updateData.searchTokens =
                     buildListingSearchTokens(listing);
+                if (
+                    !listing.listingKind &&
+                    !listing.partnerUid &&
+                    !listing.partnerType &&
+                    !listing.realEstate
+                ) {
+                    updateData.listingKind = "standard";
+                }
             }
 
             if (newStatus === "cancelled") {
@@ -2379,7 +2388,9 @@ const AdminListings = () => {
 
                                                             {listing.partnerType === "real_estate"
                                                                 ? "Партнерське · Нерухомість"
-                                                                : "Партнерське"}
+                                                                : listing.partnerType === "retail"
+                                                                    ? "Партнерське · Товари"
+                                                                    : "Партнерське"}
                                                         </span>
                                                     )}
                                                     <span className="inline-flex rounded-full border border-blue-200 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
@@ -2667,7 +2678,11 @@ const AdminListings = () => {
                                                 )}
                                         </div>
                                         {listing.listingKind === "partner" && (
-                                            <PartnerListingDetails listing={listing} />
+                                            listing.partnerType === "retail" ? (
+                                                <ProductListingDetails listing={listing} />
+                                            ) : (
+                                                <PartnerListingDetails listing={listing} />
+                                            )
                                         )}
                                         <div className="mt-5">
                                             <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
@@ -2886,13 +2901,17 @@ const AdminListings = () => {
                                                         </button>
                                                     )}
                                                     <button
-                                                        type="button"
                                                         onClick={() =>
                                                             navigate(
                                                                 listing.listingKind === "partner" &&
                                                                     listing.partnerType === "real_estate"
                                                                     ? `/dashboard/listings/${listing.id}/edit/real-estate`
-                                                                    : `/dashboard/listings/${listing.id}/edit`
+
+                                                                    : listing.listingKind === "partner" &&
+                                                                        listing.partnerType === "retail"
+                                                                        ? `/dashboard/listings/${listing.id}/edit/retail`
+
+                                                                        : `/dashboard/listings/${listing.id}/edit`
                                                             )
                                                         }
                                                         disabled={

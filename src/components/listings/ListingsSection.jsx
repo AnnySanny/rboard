@@ -1,5 +1,6 @@
 import ListingCard from "./ListingCard";
 import RealEstateCard from "../partners/realEstate/RealEstateCard";
+import ProductCard from "../partners/retail/ProductCard";
 import { useContest } from "../../context/ContestContext";
 import { Fragment } from "react";
 const ListingsSection = ({
@@ -88,10 +89,24 @@ const ListingsSection = ({
           listing.listingKind === "partner" &&
           listing.partnerType === "real_estate";
 
+        const isRetailPartner =
+          listing.listingKind === "partner" &&
+          listing.partnerType === "retail";
+
         const card = isRealEstatePartner ? (
           <div className="min-w-0">
             <RealEstateCard
               listing={listing}
+              onClick={() => onListingClick(listing)}
+              canSeeFavorites={canSeeFavorites}
+            />
+          </div>
+        ) : isRetailPartner ? (
+          <div className="min-w-0">
+            <ProductCard
+              listing={listing}
+              viewMode={viewMode}
+              compact={compact}
               onClick={() => onListingClick(listing)}
               canSeeFavorites={canSeeFavorites}
             />

@@ -26,6 +26,7 @@ import {
 import ListingImageGallery from "../../components/listings/ListingImageGallery";
 import ListingAdditionalLinksDisplay from "../../components/listings/ListingAdditionalLinksDisplay";
 import RealEstateListingCard from "../../components/partners/realEstate/RealEstateListingCard";
+import ProductListingCard from "../../components/partners/retail/ProductListingCard";
 const LISTING_TYPES = [
     "Усі типи",
     "Продаж",
@@ -569,6 +570,7 @@ const UserListings = () => {
                             listing.contact,
                             cityName,
                             listing.street,
+                            listing.product?.categoryName,
                         ]
                             .filter(Boolean)
                             .join(" ")
@@ -1174,7 +1176,24 @@ const UserListings = () => {
                                                     />
                                                 );
                                             }
-
+                                            if (
+                                                listing.listingKind === "partner" &&
+                                                listing.partnerType === "retail"
+                                            ) {
+                                                return (
+                                                    <ProductListingCard
+                                                        key={listing.id}
+                                                        listing={listing}
+                                                        deleting={deletingId === listing.id}
+                                                        onDelete={() => handleDelete(listing)}
+                                                        onEdit={() =>
+                                                            navigate(
+                                                                `/user/partner/edit/retail/${listing.id}`
+                                                            )
+                                                        }
+                                                    />
+                                                );
+                                            }
                                             const status =
                                                 getStatusData(
                                                     listing.status

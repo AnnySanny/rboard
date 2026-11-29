@@ -1,9 +1,12 @@
-
 import ProfileListings from "./ProfileListings";
+
 import RealEstateProfileListings from "./partnerListings/RealEstateProfileListings";
+
+import ProductProfileListings from "./partnerListings/ProductProfileListings";
 
 const partnerComponents = {
     real_estate: RealEstateProfileListings,
+    retail: ProductProfileListings,
 };
 
 export default function ProfileListingsRouter({
@@ -23,6 +26,7 @@ export default function ProfileListingsRouter({
 
     return (
         <div className="space-y-5">
+
             <ProfileListings
                 profileUid={profileUid}
                 excludePartnerListings
@@ -30,9 +34,13 @@ export default function ProfileListingsRouter({
             />
 
             {Component ? (
-                <Component profileUid={profileUid} />
+                <Component
+                    key={profileUid}
+                    profileUid={profileUid}
+                />
             ) : (
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
+
                     <p className="text-sm font-semibold text-slate-700">
                         Партнерські оголошення
                     </p>
@@ -41,8 +49,10 @@ export default function ProfileListingsRouter({
                         Для цієї спеціалізації каталог
                         поки не налаштовано.
                     </p>
+
                 </section>
             )}
+
         </div>
     );
 }

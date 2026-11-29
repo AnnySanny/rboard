@@ -34,6 +34,7 @@ import { mapListingDocument } from "../../utils/listingMapper";
 import ListingReels from "../../components/listings/ListingReels";
 import PartnerCreateListingButton from "../../components/partners/PartnerCreateListingButton";
 import RealEstateDetailsModal from "../../components/partners/realEstate/RealEstateDetailsModal";
+import ProductDetailsModal from "../../components/partners/retail/ProductDetailsModal";
 import {
     normalizeSearchText,
 } from "../../utils/listingSearch";
@@ -237,7 +238,8 @@ const Home = () => {
     const searchBufferRef = useRef([]);
     const searchCursorRef = useRef(null);
     const searchHasMoreRef = useRef(true);
-    const partnerLastDocumentRef = useRef(null);
+    const partnerRotationRef = useRef(null);
+    const partnerRosterCacheRef = useRef(null);
     const partnerHasMoreRef = useRef(true);
     useEffect(() => {
         let cancelled = false;
@@ -494,6 +496,142 @@ const Home = () => {
     };
 
 
+    const getPartnerUids = async (version) => {
+        const cache = partnerRosterCacheRef.current;
+
+        const CACHE_DURATION = 5 * 60 * 1000;
+
+        if (
+            cache &&
+            Date.now() - cache.loadedAt < CACHE_DURATION
+        ) {
+            return cache.uids;
+        }
+
+        const snapshot = await getDocs(
+            query(
+                collection(db, "publicProfiles"),
+                where("partner", "==", true)
+            )
+        );
+
+        if (version !== requestVersionRef.current) {
+            return null;
+        }
+
+        const uids = snapshot.docs.map(
+            (document) => document.id
+        );
+
+        partnerRosterCacheRef.current = {
+            uids,
+            loadedAt: Date.now(),
+        };
+
+        return uids;
+    };
+    const fetchPartnerListings = async (
+        count,
+        version,
+        previousRotation
+    ) => {
+        let rotation = previousRotation;
+
+        if (!rotation) {
+            const uids = await getPartnerUids(version);
+
+            if (
+                !uids ||
+                version !== requestVersionRef.current
+            ) {
+                return null;
+            }
+
+            rotation = {
+                uids,
+
+                nextIndex: uids.length > 0
+                    ? Math.floor(Math.random() * uids.length)
+                    : 0,
+
+                cursors: new Map(),
+                exhausted: new Set(),
+            };
+        }
+
+        const uids = rotation.uids;
+
+        let nextIndex = rotation.nextIndex;
+
+        const cursors = new Map(rotation.cursors);
+
+        const exhausted = new Set(rotation.exhausted);
+
+        const receivedListings = [];
+
+        while (
+            receivedListings.length < count &&
+            exhausted.size < uids.length
+        ) {
+            if (version !== requestVersionRef.current) {
+                return null;
+            }
+
+            const partnerUid = uids[nextIndex];
+
+            nextIndex =
+                (nextIndex + 1) % uids.length;
+
+            if (exhausted.has(partnerUid)) {
+                continue;
+            }
+
+            const cursor =
+                cursors.get(partnerUid) || null;
+
+            const snapshot = await getDocs(
+                buildListingsQuery(
+                    cursor,
+                    1,
+                    "partner",
+                    partnerUid
+                )
+            );
+
+            if (version !== requestVersionRef.current) {
+                return null;
+            }
+
+            if (snapshot.empty) {
+                exhausted.add(partnerUid);
+                continue;
+            }
+
+            const listingDocument = snapshot.docs[0];
+
+            cursors.set(
+                partnerUid,
+                listingDocument
+            );
+
+            receivedListings.push(
+                mapListingDocument(listingDocument)
+            );
+        }
+
+        return {
+            listings: receivedListings,
+
+            hasMore: exhausted.size < uids.length,
+
+            rotation: {
+                uids,
+                nextIndex,
+                cursors,
+                exhausted,
+            },
+        };
+    };
 
     const fetchListingsPage = async (
         cursor = null,
@@ -581,7 +719,7 @@ const Home = () => {
         let nextStandardCursor = standardResult.lastDocument;
         let hasMoreStandard = standardResult.hasMore;
 
-        let nextPartnerCursor = partnerLastDocumentRef.current;
+        let nextPartnerRotation = partnerRotationRef.current;
         let hasMorePartners = partnerHasMoreRef.current;
 
         let partnerListings = [];
@@ -598,16 +736,18 @@ const Home = () => {
         );
 
         if (partnerLimit > 0 && hasMorePartners) {
-            const partnerResult = await readKind(
-                "partner",
+            const partnerResult = await fetchPartnerListings(
                 partnerLimit,
-                nextPartnerCursor
+                version,
+                nextPartnerRotation
             );
 
             if (!partnerResult) return null;
 
             partnerListings = partnerResult.listings;
-            nextPartnerCursor = partnerResult.lastDocument;
+
+            nextPartnerRotation = partnerResult.rotation;
+
             hasMorePartners = partnerResult.hasMore;
         }
 
@@ -631,7 +771,6 @@ const Home = () => {
             nextStandardCursor = extraResult.lastDocument;
             hasMoreStandard = extraResult.hasMore;
         }
-
         return {
             listings: mixPartnerListings(
                 standardListings,
@@ -639,7 +778,7 @@ const Home = () => {
             ),
             lastDocument: nextStandardCursor,
             hasMore: hasMoreStandard,
-            partnerLastDocument: nextPartnerCursor,
+            partnerRotation: nextPartnerRotation,
             partnerHasMore: hasMorePartners,
         };
     };
@@ -647,7 +786,8 @@ const Home = () => {
     const buildListingsQuery = (
         lastVisibleDocument = null,
         pageLimit = LISTINGS_PER_PAGE,
-        listingKind = null
+        listingKind = null,
+        partnerUid = null
     ) => {
         const constraints = [
             where(
@@ -667,6 +807,15 @@ const Home = () => {
                     "listingKind",
                     "==",
                     listingKind
+                )
+            );
+        }
+        if (partnerUid) {
+            constraints.push(
+                where(
+                    "partnerUid",
+                    "==",
+                    partnerUid
                 )
             );
         }
@@ -954,8 +1103,8 @@ const Home = () => {
                 setHasMoreListings(result.hasMore);
 
                 if (activeCategory !== "Обрані") {
-                    partnerLastDocumentRef.current =
-                        result.partnerLastDocument;
+                    partnerRotationRef.current =
+                        result.partnerRotation;
 
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
@@ -1061,8 +1210,8 @@ const Home = () => {
                 setLastDocument(result.lastDocument);
                 setHasMoreListings(result.hasMore);
                 if (activeCategory !== "Обрані") {
-                    partnerLastDocumentRef.current =
-                        result.partnerLastDocument;
+                    partnerRotationRef.current =
+                        result.partnerRotation;
 
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
@@ -1102,7 +1251,7 @@ const Home = () => {
         searchBufferRef.current = [];
         searchCursorRef.current = null;
         searchHasMoreRef.current = true;
-        partnerLastDocumentRef.current = null;
+        partnerRotationRef.current = null;
         partnerHasMoreRef.current = true;
         loadingMoreRef.current = false;
         setLoadingMore(false);
@@ -1471,11 +1620,7 @@ const Home = () => {
     };
 
     const isRegularListing = (item) =>
-        !(
-            item.listingKind === "partner" &&
-            item.partnerType === "real_estate"
-        );
-
+        item.listingKind !== "partner";
     const photoItemListing =
         listings.find((item) =>
             isRegularListing(item) &&
@@ -1507,6 +1652,8 @@ const Home = () => {
                                     onCreate={(type) => {
                                         if (type === "real_estate") {
                                             navigate("/user/partner/create/real-estate");
+                                        } else if (type === "retail") {
+                                            navigate("/user/partner/create/retail");
                                         }
                                     }}
                                 />
@@ -1593,12 +1740,24 @@ const Home = () => {
             </main>
             {selectedListing?.listingKind === "partner" &&
                 selectedListing?.partnerType === "real_estate" ? (
+
                 <RealEstateDetailsModal
                     listing={selectedListing}
                     onClose={closeListing}
                     onSelectRelated={openRelatedListing}
                 />
+
+            ) : selectedListing?.listingKind === "partner" &&
+                selectedListing?.partnerType === "retail" ? (
+
+                <ProductDetailsModal
+                    listing={selectedListing}
+                    onClose={closeListing}
+                    onSelectRelated={openRelatedListing}
+                />
+
             ) : (
+
                 <ListingDetailsModal
                     listing={selectedListing}
                     onClose={closeListing}
@@ -1613,6 +1772,7 @@ const Home = () => {
                         )
                     }
                 />
+
             )}
             {isReelsOpen && (
                 <ListingReels

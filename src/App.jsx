@@ -19,6 +19,7 @@ import UserPresenceTracker from "./components/system/UserPresenceTracker";
 import UserAccessWatcher from "./components/system/UserAccessWatcher";
 import NetworkStatus from "./components/system/NetworkStatus";
 import AdminRealEstateEdit from "./pages/admin/AdminRealEstateEdit";
+import AdminProductEdit from "./pages/admin/AdminProductEdit";
 // Публічні сторінки
 const About = lazy(() =>
   import("./pages/public/About")
@@ -143,7 +144,12 @@ const AdminContest = lazy(() =>
 const CreateRealEstateListing = lazy(() =>
   import("./pages/partners/CreateRealEstateListing")
 );
-
+const CreateProductListing = lazy(() =>
+  import("./pages/partners/CreateProductListing")
+);
+const EditProductListing = lazy(() =>
+  import("./pages/partners/EditProductListing")
+);
 const EditRealEstateListing = lazy(() =>
   import("./pages/partners/EditRealEstateListing")
 );
@@ -305,6 +311,7 @@ const App = () => {
                   </ProtectedPartnerRoute>
                 }
               />
+
               <Route
                 path="/user/partner/edit/real-estate/:listingId"
                 element={
@@ -313,6 +320,24 @@ const App = () => {
                   </ProtectedPartnerRoute>
                 }
               />
+
+              <Route
+                path="/user/partner/create/retail"
+                element={
+                  <ProtectedPartnerRoute requiredType="retail">
+                    <CreateProductListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
+              <Route
+                path="/user/partner/edit/retail/:listingId"
+                element={
+                  <ProtectedPartnerRoute requiredType="retail">
+                    <EditProductListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
+
 
               {/* ==============================
               ЗАХИЩЕНА АДМІН-ПАНЕЛЬ
@@ -348,6 +373,10 @@ const App = () => {
                 <Route
                   path="listings/:listingId/edit/real-estate"
                   element={<AdminRealEstateEdit />}
+                />
+                <Route
+                  path="listings/:listingId/edit/retail"
+                  element={<AdminProductEdit />}
                 />
                 <Route
                   path="admin-create-listing"

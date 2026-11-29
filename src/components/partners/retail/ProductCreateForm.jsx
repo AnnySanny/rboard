@@ -1,0 +1,1657 @@
+import { useState, useRef } from "react";
+import {
+    createAdminLog,
+    ADMIN_LOG_ACTIONS,
+} from "../../../utils/adminLogger";
+import { useLocation, useNavigate } from "react-router-dom";
+import {
+    buildListingSearchTokens,
+} from "../../../utils/listingSearch";
+import {
+    ShoppingBag,
+    Wallet,
+    ListChecks,
+    Images,
+    Truck,
+    Plus,
+    Trash2,
+    Store,
+    Package,
+    MapPin,
+    Mail,
+    Link2,
+    Copy,
+} from "lucide-react";
+
+import Swal from "sweetalert2";
+
+import { auth, db } from "../../../firebase";
+
+import {
+    collection,
+    doc,
+    getDocFromServer,
+    setDoc,
+    updateDoc,
+    serverTimestamp,
+} from "firebase/firestore";
+
+import {
+    normalizeContactValue,
+} from "../../../utils/contactUtils";
+
+import ProductCategoriesManager from "./ProductCategoriesManager";
+import ListingImageUploader from "../../listings/ListingImageUploader";
+import CityAutocomplete from "../../listings/CityAutocomplete";
+const inputClass =
+    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+
+const labelClass =
+    "mb-1.5 block text-sm font-semibold text-slate-700";
+
+const deliveryOptions = [
+    {
+        key: "pickup",
+        label: "Самовивіз",
+        Icon: Store,
+    },
+    {
+        key: "localDelivery",
+        label: "Доставка по району",
+        Icon: MapPin,
+    },
+    {
+        key: "ukraineDelivery",
+        label: "Доставка по Україні",
+        Icon: Truck,
+    },
+    {
+        key: "novaPoshta",
+        label: "Нова пошта",
+        Icon: Package,
+    },
+    {
+        key: "ukrposhta",
+        label: "Укрпошта",
+        Icon: Mail,
+    },
+];
+const CLOUDINARY_CLOUD_NAME = "djjhf64uc";
+const CLOUDINARY_UPLOAD_PRESET = "user_photos";
+
+const Toast = Swal.mixin({
+    toast: true,
+    position: "top-end",
+    showConfirmButton: false,
+    timer: 6000,
+    timerProgressBar: true,
+});
+
+const uploadToCloudinary = async (file) => {
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append(
+        "upload_preset",
+        CLOUDINARY_UPLOAD_PRESET
+    );
+
+    const response = await fetch(
+        `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+        {
+            method: "POST",
+            body: formData,
+        }
+    );
+
+    const data = await response.json();
+
+    if (!response.ok || !data.secure_url || !data.public_id) {
+        throw new Error(
+            data.error?.message ||
+            "Не вдалося завантажити фотографію."
+        );
+    }
+
+    return {
+        imageUrl: data.secure_url,
+        imagePublicId: data.public_id,
+    };
+};
+const createInitialForm = () => ({
+    title: "",
+    city: null,
+    description: "",
+
+    orderUrl: "",
+    hasCondition: false,
+    condition: "",
+
+    retailPrice: "",
+
+    hasDiscount: false,
+    discountPercent: "",
+
+    hasWholesalePrice: false,
+    wholesalePrice: "",
+
+    attributes: [],
+
+    delivery: {
+        pickup: false,
+        localDelivery: false,
+        ukraineDelivery: false,
+        novaPoshta: false,
+        ukrposhta: false,
+    },
+});
+const createFormFromListing = (listing) => {
+    if (!listing) {
+        return createInitialForm();
+    }
+
+    const product = listing.product || {};
+
+    return {
+        ...createInitialForm(),
+
+        title: listing.title || "",
+        city: typeof listing.city === "string"
+            ? { name: listing.city }
+            : listing.city || null,
+        description: listing.comment || "",
+        orderUrl: product.orderUrl || "",
+        hasCondition: ["new", "used"].includes(
+            product.condition
+        ),
+
+        condition: product.condition || "",
+
+        retailPrice:
+            product.retailPriceCents != null
+                ? String(product.retailPriceCents / 100)
+                : "",
+
+        hasDiscount: Number(product.discountPercent) > 0,
+
+        discountPercent:
+            Number(product.discountPercent) > 0
+                ? String(product.discountPercent)
+                : "",
+
+        hasWholesalePrice:
+            Number(product.wholesalePriceCents) > 0,
+
+        wholesalePrice:
+            product.wholesalePriceCents != null
+                ? String(product.wholesalePriceCents / 100)
+                : "",
+
+        attributes: Array.isArray(product.attributes)
+            ? product.attributes.map((attribute) => ({
+                id: crypto.randomUUID(),
+                name: attribute.name || "",
+                value: attribute.value || "",
+            }))
+            : [],
+
+        delivery: {
+            pickup:
+                product.delivery?.pickup === true,
+
+            localDelivery:
+                product.delivery?.localDelivery === true,
+
+            ukraineDelivery:
+                product.delivery?.ukraineDelivery === true,
+
+            novaPoshta:
+                product.delivery?.novaPoshta === true,
+
+            ukrposhta:
+                product.delivery?.ukrposhta === true,
+        },
+    };
+};
+
+const createInitialImages = (listing) => {
+    if (!Array.isArray(listing?.images)) {
+        return [];
+    }
+
+    return listing.images
+        .filter((image) => image?.imageUrl)
+        .map((image, index) => ({
+            id: `existing-${index}-${image.imagePublicId || ""}`,
+
+            isExisting: true,
+
+            imageUrl: image.imageUrl,
+
+            imagePublicId:
+                image.imagePublicId || null,
+
+            previewUrl: image.imageUrl,
+        }));
+};
+const formatPrice = (value) =>
+    new Intl.NumberFormat("uk-UA", {
+        maximumFractionDigits: 2,
+    }).format(value);
+
+const parsePrice = (value) => {
+    if (
+        !/^(?:\d+(?:\.\d{1,2})?|\.\d{1,2})$/.test(
+            String(value).trim()
+        )
+    ) {
+        return null;
+    }
+
+    const cents = Math.round(Number(value) * 100);
+
+    return Number.isSafeInteger(cents) &&
+        cents > 0 &&
+        cents <= 10000000000
+        ? cents
+        : null;
+};
+const normalizeOrderUrl = (value) => {
+    const trimmed = String(value || "").trim();
+
+    if (!trimmed) return null;
+
+    try {
+        const url = new URL(trimmed);
+
+        if (!["https:", "http:"].includes(url.protocol)) {
+            return null;
+        }
+
+        if (!url.hostname || url.username || url.password) {
+            return null;
+        }
+
+        return url.href;
+
+    } catch {
+        return null;
+    }
+};
+function SectionTitle({ icon: Icon, children }) {
+    return (
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+            <Icon
+                size={18}
+                className="text-blue-600"
+            />
+            {children}
+        </h2>
+    );
+}
+
+function ToggleField({
+    checked,
+    onChange,
+    title,
+    description,
+}) {
+    return (
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+
+            <span>
+                <span className="block text-sm font-bold text-slate-900">
+                    {title}
+                </span>
+
+                {description && (
+                    <span className="mt-1 block text-xs text-slate-500">
+                        {description}
+                    </span>
+                )}
+            </span>
+
+            <input
+                type="checkbox"
+                checked={checked}
+                onChange={(event) =>
+                    onChange(event.target.checked)
+                }
+                className="h-5 w-5 shrink-0 accent-blue-600"
+            />
+
+        </label>
+    );
+}
+
+export default function ProductCreateForm({
+    initialListing = null,
+    onSaved,
+    adminMode = false,
+}) {
+    const isEdit = Boolean(initialListing?.id);
+
+    const location = useLocation();
+    const navigate = useNavigate();
+
+    const copyListing =
+        !isEdit &&
+            !adminMode &&
+            auth.currentUser?.uid &&
+            location.state?.productCopy?.uid === auth.currentUser.uid
+            ? location.state.productCopy.data
+            : null;
+
+    const sourceListing =
+        initialListing || copyListing;
+
+    const [form, setForm] = useState(() =>
+        createFormFromListing(sourceListing)
+    );
+    const [selectedCategory, setSelectedCategory] =
+        useState(() => {
+            const product = sourceListing?.product;
+
+            if (!product?.categoryId) {
+                return null;
+            }
+
+            return {
+                id: product.categoryId,
+                name: product.categoryName || "",
+            };
+        });
+
+    const [images, setImages] = useState(() =>
+        createInitialImages(initialListing)
+    );
+
+
+
+    const [submitting, setSubmitting] = useState(false);
+
+    const submittingRef = useRef(false);
+    const partnerUid = adminMode
+        ? initialListing?.partnerUid
+        : auth.currentUser?.uid;
+
+    const updateField = (field, value) => {
+        setForm((previous) => ({
+            ...previous,
+            [field]: value,
+        }));
+    };
+
+    const handleChange = (event) => {
+        const { name, value, checked, type } = event.target;
+
+        updateField(
+            name,
+            type === "checkbox" ? checked : value
+        );
+    };
+
+    // Розрахунок ціни зі знижкою
+
+    const retailCents = parsePrice(form.retailPrice);
+
+    const discountPercent = Number(form.discountPercent);
+
+    const validDiscount =
+        Number.isInteger(discountPercent) &&
+        discountPercent >= 1 &&
+        discountPercent <= 99;
+
+    const discountedCents =
+        form.hasDiscount &&
+            retailCents !== null &&
+            validDiscount
+            ? Math.round(
+                retailCents * (100 - discountPercent) / 100
+            )
+            : null;
+
+    const discountedPrice =
+        discountedCents !== null
+            ? discountedCents / 100
+            : null;
+
+    // Характеристики
+
+    const handleAddAttribute = () => {
+        const newAttribute = {
+            id: crypto.randomUUID(),
+            name: "",
+            value: "",
+        };
+
+        setForm((previous) => {
+            if (previous.attributes.length >= 10) {
+                return previous;
+            }
+
+            return {
+                ...previous,
+                attributes: [
+                    ...previous.attributes,
+                    newAttribute,
+                ],
+            };
+        });
+    };
+
+    const handleAttributeChange = (
+        id,
+        field,
+        value
+    ) => {
+        setForm((previous) => ({
+            ...previous,
+
+            attributes: previous.attributes.map(
+                (attribute) =>
+                    attribute.id === id
+                        ? {
+                            ...attribute,
+                            [field]: value,
+                        }
+                        : attribute
+            ),
+        }));
+    };
+
+    const handleRemoveAttribute = (id) => {
+        setForm((previous) => ({
+            ...previous,
+
+            attributes: previous.attributes.filter(
+                (attribute) => attribute.id !== id
+            ),
+        }));
+    };
+
+    // Доставка
+
+    const handleDeliveryChange = (key, checked) => {
+        setForm((previous) => ({
+            ...previous,
+
+            delivery: {
+                ...previous.delivery,
+                [key]: checked,
+            },
+        }));
+    };
+
+    // Перевірка форми
+
+    const validateForm = () => {
+        const errors = [];
+
+        if (form.title.trim().length < 3) {
+            errors.push(
+                "Назва товару повинна містити щонайменше 3 символи."
+            );
+        }
+        if (!form.city?.id || !form.city?.name?.trim()) {
+            errors.push("Оберіть населений пункт зі списку.");
+        }
+        if (!selectedCategory?.id) {
+            errors.push("Оберіть категорію товару.");
+        }
+
+        if (!form.description.trim()) {
+            errors.push("Додайте опис товару.");
+        }
+
+        if (
+            form.hasCondition &&
+            !["new", "used"].includes(form.condition)
+        ) {
+            errors.push("Оберіть стан товару.");
+        }
+
+        if (retailCents === null) {
+            errors.push(
+                "Вкажіть коректну роздрібну ціну."
+            );
+        }
+        if (
+            form.orderUrl.trim() &&
+            !normalizeOrderUrl(form.orderUrl)
+        ) {
+            errors.push(
+                "Вкажіть коректне посилання, яке починається з https:// або http://."
+            );
+        }
+        if (
+            form.hasDiscount &&
+            !validDiscount
+        ) {
+            errors.push(
+                "Знижка повинна бути цілим числом від 1 до 99%."
+            );
+        }
+
+        if (
+            form.hasDiscount &&
+            discountedCents !== null &&
+            (
+                discountedCents <= 0 ||
+                discountedCents >= retailCents
+            )
+        ) {
+            errors.push(
+                "Акційна ціна повинна бути більшою за 0 та меншою за роздрібну."
+            );
+        }
+
+        if (form.hasWholesalePrice) {
+            const wholesaleCents =
+                parsePrice(form.wholesalePrice);
+
+            if (wholesaleCents === null) {
+                errors.push(
+                    "Вкажіть коректну оптову ціну."
+                );
+            } else if (
+                retailCents !== null &&
+                wholesaleCents > retailCents
+            ) {
+                errors.push(
+                    "Оптова ціна не може перевищувати роздрібну."
+                );
+            }
+        }
+
+        if (form.attributes.length > 10) {
+            errors.push(
+                "Дозволено максимум 10 характеристик."
+            );
+        }
+
+        form.attributes.forEach((attribute, index) => {
+            if (
+                !attribute.name.trim() ||
+                !attribute.value.trim()
+            ) {
+                errors.push(
+                    `Заповніть характеристику №${index + 1} або видаліть її.`
+                );
+            }
+        });
+
+        if (images.length === 0 || images.length > 10) {
+            errors.push(
+                "Додайте від 1 до 10 фотографій товару."
+            );
+        }
+
+        if (errors.length > 0) {
+            Swal.fire({
+                icon: "warning",
+                title: "Перевірте форму",
+                text: errors[0],
+                confirmButtonText: "Зрозуміло",
+                confirmButtonColor: "#2563eb",
+            });
+
+            return false;
+        }
+
+        return true;
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+
+        if (submittingRef.current || !validateForm()) {
+            return;
+        }
+
+        const user = auth.currentUser;
+
+        if (!user) {
+            Toast.fire({
+                icon: "error",
+                title: "Необхідна авторизація.",
+            });
+
+            return;
+        }
+
+        if (adminMode && !isEdit) {
+            return;
+        }
+
+        if (
+            isEdit &&
+            (
+                initialListing.listingKind !== "partner" ||
+                initialListing.partnerType !== "retail" ||
+                !initialListing.partnerUid ||
+                initialListing.author?.uid !== partnerUid ||
+                (!adminMode && partnerUid !== user.uid) ||
+                initialListing.partnerUid !== partnerUid
+            )
+        ) {
+            Toast.fire({
+                icon: "error",
+                title: "Немає доступу до редагування товару.",
+            });
+
+            return;
+        }
+
+        submittingRef.current = true;
+        setSubmitting(true);
+
+        let uploadedImages = [];
+        let listingSaved = false;
+
+        try {
+            // Перевірка доступу
+
+            const [
+                userSnapshot,
+                partnerSnapshot,
+                categorySnapshot,
+            ] = await Promise.all([
+
+                getDocFromServer(
+                    doc(db, "users", user.uid)
+                ),
+
+                adminMode
+                    ? Promise.resolve(null)
+                    : getDocFromServer(
+                        doc(db, "partners", user.uid)
+                    ),
+
+                getDocFromServer(
+                    doc(
+                        db,
+                        "partners",
+                        partnerUid,
+                        "categories",
+                        selectedCategory.id
+                    )
+                ),
+            ]);
+
+            if (!userSnapshot.exists()) {
+                throw new Error(
+                    "Профіль користувача не знайдено."
+                );
+            }
+
+            const userData = userSnapshot.data();
+
+            if (adminMode) {
+                if (
+                    userData.role !== "admin" ||
+                    userData.blocked === true
+                ) {
+                    throw new Error(
+                        "Необхідні права адміністратора."
+                    );
+                }
+            } else {
+                if (!partnerSnapshot?.exists()) {
+                    throw new Error(
+                        "Профіль партнера не знайдено."
+                    );
+                }
+
+                const partnerData = partnerSnapshot.data();
+
+                if (
+                    userData.role !== "user" ||
+                    userData.blocked === true ||
+                    userData.partner !== true ||
+                    userData.partnerType !== "retail" ||
+                    partnerData.active !== true ||
+                    partnerData.partnerType !== "retail"
+                ) {
+                    throw new Error(
+                        "Ваш акаунт не має доступу до товарів."
+                    );
+                }
+            }
+
+            // Перевірка категорії
+
+            if (
+                !categorySnapshot.exists() ||
+                categorySnapshot.data().active !== true
+            ) {
+                setSelectedCategory(null);
+
+                throw new Error(
+                    "Категорія більше не доступна. Оберіть іншу категорію."
+                );
+            }
+
+            const categoryData = categorySnapshot.data();
+
+            // Завантаження тільки нових фотографій
+
+            const uploadResults = await Promise.allSettled(
+                images.map(async (image) => {
+
+                    if (image.isExisting && image.imageUrl) {
+                        return {
+                            imageUrl: image.imageUrl,
+                            imagePublicId:
+                                image.imagePublicId || null,
+                        };
+                    }
+
+                    if (!image.file) {
+                        throw new Error(
+                            "Некоректна фотографія."
+                        );
+                    }
+
+                    return uploadToCloudinary(image.file);
+                })
+            );
+
+            uploadedImages = uploadResults
+                .filter(
+                    (result, index) =>
+                        result.status === "fulfilled" &&
+                        !images[index].isExisting
+                )
+                .map((result) => result.value);
+
+            const failedUpload = uploadResults.find(
+                (result) => result.status === "rejected"
+            );
+
+            if (failedUpload) {
+                throw new Error(
+                    failedUpload.reason?.message ||
+                    "Не вдалося завантажити фотографії."
+                );
+            }
+
+            const finalImages = uploadResults.map(
+                (result) => result.value
+            );
+
+            if (auth.currentUser?.uid !== user.uid) {
+                throw new Error(
+                    "Сесія користувача змінилася."
+                );
+            }
+
+            // Загальні дані товару
+
+            const productData = {
+                categoryId: categorySnapshot.id,
+
+                categoryName: categoryData.name,
+
+                orderUrl: normalizeOrderUrl(form.orderUrl),
+
+                condition: form.hasCondition
+                    ? form.condition
+                    : null,
+
+                currency: "UAH",
+
+                retailPriceCents: retailCents,
+
+                discountPercent: form.hasDiscount
+                    ? discountPercent
+                    : 0,
+
+                wholesalePriceCents: form.hasWholesalePrice
+                    ? parsePrice(form.wholesalePrice)
+                    : null,
+
+                attributes: form.attributes.map(
+                    (attribute) => ({
+                        name: attribute.name.trim(),
+                        value: attribute.value.trim(),
+                    })
+                ),
+
+                delivery: {
+                    ...form.delivery,
+                },
+            };
+
+            const listingRef = isEdit
+                ? doc(
+                    db,
+                    "listings",
+                    initialListing.id
+                )
+                : doc(
+                    collection(db, "listings")
+                );
+
+            const listingData = {
+                title: form.title.trim(),
+
+                city: {
+                    id: form.city?.id ?? null,
+                    name: form.city?.name?.trim() || "",
+                    region: form.city?.region?.trim() || "",
+                    district: form.city?.district?.trim() || "",
+                    latitude: form.city?.latitude ?? null,
+                    longitude: form.city?.longitude ?? null,
+                },
+
+                comment: form.description.trim(),
+                images: finalImages,
+                product: productData,
+                updatedAt: serverTimestamp(),
+            };
+
+            // РЕДАГУВАННЯ АДМІНІСТРАТОРОМ
+
+            if (adminMode) {
+                await updateDoc(listingRef, {
+                    ...listingData,
+
+                    searchTokens: buildListingSearchTokens({
+                        ...initialListing,
+                        ...listingData,
+                    }),
+                });
+
+                listingSaved = true;
+
+                try {
+                    await createAdminLog({
+                        action:
+                            ADMIN_LOG_ACTIONS.LISTING_UPDATED,
+
+                        category: "listings",
+
+                        title: "Відредаговано партнерський товар",
+
+                        description:
+                            `Внесено зміни до товару «${listingData.title}»`,
+
+                        targetId: listingRef.id,
+
+                        targetName: listingData.title,
+                    });
+
+                } catch (error) {
+                    console.warn(
+                        "Не вдалося створити адміністративний лог:",
+                        error
+                    );
+                }
+            }
+
+            // РЕДАГУВАННЯ ВЛАСНИКОМ
+
+            else if (isEdit) {
+                await updateDoc(listingRef, {
+                    ...listingData,
+
+                    status: "pending",
+
+                    approvedAt: null,
+                    expiresAt: null,
+
+                    moderation: {
+                        reviewedBy: null,
+                        reviewedAt: null,
+                        rejectionReason: null,
+                    },
+                });
+
+                listingSaved = true;
+            }
+
+            // СТВОРЕННЯ НОВОГО ТОВАРУ
+
+            else {
+                const authorName = String(
+                    userData.login || ""
+                ).trim();
+
+                if (!authorName) {
+                    throw new Error(
+                        "У профілі відсутнє ім'я користувача."
+                    );
+                }
+
+                const contact =
+                    userData.privacy?.hidePhone === false &&
+                        userData.hidePhoneInListings !== true
+                        ? String(userData.phone || "").trim()
+                        : "";
+
+                const normalizedContact = contact
+                    ? normalizeContactValue(contact) || ""
+                    : "";
+
+                await setDoc(listingRef, {
+                    ...listingData,
+
+                    authorName,
+
+                    normalizedAuthorName: authorName
+                        .toLowerCase()
+                        .replace(/\s+/g, " "),
+
+                    type: "Продаж",
+
+                    contact: normalizedContact,
+                    contactOriginal: contact,
+                    hidePhone: !normalizedContact,
+
+                    status: "pending",
+
+                    views: 0,
+                    favoriteUserIds: [],
+
+                    author: {
+                        isAuthenticated: true,
+                        uid: user.uid,
+                        login: authorName,
+                        phone: normalizedContact,
+                        label: "Авторизований користувач",
+                    },
+
+                    moderation: {
+                        reviewedBy: null,
+                        reviewedAt: null,
+                        rejectionReason: null,
+                    },
+
+                    createdAt: serverTimestamp(),
+
+                    approvedAt: null,
+                    expiresAt: null,
+
+                    listingKind: "partner",
+                    partnerType: "retail",
+                    partnerUid: user.uid,
+                });
+
+                listingSaved = true;
+            }
+
+            // Сповіщення адміністратора
+            // Тільки при діях власника товару
+
+            if (!adminMode) {
+                try {
+                    const city = listingData.city.name;
+                    const response = await fetch(
+                        "/.netlify/functions/notify-admin",
+                        {
+                            method: "POST",
+
+                            headers: {
+                                "Content-Type": "application/json",
+                            },
+
+                            body: JSON.stringify({
+                                action: isEdit
+                                    ? "updated"
+                                    : "created",
+
+                                listingId: listingRef.id,
+
+                                title: listingData.title,
+
+                                author: isEdit
+                                    ? initialListing.authorName || ""
+                                    : userData.login || "",
+
+                                isAuthenticated: true,
+
+                                description: listingData.comment,
+
+                                city,
+
+                                type: "Продаж",
+                            }),
+                        }
+                    );
+
+                    if (!response.ok) {
+                        console.warn(
+                            "Не вдалося повідомити адміністратора:",
+                            response.status
+                        );
+                    }
+
+                } catch (error) {
+                    console.warn(
+                        "Помилка сповіщення адміністратора:",
+                        error
+                    );
+                }
+            }
+
+            // Очищення локальних фотографій
+
+            images.forEach((image) => {
+                if (!image.isExisting && image.previewUrl) {
+                    URL.revokeObjectURL(
+                        image.previewUrl
+                    );
+                }
+            });
+
+            Toast.fire({
+                icon: "success",
+
+                title: adminMode
+                    ? "Товар успішно відредаговано!"
+                    : isEdit
+                        ? "Зміни надіслано на модерацію!"
+                        : "Товар надіслано на модерацію!",
+
+                text: adminMode
+                    ? "Зміни успішно збережено."
+                    : "Оголошення очікує перевірки.",
+            });
+
+            if (isEdit) {
+                onSaved?.();
+                return;
+            }
+
+            setImages([]);
+            setForm(createInitialForm());
+            setSelectedCategory(null);
+
+            // Перенаправлення до оголошень користувача
+            navigate("/user/listings", {
+                replace: true,
+            });
+
+        } catch (error) {
+            console.error(
+                "Помилка збереження товару:",
+                error
+            );
+
+            if (!listingSaved && uploadedImages.length > 0) {
+                console.warn(
+                    "Фотографії завантажені, але товар не збережено:",
+                    uploadedImages.map(
+                        (image) => image.imagePublicId
+                    )
+                );
+            }
+
+            Toast.fire({
+                icon: "error",
+
+                title: "Помилка збереження",
+
+                text:
+                    error.code === "permission-denied"
+                        ? "Недостатньо прав доступу."
+                        : error.message ||
+                        "Не вдалося зберегти товар.",
+            });
+
+        } finally {
+            submittingRef.current = false;
+            setSubmitting(false);
+        }
+    };
+
+    return (
+
+        <form
+            onSubmit={handleSubmit}
+            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            noValidate
+        >
+            <fieldset
+                disabled={submitting}
+                className="min-w-0 space-y-6 disabled:opacity-70"
+            >
+                {copyListing && (
+                    <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
+
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+
+                            <Copy size={18} />
+
+                        </div>
+
+                        <div className="min-w-0">
+
+                            <p className="text-sm font-bold text-blue-700">
+
+                                Дані товару скопійовано
+
+                            </p>
+
+                            <p className="mt-1 text-xs leading-5 text-slate-600">
+
+                                Перевірте заповнені поля, внесіть необхідні
+                                зміни та додайте фотографії нового товару.
+
+                            </p>
+
+                        </div>
+
+                    </div>
+                )}
+                {/* ОСНОВНА ІНФОРМАЦІЯ */}
+
+                <section>
+
+                    <SectionTitle icon={ShoppingBag}>
+                        Основна інформація
+                    </SectionTitle>
+
+                    <div className="space-y-4">
+
+                        <div>
+                            <label
+                                htmlFor="productTitle"
+                                className={labelClass}
+                            >
+                                Назва товару *
+                            </label>
+
+                            <input
+                                id="productTitle"
+                                name="title"
+                                value={form.title}
+                                onChange={handleChange}
+                                maxLength={120}
+                                placeholder="Введіть назву товару"
+                                className={inputClass}
+                            />
+                        </div>
+                        <div className="min-w-0">
+                            <CityAutocomplete
+                                value={form.city}
+                                onChange={(city) =>
+                                    updateField("city", city)
+                                }
+                            />
+                        </div>
+                        <ProductCategoriesManager
+                            key={partnerUid}
+                            partnerUid={partnerUid}
+                            value={selectedCategory}
+                            onChange={setSelectedCategory}
+                            disabled={submitting}
+                            allowManage={!adminMode}
+                        />
+
+                        <div>
+                            <label
+                                htmlFor="productDescription"
+                                className={labelClass}
+                            >
+                                Опис товару *
+                            </label>
+
+                            <textarea
+                                id="productDescription"
+                                name="description"
+                                value={form.description}
+                                onChange={handleChange}
+                                maxLength={3000}
+                                rows={5}
+                                placeholder="Опишіть товар, його особливості та переваги..."
+                                className={`${inputClass} resize-y`}
+                            />
+
+                            <div className="mt-1 flex justify-end text-xs text-slate-400">
+                                {form.description.length}/3000
+                            </div>
+                        </div>
+
+                        <ToggleField
+                            checked={form.hasCondition}
+                            onChange={(checked) =>
+                                updateField(
+                                    "hasCondition",
+                                    checked
+                                )
+                            }
+                            title="Вказати стан товару"
+                            description="Новий або вживаний товар"
+                        />
+
+                        {form.hasCondition && (
+                            <div className="grid grid-cols-2 gap-3">
+
+                                {[
+                                    {
+                                        value: "new",
+                                        label: "Новий",
+                                    },
+                                    {
+                                        value: "used",
+                                        label: "Вживаний",
+                                    },
+                                ].map((item) => (
+                                    <label
+                                        key={item.value}
+                                        className="cursor-pointer"
+                                    >
+                                        <input
+                                            type="radio"
+                                            name="condition"
+                                            value={item.value}
+                                            checked={
+                                                form.condition ===
+                                                item.value
+                                            }
+                                            onChange={handleChange}
+                                            className="peer sr-only"
+                                        />
+
+                                        <div
+                                            className={`rounded-xl border px-4 py-3 text-center text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 ${form.condition === item.value
+                                                ? "border-blue-500 bg-blue-50 text-blue-700"
+                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                }`}
+                                        >
+                                            {item.label}
+                                        </div>
+                                    </label>
+                                ))}
+
+                            </div>
+                        )}
+
+                    </div>
+
+                </section>
+
+                {/* ВАРТІСТЬ ТОВАРУ */}
+
+                <section className="border-t border-slate-100 pt-5">
+
+                    <SectionTitle icon={Wallet}>
+                        Вартість товару
+                    </SectionTitle>
+
+                    <div className="space-y-4">
+
+                        <div>
+                            <label
+                                htmlFor="retailPrice"
+                                className={labelClass}
+                            >
+                                Роздрібна ціна *
+                            </label>
+
+                            <div className="relative">
+
+                                <input
+                                    id="retailPrice"
+                                    name="retailPrice"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    value={form.retailPrice}
+                                    onChange={handleChange}
+                                    placeholder="0.00"
+                                    className={`${inputClass} pr-16`}
+                                />
+
+                                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-slate-400">
+                                    грн
+                                </span>
+
+                            </div>
+                        </div>
+
+                        <ToggleField
+                            checked={form.hasDiscount}
+                            onChange={(checked) =>
+                                updateField(
+                                    "hasDiscount",
+                                    checked
+                                )
+                            }
+                            title="Додати знижку"
+                            description="Товар буде позначено як акційний"
+                        />
+
+                        {form.hasDiscount && (
+                            <div className="rounded-2xl border border-red-100 bg-red-50/50 p-4">
+
+                                <label
+                                    htmlFor="discountPercent"
+                                    className={labelClass}
+                                >
+                                    Розмір знижки, %
+                                </label>
+
+                                <input
+                                    id="discountPercent"
+                                    name="discountPercent"
+                                    type="number"
+                                    min="1"
+                                    max="99"
+                                    step="1"
+                                    value={form.discountPercent}
+                                    onChange={handleChange}
+                                    placeholder="Наприклад, 20"
+                                    className={inputClass}
+                                />
+
+                                {discountedPrice !== null &&
+                                    discountedPrice > 0 && (
+                                        <div className="mt-4 rounded-xl border border-red-100 bg-white p-4">
+
+                                            <p className="text-xs font-medium text-slate-500">
+                                                Ціна зі знижкою
+                                            </p>
+
+                                            <div className="mt-2 flex flex-wrap items-center gap-3">
+
+                                                <span className="text-2xl font-black text-red-600">
+                                                    {formatPrice(discountedPrice)} грн
+                                                </span>
+
+                                                <span className="text-sm text-slate-400 line-through">
+                                                    {formatPrice(retailCents / 100)} грн
+                                                </span>
+
+                                                <span className="rounded-full bg-red-500 px-2.5 py-1 text-xs font-bold text-white">
+                                                    -{discountPercent}%
+                                                </span>
+
+                                            </div>
+
+                                            <p className="mt-2 text-xs font-medium text-emerald-600">
+                                                Економія:{" "}
+                                                {formatPrice(
+                                                    (retailCents - discountedCents) / 100
+                                                )} грн
+                                            </p>
+
+                                        </div>
+                                    )}
+
+                            </div>
+                        )}
+
+                        <ToggleField
+                            checked={form.hasWholesalePrice}
+                            onChange={(checked) =>
+                                updateField(
+                                    "hasWholesalePrice",
+                                    checked
+                                )
+                            }
+                            title="Вказати оптову ціну"
+                            description="Додаткова вартість для оптових покупців"
+                        />
+
+                        {form.hasWholesalePrice && (
+                            <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
+
+                                <label
+                                    htmlFor="wholesalePrice"
+                                    className={labelClass}
+                                >
+                                    Оптова ціна, грн
+                                </label>
+
+                                <input
+                                    id="wholesalePrice"
+                                    name="wholesalePrice"
+                                    type="number"
+                                    min="0.01"
+                                    step="0.01"
+                                    value={form.wholesalePrice}
+                                    onChange={handleChange}
+                                    placeholder="Введіть оптову ціну"
+                                    className={inputClass}
+                                />
+
+                            </div>
+                        )}
+
+                    </div>
+
+                </section>
+
+                {/* ХАРАКТЕРИСТИКИ */}
+
+                <section className="border-t border-slate-100 pt-5">
+
+                    <div className="flex items-start justify-between gap-3">
+
+                        <SectionTitle icon={ListChecks}>
+                            Характеристики товару
+                        </SectionTitle>
+
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                            {form.attributes.length}/10
+                        </span>
+
+                    </div>
+
+                    <p className="mb-4 text-xs text-slate-500">
+                        Додавайте власні характеристики:
+                        розмір, колір, матеріал, виробник тощо.
+                    </p>
+
+                    <div className="space-y-3">
+
+                        {form.attributes.map((attribute) => (
+                            <div
+                                key={attribute.id}
+                                className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"
+                            >
+
+                                <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+
+                                    <input
+                                        value={attribute.name}
+                                        maxLength={60}
+                                        aria-label="Назва характеристики"
+                                        onChange={(event) =>
+                                            handleAttributeChange(
+                                                attribute.id,
+                                                "name",
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Назва"
+                                        className={inputClass}
+                                    />
+
+                                    <input
+                                        value={attribute.value}
+                                        maxLength={200}
+                                        aria-label="Значення характеристики"
+                                        onChange={(event) =>
+                                            handleAttributeChange(
+                                                attribute.id,
+                                                "value",
+                                                event.target.value
+                                            )
+                                        }
+                                        placeholder="Значення"
+                                        className={inputClass}
+                                    />
+
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={() =>
+                                        handleRemoveAttribute(
+                                            attribute.id
+                                        )
+                                    }
+                                    aria-label="Видалити характеристику"
+                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-red-500 transition hover:bg-red-100"
+                                >
+                                    <Trash2 size={18} />
+                                </button>
+
+                            </div>
+                        ))}
+
+                        {form.attributes.length < 10 && (
+                            <button
+                                type="button"
+                                onClick={handleAddAttribute}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
+                            >
+                                <Plus size={18} />
+                                Додати характеристику
+                            </button>
+                        )}
+
+                        {form.attributes.length >= 10 && (
+                            <p className="text-center text-xs font-medium text-slate-400">
+                                Досягнуто максимальної кількості характеристик
+                            </p>
+                        )}
+
+                    </div>
+
+                </section>
+
+                {/* ФОТОГРАФІЇ */}
+
+                <section className="border-t border-slate-100 pt-5">
+
+                    <SectionTitle icon={Images}>
+                        Фотографії товару
+                    </SectionTitle>
+
+                    <ListingImageUploader
+                        images={images}
+                        onChange={setImages}
+                        disabled={submitting}
+                    />
+
+                </section>
+
+                {/* ОТРИМАННЯ ТА ДОСТАВКА */}
+
+                <section className="border-t border-slate-100 pt-5">
+
+                    <SectionTitle icon={Truck}>
+                        Отримання та доставка
+                    </SectionTitle>
+
+                    <div className="grid gap-3 sm:grid-cols-2">
+
+                        {deliveryOptions.map(
+                            ({ key, label, Icon }) => (
+                                <label
+                                    key={key}
+                                    className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${form.delivery[key]
+                                        ? "border-blue-300 bg-blue-50"
+                                        : "border-slate-200 bg-white hover:bg-slate-50"
+                                        }`}
+                                >
+
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                        <Icon size={19} />
+                                    </div>
+
+                                    <span className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
+                                        {label}
+                                    </span>
+
+                                    <input
+                                        type="checkbox"
+                                        checked={form.delivery[key]}
+                                        onChange={(event) =>
+                                            handleDeliveryChange(
+                                                key,
+                                                event.target.checked
+                                            )
+                                        }
+                                        className="h-4 w-4 shrink-0 accent-blue-600"
+                                    />
+
+                                </label>
+                            )
+                        )}
+
+                    </div>
+
+                </section>
+
+                {/* КНОПКА ЗБЕРЕЖЕННЯ */}
+                {/* ПОСИЛАННЯ ДЛЯ ЗАМОВЛЕННЯ */}
+
+                <section className="border-t border-slate-100 pt-5">
+
+                    <SectionTitle icon={Link2}>
+                        Посилання для замовлення
+                    </SectionTitle>
+
+                    <div>
+
+                        <label
+                            htmlFor="productOrderUrl"
+                            className={labelClass}
+                        >
+                            Посилання на магазин або товар
+                        </label>
+
+                        <input
+                            id="productOrderUrl"
+                            name="orderUrl"
+                            type="url"
+                            value={form.orderUrl}
+                            onChange={handleChange}
+                            maxLength={2048}
+                            placeholder="https://..."
+                            className={inputClass}
+                        />
+
+                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                            Необов'язкове поле. Додайте посилання на сайт,
+                            інтернет-магазин, соціальну мережу або сторінку,
+                            де покупець може замовити товар.
+                        </p>
+
+                    </div>
+
+                </section>
+                <div className="border-t border-slate-100 pt-5">
+
+                    <button
+                        type="submit"
+                        disabled={submitting}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {submitting && (
+                            <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+                        )}
+
+                        {submitting
+                            ? "Збереження товару..."
+                            : isEdit
+                                ? "Зберегти зміни"
+                                : "Надіслати на модерацію"}
+                    </button>
+                    {isEdit && !adminMode && (
+                        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
+                            Після збереження змін товар буде повторно
+                            надіслано на модерацію.
+                        </div>
+                    )}
+                </div>
+            </fieldset>
+        </form>
+    );
+}

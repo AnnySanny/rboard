@@ -1,5 +1,7 @@
 
+
 import { useEffect, useRef, useState } from "react";
+import { useContest } from "../../context/ContestContext";
 import {
   Camera,
   UserRound,
@@ -81,6 +83,12 @@ export default function ProfileAvatar({
   onRemove,
   disabled = false,
 }) {
+  const {
+    canCollectBoots,
+    hasFound,
+    claimItem,
+    claimingBootId,
+  } = useContest();
   const inputRef = useRef(null);
 
   const [preview, setPreview] = useState("");
@@ -341,25 +349,53 @@ export default function ProfileAvatar({
           className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
         >
           <div className="flex w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-4">
-              <div>
+            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+              <div className="min-w-0 flex-1">
                 <h3 className="text-base font-black text-slate-900">
                   Налаштування фото
                 </h3>
+
                 <p className="mt-1 text-xs text-slate-500">
                   Оберіть потрібну частину фотографії
                 </p>
               </div>
 
-              <button
-                type="button"
-                onClick={closeCrop}
-                disabled={processing}
-                aria-label="Закрити"
-                className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 disabled:opacity-50"
-              >
-                <X size={19} />
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+
+                {canCollectBoots &&
+                  !hasFound("y6n9k3r7m2") &&
+                  !claimingBootId && (
+                    <button
+                      type="button"
+                      onClick={async (event) => {
+                        event.preventDefault();
+                        event.stopPropagation();
+
+                        await claimItem("y6n9k3r7m2");
+                      }}
+                      className="h-12 w-12 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 sm:h-14 sm:w-14"
+                      aria-label="Забрати чобіток"
+                    >
+                      <img
+                        src="/images/contest-boot.png"
+                        alt=""
+                        draggable={false}
+                        className="h-full w-full object-contain drop-shadow-md"
+                      />
+                    </button>
+                  )}
+
+                <button
+                  type="button"
+                  onClick={closeCrop}
+                  disabled={processing}
+                  aria-label="Закрити"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 disabled:opacity-50"
+                >
+                  <X size={19} />
+                </button>
+
+              </div>
             </div>
 
             <div className="relative h-[280px] w-full bg-slate-900 sm:h-[340px]">

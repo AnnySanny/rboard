@@ -30,6 +30,7 @@ import {
     Mail,
     LogIn,
     UserPlus,
+    Store,
 } from "lucide-react";
 
 import {
@@ -278,6 +279,14 @@ const Navbar = () => {
             : "text-slate-600 hover:text-blue-600"
         }`;
 
+    const compactNavLinkClass = ({ isActive }) =>
+        `relative flex h-10 shrink-0 items-center justify-center
+    rounded-xl transition-all duration-200 active:scale-95
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+    ${isActive
+            ? "w-auto gap-2 bg-blue-50 px-3 text-blue-600"
+            : "w-10 text-slate-600 hover:bg-slate-100 hover:text-blue-600"
+        }`;
 
     const mobileNavLinkClass = ({ isActive }) =>
         `block rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive
@@ -430,7 +439,13 @@ const Navbar = () => {
                         <div className="relative shrink-0">
 
                             {/* Великі екрани: всі іконки окремо */}
-                            <div className="flex items-center gap-2 lg:hidden xl:flex">
+                            <div className={`
+    flex items-center gap-2
+    ${userMode
+                                    ? "lg:hidden min-[1600px]:flex"
+                                    : "lg:hidden xl:flex"
+                                }
+`}>
 
                                 {/* Онбординг */}
                                 <button
@@ -481,7 +496,13 @@ const Navbar = () => {
                             </div>
 
                             {/* Вузькі екрани: одна кнопка з випадним меню */}
-                            <div className="group relative hidden lg:block xl:hidden">
+                            <div className={`
+    group relative hidden lg:block
+    ${userMode
+                                    ? "min-[1600px]:hidden"
+                                    : "xl:hidden"
+                                }
+`}>
 
                                 <button
                                     type="button"
@@ -601,11 +622,112 @@ const Navbar = () => {
                         )}
 
                     </div>
+                    {/* Компактне меню авторизованого користувача */}
+                    {userMode && (
+                        <nav className="hidden items-center gap-1 lg:flex min-[1440px]:hidden xl:gap-2">
 
+                            {[
+                                {
+                                    to: "/",
+                                    label: "Головна",
+                                    icon: House,
+                                    end: true,
+                                },
+                                {
+                                    to: "/user",
+                                    label: "Особистий кабінет",
+                                    icon: LayoutDashboard,
+                                    end: true,
+                                },
+                                {
+                                    to: "/create-listing",
+                                    label: "Додати оголошення",
+                                    icon: Plus,
+                                },
+                                {
+                                    to: "/user/listings",
+                                    label: "Мої оголошення",
+                                    icon: ClipboardList,
+                                },
+                                {
+                                    to: "/user/chats",
+                                    label: "Чати",
+                                    icon: MessageCircle,
+                                },
+                                {
+                                    to: "/help",
+                                    label: "Допомога",
+                                    icon: CircleHelp,
+                                },
+                                {
+                                    to: "/partners",
+                                    label: "Партнери",
+                                    icon: Handshake,
+                                },
+
+                                ...(isPartner
+                                    ? [
+                                        {
+                                            to: partnerCreatePath,
+                                            label: "Партнерство",
+                                            icon: Store,
+                                        },
+                                    ]
+                                    : []),
+
+                                {
+                                    to: "/fundraisers",
+                                    label: "Збір для ЗСУ",
+                                    icon: HeartHandshake,
+                                },
+
+                            ].map(({ to, label, icon: Icon, end }) => (
+                                <NavLink
+                                    key={to}
+                                    to={to}
+                                    end={end}
+                                    title={label}
+                                    aria-label={
+                                        to === "/user/chats" && unreadCount > 0
+                                            ? `${label}: непрочитаних ${unreadCount}`
+                                            : label
+                                    }
+                                    className={compactNavLinkClass}
+                                >
+                                    {({ isActive }) => (
+                                        <>
+                                            <Icon
+                                                size={21}
+                                                strokeWidth={2}
+                                                className="shrink-0"
+                                            />
+
+                                            {isActive && (
+                                                <span className="whitespace-nowrap text-sm font-semibold">
+                                                    {label}
+                                                </span>
+                                            )}
+
+                                            {to === "/user/chats" && unreadCount > 0 && (
+                                                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-blue-600 px-1 text-[10px] font-bold leading-none text-white">
+                                                    {unreadLabel}
+                                                </span>
+                                            )}
+                                        </>
+                                    )}
+
+                                </NavLink>
+                            ))}
+
+                        </nav>
+                    )}
                     <nav
                         className={`
-        hidden items-center lg:flex
-        ${userMode ? "gap-4 xl:gap-5" : "gap-7"}
+        hidden items-center
+        ${userMode
+                                ? "min-[1440px]:flex gap-3 whitespace-nowrap min-[1600px]:gap-5"
+                                : "lg:flex gap-7"
+                            }
     `}
                     >
                         {userMode ? (
@@ -664,7 +786,12 @@ const Navbar = () => {
                                 >
                                     Допомога
                                 </NavLink>
-
+                                <NavLink
+                                    to="/partners"
+                                    className={navLinkClass}
+                                >
+                                    Партнери
+                                </NavLink>
                                 {isPartner && (
                                     <NavLink
                                         to={partnerCreatePath}
@@ -863,7 +990,7 @@ const Navbar = () => {
 
                 <div
                     className={`overflow-hidden border-t border-slate-100 bg-white transition-all duration-300 lg:hidden ${showMobileMenu
-                        ? "max-h-[600px] opacity-100"
+                        ? "max-h-[calc(100dvh-64px)] overflow-y-auto opacity-100"
                         : "max-h-0 border-t-transparent opacity-0"
                         }`}
                 >
@@ -950,7 +1077,16 @@ const Navbar = () => {
                                             Допомога
                                         </span>
                                     </NavLink>
-
+                                    <NavLink
+                                        to="/partners"
+                                        onClick={closeMobileMenu}
+                                        className={mobileNavLinkClass}
+                                    >
+                                        <span className="flex items-center gap-2">
+                                            <Handshake size={17} />
+                                            Партнери
+                                        </span>
+                                    </NavLink>
                                     {isPartner && (
                                         <NavLink
                                             to={partnerCreatePath}

@@ -29,6 +29,7 @@ import {
     ChevronRight,
     Trash2,
     ListChecks,
+    CheckCircle2,
 } from "lucide-react";
 
 import { auth, db } from "../../firebase";
@@ -133,7 +134,7 @@ const saveLastRefresh = (timestamp) => {
 const prizes = [
     {
         rank: 1,
-        title: "1000 грн",
+        title: "1500 грн",
         description: "1 місце",
         cardClass: "border-amber-200 bg-amber-50",
         iconClass: "bg-amber-100 text-amber-600",
@@ -141,7 +142,7 @@ const prizes = [
     },
     {
         rank: 2,
-        title: "Скидка на хімчистку автомобіля",
+        title: "Торбина",
         description: "2 місце",
         cardClass: "border-slate-300 bg-slate-100",
         iconClass: "bg-slate-200 text-slate-600",
@@ -149,60 +150,38 @@ const prizes = [
     },
     {
         rank: 3,
-        title: "Подарункова торба продуктів",
+        title: "ALPA-бокс",
         description: "3 місце",
         cardClass: "border-orange-200 bg-orange-50",
         iconClass: "bg-orange-100 text-orange-600",
         textClass: "text-orange-700",
     },
+    {
+        rank: 4,
+        title: "500 грн",
+        description: "4 місце",
+        cardClass: "border-blue-200 bg-blue-50",
+        iconClass: "bg-blue-100 text-blue-600",
+        textClass: "text-blue-700",
+    },
 ];
 
-const getRankClass = (rank) => {
-    switch (rank) {
-        case 1:
-            return "bg-amber-100 text-amber-700";
-
-        case 2:
-            return "bg-slate-200 text-slate-600";
-
-        case 3:
-            return "bg-orange-100 text-orange-700";
-
-        default:
-            return "bg-slate-100 text-slate-500";
-    }
+const getRankClass = (isQualified) => {
+    return isQualified
+        ? "bg-emerald-100 text-emerald-700"
+        : "bg-slate-100 text-slate-500";
 };
 
-const getRankRowClass = (rank) => {
-    switch (rank) {
-        case 1:
-            return "bg-amber-50/80 hover:bg-amber-100/70";
-
-        case 2:
-            return "bg-slate-100/80 hover:bg-slate-200/70";
-
-        case 3:
-            return "bg-orange-50/80 hover:bg-orange-100/70";
-
-        default:
-            return "bg-white hover:bg-slate-50";
-    }
+const getRankRowClass = (isQualified) => {
+    return isQualified
+        ? "bg-emerald-50/70 hover:bg-emerald-100/70"
+        : "bg-white hover:bg-slate-50";
 };
 
-const getProgressClass = (rank) => {
-    switch (rank) {
-        case 1:
-            return "bg-amber-500";
-
-        case 2:
-            return "bg-slate-400";
-
-        case 3:
-            return "bg-orange-500";
-
-        default:
-            return "bg-[#2861ed]";
-    }
+const getProgressClass = (isQualified) => {
+    return isQualified
+        ? "bg-emerald-500"
+        : "bg-[#2861ed]";
 };
 
 const lastFoundFormatter = new Intl.DateTimeFormat("uk-UA", {
@@ -741,7 +720,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                 Призи конкурсу
                             </h3>
 
-                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4 sm:gap-3">
 
                                 {prizes.map((prize) => (
                                     <div
@@ -778,8 +757,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
                             </div>
 
                             <p className="mx-auto mt-3 max-w-2xl text-center text-[11px] leading-4 text-slate-500 sm:text-xs sm:leading-5">
-                                Призові місця визначаються після завершення
-                                конкурсу та перевірки виконання всіх умов участі.
+                                Після завершення конкурсу чотирьох переможців
+                                буде обрано випадковим чином серед усіх учасників,
+                                які знайдуть усі 40 святкових чобітків та виконають
+                                умови конкурсу. Кожен із них матиме рівні шанси
+                                на перемогу незалежно від позиції в рейтингу.
                             </p>
 
                         </div>
@@ -906,7 +888,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                 const foundCount =
                                     participant.foundCount || 0;
-
+                                const isQualified = foundCount === 40;
                                 const progress = totalBoots > 0
                                     ? Math.min(
                                         100,
@@ -920,7 +902,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                 return (
                                     <div key={participant.uid}>
                                         <div
-                                            className={`flex min-w-0 items-center transition-colors ${getRankRowClass(rank)}`}
+                                            className={`flex min-w-0 items-center transition-colors ${getRankRowClass(isQualified)}`}
                                         >
 
                                             <Link
@@ -932,21 +914,9 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                 {/* Місце */}
 
                                                 <div
-                                                    className={`flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-lg text-xs font-black sm:h-12 sm:w-12 sm:rounded-xl sm:text-base ${getRankClass(rank)}`}
+                                                    className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-black sm:h-12 sm:w-12 sm:rounded-xl sm:text-base ${getRankClass(isQualified)}`}
                                                 >
-
-                                                    {rank <= 3 ? (
-                                                        <>
-                                                            <Medal className="h-4 w-4 sm:h-6 sm:w-6" />
-
-                                                            <span className="text-[10px] leading-none sm:text-xs">
-                                                                {rank}
-                                                            </span>
-                                                        </>
-                                                    ) : (
-                                                        rank
-                                                    )}
-
+                                                    {rank}
                                                 </div>
 
                                                 {/* Аватар */}
@@ -976,11 +946,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                             {participant.login || "Учасник RBoard"}
                                                         </p>
 
-                                                        {rank <= 3 && (
-                                                            <span
-                                                                className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold sm:inline-flex sm:text-xs ${getRankClass(rank)}`}
-                                                            >
-                                                                {rank} місце
+                                                        {isQualified && (
+                                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 sm:text-xs">
+                                                                <CheckCircle2 className="h-3 w-3 shrink-0" />
+                                                                Учасник розіграшу
                                                             </span>
                                                         )}
 
@@ -1013,7 +982,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     >
 
                                                         <div
-                                                            className={`h-full rounded-full transition-all duration-500 ${getProgressClass(rank)}`}
+                                                            className={`h-full rounded-full transition-all duration-500 ${getProgressClass(isQualified)}`}
                                                             style={{
                                                                 width: `${progress}%`,
                                                             }}
@@ -1029,7 +998,12 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                     <div className="flex items-baseline justify-end gap-0.5">
 
-                                                        <span className="text-lg font-black tabular-nums text-blue-600 sm:text-2xl">
+                                                        <span
+                                                            className={`text-lg font-black tabular-nums sm:text-2xl ${isQualified
+                                                                ? "text-emerald-600"
+                                                                : "text-blue-600"
+                                                                }`}
+                                                        >
                                                             {foundCount}
                                                         </span>
 
@@ -1039,8 +1013,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                     </div>
 
-                                                    <p className="text-[10px] text-slate-500 sm:text-xs">
-                                                        знайдено
+                                                    <p className={`text-[10px] sm:text-xs ${isQualified
+                                                        ? "font-semibold text-emerald-600"
+                                                        : "text-slate-500"
+                                                        }`}>
+                                                        {isQualified ? "Усі знайдено" : "знайдено"}
                                                     </p>
 
                                                 </div>
@@ -1223,9 +1200,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 </div>
 
                 <p className="mt-4 text-center text-xs leading-5 text-slate-400 sm:text-sm">
-                    За однакової кількості знахідок вище місце
-                    посідає учасник, який раніше досяг
-                    відповідного результату.
+                    Рейтинг відображає прогрес пошуку чобітків
+                    та не визначає призові місця.
+                    Усі учасники, які знайдуть 40 чобітків
+                    і виконають умови конкурсу, матимуть
+                    рівні шанси на перемогу в розіграші.
                 </p>
 
             </div>

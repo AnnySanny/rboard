@@ -324,118 +324,122 @@ const UserListingsStatistics = ({
               </p>
             </div>
 
-            {typeData.length >
-              0 ? (
-              <>
-                <div className="relative mt-4 h-[260px] w-full sm:h-[300px]">
-                  <ResponsiveContainer
-                    width="100%"
-                    height="100%"
-                  >
-                    <PieChart>
-                      <Pie
-                        data={
-                          typeData
-                        }
-                        dataKey="value"
-                        nameKey="name"
-                        cx="50%"
-                        cy="50%"
-                        innerRadius="48%"
-                        outerRadius="75%"
-                        paddingAngle={3}
-                        stroke="none"
-                      >
-                        {typeData.map(
-                          (
-                            item,
-                            index
-                          ) => (
-                            <Cell
-                              key={
-                                item.name
-                              }
-                              fill={
-                                CHART_COLORS[
-                                index %
-                                CHART_COLORS.length
-                                ]
-                              }
-                            />
-                          )
-                        )}
-                      </Pie>
-
-                      <Tooltip
-                        content={
-                          <PieTooltip />
-                        }
-                      />
-                    </PieChart>
-                  </ResponsiveContainer>
-
-                  {canCollectBoots && !hasFound("l8q3v6n2k7") && (
-                    <button
-                      type="button"
-                      disabled={Boolean(claimingBootId)}
-                      onClick={() => claimItem("l8q3v6n2k7")}
-                      aria-label="Забрати чобіток"
-                      className="absolute left-1/2 top-1/2 z-10 h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-20 sm:w-20"
+            <div className="relative mt-4 h-[260px] w-full sm:h-[300px]">
+              {typeData.length > 0 ? (
+                <ResponsiveContainer
+                  width="100%"
+                  height="100%"
+                >
+                  <PieChart>
+                    <Pie
+                      data={
+                        typeData
+                      }
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      innerRadius="48%"
+                      outerRadius="75%"
+                      paddingAngle={3}
+                      stroke="none"
                     >
-                      <img
-                        src="/images/contest-boot.png"
-                        alt=""
-                        draggable={false}
-                        className="h-full w-full object-contain drop-shadow-md"
-                      />
-                    </button>
-                  )}
-                </div>
-
-                {/* Легенда */}
-                <div className="grid gap-2 sm:grid-cols-2">
-                  {typeData.map(
-                    (
-                      item,
-                      index
-                    ) => (
-                      <div
-                        key={
-                          item.name
-                        }
-                        className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"
-                      >
-                        <div className="flex min-w-0 items-center gap-2">
-                          <span
-                            className="h-2.5 w-2.5 shrink-0 rounded-full"
-                            style={{
-                              backgroundColor:
-                                CHART_COLORS[
-                                index %
-                                CHART_COLORS.length
-                                ],
-                            }}
-                          />
-
-                          <span className="truncate text-xs font-semibold text-slate-600">
-                            {
+                      {typeData.map(
+                        (
+                          item,
+                          index
+                        ) => (
+                          <Cell
+                            key={
                               item.name
                             }
-                          </span>
-                        </div>
+                            fill={
+                              CHART_COLORS[
+                              index %
+                              CHART_COLORS.length
+                              ]
+                            }
+                          />
+                        )
+                      )}
+                    </Pie>
 
-                        <span className="shrink-0 text-xs font-black text-slate-900">
+                    <Tooltip
+                      content={
+                        <PieTooltip />
+                      }
+                    />
+                  </PieChart>
+                </ResponsiveContainer>
+              ) : (
+                <EmptyChart
+                  showBoot={
+                    canCollectBoots &&
+                    !hasFound("l8q3v6n2k7")
+                  }
+                />
+              )}
+
+              {canCollectBoots && !hasFound("l8q3v6n2k7") && (
+                <button
+                  type="button"
+                  disabled={Boolean(claimingBootId)}
+                  onClick={() => claimItem("l8q3v6n2k7")}
+                  aria-label="Забрати чобіток"
+                  className="absolute left-1/2 top-1/2 z-10 h-14 w-14 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-20 sm:w-20"
+                >
+                  <img
+                    src="/images/contest-boot.png"
+                    alt=""
+                    draggable={false}
+                    className="h-full w-full object-contain drop-shadow-md"
+                  />
+                </button>
+              )}
+            </div>
+
+            {/* Легенда */}
+            {typeData.length > 0 && (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {typeData.map(
+                  (
+                    item,
+                    index
+                  ) => (
+                    <div
+                      key={
+                        item.name
+                      }
+                      className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2"
+                    >
+                      <div className="flex min-w-0 items-center gap-2">
+                        <span
+                          className="h-2.5 w-2.5 shrink-0 rounded-full"
+                          style={{
+                            backgroundColor:
+                              CHART_COLORS[
+                              index %
+                              CHART_COLORS.length
+                              ],
+                          }}
+                        />
+
+                        <span className="truncate text-xs font-semibold text-slate-600">
                           {
-                            item.value
+                            item.name
                           }
                         </span>
                       </div>
-                    )
-                  )}
-                </div>
-              </>
-            ) : (
-              <EmptyChart />
+
+                      <span className="shrink-0 text-xs font-black text-slate-900">
+                        {
+                          item.value
+                        }
+                      </span>
+                    </div>
+                  )
+                )}
+              </div>
             )}
           </div>
 
@@ -642,7 +646,7 @@ const UserListingsStatistics = ({
           </div>
         </div>
       </div>
-    </section>
+    </section >
   );
 };
 
@@ -754,16 +758,15 @@ const AnalyticsItem = ({
   </div>
 );
 
-const EmptyChart = () => (
-  <div className="mt-6 flex h-[300px] items-center justify-center rounded-2xl bg-slate-50 text-center">
-    <div>
+const EmptyChart = ({ showBoot = false }) => (
+  <div className="flex h-full items-center justify-center rounded-2xl bg-slate-50 text-center">
+    <div className={showBoot ? "pt-32 sm:pt-40" : ""}>
       <p className="text-sm font-bold text-slate-600">
         Немає даних
       </p>
 
       <p className="mt-1 text-xs text-slate-400">
-        Створіть перше
-        оголошення.
+        Створіть перше оголошення.
       </p>
     </div>
   </div>

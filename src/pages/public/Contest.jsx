@@ -3,8 +3,9 @@ import { Link, Navigate } from "react-router-dom";
 import {
     LoaderCircle,
     AlertCircle,
+    ArrowUpRight,
+    Instagram,
 } from "lucide-react";
-
 import Navbar from "../../components/pageComponent/Navbar";
 import Footer from "../../components/pageComponent/Footer";
 import ContestFirstBoot from "../../components/contest/ContestFirstBoot";
@@ -88,9 +89,9 @@ const Contest = () => {
                         </span>
 
                         <h1 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
-                            Конкурс RBoard до дня Св'ятого Миколая  
+                            Конкурс RBoard до дня Святого Миколая
                         </h1>
-                          <h1 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
+                        <h1 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
                             05.12-19.12
                         </h1>
                     </div>
@@ -116,31 +117,56 @@ const Contest = () => {
                     <div className="mx-auto mt-8 max-w-4xl space-y-4 sm:mt-12">
 
                         {/* Правило 1 */}
-                        {/* Правило 1 */}
                         <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
 
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                 1
                             </span>
 
-                            <div className="min-w-0 flex-1">
-                                <h3 className="text-base font-bold text-slate-950 sm:text-xl">
-                                    Поширте конкурс
-                                </h3>
+                            <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-center md:gap-6">
 
-                                <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
-                                    Поширте конкурсну сторіс з нашої офіційної
-                                    сторінки в Instagram у своїх історіях.
-                                </p>
+                                {/* Текст правила */}
+                                <div className="min-w-0 flex-1">
 
+                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                        Поширте конкурс та позначте друга
+                                    </h3>
+
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                        Поширте конкурсний допис з нашої офіційної
+                                        сторінки в Instagram у своїх сторіс та позначте
+                                        щонайменше одного друга в коментарях під цим дописом.
+                                    </p>
+
+                                </div>
+
+                                {/* Instagram RBoard */}
                                 <a
                                     href="https://www.instagram.com/rakhivboard/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="mt-2 inline-flex text-xs font-bold text-blue-600 transition hover:text-blue-800 hover:underline sm:mt-3 sm:text-base"
+                                    className="group flex w-full shrink-0 items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100 sm:p-4 md:w-[280px] lg:w-[320px]"
                                 >
-                                    Перейти до Instagram →
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white sm:h-11 sm:w-11">
+                                        <Instagram className="h-5 w-5 sm:h-6 sm:w-6" />
+                                    </span>
+
+                                    <span className="min-w-0 flex-1">
+
+                                        <span className="block text-sm font-bold text-pink-700 sm:text-base">
+                                            RBoard
+                                        </span>
+
+                                        <span className="block truncate text-xs text-pink-600">
+                                            Instagram · @rakhivboard
+                                        </span>
+
+                                    </span>
+
+                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+
                                 </a>
+
                             </div>
 
                         </div>
@@ -152,45 +178,142 @@ const Contest = () => {
                                 2
                             </span>
 
-                            <div className="min-w-0 flex-1">
-                                <h3 className="text-base font-bold text-slate-950 sm:text-xl">
-                                    Позначте друга
-                                </h3>
+                            <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-start md:gap-6">
 
-                                <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
-                                    Позначте щонайменше одного друга в коментарях
-                                    під конкурсним дописом на нашій офіційній
-                                    сторінці в Instagram.
-                                </p>
+                                {/* Текст правила */}
+                                <div className="min-w-0 flex-1">
 
-                                {/* Тут пізніше додамо посилання на конкурсний допис */}
+                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                        Підпишіться на наших партнерів
+                                    </h3>
+
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                        Підпишіться на офіційні сторінки наших партнерів
+                                        у соціальних мережах. Це обов’язкова умова участі
+                                        в конкурсі.
+                                    </p>
+
+                                </div>
+
+                                {/* Соціальні мережі партнерів */}
+                                <div className="flex w-full shrink-0 flex-col gap-2 md:w-[280px] lg:w-[320px]">
+
+                                    {/* ALPA — Instagram */}
+                                    <a
+                                        href="https://www.instagram.com/alpacosmetics/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-pink-200 hover:bg-pink-50"
+                                    >
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white">
+                                            <Instagram className="h-5 w-5" />
+                                        </span>
+
+                                        <span className="min-w-0 flex-1">
+
+                                            <span className="block text-sm font-bold text-slate-900">
+                                                ALPA Cosmetics
+                                            </span>
+
+                                            <span className="block truncate text-xs text-slate-500">
+                                                Instagram · @alpacosmetics
+                                            </span>
+
+                                        </span>
+
+                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-pink-600" />
+
+                                    </a>
+
+                                    {/* TikTok партнерів */}
+                                    {[
+                                        {
+                                            name: "ALPA Cosmetics",
+                                            username: "@alpakosmetika",
+                                            url: "https://www.tiktok.com/@alpakosmetika",
+                                        },
+                                        {
+                                            name: "Рахів Продаж Нерухомості",
+                                            username: "@prodaz.neruhomosti.rahiv",
+                                            url: "https://www.tiktok.com/@prodaz.neruhomosti.rahiv",
+                                        },
+                                    ].map((partner) => (
+                                        <a
+                                            key={partner.username}
+                                            href={partner.url}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-slate-400 hover:bg-slate-100"
+                                        >
+                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-white">
+
+                                                <svg
+                                                    viewBox="0 0 24 24"
+                                                    fill="currentColor"
+                                                    className="h-5 w-5"
+                                                    aria-hidden="true"
+                                                >
+                                                    <path d="M19.589 6.686a4.793 4.793 0 0 1-3.77-4.245V2h-3.445v13.672a2.896 2.896 0 1 1-2-2.75V9.4a6.329 6.329 0 1 0 5.445 6.268V8.744a8.182 8.182 0 0 0 4.773 1.526V6.824a4.79 4.79 0 0 1-1.003-.138Z" />
+                                                </svg>
+
+                                            </span>
+
+                                            <span className="min-w-0 flex-1">
+
+                                                <span className="block text-sm font-bold text-slate-900">
+                                                    {partner.name}
+                                                </span>
+
+                                                <span className="block truncate text-xs text-slate-500">
+                                                    TikTok · {partner.username}
+                                                </span>
+
+                                            </span>
+
+                                            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-slate-950" />
+
+                                        </a>
+                                    ))}
+
+                                </div>
+
                             </div>
 
                         </div>
 
                         {/* Правило 3 */}
-                        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">
 
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
-                                3
-                            </span>
+                            {/* Номер та текст правила */}
+                            <div className="flex items-start gap-3 sm:gap-6">
 
-                            <div className="min-w-0 flex-1">
-                                <h3 className="text-base font-bold text-slate-950 sm:text-xl">
-                                    Знаходьте святкові чобітки
-                                </h3>
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                                    3
+                                </span>
 
-                                <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
-                                    Авторизуйтеся або зареєструйтеся на RBoard
-                                    та користуйтеся платформою. На сайті приховано
-                                    {" "}{contest.totalBoots} святкових чобітків,
-                                    які можуть бути будь-де!
-                                </p>
+                                <div className="min-w-0 flex-1">
 
-                                <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-lg sm:leading-7">
-                                    Ось так виглядає святковий чобіток:
-                                </p>
+                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                        Знаходьте святкові чобітки
+                                    </h3>
 
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                        Авторизуйтеся або зареєструйтеся на RBoard
+                                        та користуйтеся платформою. На сайті приховано
+                                        {" "}{contest.totalBoots} святкових чобітків,
+                                        які можуть бути будь-де!
+                                    </p>
+
+                                    <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-lg sm:leading-7">
+                                        Ось так виглядає святковий чобіток:
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            {/* Чобіток по центру всієї картки */}
+                            <div className="mt-4 flex w-full justify-center sm:mt-6">
                                 <ContestFirstBoot />
                             </div>
 

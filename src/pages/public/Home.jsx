@@ -31,6 +31,12 @@ import ListingsSection from "../../components/listings/ListingsSection";
 import AddListingButton from "../../components/listings/AddListingButton";
 import ListingDetailsModal from "../../components/listings/ListingDetailsModal";
 import { mapListingDocument } from "../../utils/listingMapper";
+import {
+    readHomeListingsCache,
+    saveHomeListingsCache,
+    readPartnerRosterCache,
+    savePartnerRosterCache,
+} from "../../utils/homeListingsCache";
 import ListingReels from "../../components/listings/ListingReels";
 import PartnerCreateListingButton from "../../components/partners/PartnerCreateListingButton";
 import RealEstateDetailsModal from "../../components/partners/realEstate/RealEstateDetailsModal";
@@ -239,8 +245,8 @@ const Home = () => {
     const searchCursorRef = useRef(null);
     const searchHasMoreRef = useRef(true);
     const partnerRotationRef = useRef(null);
-    const partnerRosterCacheRef = useRef(null);
     const partnerHasMoreRef = useRef(true);
+    const cacheLoadedAtRef = useRef(0);
     useEffect(() => {
         let cancelled = false;
         let requestId = 0;
@@ -365,7 +371,11 @@ const Home = () => {
     }, []);
 
     const [activeCategory, setActiveCategory] =
-        useState("Усі");
+        useState(
+            () => categoryRoutes[categorySlug] || "Усі"
+        );
+
+
     useEffect(() => {
         if (!categorySlug) {
             return;
@@ -497,15 +507,10 @@ const Home = () => {
 
 
     const getPartnerUids = async (version) => {
-        const cache = partnerRosterCacheRef.current;
+        const cache = readPartnerRosterCache();
 
-        const CACHE_DURATION = 5 * 60 * 1000;
-
-        if (
-            cache &&
-            Date.now() - cache.loadedAt < CACHE_DURATION
-        ) {
-            return cache.uids;
+        if (cache !== null) {
+            return cache;
         }
 
         const snapshot = await getDocs(
@@ -523,10 +528,7 @@ const Home = () => {
             (document) => document.id
         );
 
-        partnerRosterCacheRef.current = {
-            uids,
-            loadedAt: Date.now(),
-        };
+        savePartnerRosterCache(uids);
 
         return uids;
     };
@@ -1055,7 +1057,52 @@ const Home = () => {
             hasMore: buffer.length > 0 || hasMore,
         };
     };
+    const normalizedSearch =
+        normalizeSearchText(debouncedSearch);
 
+    const effectiveSearch =
+        normalizedSearch.length >= MIN_SEARCH_LENGTH
+            ? normalizedSearch
+            : "";
+
+    const listingsCacheKey =
+        activeCategory === "Обрані"
+            ? null
+            : JSON.stringify([
+                activeCategory,
+                sortOrder,
+                effectiveSearch,
+            ]);
+
+    const saveCurrentListingsCache = (
+        nextListings,
+        nextLastDocument,
+        nextHasMore
+    ) => {
+        if (!listingsCacheKey) return;
+
+        saveHomeListingsCache(listingsCacheKey, {
+            listings: nextListings,
+
+            lastDocument: nextLastDocument,
+
+            hasMoreListings: nextHasMore,
+
+            partnerRotation: partnerRotationRef.current,
+
+            partnerHasMore: partnerHasMoreRef.current,
+
+            searchBuffer: [...searchBufferRef.current],
+
+            searchCursor: searchCursorRef.current,
+
+            searchHasMore: searchHasMoreRef.current,
+
+            isSearching: Boolean(effectiveSearch),
+
+            loadedAt: cacheLoadedAtRef.current,
+        });
+    };
 
     const loadListings = async (version) => {
         setLoading(true);
@@ -1071,6 +1118,46 @@ const Home = () => {
         const isSearching =
             normalizedSearch.length >= MIN_SEARCH_LENGTH;
 
+        // Перевіряємо наявність актуального кешу
+
+        const cache = readHomeListingsCache(
+            listingsCacheKey
+        );
+
+        if (cache) {
+            setListings(cache.listings);
+
+            setLastDocument(cache.lastDocument);
+
+            setHasMoreListings(cache.hasMoreListings);
+
+            partnerRotationRef.current =
+                cache.partnerRotation;
+
+            partnerHasMoreRef.current =
+                cache.partnerHasMore;
+
+            searchBufferRef.current =
+                [...cache.searchBuffer];
+
+            searchCursorRef.current =
+                cache.searchCursor;
+
+            searchHasMoreRef.current =
+                cache.searchHasMore;
+
+            cacheLoadedAtRef.current =
+                cache.loadedAt;
+
+            setLoading(false);
+
+            return;
+        }
+
+        // Якщо кешу немає — завантажуємо з Firestore
+
+        cacheLoadedAtRef.current = Date.now();
+
         try {
             if (isSearching) {
                 const result =
@@ -1085,6 +1172,13 @@ const Home = () => {
 
                 setListings(result.listings);
                 setHasMoreListings(result.hasMore);
+
+                saveCurrentListingsCache(
+                    result.listings,
+                    null,
+                    result.hasMore
+                );
+
             } else {
                 const result = await fetchListingsPage(
                     null,
@@ -1109,7 +1203,14 @@ const Home = () => {
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
                 }
+
+                saveCurrentListingsCache(
+                    result.listings,
+                    result.lastDocument,
+                    result.hasMore
+                );
             }
+
         } catch (error) {
             if (
                 version !== requestVersionRef.current
@@ -1127,6 +1228,7 @@ const Home = () => {
             setLoadError(
                 "Не вдалося завантажити оголошення."
             );
+
         } finally {
             if (
                 version === requestVersionRef.current
@@ -1175,12 +1277,20 @@ const Home = () => {
                     return;
                 }
 
-                setListings((currentListings) => [
-                    ...currentListings,
+                const nextListings = [
+                    ...listings,
                     ...result.listings,
-                ]);
+                ];
+
+                setListings(nextListings);
 
                 setHasMoreListings(result.hasMore);
+
+                saveCurrentListingsCache(
+                    nextListings,
+                    null,
+                    result.hasMore
+                );
             } else {
                 const result = await fetchListingsPage(
                     lastDocument,
@@ -1194,18 +1304,18 @@ const Home = () => {
                     return;
                 }
 
-                setListings((currentListings) => {
-                    const existingIds = new Set(
-                        currentListings.map((item) => item.id)
-                    );
+                const existingIds = new Set(
+                    listings.map((item) => item.id)
+                );
 
-                    return [
-                        ...currentListings,
-                        ...result.listings.filter(
-                            (item) => !existingIds.has(item.id)
-                        ),
-                    ];
-                });
+                const nextListings = [
+                    ...listings,
+                    ...result.listings.filter(
+                        (item) => !existingIds.has(item.id)
+                    ),
+                ];
+
+                setListings(nextListings);
 
                 setLastDocument(result.lastDocument);
                 setHasMoreListings(result.hasMore);
@@ -1216,6 +1326,11 @@ const Home = () => {
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
                 }
+                saveCurrentListingsCache(
+                    nextListings,
+                    result.lastDocument,
+                    result.hasMore
+                );
             }
         } catch (error) {
             if (
@@ -1244,26 +1359,35 @@ const Home = () => {
 
     const listingsUserId =
         activeCategory === "Обрані" ? currentUser?.uid : null;
+
+
     useEffect(() => {
         requestVersionRef.current += 1;
 
         const version = requestVersionRef.current;
+
         searchBufferRef.current = [];
         searchCursorRef.current = null;
         searchHasMoreRef.current = true;
+
         partnerRotationRef.current = null;
         partnerHasMoreRef.current = true;
+
         loadingMoreRef.current = false;
         setLoadingMore(false);
 
         loadListings(version);
+
+        return () => {
+            requestVersionRef.current += 1;
+        };
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         activeCategory,
         sortOrder,
         listingsUserId,
-        debouncedSearch,
+        effectiveSearch,
     ]);
 
     useEffect(() => {

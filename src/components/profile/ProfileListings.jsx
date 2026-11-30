@@ -1,5 +1,10 @@
 
-import { useCallback, useEffect, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useRef,
+    useState,
+} from "react";
 import {
     collection,
     getDocs,
@@ -19,7 +24,11 @@ import {
 
 import { db } from "../../firebase";
 import { mapListingDocument } from "../../utils/listingMapper";
-
+import {
+    getProfileListingsCacheKey,
+    readProfileListingsCache,
+    saveProfileListingsCache,
+} from "../../utils/profileListingsCache";
 import ListingsSection from "../listings/ListingsSection";
 import ListingDetailsModal from "../listings/ListingDetailsModal";
 
@@ -53,15 +62,38 @@ export default function ProfileListings({
     const [error, setError] = useState("");
     const [selectedListing, setSelectedListing] =
         useState(null);
+    const requestVersionRef = useRef(0);
 
+    const loadingMoreRef = useRef(false);
+
+    const cacheLoadedAtRef = useRef(0);
+
+    const cacheKey = getProfileListingsCacheKey(
+        profileUid,
+        excludePartnerListings
+            ? "standard"
+            : "all"
+    );
     const buildQuery = useCallback(
         (cursor = null) => {
             const constraints = [
                 where("author.uid", "==", profileUid),
                 where("status", "==", "approved"),
                 where("expiresAt", ">", Timestamp.now()),
-                orderBy("expiresAt", "asc"),
             ];
+
+            // Для партнерів завантажуємо тут
+            // лише звичайні оголошення
+
+            if (excludePartnerListings) {
+                constraints.push(
+                    where("listingKind", "==", "standard")
+                );
+            }
+
+            constraints.push(
+                orderBy("expiresAt", "asc")
+            );
 
             if (cursor) {
                 constraints.push(startAfter(cursor));
@@ -74,7 +106,7 @@ export default function ProfileListings({
                 ...constraints
             );
         },
-        [profileUid]
+        [profileUid, excludePartnerListings]
     );
 
     const fetchListingsPage = useCallback(
@@ -141,16 +173,12 @@ export default function ProfileListings({
     );
 
     useEffect(() => {
-        if (!profileUid) {
-            setListings([]);
-            setLastDoc(null);
-            setHasMore(false);
-            setLoading(false);
-            return;
-        }
+        const version = ++requestVersionRef.current;
 
-        let active = true;
+        loadingMoreRef.current = false;
+        cacheLoadedAtRef.current = 0;
 
+        setLoadingMore(false);
         setLoading(true);
         setListings([]);
         setLastDoc(null);
@@ -158,70 +186,152 @@ export default function ProfileListings({
         setSelectedListing(null);
         setError("");
 
+        if (!profileUid) {
+            setLoading(false);
+            return;
+        }
+
         const loadInitial = async () => {
             try {
+                // Перевіряємо кеш профілю
+
+                const cached =
+                    readProfileListingsCache(cacheKey);
+
+                if (cached) {
+                    setListings(cached.listings);
+                    setLastDoc(cached.lastDoc);
+                    setHasMore(cached.hasMore);
+
+                    cacheLoadedAtRef.current =
+                        cached.loadedAt;
+
+                    return;
+                }
+
+                // Якщо кешу немає — звертаємося до Firestore
+
                 const result = await fetchListingsPage();
 
-                if (!active) return;
+                if (
+                    version !== requestVersionRef.current
+                ) {
+                    return;
+                }
+
+                cacheLoadedAtRef.current = Date.now();
 
                 setListings(result.items);
                 setLastDoc(result.lastDoc);
                 setHasMore(result.hasMore);
+
+                // Зберігаємо першу сторінку
+
+                saveProfileListingsCache(cacheKey, {
+                    listings: result.items,
+                    lastDoc: result.lastDoc,
+                    hasMore: result.hasMore,
+                    loadedAt: cacheLoadedAtRef.current,
+                });
+
             } catch (err) {
-                if (!active) return;
+                if (
+                    version !== requestVersionRef.current
+                ) {
+                    return;
+                }
 
                 console.error(
                     "Помилка завантаження оголошень профілю:",
                     err
                 );
 
-                setError("Не вдалося завантажити оголошення.");
+                setError(
+                    "Не вдалося завантажити оголошення."
+                );
+
             } finally {
-                if (active) setLoading(false);
+                if (
+                    version === requestVersionRef.current
+                ) {
+                    setLoading(false);
+                }
             }
         };
 
         loadInitial();
 
         return () => {
-            active = false;
+            requestVersionRef.current += 1;
         };
-    }, [profileUid, fetchListingsPage]);
+
+    }, [profileUid, fetchListingsPage, cacheKey]);
 
     const loadMore = async () => {
         if (
             loading ||
             loadingMore ||
+            loadingMoreRef.current ||
             !hasMore ||
             !lastDoc
         ) {
             return;
         }
 
+        const version = requestVersionRef.current;
+
+        loadingMoreRef.current = true;
+
         try {
             setLoadingMore(true);
             setError("");
 
-            const result = await fetchListingsPage(lastDoc);
+            const result =
+                await fetchListingsPage(lastDoc);
+
+            if (
+                version !== requestVersionRef.current
+            ) {
+                return;
+            }
 
             const nextItems = result.items;
 
-            setListings((current) => {
-                const existingIds = new Set(
-                    current.map((item) => item.id)
-                );
+            // Об'єднуємо оголошення без дублікатів
 
-                return [
-                    ...current,
-                    ...nextItems.filter(
-                        (item) => !existingIds.has(item.id)
-                    ),
-                ];
-            });
+            const existingIds = new Set(
+                listings.map((item) => item.id)
+            );
+
+            const nextListings = [
+                ...listings,
+                ...nextItems.filter(
+                    (item) => !existingIds.has(item.id)
+                ),
+            ];
+
+            setListings(nextListings);
 
             setLastDoc(result.lastDoc);
+
             setHasMore(result.hasMore);
+
+            // Оновлюємо кеш усіх завантажених сторінок
+
+            saveProfileListingsCache(cacheKey, {
+                listings: nextListings,
+                lastDoc: result.lastDoc,
+                hasMore: result.hasMore,
+                loadedAt: cacheLoadedAtRef.current,
+            });
+
         } catch (err) {
+            if (
+                version !== requestVersionRef.current
+            ) {
+                return;
+            }
+
             console.error(
                 "Помилка завантаження наступних оголошень:",
                 err
@@ -230,8 +340,14 @@ export default function ProfileListings({
             setError(
                 "Не вдалося завантажити наступні оголошення."
             );
+
         } finally {
-            setLoadingMore(false);
+            if (
+                version === requestVersionRef.current
+            ) {
+                loadingMoreRef.current = false;
+                setLoadingMore(false);
+            }
         }
     };
 

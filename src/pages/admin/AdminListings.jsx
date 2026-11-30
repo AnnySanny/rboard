@@ -19,6 +19,10 @@ import FacebookPostModal from "../../components/admin/FacebookPostModal";
 import PartnerListingDetails from "../../components/admin/listings/PartnerListingDetails";
 import ProductListingDetails from "../../components/admin/listings/ProductListingDetails";
 import { db, auth } from "../../firebase";
+import {
+    invalidateHomeListingsCache,
+    invalidateHomeListingCache,
+} from "../../utils/homeListingsCache";
 import ListingImageGallery from "../../components/listings/ListingImageGallery";
 import ListingAdditionalLinksDisplay from "../../components/listings/ListingAdditionalLinksDisplay";
 import {
@@ -531,6 +535,35 @@ const createAdminLogSafely = async (payload) => {
         );
     }
 };
+
+const invalidateListingCaches = (
+    listing,
+    clearAllHome = false
+) => {
+    // Очищення кешу власних оголошень
+
+    const uid =
+        listing.author?.uid ||
+        listing.partnerUid;
+
+    try {
+        if (uid) {
+            localStorage.removeItem(
+                `rboard:user-listings:v1:${uid}`
+            );
+        }
+    } catch {
+        // localStorage може бути недоступним
+    }
+
+    // Очищення публічного кешу
+
+    if (clearAllHome) {
+        invalidateHomeListingsCache();
+    } else {
+        invalidateHomeListingCache(listing.id);
+    }
+};
 const AdminListings = () => {
     const expireOldListingsPromiseRef = useRef(null);
     const navigate = useNavigate();
@@ -909,22 +942,29 @@ const AdminListings = () => {
 
             await Promise.all(
                 snapshot.docs.map(
-                    (listingDocument) =>
-                        updateDoc(
+                    async (listingDocument) => {
+                        await updateDoc(
                             doc(
                                 db,
                                 "listings",
                                 listingDocument.id
                             ),
                             {
-                                status:
-                                    "expired",
-                                updatedAt:
-                                    serverTimestamp(),
+                                status: "expired",
+                                updatedAt: serverTimestamp(),
                             }
-                        )
+                        );
+
+                        // Очищення кешу простроченого оголошення
+
+                        invalidateListingCaches({
+                            ...listingDocument.data(),
+                            id: listingDocument.id,
+                        });
+                    }
                 )
             );
+
         } catch (error) {
             console.error(
                 "Помилка автоматичного завершення оголошень:",
@@ -1321,6 +1361,14 @@ const AdminListings = () => {
                 listingRef,
                 updateData
             );
+
+            // Очищення кешу після зміни статусу
+
+            invalidateListingCaches(
+                listing,
+                newStatus === "approved"
+            );
+
             // Одразу оновлюємо оголошення в інтерфейсі
             setListings((previousListings) =>
                 previousListings.map((item) =>
@@ -1573,6 +1621,16 @@ const AdminListings = () => {
                         : {}),
                 }
             );
+            // Очищення кешу після продовження терміну
+
+            invalidateListingCaches(
+                listing,
+                !wasExpired &&
+                (
+                    !oldExpiresAt ||
+                    oldExpiresAt.getTime() <= now.getTime()
+                )
+            );
             // Оновлюємо термін дії та статус у React
             setListings((previousListings) =>
                 previousListings.map((item) =>
@@ -1784,6 +1842,9 @@ const AdminListings = () => {
                         serverTimestamp(),
                 }
             );
+            // Очищення кешу після скорочення терміну
+
+            invalidateListingCaches(listing);
             // Оновлюємо дату та статус без перезавантаження
             setListings((previousListings) =>
                 previousListings.map((item) =>
@@ -1908,7 +1969,14 @@ const AdminListings = () => {
                     "Не вдалося видалити оголошення."
                 );
             }
+
+            // Очищення кешу видаленого оголошення
+
+            invalidateListingCaches(listing);
+
             // Одразу прибираємо видалене оголошення
+
+
             setListings((previous) =>
                 previous.filter((item) => item.id !== listing.id)
             );

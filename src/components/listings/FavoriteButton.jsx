@@ -21,7 +21,11 @@ import {
     db,
 } from "../../firebase";
 
-
+import {
+    HOME_FAVORITE_EVENT,
+    readHomeFavoriteOverride,
+    updateHomeListingFavorite,
+} from "../../utils/homeListingsCache";
 const FavoriteButton = ({
     listing,
 }) => {
@@ -33,8 +37,7 @@ const FavoriteButton = ({
 
     const [updating, setUpdating] =
         useState(false);
-const [localFavorite, setLocalFavorite] =
-    useState(null);
+    const [, setFavoriteRevision] = useState(0);
 
     useEffect(() => {
         const unsubscribe =
@@ -49,7 +52,34 @@ const [localFavorite, setLocalFavorite] =
         return unsubscribe;
     }, []);
 
+    useEffect(() => {
+        const handleFavoriteChange = (event) => {
+            const detail = event.detail;
 
+            if (
+                detail?.listingId !== listing.id ||
+                detail?.uid !== currentUser?.uid
+            ) {
+                return;
+            }
+
+            setFavoriteRevision(
+                (previous) => previous + 1
+            );
+        };
+
+        window.addEventListener(
+            HOME_FAVORITE_EVENT,
+            handleFavoriteChange
+        );
+
+        return () => {
+            window.removeEventListener(
+                HOME_FAVORITE_EVENT,
+                handleFavoriteChange
+            );
+        };
+    }, [listing.id, currentUser?.uid]);
     /*
      * Поки Firebase перевіряє сесію
      * або користувач не авторизований,
@@ -79,6 +109,11 @@ const [localFavorite, setLocalFavorite] =
         favoriteUserIds.includes(
             currentUser.uid
         );
+
+    const localFavorite = readHomeFavoriteOverride(
+        listing.id,
+        currentUser.uid
+    );
 
     const isFavorite =
         localFavorite !== null
@@ -127,7 +162,11 @@ const [localFavorite, setLocalFavorite] =
                                 ),
                         }
                     );
-                    setLocalFavorite(false);
+                    updateHomeListingFavorite(
+                        listing.id,
+                        currentUser.uid,
+                        false
+                    );
                     await Swal.fire({
                         toast: true,
                         position:
@@ -158,7 +197,11 @@ const [localFavorite, setLocalFavorite] =
                             ),
                     }
                 );
-                setLocalFavorite(true);
+                updateHomeListingFavorite(
+                    listing.id,
+                    currentUser.uid,
+                    true
+                );
                 await Swal.fire({
                     toast: true,
                     position:

@@ -12,6 +12,9 @@ import {
     ADMIN_LOG_ACTIONS,
 } from "../../utils/adminLogger";
 import { db } from "../../firebase";
+import {
+    invalidateHomeListingsCache,
+} from "../../utils/homeListingsCache";
 import ListingContacts from "../listings/ListingContacts";
 import ListingAdditionalLinks from "../listings/ListingAdditionalLinks";
 
@@ -215,19 +218,19 @@ const AdminCreateListingForm = ({
             ...previousErrors,
             city: "",
         }));
- 
+
     };
     const handleAdditionalLinksChange = (additionalLinks) => {
-    setForm((previousForm) => ({
-        ...previousForm,
-        additionalLinks,
-    }));
+        setForm((previousForm) => ({
+            ...previousForm,
+            additionalLinks,
+        }));
 
-    setErrors((previousErrors) => ({
-        ...previousErrors,
-        additionalLinks: "",
-    }));
-};
+        setErrors((previousErrors) => ({
+            ...previousErrors,
+            additionalLinks: "",
+        }));
+    };
     const [hidePhone, setHidePhone] = useState(false);
 
     const [additionalContacts, setAdditionalContacts] = useState({
@@ -502,6 +505,9 @@ const AdminCreateListingForm = ({
                         status: publishImmediately
                             ? "approved"
                             : "pending",
+
+                        listingKind: "standard",
+
                         searchTokens,
                         views: 0,
 
@@ -566,6 +572,11 @@ const AdminCreateListingForm = ({
 * адміністратор не чекав завершення
 * всієї Telegram-розсилки.
 */
+            // Очищення кешу при миттєвій публікації
+
+            if (publishImmediately) {
+                invalidateHomeListingsCache();
+            }
             if (publishImmediately && notifyTelegram) {
                 notifyUsersAboutListing(createdListingRef.id);
             }

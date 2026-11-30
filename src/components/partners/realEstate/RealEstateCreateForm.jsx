@@ -706,7 +706,15 @@ export default function RealEstateCreateForm() {
             );
 
             await setDoc(listingRef, listingData);
+            // Очищення кешу власних оголошень
 
+            try {
+                localStorage.removeItem(
+                    `rboard:user-listings:v1:${user.uid}`
+                );
+            } catch {
+                // localStorage може бути недоступним
+            }
             // Сповіщення адміністратору не повинно
             // впливати на успішне збереження
             try {

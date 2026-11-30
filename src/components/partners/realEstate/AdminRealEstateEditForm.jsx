@@ -17,7 +17,10 @@ import {
     serverTimestamp,
 } from "firebase/firestore";
 import { auth, db } from "../../../firebase";
-
+import {
+    invalidateHomeListingsCache,
+    invalidateHomeListingCache,
+} from "../../../utils/homeListingsCache";
 import CityAutocomplete from "../../listings/CityAutocomplete";
 import ListingImageUploader from "../../listings/ListingImageUploader";
 import FacebookVideoPreview from "./FacebookVideoPreview";
@@ -438,194 +441,218 @@ export default function AdminRealEstateEditForm({ listing }) {
 
 
 
-    
-const handleSubmit = async (event) => {
-    event.preventDefault();
 
-    if (submitting || !validateForm()) {
-        return;
-    }
+    const handleSubmit = async (event) => {
+        event.preventDefault();
 
-    const user = auth.currentUser;
+        if (submitting || !validateForm()) {
+            return;
+        }
 
-    if (!user || !listing?.id) {
-        Toast.fire({
-            icon: "error",
-            title: "Немає доступу до редагування оголошення.",
-        });
-        return;
-    }
+        const user = auth.currentUser;
 
-    if (
-        listing.listingKind !== "partner" ||
-        listing.partnerType !== "real_estate"
-    ) {
-        Toast.fire({
-            icon: "error",
-            title: "Некоректний тип оголошення.",
-        });
-        return;
-    }
+        if (!user || !listing?.id) {
+            Toast.fire({
+                icon: "error",
+                title: "Немає доступу до редагування оголошення.",
+            });
+            return;
+        }
 
-    setSubmitting(true);
+        if (
+            listing.listingKind !== "partner" ||
+            listing.partnerType !== "real_estate"
+        ) {
+            Toast.fire({
+                icon: "error",
+                title: "Некоректний тип оголошення.",
+            });
+            return;
+        }
 
-    try {
-        // Зберігаємо старі фото та завантажуємо тільки нові
-        const uploadedImages = await Promise.all(
-            images.map(async (image) => {
-                if (image.isExisting) {
-                    return {
-                        imageUrl: image.imageUrl,
-                        imagePublicId: image.imagePublicId || "",
-                    };
+        setSubmitting(true);
+
+        try {
+            // Зберігаємо старі фото та завантажуємо тільки нові
+            const uploadedImages = await Promise.all(
+                images.map(async (image) => {
+                    if (image.isExisting) {
+                        return {
+                            imageUrl: image.imageUrl,
+                            imagePublicId: image.imagePublicId || "",
+                        };
+                    }
+
+                    if (!image.file) {
+                        throw new Error(
+                            "Не вдалося визначити файл фотографії."
+                        );
+                    }
+
+                    return uploadToCloudinary(image.file);
+                })
+            );
+
+            const contact =
+                form.contact.trim() ||
+                form.secondContact.trim();
+
+            const secondContact =
+                form.contact.trim() &&
+                    form.secondContact.trim()
+                    ? normalizeContactValue(form.secondContact)
+                    : "";
+
+            // Відео та таймкоди
+            const video = form.hasVideoReview
+                ? {
+                    provider: "facebook",
+                    url: form.videoUrl.trim(),
+                    timecodes: form.videoTimecodes
+                        .map((item) => ({
+                            seconds: timecodeToSeconds(item.time),
+                            title: item.title.trim(),
+                            rotation: item.rotation || "none",
+                        }))
+                        .sort((a, b) => a.seconds - b.seconds),
                 }
+                : null;
 
-                if (!image.file) {
-                    throw new Error(
-                        "Не вдалося визначити файл фотографії."
+            const city = {
+                id: form.city?.id ?? null,
+                name: form.city?.name?.trim() || "",
+                region: form.city?.region?.trim() || "",
+                district: form.city?.district?.trim() || "",
+                latitude: form.city?.latitude ?? null,
+                longitude: form.city?.longitude ?? null,
+            };
+
+            const title = form.title.trim();
+
+            await updateDoc(
+                doc(db, "listings", listing.id),
+                {
+                    title,
+                    city,
+                    street: form.street.trim(),
+
+                    contact: normalizeContactValue(contact),
+                    contactOriginal: contact,
+
+                    images: uploadedImages,
+
+                    // Оновлюємо тільки потрібні поля нерухомості
+                    "realEstate.propertyType": form.propertyType,
+
+                    "realEstate.buildingArea":
+                        form.propertyType === "house"
+                            ? Number(form.buildingArea)
+                            : null,
+
+                    "realEstate.landArea":
+                        form.landArea !== ""
+                            ? Number(form.landArea)
+                            : null,
+
+                    "realEstate.floors":
+                        form.propertyType === "house" &&
+                            form.floors !== ""
+                            ? Number(form.floors)
+                            : null,
+
+                    "realEstate.price": Number(form.price),
+                    "realEstate.currency": form.currency,
+
+                    "realEstate.priceMode":
+                        form.propertyType === "land"
+                            ? form.priceMode
+                            : "total",
+
+                    "realEstate.negotiable": form.negotiable,
+                    "realEstate.secondContact": secondContact,
+                    "realEstate.video": video,
+
+                    // Оновлюємо пошукові токени активного оголошення
+                    ...(listing.status === "approved"
+                        ? {
+                            searchTokens: buildListingSearchTokens({
+                                ...listing,
+                                title,
+                                city,
+                                street: form.street.trim(),
+                            }),
+                        }
+                        : {}),
+
+                    // Оновлюється тільки дата редагування
+                    updatedAt: serverTimestamp(),
+                }
+            );
+
+            // Очищення кешу власних оголошень партнера
+
+            try {
+                const uid =
+                    listing.author?.uid ||
+                    listing.partnerUid;
+
+                if (uid) {
+                    localStorage.removeItem(
+                        `rboard:user-listings:v1:${uid}`
                     );
                 }
-
-                return uploadToCloudinary(image.file);
-            })
-        );
-
-        const contact =
-            form.contact.trim() ||
-            form.secondContact.trim();
-
-        const secondContact =
-            form.contact.trim() &&
-            form.secondContact.trim()
-                ? normalizeContactValue(form.secondContact)
-                : "";
-
-        // Відео та таймкоди
-        const video = form.hasVideoReview
-            ? {
-                provider: "facebook",
-                url: form.videoUrl.trim(),
-                timecodes: form.videoTimecodes
-                    .map((item) => ({
-                        seconds: timecodeToSeconds(item.time),
-                        title: item.title.trim(),
-                        rotation: item.rotation || "none",
-                    }))
-                    .sort((a, b) => a.seconds - b.seconds),
+            } catch {
+                // localStorage може бути недоступним
             }
-            : null;
 
-        const city = {
-            id: form.city?.id ?? null,
-            name: form.city?.name?.trim() || "",
-            region: form.city?.region?.trim() || "",
-            district: form.city?.district?.trim() || "",
-            latitude: form.city?.latitude ?? null,
-            longitude: form.city?.longitude ?? null,
-        };
+            // Очищення публічного кешу
 
-        const title = form.title.trim();
-
-        await updateDoc(
-            doc(db, "listings", listing.id),
-            {
-                title,
-                city,
-                street: form.street.trim(),
-
-                contact: normalizeContactValue(contact),
-                contactOriginal: contact,
-
-                images: uploadedImages,
-
-                // Оновлюємо тільки потрібні поля нерухомості
-                "realEstate.propertyType": form.propertyType,
-
-                "realEstate.buildingArea":
-                    form.propertyType === "house"
-                        ? Number(form.buildingArea)
-                        : null,
-
-                "realEstate.landArea":
-                    form.landArea !== ""
-                        ? Number(form.landArea)
-                        : null,
-
-                "realEstate.floors":
-                    form.propertyType === "house" &&
-                    form.floors !== ""
-                        ? Number(form.floors)
-                        : null,
-
-                "realEstate.price": Number(form.price),
-                "realEstate.currency": form.currency,
-
-                "realEstate.priceMode":
-                    form.propertyType === "land"
-                        ? form.priceMode
-                        : "total",
-
-                "realEstate.negotiable": form.negotiable,
-                "realEstate.secondContact": secondContact,
-                "realEstate.video": video,
-
-                // Оновлюємо пошукові токени активного оголошення
-                ...(listing.status === "approved"
-                    ? {
-                        searchTokens: buildListingSearchTokens({
-                            ...listing,
-                            title,
-                            city,
-                            street: form.street.trim(),
-                        }),
-                    }
-                    : {}),
-
-                // Оновлюється тільки дата редагування
-                updatedAt: serverTimestamp(),
+            if (listing.status === "approved") {
+                invalidateHomeListingsCache();
+            } else {
+                invalidateHomeListingCache(listing.id);
             }
-        );
 
-        // Звільняємо тимчасові URL нових фото
-        images.forEach((image) => {
-            if (
-                !image.isExisting &&
-                image.previewUrl?.startsWith("blob:")
-            ) {
-                URL.revokeObjectURL(image.previewUrl);
-            }
-        });
+            // Звільняємо тимчасові URL нових фото
+            images.forEach((image) => {
+                if (
+                    !image.isExisting &&
+                    image.previewUrl?.startsWith("blob:")
+                ) {
+                    URL.revokeObjectURL(image.previewUrl);
+                }
+            });
 
-        Toast.fire({
-            icon: "success",
-            title: "Оголошення оновлено!",
-            text: "Зміни успішно збережено.",
-            timer: 3000,
-        });
+            Toast.fire({
+                icon: "success",
+                title: "Оголошення оновлено!",
+                text: "Зміни успішно збережено.",
+                timer: 3000,
+            });
 
-        navigate("/dashboard/listings");
+            navigate("/dashboard/listings");
 
-    } catch (error) {
-        console.error(
-            "Помилка адміністративного редагування:",
-            error
-        );
+        } catch (error) {
+            console.error(
+                "Помилка адміністративного редагування:",
+                error
+            );
 
-        Toast.fire({
-            icon: "error",
-            title: "Не вдалося зберегти зміни",
-            text:
-                error.code === "permission-denied"
-                    ? "Недостатньо прав для редагування оголошення."
-                    : error.message ||
-                      "Сталася помилка під час збереження.",
-            timer: 7000,
-        });
+            Toast.fire({
+                icon: "error",
+                title: "Не вдалося зберегти зміни",
+                text:
+                    error.code === "permission-denied"
+                        ? "Недостатньо прав для редагування оголошення."
+                        : error.message ||
+                        "Сталася помилка під час збереження.",
+                timer: 7000,
+            });
 
-    } finally {
-        setSubmitting(false);
-    }
-};
+        } finally {
+            setSubmitting(false);
+        }
+    };
 
 
     return (

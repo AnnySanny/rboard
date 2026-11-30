@@ -1,6 +1,8 @@
 import {
+    useCallback,
     useEffect,
     useMemo,
+    useRef,
     useState,
 } from "react";
 import ProductDetailsModal from "../../partners/retail/ProductDetailsModal";
@@ -9,8 +11,10 @@ import ProductDetailsModal from "../../partners/retail/ProductDetailsModal";
 import {
     collection,
     getDocs,
+    limit,
     orderBy,
     query,
+    startAfter,
     Timestamp,
     where,
 } from "firebase/firestore";
@@ -25,21 +29,49 @@ import {
 } from "lucide-react";
 
 import { db } from "../../../firebase";
-
+import {
+    getProfileListingsCacheKey,
+    readProfileListingsCache,
+    saveProfileListingsCache,
+} from "../../../utils/profileListingsCache";
 import ProductCard, {
     getProductPricing,
 } from "../../partners/retail/ProductCard";
 
 const PAGE_SIZE = 8;
 
-const buildQuery = (profileUid) => {
-    return query(
-        collection(db, "listings"),
+const buildQuery = (
+    profileUid,
+    cursor = null,
+    loadAll = false
+) => {
+    const constraints = [
         where("partnerUid", "==", profileUid),
         where("partnerType", "==", "retail"),
+        where("listingKind", "==", "partner"),
         where("status", "==", "approved"),
         where("expiresAt", ">", Timestamp.now()),
-        orderBy("expiresAt", "asc")
+        where("createdAt", ">=", Timestamp.fromMillis(0)),
+
+        orderBy("createdAt", "desc"),
+        orderBy("expiresAt", "asc"),
+    ];
+
+    if (cursor) {
+        constraints.push(
+            startAfter(cursor)
+        );
+    }
+
+    if (!loadAll) {
+        constraints.push(
+            limit(PAGE_SIZE)
+        );
+    }
+
+    return query(
+        collection(db, "listings"),
+        ...constraints
     );
 };
 
@@ -100,15 +132,184 @@ export default function ProductProfileListings({
 
     const [visibleCount, setVisibleCount] =
         useState(PAGE_SIZE);
+    const [hasMoreProducts, setHasMoreProducts] =
+        useState(false);
 
+    const [loadingMore, setLoadingMore] =
+        useState(false);
+
+    const [loadMoreError, setLoadMoreError] =
+        useState("");
+
+    const [showAllFilters, setShowAllFilters] =
+        useState(false);
+
+    const sessionRef = useRef(null);
+
+    const cacheKey = getProfileListingsCacheKey(
+        profileUid,
+        "retail"
+    );
     // Завантаження товарів магазину
 
+
+    const loadListings = useCallback(async (
+        session,
+        loadAll = false,
+        initial = false
+    ) => {
+        if (
+            !session ||
+            sessionRef.current !== session ||
+            session.loading
+        ) {
+            return false;
+        }
+
+        if (!session.hasMore) return true;
+
+        session.loading = true;
+
+        if (initial) {
+            setLoading(true);
+            setError("");
+        } else {
+            setLoadingMore(true);
+            setLoadMoreError("");
+        }
+
+        const isCurrentSession = () =>
+            sessionRef.current === session;
+
+        try {
+            const snapshot = await getDocs(
+                buildQuery(
+                    session.profileUid,
+                    session.cursor,
+                    loadAll
+                )
+            );
+
+            if (!isCurrentSession()) {
+                return false;
+            }
+
+            const items = snapshot.docs.map(
+                (document) => ({
+                    ...document.data(),
+                    id: document.id,
+                })
+            );
+
+            // Об'єднуємо товари без дублікатів
+
+            const uniqueListings = new Map(
+                session.items.map((listing) => [
+                    listing.id,
+                    listing,
+                ])
+            );
+
+            items.forEach((listing) => {
+                uniqueListings.set(
+                    listing.id,
+                    listing
+                );
+            });
+
+            // Прибираємо товари, термін яких завершився
+
+            session.items = [
+                ...uniqueListings.values(),
+            ].filter(
+                (listing) =>
+                    listing.status === "approved" &&
+                    getTime(listing.expiresAt) > Date.now()
+            );
+
+            // Зберігаємо курсор пагінації
+
+            if (snapshot.docs.length > 0) {
+                session.cursor =
+                    snapshot.docs[
+                    snapshot.docs.length - 1
+                    ];
+            }
+
+            session.hasMore =
+                !loadAll &&
+                snapshot.size === PAGE_SIZE;
+
+            // Дозавантаження не продовжує
+            // загальний термін дії кешу
+
+            if (!session.loadedAt) {
+                session.loadedAt = Date.now();
+            }
+
+            setListings(session.items);
+
+            setHasMoreProducts(session.hasMore);
+
+            // Кешуємо всі завантажені товари
+
+            saveProfileListingsCache(
+                session.cacheKey,
+                {
+                    listings: session.items,
+                    lastDoc: session.cursor,
+                    hasMore: session.hasMore,
+                    loadedAt: session.loadedAt,
+                }
+            );
+
+            return true;
+
+        } catch (error) {
+            if (!isCurrentSession()) {
+                return false;
+            }
+
+            console.error(
+                "Помилка завантаження товарів:",
+                error
+            );
+
+            if (initial) {
+                setError(
+                    "Не вдалося завантажити товари магазину."
+                );
+            } else {
+                setLoadMoreError(
+                    "Не вдалося завантажити решту товарів."
+                );
+            }
+
+            return false;
+
+        } finally {
+            session.loading = false;
+
+            if (isCurrentSession()) {
+                setLoading(false);
+                setLoadingMore(false);
+            }
+        }
+    }, []);
+
+
+    // Початкове завантаження магазину
+
     useEffect(() => {
-        let active = true;
+        sessionRef.current = null;
 
         setListings([]);
         setLoading(true);
+        setLoadingMore(false);
+        setHasMoreProducts(false);
+        setLoadMoreError("");
         setError("");
+        setSelectedListing(null);
 
         setSearch("");
         setSelectedCategory("");
@@ -117,59 +318,96 @@ export default function ProductProfileListings({
         setSelectedWholesale(false);
         setSortOrder("newest");
         setVisibleCount(PAGE_SIZE);
+        setShowAllFilters(false);
 
         if (!profileUid) {
             setLoading(false);
-            setSelectedListing(null);
             return;
         }
 
-        const loadListings = async () => {
-            try {
-                const snapshot = await getDocs(
-                    buildQuery(profileUid)
-                );
+        // Перевіряємо кеш каталогу
 
-                if (!active) return;
+        const cached =
+            readProfileListingsCache(cacheKey);
 
-                const items = snapshot.docs
-                    .map((document) => ({
-                        ...document.data(),
-                        id: document.id,
-                    }))
-                    .filter(
-                        (listing) =>
-                            listing.listingKind === "partner"
-                    );
+        const session = {
+            profileUid,
+            cacheKey,
 
-                setListings(items);
+            items: cached?.listings || [],
 
-            } catch (error) {
-                if (!active) return;
+            cursor: cached?.lastDoc || null,
 
-                console.error(
-                    "Помилка завантаження товарів:",
-                    error
-                );
+            hasMore: cached?.hasMore ?? true,
 
-                setError(
-                    "Не вдалося завантажити товари магазину."
-                );
+            loadedAt: cached?.loadedAt || 0,
 
-            } finally {
-                if (active) {
-                    setLoading(false);
-                }
-            }
+            loading: false,
         };
 
-        loadListings();
+        sessionRef.current = session;
+
+        if (cached) {
+            setListings(session.items);
+
+            setHasMoreProducts(session.hasMore);
+
+            setLoading(false);
+        } else {
+            // Завантажуємо перші 8 товарів
+
+            loadListings(session, false, true);
+        }
 
         return () => {
-            active = false;
+            sessionRef.current = null;
         };
-    }, [profileUid]);
 
+    }, [profileUid, cacheKey, loadListings]);
+    const needsAllListings = Boolean(
+        search.trim() ||
+        selectedCategory ||
+        selectedCondition ||
+        selectedDiscount ||
+        selectedWholesale ||
+        sortOrder !== "newest" ||
+        showAllFilters
+    );
+
+    // Дозавантаження всього каталогу
+    // для коректного пошуку та фільтрації
+
+    useEffect(() => {
+        if (
+            !needsAllListings ||
+            !hasMoreProducts ||
+            loading ||
+            loadingMore ||
+            error ||
+            loadMoreError
+        ) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            loadListings(
+                sessionRef.current,
+                true
+            );
+        }, 400);
+
+        return () => clearTimeout(timeout);
+
+    }, [
+        needsAllListings,
+        hasMoreProducts,
+        loading,
+        loadingMore,
+        error,
+        loadMoreError,
+        search,
+        loadListings,
+    ]);
     // Формування категорій магазину
     // Перевірка наявності оптової ціни
 
@@ -372,7 +610,8 @@ export default function ProductProfileListings({
     }, [filteredListings, visibleCount]);
 
     const hasMore =
-        visibleCount < filteredListings.length;
+        visibleCount < filteredListings.length ||
+        hasMoreProducts;
 
     const hasActiveFilters = Boolean(
         search.trim() ||
@@ -398,10 +637,44 @@ export default function ProductProfileListings({
         setVisibleCount(PAGE_SIZE);
     };
 
-    const loadMore = () => {
-        setVisibleCount(
-            (current) => current + PAGE_SIZE
+    const loadMore = async () => {
+        if (
+            loading ||
+            loadingMore ||
+            sessionRef.current?.loading
+        ) {
+            return;
+        }
+
+        // Якщо наступні товари вже є в кеші,
+        // просто показуємо їх
+
+        if (
+            visibleCount < filteredListings.length
+        ) {
+            setVisibleCount(
+                (current) => current + PAGE_SIZE
+            );
+
+            return;
+        }
+
+        if (!hasMoreProducts) return;
+
+        const session = sessionRef.current;
+
+        const success = await loadListings(
+            session
         );
+
+        if (
+            success &&
+            sessionRef.current === session
+        ) {
+            setVisibleCount(
+                (current) => current + PAGE_SIZE
+            );
+        }
     };
 
     const openProduct = (listing) => {
@@ -433,7 +706,10 @@ export default function ProductProfileListings({
                 {!loading && !error && (
                     <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
 
-                        Знайдено: {filteredListings.length}
+                        {hasMoreProducts
+                            ? `Завантажено: ${listings.length}+`
+                            : `Знайдено: ${filteredListings.length}`
+                        }
 
                     </span>
                 )}
@@ -489,7 +765,23 @@ export default function ProductProfileListings({
                     {/* Фільтри */}
 
                     {/* Фільтри */}
+                    {hasMoreProducts && !needsAllListings && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
 
+                            <p className="text-[11px] text-slate-500">
+                                Доступні фільтри завантажених товарів
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowAllFilters(true)}
+                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-100"
+                            >
+                                Усі фільтри каталогу
+                            </button>
+
+                        </div>
+                    )}
                     <div className="mt-3 grid grid-cols-2 gap-3">
 
                         {/* Категорії */}
@@ -537,8 +829,8 @@ export default function ProductProfileListings({
                         {/* Ціна */}
 
                         <div className={`min-w-0 ${categories.length === 0
-                                ? "col-span-2"
-                                : ""
+                            ? "col-span-2"
+                            : ""
                             }`}>
 
                             <label
@@ -643,8 +935,8 @@ export default function ProductProfileListings({
                                             )
                                         }
                                         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedDiscount === "discount"
-                                                ? "border-red-300 bg-red-100 text-red-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:border-red-200 hover:text-red-600"
+                                            ? "border-red-300 bg-red-100 text-red-700"
+                                            : "border-slate-200 bg-white text-slate-600 hover:border-red-200 hover:text-red-600"
                                             }`}
                                     >
 
@@ -668,8 +960,8 @@ export default function ProductProfileListings({
                                             )
                                         }
                                         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedWholesale
-                                                ? "border-blue-300 bg-blue-100 text-blue-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-600"
+                                            ? "border-blue-300 bg-blue-100 text-blue-700"
+                                            : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-600"
                                             }`}
                                     >
 
@@ -689,7 +981,10 @@ export default function ProductProfileListings({
 
                             <span className="text-[11px] text-slate-500">
 
-                                Відображено: {visibleListings.length} із {filteredListings.length}
+                                {hasMoreProducts
+                                    ? "Повний каталог ще не завантажено"
+                                    : `Відображено: ${visibleListings.length} із ${filteredListings.length}`
+                                }
 
                             </span>
 
@@ -732,6 +1027,42 @@ export default function ProductProfileListings({
                     {error}
 
                 </p>
+
+            ) : needsAllListings && hasMoreProducts ? (
+
+                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center text-sm text-slate-500">
+
+                    {loadMoreError ? (
+                        <>
+                            <p className="text-red-600">
+                                {loadMoreError}
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    loadListings(
+                                        sessionRef.current,
+                                        true
+                                    )
+                                }
+                                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                            >
+                                Повторити
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <LoaderCircle
+                                size={22}
+                                className="animate-spin text-blue-600"
+                            />
+
+                            Завантаження даних каталогу...
+                        </>
+                    )}
+
+                </div>
 
             ) : (
                 <>
@@ -799,18 +1130,38 @@ export default function ProductProfileListings({
                             <button
                                 type="button"
                                 onClick={loadMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                disabled={loadingMore}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
                             >
+                                {loadingMore && (
+                                    <LoaderCircle
+                                        size={17}
+                                        className="animate-spin"
+                                    />
+                                )}
 
-                                Завантажити ще
+                                {loadingMore
+                                    ? "Завантаження..."
+                                    : "Завантажити ще"
+                                }
 
                             </button>
 
                             <p className="text-[11px] text-slate-400">
 
-                                Показано {visibleListings.length} із {filteredListings.length}
+                                Показано {visibleListings.length}
+
+                                {!hasMoreProducts &&
+                                    ` із ${filteredListings.length}`
+                                }
 
                             </p>
+
+                            {loadMoreError && (
+                                <p className="text-xs text-red-600">
+                                    {loadMoreError}
+                                </p>
+                            )}
 
                         </div>
                     )}

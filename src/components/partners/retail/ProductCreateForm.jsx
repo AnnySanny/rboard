@@ -26,7 +26,10 @@ import {
 import Swal from "sweetalert2";
 
 import { auth, db } from "../../../firebase";
-
+import {
+    invalidateHomeListingsCache,
+    invalidateHomeListingCache,
+} from "../../../utils/homeListingsCache";
 import {
     collection,
     doc,
@@ -979,6 +982,32 @@ export default function ProductCreateForm({
                 });
 
                 listingSaved = true;
+            }
+
+            // Очищення кешу власних оголошень
+
+            try {
+                if (partnerUid) {
+                    localStorage.removeItem(
+                        `rboard:user-listings:v1:${partnerUid}`
+                    );
+                }
+            } catch {
+                // localStorage може бути недоступним
+            }
+
+            // При редагуванні очищаємо кешовані
+            // списки головної з відповідним товаром
+
+            if (isEdit) {
+                if (
+                    adminMode &&
+                    initialListing?.status === "approved"
+                ) {
+                    invalidateHomeListingsCache();
+                } else {
+                    invalidateHomeListingCache(initialListing.id);
+                }
             }
 
             // Сповіщення адміністратора

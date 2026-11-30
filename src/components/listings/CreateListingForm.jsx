@@ -1128,6 +1128,19 @@ export default function CreateListingForm({
 
         try {
             const result = await saveListing();
+
+            // Очищення кешу власних оголошень
+
+            try {
+                if (currentUser?.uid) {
+                    localStorage.removeItem(
+                        `rboard:user-listings:v1:${currentUser.uid}`
+                    );
+                }
+            } catch {
+                // localStorage може бути недоступним
+            }
+
             await notifyAdminAboutListing(
                 result.listingId,
                 "created"

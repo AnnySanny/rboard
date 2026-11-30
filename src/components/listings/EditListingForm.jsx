@@ -11,7 +11,11 @@ import {
 } from "firebase/firestore";
 
 
-import { db } from "../../firebase";
+import { auth, db } from "../../firebase";
+
+import {
+    invalidateHomeListingCache,
+} from "../../utils/homeListingsCache";
 import CityAutocomplete from "./CityAutocomplete";
 import ListingImageUploader from "./ListingImageUploader";
 import ListingContacts from "./ListingContacts";
@@ -708,6 +712,26 @@ export default function EditListingForm({
                     },
                 }
             );
+            // Очищення кешу власних оголошень
+
+            try {
+                const uid =
+                    listing.author?.uid ||
+                    auth.currentUser?.uid;
+
+                if (uid) {
+                    localStorage.removeItem(
+                        `rboard:user-listings:v1:${uid}`
+                    );
+                }
+            } catch {
+                // localStorage може бути недоступним
+            }
+
+            // Очищення кешованих списків,
+            // які містять відредаговане оголошення
+
+            invalidateHomeListingCache(listing.id);
             await notifyAdminAboutEdit();
             /*
              * Звільняємо локальні blob URL

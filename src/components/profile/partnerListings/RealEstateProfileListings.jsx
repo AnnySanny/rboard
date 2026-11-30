@@ -1,10 +1,18 @@
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import {
+    useCallback,
+    useEffect,
+    useMemo,
+    useRef,
+    useState,
+} from "react";
 import {
     collection,
     getDocs,
+    limit,
     orderBy,
     query,
+    startAfter,
     Timestamp,
     where,
 } from "firebase/firestore";
@@ -17,19 +25,45 @@ import {
 } from "lucide-react";
 
 import { db } from "../../../firebase";
+import {
+    getProfileListingsCacheKey,
+    readProfileListingsCache,
+    saveProfileListingsCache,
+} from "../../../utils/profileListingsCache";
 import RealEstateCard from "../../partners/realEstate/RealEstateCard";
 import RealEstateDetailsModal from "../../partners/realEstate/RealEstateDetailsModal";
 import { useContest } from "../../../context/ContestContext";
 const PAGE_SIZE = 8;
 
-const buildQuery = (profileUid) => {
-    return query(
-        collection(db, "listings"),
+const buildQuery = (
+    profileUid,
+    cursor = null,
+    loadAll = false
+) => {
+    const constraints = [
         where("partnerUid", "==", profileUid),
         where("partnerType", "==", "real_estate"),
         where("status", "==", "approved"),
         where("expiresAt", ">", Timestamp.now()),
-        orderBy("expiresAt", "asc")
+
+        orderBy("expiresAt", "asc"),
+    ];
+
+    if (cursor) {
+        constraints.push(
+            startAfter(cursor)
+        );
+    }
+
+    if (!loadAll) {
+        constraints.push(
+            limit(PAGE_SIZE)
+        );
+    }
+
+    return query(
+        collection(db, "listings"),
+        ...constraints
     );
 };
 
@@ -94,16 +128,190 @@ export default function RealEstateProfileListings({
     // Кількість видимих результатів
     const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
 
-    const requestVersionRef = useRef(0);
+    const [hasMoreProperties, setHasMoreProperties] =
+        useState(false);
+
+    const [loadingMore, setLoadingMore] =
+        useState(false);
+
+    const [loadMoreError, setLoadMoreError] =
+        useState("");
+
+    const [showAllFilters, setShowAllFilters] =
+        useState(false);
+
+    const sessionRef = useRef(null);
+
+    const cacheKey = getProfileListingsCacheKey(
+        profileUid,
+        "real_estate"
+    );
 
     // Завантаження оголошень партнера
+    // Завантаження оголошень партнера
+
+    const loadListings = useCallback(async (
+        session,
+        loadAll = false,
+        initial = false
+    ) => {
+        if (
+            !session ||
+            sessionRef.current !== session ||
+            session.loading
+        ) {
+            return false;
+        }
+
+        if (!session.hasMore) return true;
+
+        session.loading = true;
+
+        if (initial) {
+            setLoading(true);
+            setError("");
+        } else {
+            setLoadingMore(true);
+            setLoadMoreError("");
+        }
+
+        const isCurrentSession = () =>
+            sessionRef.current === session;
+
+        try {
+            const snapshot = await getDocs(
+                buildQuery(
+                    session.profileUid,
+                    session.cursor,
+                    loadAll
+                )
+            );
+
+            if (!isCurrentSession()) {
+                return false;
+            }
+
+            const items = snapshot.docs.map(
+                (document) => ({
+                    ...document.data(),
+                    id: document.id,
+                })
+            );
+
+            // Об'єднуємо оголошення без дублікатів
+
+            const uniqueListings = new Map(
+                session.items.map((listing) => [
+                    listing.id,
+                    listing,
+                ])
+            );
+
+            items.forEach((listing) => {
+                uniqueListings.set(
+                    listing.id,
+                    listing
+                );
+            });
+
+            // Прибираємо неактивні оголошення
+
+            session.items = [
+                ...uniqueListings.values(),
+            ].filter((listing) => {
+                const expiresAt =
+                    listing.expiresAt?.toDate?.() ||
+                    new Date(listing.expiresAt || 0);
+
+                return (
+                    listing.status === "approved" &&
+                    expiresAt.getTime() > Date.now()
+                );
+            });
+
+            // Зберігаємо курсор
+
+            if (snapshot.docs.length > 0) {
+                session.cursor =
+                    snapshot.docs[
+                    snapshot.docs.length - 1
+                    ];
+            }
+
+            session.hasMore =
+                !loadAll &&
+                snapshot.size === PAGE_SIZE;
+
+            // Не продовжуємо термін дії кешу
+            // при дозавантаженні оголошень
+
+            if (!session.loadedAt) {
+                session.loadedAt = Date.now();
+            }
+
+            setListings(session.items);
+
+            setHasMoreProperties(session.hasMore);
+
+            // Зберігаємо каталог у спільному кеші
+
+            saveProfileListingsCache(
+                session.cacheKey,
+                {
+                    listings: session.items,
+                    lastDoc: session.cursor,
+                    hasMore: session.hasMore,
+                    loadedAt: session.loadedAt,
+                }
+            );
+
+            return true;
+
+        } catch (err) {
+            if (!isCurrentSession()) {
+                return false;
+            }
+
+            console.error(
+                "Помилка завантаження нерухомості:",
+                err
+            );
+
+            if (initial) {
+                setError(
+                    "Не вдалося завантажити об'єкти нерухомості."
+                );
+            } else {
+                setLoadMoreError(
+                    "Не вдалося завантажити решту оголошень."
+                );
+            }
+
+            return false;
+
+        } finally {
+            session.loading = false;
+
+            if (isCurrentSession()) {
+                setLoading(false);
+                setLoadingMore(false);
+            }
+        }
+
+    }, []);
+
+
+    // Початкове завантаження каталогу
+
     useEffect(() => {
-        const requestVersion = requestVersionRef;
-        const version = ++requestVersion.current;
+        sessionRef.current = null;
 
         setListings([]);
         setError("");
         setLoading(true);
+        setLoadingMore(false);
+        setLoadMoreError("");
+        setHasMoreProperties(false);
         setSelectedListing(null);
 
         setSearch("");
@@ -112,57 +320,95 @@ export default function RealEstateProfileListings({
         setSelectedVideo("");
         setSortOrder("default");
         setVisibleCount(PAGE_SIZE);
+        setShowAllFilters(false);
 
         if (!profileUid) {
             setLoading(false);
             return;
         }
 
-        const loadInitial = async () => {
-            try {
-                const snapshot = await getDocs(
-                    buildQuery(profileUid)
-                );
+        // Перевіряємо наявність актуального кешу
 
-                if (version !== requestVersionRef.current) {
-                    return;
-                }
+        const cached =
+            readProfileListingsCache(cacheKey);
 
-                const items = snapshot.docs.map(
-                    (document) => ({
-                        id: document.id,
-                        ...document.data(),
-                    })
-                );
+        const session = {
+            profileUid,
+            cacheKey,
 
-                setListings(items);
-            } catch (err) {
-                if (version !== requestVersionRef.current) {
-                    return;
-                }
+            items: cached?.listings || [],
 
-                console.error(
-                    "Помилка завантаження нерухомості:",
-                    err
-                );
+            cursor: cached?.lastDoc || null,
 
-                setError(
-                    "Не вдалося завантажити об'єкти нерухомості."
-                );
-            } finally {
-                if (version === requestVersionRef.current) {
-                    setLoading(false);
-                }
-            }
+            hasMore: cached?.hasMore ?? true,
+
+            loadedAt: cached?.loadedAt || 0,
+
+            loading: false,
         };
 
-        loadInitial();
+        sessionRef.current = session;
+
+        if (cached) {
+            setListings(session.items);
+
+            setHasMoreProperties(session.hasMore);
+
+            setLoading(false);
+        } else {
+            // Завантажуємо перші 8 оголошень
+
+            loadListings(session, false, true);
+        }
 
         return () => {
-            requestVersion.current++;
+            sessionRef.current = null;
         };
-    }, [profileUid]);
 
+    }, [profileUid, cacheKey, loadListings]);
+    const needsAllListings = Boolean(
+        search.trim() ||
+        selectedCity ||
+        selectedType ||
+        selectedVideo ||
+        sortOrder !== "default" ||
+        showAllFilters
+    );
+
+    // Дозавантаження каталогу для глобальної
+    // фільтрації та сортування
+
+    useEffect(() => {
+        if (
+            !needsAllListings ||
+            !hasMoreProperties ||
+            loading ||
+            loadingMore ||
+            error ||
+            loadMoreError
+        ) {
+            return;
+        }
+
+        const timeout = setTimeout(() => {
+            loadListings(
+                sessionRef.current,
+                true
+            );
+        }, 400);
+
+        return () => clearTimeout(timeout);
+
+    }, [
+        needsAllListings,
+        hasMoreProperties,
+        loading,
+        loadingMore,
+        error,
+        loadMoreError,
+        search,
+        loadListings,
+    ]);
     // Список доступних міст
     const cities = useMemo(() => {
         const uniqueCities = new Map();
@@ -270,7 +516,9 @@ export default function RealEstateProfileListings({
         return filteredListings.slice(0, visibleCount);
     }, [filteredListings, visibleCount]);
 
-    const hasMore = visibleCount < filteredListings.length;
+    const hasMore =
+        visibleCount < filteredListings.length ||
+        hasMoreProperties;
 
     const hasActiveFilters = Boolean(
         search.trim() ||
@@ -312,8 +560,44 @@ export default function RealEstateProfileListings({
         setVisibleCount(PAGE_SIZE);
     };
 
-    const loadMore = () => {
-        setVisibleCount((current) => current + PAGE_SIZE);
+    const loadMore = async () => {
+        if (
+            loading ||
+            loadingMore ||
+            sessionRef.current?.loading
+        ) {
+            return;
+        }
+
+        // Спочатку використовуємо оголошення,
+        // які вже були завантажені
+
+        if (
+            visibleCount < filteredListings.length
+        ) {
+            setVisibleCount(
+                (current) => current + PAGE_SIZE
+            );
+
+            return;
+        }
+
+        if (!hasMoreProperties) return;
+
+        const session = sessionRef.current;
+
+        const success = await loadListings(
+            session
+        );
+
+        if (
+            success &&
+            sessionRef.current === session
+        ) {
+            setVisibleCount(
+                (current) => current + PAGE_SIZE
+            );
+        }
     };
 
     const selectClass =
@@ -353,7 +637,10 @@ export default function RealEstateProfileListings({
 
                 {!loading && !error && (
                     <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
-                        Знайдено: {filteredListings.length}
+                        {hasMoreProperties
+                            ? `Завантажено: ${listings.length}+`
+                            : `Знайдено: ${filteredListings.length}`
+                        }
                     </span>
                 )}
             </div>
@@ -391,7 +678,23 @@ export default function RealEstateProfileListings({
                             </button>
                         )}
                     </div>
+                    {hasMoreProperties && !needsAllListings && (
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
 
+                            <p className="text-[11px] text-slate-500">
+                                Доступні міста завантажених оголошень
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() => setShowAllFilters(true)}
+                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-100"
+                            >
+                                Усі фільтри каталогу
+                            </button>
+
+                        </div>
+                    )}
                     {/* Фільтри */}
                     <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
 
@@ -509,7 +812,10 @@ export default function RealEstateProfileListings({
                     {hasActiveFilters && (
                         <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
                             <span className="text-[11px] text-slate-500">
-                                Відображено: {visibleListings.length} із {filteredListings.length}
+                                {hasMoreProperties
+                                    ? "Повний каталог ще не завантажено"
+                                    : `Відображено: ${visibleListings.length} із ${filteredListings.length}`
+                                }
                             </span>
 
                             <button
@@ -539,6 +845,43 @@ export default function RealEstateProfileListings({
                 <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
                     {error}
                 </p>
+
+            ) : needsAllListings && hasMoreProperties ? (
+
+                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center text-sm text-slate-500">
+
+                    {loadMoreError ? (
+                        <>
+                            <p className="text-red-600">
+                                {loadMoreError}
+                            </p>
+
+                            <button
+                                type="button"
+                                onClick={() =>
+                                    loadListings(
+                                        sessionRef.current,
+                                        true
+                                    )
+                                }
+                                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                            >
+                                Повторити
+                            </button>
+                        </>
+                    ) : (
+                        <>
+                            <LoaderCircle
+                                size={22}
+                                className="animate-spin text-blue-600"
+                            />
+
+                            Завантаження даних каталогу...
+                        </>
+                    )}
+
+                </div>
+
             ) : (
                 <>
                     {visibleListings.length > 0 ? (
@@ -583,19 +926,44 @@ export default function RealEstateProfileListings({
                     )}
 
                     {/* Пагінація */}
+                  
+
                     {hasMore && (
                         <div className="mt-7 flex flex-col items-center gap-2">
+
                             <button
                                 type="button"
                                 onClick={loadMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                disabled={loadingMore}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
                             >
-                                Завантажити ще
+                                {loadingMore && (
+                                    <LoaderCircle
+                                        size={17}
+                                        className="animate-spin"
+                                    />
+                                )}
+
+                                {loadingMore
+                                    ? "Завантаження..."
+                                    : "Завантажити ще"
+                                }
                             </button>
 
                             <p className="text-[11px] text-slate-400">
-                                Показано {visibleListings.length} із {filteredListings.length}
+                                Показано {visibleListings.length}
+
+                                {!hasMoreProperties &&
+                                    ` із ${filteredListings.length}`
+                                }
                             </p>
+
+                            {loadMoreError && (
+                                <p className="text-xs text-red-600">
+                                    {loadMoreError}
+                                </p>
+                            )}
+
                         </div>
                     )}
                 </>

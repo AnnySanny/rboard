@@ -28,6 +28,7 @@ import {
     Clock3,
     ChevronRight,
     Trash2,
+    ListChecks,
 } from "lucide-react";
 
 import { auth, db } from "../../firebase";
@@ -238,6 +239,9 @@ const ContestLeaderboard = ({ adminView = false }) => {
     const [hasMore, setHasMore] = useState(false);
     const [error, setError] = useState("");
     const [deletingUid, setDeletingUid] = useState(null);
+    const [missingBoots, setMissingBoots] = useState(null);
+
+    const missingRequestId = useRef(0);
     const [updatedAt, setUpdatedAt] = useState(0);
 
     const [nextRefreshAt, setNextRefreshAt] = useState(
@@ -270,6 +274,9 @@ const ContestLeaderboard = ({ adminView = false }) => {
         if (cursor) {
             setLoadingMore(true);
         } else {
+            missingRequestId.current += 1;
+            setMissingBoots(null);
+
             setLoading(true);
             setLoadingMore(false);
 
@@ -445,6 +452,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
         return () => {
             requestId.current += 1;
+            missingRequestId.current += 1;
         };
 
     }, [
@@ -490,7 +498,89 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
         loadLeaderboard();
     };
+    const handleMissingBoots = async (participant) => {
+        if (
+            !adminView ||
+            deletingUid ||
+            loading ||
+            loadingMore
+        ) return;
 
+        const uid = participant.uid;
+
+        const currentRequest = ++missingRequestId.current;
+
+        if (missingBoots?.uid === uid) {
+            setMissingBoots(null);
+            return;
+        }
+
+        setMissingBoots({
+            uid,
+            loading: true,
+            error: "",
+            items: [],
+        });
+
+        try {
+            const currentUser = auth.currentUser;
+
+            if (!currentUser) {
+                throw new Error(
+                    "Необхідно авторизуватися."
+                );
+            }
+
+            const token = await currentUser.getIdToken();
+
+            const response = await fetch(
+                "/.netlify/functions/contest-missing-boots",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`,
+                    },
+                    body: JSON.stringify({ uid }),
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message ||
+                    "Не вдалося отримати список."
+                );
+            }
+
+            if (
+                currentRequest !== missingRequestId.current ||
+                auth.currentUser?.uid !== currentUser.uid
+            ) return;
+
+            setMissingBoots({
+                uid,
+                loading: false,
+                error: "",
+                foundCount: data.foundCount,
+                totalBoots: data.totalBoots,
+                items: data.missingBoots,
+            });
+
+        } catch (error) {
+            if (
+                currentRequest !== missingRequestId.current
+            ) return;
+
+            setMissingBoots({
+                uid,
+                loading: false,
+                error: error.message,
+                items: [],
+            });
+        }
+    };
     const handleDeleteParticipant = async (participant) => {
         if (
             !adminView ||
@@ -502,7 +592,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
         }
 
         setDeletingUid(participant.uid);
+        missingRequestId.current += 1;
+        setMissingBoots(null);
 
+        setDeletingUid(participant.uid);
         try {
             const result = await Swal.fire({
                 icon: "warning",
@@ -825,157 +918,261 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                     : 0;
 
                                 return (
-                                    <div
-                                        key={participant.uid}
-                                        className={`flex min-w-0 items-center transition-colors ${getRankRowClass(rank)}`}
-                                    >
-
-                                        <Link
-                                            to={`/user/${participant.uid}`}
-                                            title="Переглянути профіль учасника"
-                                            className="group flex min-w-0 flex-1 items-center gap-2.5 px-3 py-3.5 sm:gap-5 sm:px-7 sm:py-5"
+                                    <div key={participant.uid}>
+                                        <div
+                                            className={`flex min-w-0 items-center transition-colors ${getRankRowClass(rank)}`}
                                         >
 
-                                            {/* Місце */}
-
-                                            <div
-                                                className={`flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-lg text-xs font-black sm:h-12 sm:w-12 sm:rounded-xl sm:text-base ${getRankClass(rank)}`}
+                                            <Link
+                                                to={`/user/${participant.uid}`}
+                                                title="Переглянути профіль учасника"
+                                                className="group flex min-w-0 flex-1 items-center gap-2.5 px-3 py-3.5 sm:gap-5 sm:px-7 sm:py-5"
                                             >
 
-                                                {rank <= 3 ? (
-                                                    <>
-                                                        <Medal className="h-4 w-4 sm:h-6 sm:w-6" />
+                                                {/* Місце */}
 
-                                                        <span className="text-[10px] leading-none sm:text-xs">
-                                                            {rank}
-                                                        </span>
-                                                    </>
-                                                ) : (
-                                                    rank
-                                                )}
+                                                <div
+                                                    className={`flex h-8 w-8 shrink-0 flex-col items-center justify-center rounded-lg text-xs font-black sm:h-12 sm:w-12 sm:rounded-xl sm:text-base ${getRankClass(rank)}`}
+                                                >
 
-                                            </div>
+                                                    {rank <= 3 ? (
+                                                        <>
+                                                            <Medal className="h-4 w-4 sm:h-6 sm:w-6" />
 
-                                            {/* Аватар */}
-
-                                            <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white sm:h-12 sm:w-12">
-
-                                                {participant.avatarUrl ? (
-                                                    <img
-                                                        src={participant.avatarUrl}
-                                                        alt=""
-                                                        loading="lazy"
-                                                        className="h-full w-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <UserRound className="h-5 w-5 text-slate-400 sm:h-6 sm:w-6" />
-                                                )}
-
-                                            </div>
-
-                                            {/* Ім'я, дата та прогрес */}
-
-                                            <div className="min-w-0 flex-1">
-
-                                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-
-                                                    <p className="min-w-0 truncate text-sm font-bold text-slate-900 transition group-hover:text-blue-600 sm:text-base">
-                                                        {participant.login || "Учасник RBoard"}
-                                                    </p>
-
-                                                    {rank <= 3 && (
-                                                        <span
-                                                            className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold sm:inline-flex sm:text-xs ${getRankClass(rank)}`}
-                                                        >
-                                                            {rank} місце
-                                                        </span>
+                                                            <span className="text-[10px] leading-none sm:text-xs">
+                                                                {rank}
+                                                            </span>
+                                                        </>
+                                                    ) : (
+                                                        rank
                                                     )}
 
                                                 </div>
 
-                                                <div
-                                                    title="Дата і час останньої знахідки за Києвом"
-                                                    className="mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-500 sm:gap-1.5 sm:text-xs"
-                                                >
+                                                {/* Аватар */}
 
-                                                    <Clock3 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white sm:h-12 sm:w-12">
 
-                                                    <span className="hidden sm:inline">
-                                                        Остання знахідка:
-                                                    </span>
-
-                                                    <span className="tabular-nums">
-                                                        {formatLastFound(participant.lastFoundAt)}
-                                                    </span>
+                                                    {participant.avatarUrl ? (
+                                                        <img
+                                                            src={participant.avatarUrl}
+                                                            alt=""
+                                                            loading="lazy"
+                                                            className="h-full w-full object-cover"
+                                                        />
+                                                    ) : (
+                                                        <UserRound className="h-5 w-5 text-slate-400 sm:h-6 sm:w-6" />
+                                                    )}
 
                                                 </div>
 
-                                                <div
-                                                    className="mt-2 h-1.5 max-w-[240px] overflow-hidden rounded-full bg-slate-200/70 sm:h-2"
-                                                    role="progressbar"
-                                                    aria-label="Прогрес пошуку"
-                                                    aria-valuenow={Math.round(progress)}
-                                                    aria-valuemin={0}
-                                                    aria-valuemax={100}
-                                                >
+                                                {/* Ім'я, дата та прогрес */}
+
+                                                <div className="min-w-0 flex-1">
+
+                                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+
+                                                        <p className="min-w-0 truncate text-sm font-bold text-slate-900 transition group-hover:text-blue-600 sm:text-base">
+                                                            {participant.login || "Учасник RBoard"}
+                                                        </p>
+
+                                                        {rank <= 3 && (
+                                                            <span
+                                                                className={`hidden shrink-0 rounded-md px-2 py-0.5 text-[10px] font-bold sm:inline-flex sm:text-xs ${getRankClass(rank)}`}
+                                                            >
+                                                                {rank} місце
+                                                            </span>
+                                                        )}
+
+                                                    </div>
 
                                                     <div
-                                                        className={`h-full rounded-full transition-all duration-500 ${getProgressClass(rank)}`}
-                                                        style={{
-                                                            width: `${progress}%`,
-                                                        }}
-                                                    />
+                                                        title="Дата і час останньої знахідки за Києвом"
+                                                        className="mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-500 sm:gap-1.5 sm:text-xs"
+                                                    >
+
+                                                        <Clock3 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
+
+                                                        <span className="hidden sm:inline">
+                                                            Остання знахідка:
+                                                        </span>
+
+                                                        <span className="tabular-nums">
+                                                            {formatLastFound(participant.lastFoundAt)}
+                                                        </span>
+
+                                                    </div>
+
+                                                    <div
+                                                        className="mt-2 h-1.5 max-w-[240px] overflow-hidden rounded-full bg-slate-200/70 sm:h-2"
+                                                        role="progressbar"
+                                                        aria-label="Прогрес пошуку"
+                                                        aria-valuenow={Math.round(progress)}
+                                                        aria-valuemin={0}
+                                                        aria-valuemax={100}
+                                                    >
+
+                                                        <div
+                                                            className={`h-full rounded-full transition-all duration-500 ${getProgressClass(rank)}`}
+                                                            style={{
+                                                                width: `${progress}%`,
+                                                            }}
+                                                        />
+
+                                                    </div>
 
                                                 </div>
 
-                                            </div>
+                                                {/* Кількість знахідок */}
 
-                                            {/* Кількість знахідок */}
+                                                <div className="shrink-0 text-right">
 
-                                            <div className="shrink-0 text-right">
+                                                    <div className="flex items-baseline justify-end gap-0.5">
 
-                                                <div className="flex items-baseline justify-end gap-0.5">
+                                                        <span className="text-lg font-black tabular-nums text-blue-600 sm:text-2xl">
+                                                            {foundCount}
+                                                        </span>
 
-                                                    <span className="text-lg font-black tabular-nums text-blue-600 sm:text-2xl">
-                                                        {foundCount}
-                                                    </span>
+                                                        <span className="text-[10px] font-semibold text-slate-400 sm:text-sm">
+                                                            /{totalBoots}
+                                                        </span>
 
-                                                    <span className="text-[10px] font-semibold text-slate-400 sm:text-sm">
-                                                        /{totalBoots}
-                                                    </span>
+                                                    </div>
+
+                                                    <p className="text-[10px] text-slate-500 sm:text-xs">
+                                                        знайдено
+                                                    </p>
 
                                                 </div>
 
-                                                <p className="text-[10px] text-slate-500 sm:text-xs">
-                                                    знайдено
-                                                </p>
-
-                                            </div>
-
-                                            {/* Перехід до профілю */}
-                                            {!adminView && (
-                                                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 sm:h-5 sm:w-5" />
-                                            )}
-
-                                        </Link>
-
-                                        {adminView && (
-                                            <button
-                                                type="button"
-                                                onClick={() => handleDeleteParticipant(participant)}
-                                                disabled={Boolean(deletingUid) || loading || loadingMore}
-                                                title="Видалити учасника конкурсу"
-                                                aria-label={`Видалити учасника ${participant.login || ""}`}
-                                                className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-500 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:mr-5 sm:h-10 sm:w-10"
-                                            >
-
-                                                {deletingUid === participant.uid ? (
-                                                    <LoaderCircle className="h-4 w-4 animate-spin" />
-                                                ) : (
-                                                    <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                                                {/* Перехід до профілю */}
+                                                {!adminView && (
+                                                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 sm:h-5 sm:w-5" />
                                                 )}
 
-                                            </button>
+                                            </Link>
+                                            {adminView && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleMissingBoots(participant)}
+                                                    disabled={
+                                                        Boolean(deletingUid) ||
+                                                        loading ||
+                                                        loadingMore
+                                                    }
+                                                    title="Незнайдені чобітки"
+                                                    aria-label="Незнайдені чобітки"
+                                                    aria-expanded={
+                                                        missingBoots?.uid === participant.uid
+                                                    }
+                                                    className={`mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition disabled:opacity-50 sm:h-10 sm:w-10 ${missingBoots?.uid === participant.uid
+                                                        ? "border-blue-600 bg-blue-600 text-white"
+                                                        : "border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
+                                                        }`}
+                                                >
+                                                    {missingBoots?.uid === participant.uid &&
+                                                        missingBoots.loading ? (
+                                                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                                                    ) : missingBoots?.uid === participant.uid ? (
+                                                        <ChevronDown className="h-5 w-5 rotate-180" />
+                                                    ) : (
+                                                        <ListChecks className="h-4 w-4 sm:h-5 sm:w-5" />
+                                                    )}
+                                                </button>
+                                            )}
+                                            {adminView && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => handleDeleteParticipant(participant)}
+                                                    disabled={Boolean(deletingUid) || loading || loadingMore}
+                                                    title="Видалити учасника конкурсу"
+                                                    aria-label={`Видалити учасника ${participant.login || ""}`}
+                                                    className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-500 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:mr-5 sm:h-10 sm:w-10"
+                                                >
+
+                                                    {deletingUid === participant.uid ? (
+                                                        <LoaderCircle className="h-4 w-4 animate-spin" />
+                                                    ) : (
+                                                        <Trash2 className="h-4 w-4 sm:h-5 sm:w-5" />
+                                                    )}
+
+                                                </button>
+                                            )}
+                                        </div>
+
+                                        {adminView && missingBoots?.uid === participant.uid && (
+                                            <div className="border-t border-blue-100 bg-slate-50 px-3 py-4 sm:px-7 sm:py-5">
+
+                                                {missingBoots.loading ? (
+                                                    <div className="flex items-center justify-center gap-2 py-5 text-sm text-slate-500">
+                                                        <LoaderCircle className="h-5 w-5 animate-spin text-blue-600" />
+                                                        Завантаження...
+                                                    </div>
+
+                                                ) : missingBoots.error ? (
+                                                    <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                                                        {missingBoots.error}
+                                                    </div>
+
+                                                ) : (
+                                                    <>
+                                                        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+
+                                                            <div>
+                                                                <h4 className="text-sm font-black text-slate-900">
+                                                                    Незнайдені чобітки
+                                                                </h4>
+
+                                                                <p className="mt-1 text-xs text-slate-500">
+                                                                    Знайдено {missingBoots.foundCount}
+                                                                    /{missingBoots.totalBoots}
+                                                                </p>
+                                                            </div>
+
+                                                            <span className="rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700">
+                                                                Залишилося: {missingBoots.items.length}
+                                                            </span>
+
+                                                        </div>
+
+                                                        {missingBoots.items.length === 0 ? (
+                                                            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-sm font-bold text-emerald-700">
+                                                                Усі чобітки знайдено!
+                                                            </div>
+                                                        ) : (
+                                                            <div className="grid gap-2 sm:grid-cols-2">
+
+                                                                {missingBoots.items.map((boot) => (
+                                                                    <div
+                                                                        key={boot.number}
+                                                                        className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                                                                    >
+
+                                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-black text-blue-600">
+                                                                            #{boot.number}
+                                                                        </div>
+
+                                                                        <div className="min-w-0 flex-1">
+
+                                                                            <p className="text-sm font-bold text-slate-900">
+                                                                                {boot.page}
+                                                                            </p>
+
+                                                                            <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+                                                                                {boot.location}
+                                                                            </p>
+
+                                                                        </div>
+
+                                                                    </div>
+                                                                ))}
+
+                                                            </div>
+                                                        )}
+                                                    </>
+                                                )}
+
+                                            </div>
                                         )}
 
                                     </div>

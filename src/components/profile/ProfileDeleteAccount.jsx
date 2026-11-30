@@ -226,7 +226,7 @@ export default function ProfileDeleteAccount() {
       return;
     }
 
-
+    let selectedItem = false;
     const confirmation = await Swal.fire({
       width: 460,
       padding: "28px 26px 24px",
@@ -472,6 +472,46 @@ export default function ProfileDeleteAccount() {
       reverseButtons: true,
       focusConfirm: false,
       didOpen: (popup) => {
+        if (
+          canCollectBoots &&
+          !hasFound("y6n9k3r7m2") &&
+          !claimingBootId
+        ) {
+          popup.style.position = "relative";
+
+          const element = document.createElement("button");
+
+          element.type = "button";
+          element.className =
+            "absolute right-3 top-3 z-10 h-14 w-14 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 sm:h-16 sm:w-16";
+
+          element.setAttribute(
+            "aria-label",
+            "Забрати чобіток"
+          );
+
+          const image = document.createElement("img");
+
+          image.src = "/images/contest-boot.png";
+          image.alt = "";
+          image.draggable = false;
+          image.className =
+            "h-full w-full object-contain drop-shadow-md";
+
+          element.appendChild(image);
+
+          element.addEventListener("click", (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+
+            selectedItem = true;
+
+            Swal.close();
+          });
+
+          popup.appendChild(element);
+        }
+
         const passwordInput = popup.querySelector(
           "#deleteAccountPassword"
         );
@@ -567,6 +607,11 @@ export default function ProfileDeleteAccount() {
     });
 
 
+    if (selectedItem) {
+      await claimItem("y6n9k3r7m2");
+      return;
+    }
+
     if (!confirmation.isConfirmed) return;
 
     deletingRef.current = true;
@@ -585,8 +630,6 @@ export default function ProfileDeleteAccount() {
         providerIds: user.providerData.map((provider) => provider.providerId),
       });
       await reauthenticateWithCredential(user, credential);
-      let selectedItem = false;
-
 
       const finalConfirmation = await Swal.fire({
         width: 440,
@@ -617,46 +660,6 @@ export default function ProfileDeleteAccount() {
         didOpen: (popup) => {
           popup.style.borderRadius = "24px";
 
-          if (
-            canCollectBoots &&
-            !hasFound("y6n9k3r7m2") &&
-            !claimingBootId
-          ) {
-            popup.style.position = "relative";
-
-            const element = document.createElement("button");
-
-            element.type = "button";
-            element.className =
-              "absolute right-3 top-3 z-10 h-14 w-14 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 sm:h-16 sm:w-16";
-
-            element.setAttribute(
-              "aria-label",
-              "Забрати чобіток"
-            );
-
-            const image = document.createElement("img");
-
-            image.src = "/images/contest-boot.png";
-            image.alt = "";
-            image.draggable = false;
-            image.className =
-              "h-full w-full object-contain drop-shadow-md";
-
-            element.appendChild(image);
-
-            element.addEventListener("click", (event) => {
-              event.preventDefault();
-              event.stopPropagation();
-
-              selectedItem = true;
-
-              Swal.close();
-            });
-
-            popup.appendChild(element);
-          }
-
           popup.querySelectorAll(
             ".swal2-confirm, .swal2-cancel"
           ).forEach((button) => {
@@ -670,10 +673,7 @@ export default function ProfileDeleteAccount() {
       });
 
 
-      if (selectedItem) {
-        await claimItem("y6n9k3r7m2");
-        return;
-      }
+
 
       if (!finalConfirmation.isConfirmed) return;
 

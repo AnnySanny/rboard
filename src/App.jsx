@@ -128,7 +128,9 @@ const AdminTouristPlaces = lazy(() =>
 const AdminStatistics = lazy(() =>
   import("./pages/admin/AdminStatistics")
 );
-
+const AdminFinances = lazy(() =>
+  import("./pages/admin/AdminFinances")
+);
 const AdminEditListing = lazy(() =>
   import("./pages/admin/AdminEditListing")
 );
@@ -432,7 +434,10 @@ const App = () => {
                   path="statistics"
                   element={<AdminStatistics />}
                 />
-
+<Route
+  path="finances"
+  element={<AdminFinances />}
+/>
                 {/* Керування користувачами */}
 
                 <Route

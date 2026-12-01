@@ -20,6 +20,7 @@ import {
     Eye,
     MessagesSquare,
     Trophy,
+    Wallet,
 } from "lucide-react";
 
 import Swal from "sweetalert2";
@@ -104,6 +105,12 @@ const menuItems = [
         to: "/dashboard/statistics",
         title: "Статистика",
         icon: ChartNoAxesCombined,
+    },
+    {
+        key: "finances",
+        to: "/dashboard/finances",
+        title: "Фінанси",
+        icon: Wallet,
     },
     {
         key: "logs",
@@ -226,7 +233,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                 </nav>
 
                 {/* Logout */}
-               <div className="shrink-0 border-t border-slate-200 p-4">
+                <div className="shrink-0 border-t border-slate-200 p-4">
                     <button
                         type="button"
                         onClick={handleLogout}

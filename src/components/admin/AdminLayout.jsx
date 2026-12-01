@@ -64,7 +64,10 @@ const adminPages = {
         path: "/dashboard/statistics",
         title: "Статистика",
     },
-
+    finances: {
+        path: "/dashboard/finances",
+        title: "Фінанси",
+    },
     logs: {
         path: "/dashboard/logs",
         title: "Логи системи",

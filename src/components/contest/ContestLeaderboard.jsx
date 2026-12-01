@@ -590,6 +590,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 cancelButtonText: "Скасувати",
 
                 confirmButtonColor: "#dc2626",
+                cancelButtonColor: "#2861ee",
             });
 
             if (!result.isConfirmed) return;

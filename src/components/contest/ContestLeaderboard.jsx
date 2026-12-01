@@ -41,11 +41,12 @@ import {
 } from "../../context/ContestContext";
 
 const PAGE_SIZE = 20;
-const CACHE_DURATION = 5 * 60 * 1000;
-const REFRESH_DELAY = 60 * 1000;
+const CACHE_DURATION = 2 * 60 * 60 * 1000;
+const AUTO_REFRESH_DELAY = CACHE_DURATION;
+const ADMIN_REFRESH_DELAY = 60 * 1000;
+const AUTO_RETRY_DELAY = 10 * 60 * 1000;
 
 const CACHE_KEY = `rboard_leaderboard_${CONTEST_ID}_v1`;
-const REFRESH_KEY = `${CACHE_KEY}_refresh`;
 
 const restoreParticipant = (participant) => ({
     ...participant,
@@ -105,32 +106,7 @@ const saveLeaderboardCache = (cache) => {
     }
 };
 
-const readLastRefresh = () => {
-    try {
-        const value = Number(
-            localStorage.getItem(REFRESH_KEY) || 0
-        );
 
-        return Number.isFinite(value) &&
-            value <= Date.now()
-            ? value
-            : 0;
-
-    } catch {
-        return 0;
-    }
-};
-
-const saveLastRefresh = (timestamp) => {
-    try {
-        localStorage.setItem(
-            REFRESH_KEY,
-            String(timestamp)
-        );
-    } catch {
-        // Обмеження продовжить працювати в межах компонента.
-    }
-};
 const prizes = [
     {
         rank: 1,
@@ -142,7 +118,7 @@ const prizes = [
     },
     {
         rank: 2,
-        title: "Торбина",
+        title: "Торбина солодощів",
         description: "2 місце",
         cardClass: "border-slate-300 bg-slate-100",
         iconClass: "bg-slate-200 text-slate-600",
@@ -206,7 +182,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
         isSynced,
         leaderboardRevision,
     } = useContest();
-
+    const activeLeaderboardRevision =
+        adminView ? leaderboardRevision : null;
     const canView = adminView
         ? isSynced && Boolean(contest)
         : isContestEnabled;
@@ -223,11 +200,12 @@ const ContestLeaderboard = ({ adminView = false }) => {
     const missingRequestId = useRef(0);
     const [updatedAt, setUpdatedAt] = useState(0);
 
-    const [nextRefreshAt, setNextRefreshAt] = useState(
-        () => adminView
-            ? 0
-            : readLastRefresh() + REFRESH_DELAY
-    );
+    const [nextRefreshAt, setNextRefreshAt] = useState(0);
+
+    const [autoRefreshRemaining, setAutoRefreshRemaining] =
+        useState(null);
+
+    const nextAutoRefreshAt = useRef(0);
 
     const requestId = useRef(0);
     const cacheRef = useRef(null);
@@ -260,11 +238,13 @@ const ContestLeaderboard = ({ adminView = false }) => {
             setLoadingMore(false);
 
             const now = Date.now();
-            if (!adminView) {
-                saveLastRefresh(now);
-            }
 
-            setNextRefreshAt(now + REFRESH_DELAY);
+            if (adminView) {
+                setNextRefreshAt(now + ADMIN_REFRESH_DELAY);
+            } else {
+                nextAutoRefreshAt.current =
+                    now + AUTO_REFRESH_DELAY;
+            }
         }
 
         setError("");
@@ -341,7 +321,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
             const cache = {
                 participants: nextParticipants,
-                revision: leaderboardRevision,
+                revision: activeLeaderboardRevision,
                 lastDocument:
                     items[items.length - 1] ||
                     cursor ||
@@ -358,8 +338,12 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
             if (!adminView) {
                 saveLeaderboardCache(cache);
-            }
 
+                if (!cursor) {
+                    nextAutoRefreshAt.current =
+                        cache.updatedAt + AUTO_REFRESH_DELAY;
+                }
+            }
         } catch (error) {
             if (currentRequest !== requestId.current) {
                 return;
@@ -373,7 +357,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
             setError(
                 "Не вдалося завантажити рейтинг учасників."
             );
-
+            if (!adminView && !cursor) {
+                nextAutoRefreshAt.current =
+                    Date.now() + AUTO_RETRY_DELAY;
+            }
         } finally {
             if (currentRequest === requestId.current) {
                 setLoading(false);
@@ -384,7 +371,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
     }, [
         canView,
         adminView,
-        leaderboardRevision,
+        activeLeaderboardRevision,
         applyCache,
     ]);
 
@@ -395,9 +382,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
             ? null
             : readLeaderboardCache();
 
-        const validCache =
-            cache &&
-            cache.revision === leaderboardRevision;
+        const validCache = Boolean(cache);
 
         if (validCache) {
             applyCache(cache);
@@ -437,7 +422,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
     }, [
         canView,
         adminView,
-        leaderboardRevision,
+        activeLeaderboardRevision,
         applyCache,
         loadLeaderboard,
     ]);
@@ -459,19 +444,74 @@ const ContestLeaderboard = ({ adminView = false }) => {
         return () => clearTimeout(timeout);
 
     }, [nextRefreshAt]);
+    useEffect(() => {
+        if (!canView || adminView) return;
 
-    const handleRefresh = () => {
-        if (loading || loadingMore || deletingUid) return;
-
-        const availableAt = adminView
-            ? nextRefreshAt
-            : Math.max(
-                nextRefreshAt,
-                readLastRefresh() + REFRESH_DELAY
+        const tick = () => {
+            const refreshAt = Math.max(
+                updatedAt
+                    ? updatedAt + AUTO_REFRESH_DELAY
+                    : 0,
+                nextAutoRefreshAt.current
             );
 
-        if (Date.now() < availableAt) {
-            setNextRefreshAt(availableAt);
+            if (!refreshAt) return;
+
+            const remaining = Math.max(
+                0,
+                refreshAt - Date.now()
+            );
+
+            setAutoRefreshRemaining(
+                Math.ceil(remaining / 60000)
+            );
+
+            if (
+                remaining === 0 &&
+                !loading &&
+                !loadingMore &&
+                !deletingUid &&
+                document.visibilityState === "visible"
+            ) {
+                loadLeaderboard();
+            }
+        };
+
+        tick();
+
+        const interval = setInterval(tick, 1000);
+
+        document.addEventListener(
+            "visibilitychange",
+            tick
+        );
+
+        return () => {
+            clearInterval(interval);
+
+            document.removeEventListener(
+                "visibilitychange",
+                tick
+            );
+        };
+
+    }, [
+        canView,
+        adminView,
+        updatedAt,
+        loading,
+        loadingMore,
+        deletingUid,
+        loadLeaderboard,
+    ]);
+    const handleRefresh = () => {
+        if (
+            !adminView ||
+            loading ||
+            loadingMore ||
+            deletingUid ||
+            Date.now() < nextRefreshAt
+        ) {
             return;
         }
 
@@ -773,20 +813,27 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                     {/* Шапка таблиці */}
 
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-slate-50 px-4 py-4 sm:px-7">
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-4 py-4 sm:gap-5 sm:px-7 sm:py-5">
 
-                        <div className="flex items-center gap-3">
+                        {/* Заголовок рейтингу */}
 
-                            <Trophy className="h-5 w-5 shrink-0 text-blue-600" />
+                        <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
 
-                            <div>
-                                <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed] sm:h-12 sm:w-12 sm:rounded-2xl">
+                                <Trophy
+                                    className="h-5 w-5 sm:h-6 sm:w-6"
+                                    strokeWidth={1.8}
+                                />
+                            </div>
+
+                            <div className="min-w-0">
+                                <h3 className="text-sm font-semibold leading-tight text-slate-900 sm:text-lg">
                                     {adminView
                                         ? "Учасники конкурсу"
                                         : "Рейтинг учасників"}
                                 </h3>
 
-                                <p className="mt-0.5 text-[10px] text-slate-500 sm:text-xs">
+                                <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">
                                     {updatedAt
                                         ? `Оновлено: ${formatLastFound(
                                             Timestamp.fromMillis(updatedAt)
@@ -797,23 +844,61 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         </div>
 
-                        <button
-                            type="button"
-                            onClick={handleRefresh}
-                            disabled={loading || loadingMore || refreshBlocked}
-                            title={
-                                refreshBlocked
-                                    ? "Рейтинг можна оновлювати раз на хвилину"
-                                    : "Оновити рейтинг"
-                            }
-                            aria-label="Оновити рейтинг"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-40 sm:h-10 sm:w-10"
-                        >
-                            <RefreshCw
-                                className={`h-4 w-4 ${loading ? "animate-spin" : ""
-                                    }`}
-                            />
-                        </button>
+                        {/* Таймер автоматичного оновлення */}
+
+                        {!adminView && autoRefreshRemaining !== null && (
+                            <div className="flex shrink-0 flex-col items-center gap-1 rounded-xl border border-blue-100 bg-blue-50/70 px-2.5 py-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
+
+                                <span className="text-[9px] font-medium text-slate-500 sm:text-[11px]">
+                                    До оновлення
+                                    <span className="hidden sm:inline"> рейтингу</span>
+                                </span>
+
+                                <div className="flex items-center justify-center gap-1.5 text-[#2861ed]">
+
+                                    <Clock3
+                                        className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
+                                        strokeWidth={1.8}
+                                    />
+
+                                    <span className="whitespace-nowrap text-xs font-semibold tabular-nums sm:text-sm">
+                                        {loading
+                                            ? "Оновлення..."
+                                            : autoRefreshRemaining === 0
+                                                ? "Очікування..."
+                                                : `${String(
+                                                    Math.floor(autoRefreshRemaining / 60)
+                                                ).padStart(2, "0")} год ${String(
+                                                    autoRefreshRemaining % 60
+                                                ).padStart(2, "0")} хв`}
+                                    </span>
+
+                                </div>
+
+                            </div>
+                        )}
+
+                        {/* Ручне оновлення для адміністрації */}
+
+                        {adminView && (
+                            <button
+                                type="button"
+                                onClick={handleRefresh}
+                                disabled={loading || loadingMore || refreshBlocked}
+                                title={
+                                    refreshBlocked
+                                        ? "Рейтинг можна оновлювати раз на хвилину"
+                                        : "Оновити рейтинг"
+                                }
+                                aria-label="Оновити рейтинг"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-[#2861ed] transition-all duration-200 hover:border-blue-200 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11"
+                            >
+                                <RefreshCw
+                                    className={`h-4 w-4 ${loading ? "animate-spin" : ""
+                                        }`}
+                                />
+                            </button>
+                        )}
 
                     </div>
 
@@ -841,16 +926,22 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                 {error}
                             </p>
 
-                            <button
-                                type="button"
-                                onClick={handleRefresh}
-                                disabled={loading || loadingMore || refreshBlocked}
-                                className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
-                            >
-                                {refreshBlocked
-                                    ? "Повторіть спробу за хвилину"
-                                    : "Спробувати ще раз"}
-                            </button>
+                            {adminView ? (
+                                <button
+                                    type="button"
+                                    onClick={handleRefresh}
+                                    disabled={loading || loadingMore || refreshBlocked}
+                                    className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+                                >
+                                    {refreshBlocked
+                                        ? "Повторіть спробу за хвилину"
+                                        : "Спробувати ще раз"}
+                                </button>
+                            ) : (
+                                <p className="mt-3 text-xs text-slate-400">
+                                    Рейтинг буде оновлено автоматично.
+                                </p>
+                            )}
 
                         </div>
 

@@ -116,66 +116,12 @@ const Contest = () => {
                     </div>
                     <div className="mx-auto mt-8 max-w-4xl space-y-4 sm:mt-12">
 
+
                         {/* Правило 1 */}
                         <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
 
                             <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                 1
-                            </span>
-
-                            <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-center md:gap-6">
-
-                                {/* Текст правила */}
-                                <div className="min-w-0 flex-1">
-
-                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
-                                        Поширте конкурс та позначте друга
-                                    </h3>
-
-                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
-                                        Поширте конкурсний допис з нашої офіційної
-                                        сторінки в Instagram у своїх сторіс та позначте
-                                        щонайменше одного друга в коментарях під цим дописом.
-                                    </p>
-
-                                </div>
-
-                                {/* Instagram RBoard */}
-                                <a
-                                    href="https://www.instagram.com/rakhivboard/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    className="group flex w-full shrink-0 items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100 sm:p-4 md:w-[280px] lg:w-[320px]"
-                                >
-                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white sm:h-11 sm:w-11">
-                                        <Instagram className="h-5 w-5 sm:h-6 sm:w-6" />
-                                    </span>
-
-                                    <span className="min-w-0 flex-1">
-
-                                        <span className="block text-sm font-bold text-pink-700 sm:text-base">
-                                            RBoard
-                                        </span>
-
-                                        <span className="block truncate text-xs text-pink-600">
-                                            Instagram · @rakhivboard
-                                        </span>
-
-                                    </span>
-
-                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-
-                                </a>
-
-                            </div>
-
-                        </div>
-
-                        {/* Правило 2 */}
-                        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
-
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
-                                2
                             </span>
 
                             <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-start md:gap-6">
@@ -184,19 +130,46 @@ const Contest = () => {
                                 <div className="min-w-0 flex-1">
 
                                     <h3 className="text-base font-bold text-slate-950 sm:text-xl">
-                                        Підпишіться на наших партнерів
+                                        Підпишіться на нас та наших партнерів
                                     </h3>
 
                                     <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
-                                        Підпишіться на офіційні сторінки наших партнерів
-                                        у соціальних мережах. Це обов’язкова умова участі
-                                        в конкурсі.
+                                        Підпишіться на офіційну сторінку RBoard
+                                        в Instagram та на сторінки наших партнерів
+                                        у соціальних мережах. Це обов’язкова умова
+                                        участі в конкурсі.
                                     </p>
 
                                 </div>
 
-                                {/* Соціальні мережі партнерів */}
+                                {/* Соціальні мережі RBoard та партнерів */}
                                 <div className="flex w-full shrink-0 flex-col gap-2 md:w-[280px] lg:w-[320px]">
+
+                                    {/* RBoard — Instagram */}
+                                    <a
+                                        href="https://www.instagram.com/rakhivboard/"
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="group flex items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100"
+                                    >
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white">
+                                            <Instagram className="h-5 w-5" />
+                                        </span>
+
+                                        <span className="min-w-0 flex-1">
+
+                                            <span className="block text-sm font-bold text-pink-700">
+                                                RBoard
+                                            </span>
+
+                                            <span className="block truncate text-xs text-pink-600">
+                                                Instagram · @rakhivboard
+                                            </span>
+
+                                        </span>
+
+                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                    </a>
 
                                     {/* ALPA — Instagram */}
                                     <a
@@ -222,16 +195,10 @@ const Contest = () => {
                                         </span>
 
                                         <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-pink-600" />
-
                                     </a>
 
                                     {/* TikTok партнерів */}
                                     {[
-                                        {
-                                            name: "ALPA Cosmetics",
-                                            username: "@alpakosmetika",
-                                            url: "https://www.tiktok.com/@alpakosmetika",
-                                        },
                                         {
                                             name: "Рахів Продаж Нерухомості",
                                             username: "@prodaz.neruhomosti.rahiv",
@@ -280,6 +247,63 @@ const Contest = () => {
                             </div>
 
                         </div>
+
+                        {/* Правило 2 */}
+                        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
+
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                                2
+                            </span>
+
+                            <div className="flex min-w-0 flex-1 flex-col gap-4 md:flex-row md:items-center md:gap-6">
+
+                                {/* Текст правила */}
+                                <div className="min-w-0 flex-1">
+
+                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                        Поширте конкурс та позначте друга
+                                    </h3>
+
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                        Поширте конкурсний допис з офіційної
+                                        сторінки RBoard в Instagram у своїх сторіс
+                                        та позначте щонайменше одного друга
+                                        в коментарях під цим дописом.
+                                    </p>
+
+                                </div>
+
+                                {/* Instagram RBoard */}
+                                <a
+                                    href="https://www.instagram.com/rakhivboard/"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="group flex w-full shrink-0 items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100 sm:p-4 md:w-[280px] lg:w-[320px]"
+                                >
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white sm:h-11 sm:w-11">
+                                        <Instagram className="h-5 w-5 sm:h-6 sm:w-6" />
+                                    </span>
+
+                                    <span className="min-w-0 flex-1">
+
+                                        <span className="block text-sm font-bold text-pink-700 sm:text-base">
+                                            RBoard
+                                        </span>
+
+                                        <span className="block truncate text-xs text-pink-600">
+                                            Instagram · @rakhivboard
+                                        </span>
+
+                                    </span>
+
+                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+
+                                </a>
+
+                            </div>
+
+                        </div>
+
 
                         {/* Правило 3 */}
                         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">

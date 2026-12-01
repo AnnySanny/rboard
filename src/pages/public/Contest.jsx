@@ -89,7 +89,7 @@ const Contest = () => {
                         </span>
 
                         <h1 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
-                            Конкурс RBoard до дня Святого Миколая
+                            Конкурс RBoard до дня святого Миколая
                         </h1>
                         <h1 className="mt-4 break-words text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
                             05.12-19.12

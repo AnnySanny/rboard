@@ -16,7 +16,7 @@ import {
   subscribeUserChats,
   isChatUnread,
   chatTimestampToMillis,
-} from "../utils/chatService";
+} from "../utils/chats/chatService";
 
 const ChatNotificationsContext = createContext(null);
 

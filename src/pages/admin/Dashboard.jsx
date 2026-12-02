@@ -40,9 +40,9 @@ import {
     getSocialStats,
     saveSocialStats,
     getLocalDayKey,
-} from "../../utils/socialStats";
+} from "../../utils/social/socialStats";
 const GoogleAnalyticsStats = lazy(() =>
-    import("../../components/admin/GoogleAnalyticsStats")
+    import("../../components/admin/analytics/GoogleAnalyticsStats")
 );
 const getStartOfToday = () => {
     const now = new Date();

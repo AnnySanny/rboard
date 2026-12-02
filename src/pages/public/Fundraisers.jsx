@@ -16,8 +16,8 @@ import {
 } from "lucide-react";
 
 import { db } from "../../firebase";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import fundraisersBackground from "../../image/fundraisers-background.webp";
 import { useContest } from "../../context/ContestContext";
 // Форматування суми

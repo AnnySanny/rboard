@@ -14,7 +14,7 @@ import {
 
 import { FaFacebookF } from "react-icons/fa";
 
-import { generateFacebookPost } from "../../utils/facebookPostGenerator";
+import { generateFacebookPost } from "../../utils/social/facebookPostGenerator";
 
 const FacebookPostModal = ({
     isOpen,

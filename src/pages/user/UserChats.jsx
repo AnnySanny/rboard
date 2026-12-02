@@ -19,12 +19,12 @@ import Swal from "sweetalert2";
 
 import { auth, db } from "../../firebase";
 
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 
 import ChatSidebar from "../../components/chats/ChatSidebar";
 import ChatWindow from "../../components/chats/ChatWindow";
-import ListingDetailsModal from "../../components/listings/ListingDetailsModal";
+import ListingDetailsModal from "../../components/listings/details/ListingDetailsModal";
 
 import {
     getChatId,
@@ -36,7 +36,7 @@ import {
     markChatAsRead,
     deleteChatForEveryone,
     toggleMessageReaction,
-} from "../../utils/chatService";
+} from "../../utils/chats/chatService";
 
 const normalizeListing = (id, data) => {
     const toDate = (value) => {

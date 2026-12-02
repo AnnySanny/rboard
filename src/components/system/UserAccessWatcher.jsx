@@ -15,7 +15,7 @@ import {
 import Swal from "sweetalert2";
 
 import { auth, db } from "../../firebase";
-import { stopAndRemoveUserPresence } from "../../utils/userPresence";
+import { stopAndRemoveUserPresence } from "../../utils/users/userPresence";
 
 export default function UserAccessWatcher() {
     const navigate = useNavigate();

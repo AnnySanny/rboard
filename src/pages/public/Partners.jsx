@@ -21,8 +21,8 @@ import {
 } from "firebase/firestore";
 
 import { db } from "../../firebase";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 
 import backgroundImage from "../../image/background.webp";
 import backgroundAutumn from "../../image/background-autumn.webp";

@@ -10,9 +10,9 @@ import {
 import {
     onAuthStateChanged,
 } from "firebase/auth";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
-import EditListingForm from "../../components/listings/EditListingForm";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
+import EditListingForm from "../../components/listings/forms/EditListingForm";
 import {
     auth,
     db,

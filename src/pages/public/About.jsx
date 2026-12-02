@@ -1,5 +1,5 @@
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import Swal from "sweetalert2";
 import backgroundImage from "../../image/background.webp";
 import backgroundAutumn from "../../image/background-autumn.webp";

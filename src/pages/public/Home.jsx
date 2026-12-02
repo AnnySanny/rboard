@@ -24,26 +24,26 @@ import {
     onAuthStateChanged,
 } from "firebase/auth";
 
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import SearchFilters from "../../components/ui/SearchFilters";
-import ListingsSection from "../../components/listings/ListingsSection";
-import AddListingButton from "../../components/listings/AddListingButton";
-import ListingDetailsModal from "../../components/listings/ListingDetailsModal";
-import { mapListingDocument } from "../../utils/listingMapper";
+import ListingsSection from "../../components/listings/cards/ListingsSection";
+import AddListingButton from "../../components/listings/forms/AddListingButton";
+import ListingDetailsModal from "../../components/listings/details/ListingDetailsModal";
+import { mapListingDocument } from "../../utils/listings/listingMapper";
 import {
     readHomeListingsCache,
     saveHomeListingsCache,
     readPartnerRosterCache,
     savePartnerRosterCache,
-} from "../../utils/homeListingsCache";
-import ListingReels from "../../components/listings/ListingReels";
+} from "../../utils/cache/homeListingsCache";
+import ListingReels from "../../components/listings/reels/ListingReels";
 import PartnerCreateListingButton from "../../components/partners/PartnerCreateListingButton";
-import RealEstateDetailsModal from "../../components/partners/realEstate/RealEstateDetailsModal";
-import ProductDetailsModal from "../../components/partners/retail/ProductDetailsModal";
+import RealEstateDetailsModal from "../../components/partners/realEstate/details/RealEstateDetailsModal";
+import ProductDetailsModal from "../../components/partners/retail/details/ProductDetailsModal";
 import {
     normalizeSearchText,
-} from "../../utils/listingSearch";
+} from "../../utils/listings/listingSearch";
 import {
     auth,
     db,

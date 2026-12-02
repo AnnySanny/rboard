@@ -7,8 +7,8 @@ import {
 } from "firebase/firestore";
 import Swal from "sweetalert2";
 import { useLocation } from "react-router-dom";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import { auth, db } from "../../firebase";
 import { useContest } from "../../context/ContestContext";
 const MAX_FEEDBACK_PER_DAY = 3;

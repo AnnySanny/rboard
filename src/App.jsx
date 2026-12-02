@@ -18,8 +18,8 @@ import { ContestProvider } from "./context/ContestContext";
 import UserPresenceTracker from "./components/system/UserPresenceTracker";
 import UserAccessWatcher from "./components/system/UserAccessWatcher";
 import NetworkStatus from "./components/system/NetworkStatus";
-import AdminRealEstateEdit from "./pages/admin/AdminRealEstateEdit";
-import AdminProductEdit from "./pages/admin/AdminProductEdit";
+import AdminRealEstateEdit from "./pages/admin/listings/AdminRealEstateEdit";
+import AdminProductEdit from "./pages/admin/listings/AdminProductEdit";
 // Публічні сторінки
 const About = lazy(() =>
   import("./pages/public/About")
@@ -58,10 +58,7 @@ const Help = lazy(() =>
 const Fundraisers = lazy(() =>
   import("./pages/public/Fundraisers")
 );
-// Сторінки користувача
-const UserHome = lazy(() =>
-  import("./pages/user/UserHome")
-);
+
 
 const UserListings = lazy(() =>
   import("./pages/user/UserListings")
@@ -82,7 +79,7 @@ const EditListing = lazy(() =>
 
 // Компоненти адміністративної панелі
 const AdminLayout = lazy(() =>
-  import("./components/admin/AdminLayout")
+  import("./components/admin/layout/AdminLayout")
 );
 
 // Сторінки адміністративної панелі
@@ -91,69 +88,69 @@ const Dashboard = lazy(() =>
 );
 
 const AdminListings = lazy(() =>
-  import("./pages/admin/AdminListings")
+  import("./pages/admin/listings/AdminListings")
 );
 
 const AdminUsers = lazy(() =>
-  import("./pages/admin/AdminUsers")
+  import("./pages/admin/users/AdminUsers")
 );
 const AdminChats = lazy(() =>
-  import("./pages/admin/AdminChats")
+  import("./pages/admin/users/AdminChats")
 );
 const AdminListingViews = lazy(() =>
-  import("./pages/admin/AdminListingViews")
+  import("./pages/admin/analytics/AdminListingViews")
 );
 const AdminContacts = lazy(() =>
-  import("./pages/admin/AdminContacts")
+  import("./pages/admin/users/AdminContacts")
 );
 const AdminFundraisers = lazy(() =>
-  import("./pages/admin/AdminFundraisers")
+  import("./pages/admin/content/AdminFundraisers")
 );
 const AdminCreateListing = lazy(() =>
-  import("./pages/admin/AdminCreateListing")
+  import("./pages/admin/listings/AdminCreateListing")
 );
 
 const AdminNews = lazy(() =>
-  import("./pages/admin/AdminNews")
+  import("./pages/admin/content/AdminNews")
 );
 
 const AdminLogs = lazy(() =>
-  import("./pages/admin/AdminLogs")
+  import("./pages/admin/system/AdminLogs")
 );
 
 const AdminTouristPlaces = lazy(() =>
-  import("./pages/admin/AdminTouristPlaces")
+  import("./pages/admin/content/AdminTouristPlaces")
 );
 
 const AdminStatistics = lazy(() =>
-  import("./pages/admin/AdminStatistics")
+  import("./pages/admin/analytics/AdminStatistics")
 );
 const AdminFinances = lazy(() =>
-  import("./pages/admin/AdminFinances")
+  import("./pages/admin/analytics/AdminFinances")
 );
 const AdminEditListing = lazy(() =>
-  import("./pages/admin/AdminEditListing")
+  import("./pages/admin/listings/AdminEditListing")
 );
 
 const AdminSite = lazy(() =>
-  import("./pages/admin/AdminSite")
+  import("./pages/admin/system/AdminSite")
 );
 const AdminContest = lazy(() =>
-  import("./pages/admin/AdminContest")
+  import("./pages/admin/content/AdminContest")
 );
 // Сторінки партнерів
 
 const CreateRealEstateListing = lazy(() =>
-  import("./pages/partners/CreateRealEstateListing")
+  import("./pages/partners/realEstate/CreateRealEstateListing")
 );
 const CreateProductListing = lazy(() =>
-  import("./pages/partners/CreateProductListing")
+  import("./pages/partners/retail/CreateProductListing")
 );
 const EditProductListing = lazy(() =>
-  import("./pages/partners/EditProductListing")
+  import("./pages/partners/retail/EditProductListing")
 );
 const EditRealEstateListing = lazy(() =>
-  import("./pages/partners/EditRealEstateListing")
+  import("./pages/partners/realEstate/EditRealEstateListing")
 );
 const App = () => {
   return (
@@ -235,16 +232,6 @@ const App = () => {
               {/* ==============================
               СТОРІНКИ КОРИСТУВАЧА
           ============================== */}
-
-              {/* Особистий кабінет */}
-              <Route
-                path="/user"
-                element={
-
-                  <UserHome />
-
-                }
-              />
 
               {/* Мої оголошення */}
               <Route

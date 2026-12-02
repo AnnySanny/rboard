@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
 import {
@@ -25,323 +25,17 @@ import {
     MessageSquareText,
 } from "lucide-react";
 
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
-import ProfileEditor from "../../components/profile/ProfileEditor";
-import ProfileContacts from "../../components/profile/ProfileContacts";
-import ProfileListingsRouter from "../../components/profile/ProfileListingsRouter";
-import ProfileListingStats from "../../components/profile/ProfileListingStats";
-import ProfileReviews from "../../components/profile/ProfileReviews";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
+import ProfileEditor from "../../components/profile/editor/ProfileEditor";
+import ProfileContacts from "../../components/profile/editor/ProfileContacts";
+import ProfileListingsRouter from "../../components/profile/listings/ProfileListingsRouter";
+import ProfileListingStats from "../../components/profile/listings/ProfileListingStats";
+import ProfileReviews from "../../components/profile/reviews/ProfileReviews";
 import { auth, db } from "../../firebase";
-import useUserPresence from "../../components/hooks/useUserPresence";
+import useUserPresence from "../../hooks/useUserPresence";
 import { useContest } from "../../context/ContestContext";
-const wheelColors = [
-    "#2563eb",
-    "#7c3aed",
-    "#0891b2",
-    "#db2777",
-    "#ea580c",
-    "#16a34a",
-];
 
-const wheelPoint = (angle, radius) => {
-    const radians = (angle * Math.PI) / 180;
-
-    return {
-        x: 160 + radius * Math.sin(radians),
-        y: 160 - radius * Math.cos(radians),
-    };
-};
-
-const WinterWheel = ({ onCollect, disabled }) => {
-    const [sections, setSections] = useState(
-        () => Array.from({ length: 12 }, (_, index) => index + 1)
-    );
-
-    const [rotation, setRotation] = useState(0);
-    const [spinning, setSpinning] = useState(false);
-    const [lastRemoved, setLastRemoved] = useState(null);
-
-    const timerRef = useRef(null);
-
-    const completed = sections.length === 0;
-    const sectorAngle = 360 / Math.max(1, sections.length);
-
-    useEffect(() => {
-        return () => {
-            clearTimeout(timerRef.current);
-            timerRef.current = null;
-        };
-    }, []);
-
-    const handleSpin = () => {
-        if (
-            disabled ||
-            spinning ||
-            completed ||
-            timerRef.current !== null
-        ) {
-            return;
-        }
-
-        const selectedIndex = Math.floor(
-            Math.random() * sections.length
-        );
-
-        const selectedSection = sections[selectedIndex];
-
-        const targetAngle =
-            selectedIndex * sectorAngle + sectorAngle / 2;
-
-        setSpinning(true);
-
-        setRotation((previous) => {
-            const currentAngle = previous % 360;
-
-            const desiredAngle =
-                (360 - targetAngle) % 360;
-
-            const difference =
-                (desiredAngle - currentAngle + 360) % 360;
-
-            return previous + 720 + difference;
-        });
-
-        timerRef.current = setTimeout(() => {
-            setSections((previous) =>
-                previous.filter(
-                    (section) => section !== selectedSection
-                )
-            );
-
-            setLastRemoved(selectedSection);
-            setSpinning(false);
-            timerRef.current = null;
-        }, 1000);
-    };
-
-    return (
-        <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-10">
-
-            <div className="text-center">
-                <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
-                    Святкове колесо!
-                </h2>
-
-                <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
-                    Прокручуй колесо, щоб прибирати сектори.
-                    Після кожної прокрутки один сектор зникає.
-                    Прибери всі сектори та забери святковий
-                    чобіток!
-                </p>
-            </div>
-
-            {!completed ? (
-                <>
-                    <div className="winter-wheel-animation relative mx-auto mt-8 w-full max-w-[340px]">
-
-                        <div className="absolute -top-2 left-1/2 z-20 h-0 w-0 -translate-x-1/2 border-l-[14px] border-r-[14px] border-t-[25px] border-l-transparent border-r-transparent border-t-amber-400 drop-shadow-md" />
-
-                        <svg
-                            viewBox="0 0 320 320"
-                            className="block w-full rounded-full drop-shadow-lg"
-                            style={{
-                                transform: `rotate(${rotation}deg)`,
-                            }}
-                            aria-hidden="true"
-                        >
-                            <style>{`
-                                .winter-wheel-sector {
-                                    transition: opacity 200ms;
-                                }
-                            `}</style>
-
-                            <circle
-                                cx="160"
-                                cy="160"
-                                r="157"
-                                fill="#ffffff"
-                                stroke="#dbeafe"
-                                strokeWidth="5"
-                            />
-
-                            {sections.map((section, index) => {
-                                const start =
-                                    index * sectorAngle;
-
-                                const end =
-                                    (index + 1) * sectorAngle;
-
-                                const first =
-                                    wheelPoint(start, 150);
-
-                                const second =
-                                    wheelPoint(end, 150);
-
-                                const label =
-                                    wheelPoint(
-                                        start + sectorAngle / 2,
-                                        107
-                                    );
-
-                                const color =
-                                    wheelColors[
-                                    (section - 1) % wheelColors.length
-                                    ];
-
-                                return (
-                                    <g key={section}>
-                                        {sections.length === 1 ? (
-                                            <circle
-                                                cx="160"
-                                                cy="160"
-                                                r="150"
-                                                fill={color}
-                                            />
-                                        ) : (
-                                            <path
-                                                d={`
-                                                    M 160 160
-                                                    L ${first.x} ${first.y}
-                                                    A 150 150 0
-                                                    ${sectorAngle > 180 ? 1 : 0}
-                                                    1 ${second.x} ${second.y}
-                                                    Z
-                                                `}
-                                                fill={color}
-                                                stroke="#ffffff"
-                                                strokeWidth="2"
-                                            />
-                                        )}
-
-                                        <text
-                                            x={label.x}
-                                            y={label.y}
-                                            fill="white"
-                                            fontSize="20"
-                                            fontWeight="800"
-                                            textAnchor="middle"
-                                            dominantBaseline="middle"
-                                        >
-                                            {section}
-                                        </text>
-                                    </g>
-                                );
-                            })}
-
-                            <circle
-                                cx="160"
-                                cy="160"
-                                r="40"
-                                fill="white"
-                                stroke="#dbeafe"
-                                strokeWidth="5"
-                            />
-
-                            <text
-                                x="160"
-                                y="162"
-                                fill="#2861ed"
-                                fontSize="37"
-                                textAnchor="middle"
-                                dominantBaseline="middle"
-                            >
-                                ❄
-                            </text>
-
-                        </svg>
-
-                    </div>
-
-                    <style>{`
-                        .winter-wheel-animation svg {
-                            transition: transform 850ms
-                                cubic-bezier(0.12, 0.65, 0.18, 1);
-                        }
-
-                        @media (prefers-reduced-motion: reduce) {
-                            .winter-wheel-animation svg {
-                                transition: none;
-                            }
-                        }
-                    `}</style>
-
-                    <div className="mt-6 text-center">
-                        <p
-                            aria-live="polite"
-                            className="text-sm font-bold text-blue-600 sm:text-base"
-                        >
-                            {spinning
-                                ? "Колесо обертається..."
-                                : lastRemoved !== null
-                                    ? `Сектор №${lastRemoved} зник!`
-                                    : "Починай прокручувати!"}
-                        </p>
-
-                        <button
-                            type="button"
-                            disabled={disabled || spinning}
-                            onClick={handleSpin}
-                            className="mt-5 rounded-2xl bg-blue-600 px-8 py-3.5 text-base font-black text-white shadow-lg shadow-blue-200 transition hover:bg-blue-700 active:scale-95 disabled:cursor-wait disabled:opacity-50 sm:px-12"
-                        >
-                            {spinning
-                                ? "Прокручуємо..."
-                                : "Прокрутити колесо"}
-                        </button>
-
-                        <p className="mt-4 text-sm text-slate-500">
-                            Залишилося секторів:{" "}
-                            <span className="font-bold text-blue-600">
-                                {sections.length}
-                            </span>
-                            /12
-                        </p>
-                    </div>
-                </>
-            ) : (
-                <div className="mt-8 flex flex-col items-center text-center">
-
-                    <h3 className="text-xl font-black text-emerald-600 sm:text-2xl">
-                        Вітаємо! Ти відкрив чобіток!
-                    </h3>
-
-                    <button
-                        type="button"
-                        disabled={disabled}
-                        onClick={onCollect}
-                        aria-label="Забрати чобіток"
-                        className="mt-5 h-36 w-36 cursor-pointer touch-manipulation transition-transform hover:scale-110 active:scale-90 disabled:opacity-50 motion-safe:animate-pulse sm:h-48 sm:w-48"
-                    >
-                        <img
-                            src="/images/contest-boot.png"
-                            alt=""
-                            draggable={false}
-                            className="h-full w-full object-contain drop-shadow-xl"
-                        />
-                    </button>
-
-                    <p className="mt-4 font-semibold text-slate-500">
-                        Натисни на чобіток, щоб забрати його!
-                    </p>
-
-                </div>
-            )}
-
-            <div className="mx-auto mt-6 h-2.5 max-w-sm overflow-hidden rounded-full bg-blue-100">
-                <div
-                    className={`h-full rounded-full transition-all duration-500 ${completed
-                        ? "bg-emerald-500"
-                        : "bg-blue-600"
-                        }`}
-                    style={{
-                        width: `${(12 - sections.length) / 12 * 100}%`,
-                    }}
-                />
-            </div>
-
-        </section>
-    );
-};
 export default function UserProfile({
     adminView = false,
 }) {
@@ -915,15 +609,28 @@ export default function UserProfile({
                                         isPartner={profile?.partner === true}
                                         partnerType={profile?.partnerType}
                                     />
-                                    {!adminView &&
-                                        canCollectBoots &&
-                                        !hasFound("q8n4v6m2k9") && (
-                                            <WinterWheel
-                                                onCollect={() => claimItem("q8n4v6m2k9")}
-                                                disabled={Boolean(claimingBootId)}
-                                            />
-                                        )}
+
                                     <ProfileContacts
+                                        afterContacts={
+                                            !adminView &&
+                                                canCollectBoots &&
+                                                !hasFound("q8n4v6m2k9") ? (
+                                                <button
+                                                    type="button"
+                                                    disabled={Boolean(claimingBootId)}
+                                                    onClick={() => claimItem("q8n4v6m2k9")}
+                                                    aria-label="Забрати чобіток"
+                                                    className="h-10 w-10 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-12 sm:w-12"
+                                                >
+                                                    <img
+                                                        src="/images/contest-boot.png"
+                                                        alt=""
+                                                        draggable={false}
+                                                        className="h-full w-full object-contain drop-shadow-md"
+                                                    />
+                                                </button>
+                                            ) : null
+                                        }
                                         profile={
                                             isOwner
                                                 ? {

@@ -1,27 +1,28 @@
 import {
-    useCallback,
     useEffect,
-    useMemo,
     useRef,
     useState,
 } from "react";
-
+import {
+    getCachedListings,
+} from "../../utils/cache/userListingsCache";
 import {
     collection,
+    doc,
+    getDoc,
     getDocsFromServer,
     query,
     where,
     orderBy,
-    limit,
     startAfter,
     documentId,
-    Timestamp,
 } from "firebase/firestore";
-import { useNavigate } from "react-router-dom";
+
 import Swal from "sweetalert2";
-import UserListingsStatistics from "../../components/listings/UserListingsStatistics";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import UserListingsStatistics from "../../components/listings/management/UserListingsStatistics";
+import ListingsViewSwitcher from "../../components/ui/ListingsViewSwitcher";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import { useContest } from "../../context/ContestContext";
 import {
     auth,
@@ -30,94 +31,23 @@ import {
 import {
     onAuthStateChanged,
 } from "firebase/auth";
-import ListingImageGallery from "../../components/listings/ListingImageGallery";
-import ListingAdditionalLinksDisplay from "../../components/listings/ListingAdditionalLinksDisplay";
-import RealEstateListingCard from "../../components/partners/realEstate/RealEstateListingCard";
-import ProductListingCard from "../../components/partners/retail/ProductListingCard";
-const PAGE_SIZE = 10;
+import UserManagedListingCard from "../../components/listings/management/UserManagedListingCard";
+import UserManagedListingsTable from "../../components/listings/management/UserManagedListingsTable";
+import UserManagedListingDetailsModal from "../../components/listings/management/UserManagedListingDetailsModal";
 
-const CACHE_DURATION = 5 * 60 * 1000;
 
-const getCacheKey = (uid) =>
-    `rboard:user-listings:v1:${uid}`;
+import UserFilterBar from "../../components/ui/UserFilterBar";
 
-// Отримання кешу
+import useUserListings from "../../hooks/useUserListings";
 
-const getCachedListings = (uid) => {
-    try {
-        const raw = localStorage.getItem(
-            getCacheKey(uid)
-        );
+import {
+    MIN_SEARCH_LENGTH,
+} from "../../utils/listings/userListingsQuery";
 
-        if (!raw) return null;
+import {
+    normalizeSearchText,
+} from "../../utils/listings/listingSearch";
 
-        const cached = JSON.parse(raw, (key, value) => {
-            if (
-                value?.__rboardTimestamp === true
-            ) {
-                return new Timestamp(
-                    value.seconds,
-                    value.nanoseconds
-                );
-            }
-
-            return value;
-        });
-
-        if (
-            !Array.isArray(cached.listings) ||
-            !Number.isFinite(cached.cachedAt) ||
-            Date.now() - cached.cachedAt >= CACHE_DURATION ||
-            (cached.hasMore && !cached.cursor)
-        ) {
-            localStorage.removeItem(getCacheKey(uid));
-
-            return null;
-        }
-
-        return cached;
-
-    } catch {
-        return null;
-    }
-};
-
-// Збереження кешу
-
-const saveCachedListings = (session) => {
-    try {
-        const data = {
-            listings: session.items,
-            cursor: session.cursor,
-            hasMore: session.hasMore,
-            cachedAt: session.cachedAt,
-        };
-
-        localStorage.setItem(
-            getCacheKey(session.uid),
-
-            JSON.stringify(data, function (key, value) {
-                const original = this[key];
-
-                if (original instanceof Timestamp) {
-                    return {
-                        __rboardTimestamp: true,
-                        seconds: original.seconds,
-                        nanoseconds: original.nanoseconds,
-                    };
-                }
-
-                return value;
-            })
-        );
-
-    } catch (error) {
-        console.warn(
-            "Не вдалося кешувати оголошення:",
-            error
-        );
-    }
-};
 
 const LISTING_TYPES = [
     "Усі типи",
@@ -153,253 +83,6 @@ const STATUS_OPTIONS = [
         label: "Відхилені",
     },
 ];
-
-
-const formatDate = (value, compact = false) => {
-    if (!value) {
-        return "Дата не вказана";
-    }
-
-    const date =
-        value?.toDate?.() ||
-        (value instanceof Date
-            ? value
-            : new Date(value));
-
-    if (Number.isNaN(date.getTime())) {
-        return "Дата не вказана";
-    }
-
-    if (compact) {
-        return date.toLocaleDateString("uk-UA", {
-            day: "2-digit",
-            month: "2-digit",
-            year: "numeric",
-        });
-    }
-
-    return date.toLocaleString("uk-UA", {
-        day: "2-digit",
-        month: "long",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
-};
-
-
-const getStatusData = (status) => {
-    switch (status) {
-        case "approved":
-            return {
-                label: "Опубліковано",
-                className:
-                    "border-emerald-100 bg-emerald-50 text-emerald-700",
-            };
-
-        case "cancelled":
-            return {
-                label: "Відхилено",
-                className:
-                    "border-red-100 bg-red-50 text-red-700",
-            };
-
-        case "pending":
-        default:
-            return {
-                label: "На перевірці",
-                className:
-                    "border-amber-100 bg-amber-50 text-amber-700",
-            };
-    }
-};
-
-
-
-const getListingContacts = (listing) => {
-    const contacts = [];
-
-    const mainContact =
-        listing.contactOriginal ||
-        listing.contact;
-
-    if (mainContact) {
-        contacts.push({
-            key: "main",
-            label: "Основний",
-            value: String(mainContact).trim(),
-            type: "phone",
-        });
-    }
-
-    const additional =
-        listing.additionalContacts || {};
-
-    const phoneContacts = [
-        {
-            key: "viber",
-            label: "Viber",
-        },
-        {
-            key: "whatsapp",
-            label: "WhatsApp",
-        },
-    ];
-    const telegramValue =
-        typeof additional.telegram === "string"
-            ? additional.telegram.trim()
-            : "";
-
-    const telegramIsPhone =
-        telegramValue &&
-        /^\+?[\d\s()-]{7,}$/.test(
-            telegramValue
-        );
-
-    if (telegramValue && telegramIsPhone) {
-        contacts.push({
-            key: "telegram",
-            label: "Telegram",
-            value: telegramValue,
-            type: "phone",
-        });
-    }
-    phoneContacts.forEach(
-        ({ key, label }) => {
-            const value = additional[key];
-
-            if (
-                typeof value === "string" &&
-                value.trim()
-            ) {
-                contacts.push({
-                    key,
-                    label,
-                    value: value.trim(),
-                    type: "phone",
-                });
-            }
-        }
-    );
-
-    const groupedContacts = [];
-
-    contacts.forEach((contact) => {
-        const normalizedValue =
-            contact.value.replace(/\D/g, "");
-
-        if (!normalizedValue) {
-            return;
-        }
-
-        const existing =
-            groupedContacts.find(
-                (item) =>
-                    item.normalizedValue ===
-                    normalizedValue
-            );
-
-        if (existing) {
-            existing.labels.push(
-                contact.label
-            );
-            return;
-        }
-
-        groupedContacts.push({
-            key: contact.key,
-            labels: [contact.label],
-            value: contact.value,
-            normalizedValue,
-        });
-    });
-
-    const socialLinks = [];
-    if (
-        telegramValue &&
-        !telegramIsPhone
-    ) {
-        socialLinks.push({
-            key: "telegram",
-            label: "Telegram",
-            value: telegramValue,
-        });
-    }
-    if (
-        typeof additional.instagram ===
-        "string" &&
-        additional.instagram.trim()
-    ) {
-        socialLinks.push({
-            key: "instagram",
-            label: "Instagram",
-            value: additional.instagram.trim(),
-        });
-    }
-
-    if (
-        typeof additional.facebook ===
-        "string" &&
-        additional.facebook.trim()
-    ) {
-        socialLinks.push({
-            key: "facebook",
-            label: "Facebook",
-            value: additional.facebook.trim(),
-        });
-    }
-
-    return {
-        groupedContacts,
-        socialLinks,
-    };
-};
-
-const getSafeUrl = (value, type) => {
-    const rawValue =
-        String(value || "").trim();
-
-    if (!rawValue) {
-        return "#";
-    }
-
-    if (
-        rawValue.startsWith("https://") ||
-        rawValue.startsWith("http://")
-    ) {
-        return rawValue;
-    }
-
-    if (type === "telegram") {
-        // @username
-        if (rawValue.startsWith("@")) {
-            return `https://t.me/${rawValue.slice(1)}`;
-        }
-
-        // t.me/username
-        if (
-            /^(t\.me|telegram\.me)\//i.test(
-                rawValue
-            )
-        ) {
-            return `https://${rawValue}`;
-        }
-
-        return `https://t.me/${rawValue}`;
-    }
-
-    if (type === "instagram") {
-        if (
-            rawValue.startsWith("@")
-        ) {
-            return `https://instagram.com/${rawValue.slice(
-                1
-            )}`;
-        }
-    }
-
-    return `https://${rawValue}`;
-};
 
 const normalizeListing = (document) => {
     const data = document.data();
@@ -460,7 +143,7 @@ const UserListings = () => {
         claimItem,
         claimingBootId,
     } = useContest();
-    const navigate = useNavigate();
+
     const [colorItems, setColorItems] = useState(() => {
         const items = Array.from({ length: 15 }, (_, index) => ({
             id: index,
@@ -495,29 +178,25 @@ const UserListings = () => {
         );
     };
 
+    // АВТОРИЗАЦІЯ ТА ПАРТНЕРСТВО
 
-    const [listings, setListings] =
-        useState([]);
+    const [uid, setUid] =
+        useState(null);
 
-    const [loadingMore, setLoadingMore] =
-        useState(false);
-
-    const [hasMore, setHasMore] =
-        useState(false);
-
-    const [visibleCount, setVisibleCount] =
-        useState(PAGE_SIZE);
-
-    const [loadMoreError, setLoadMoreError] =
-        useState("");
-
-    const sessionRef = useRef(null);
-
-    const [loading, setLoading] =
+    const [authLoading, setAuthLoading] =
         useState(true);
 
-    const [loadError, setLoadError] =
+    const [authError, setAuthError] =
         useState("");
+
+    const [partnerType, setPartnerType] =
+        useState("");
+
+    const [productCategories, setProductCategories] =
+        useState([]);
+
+
+    // ПОШУК ТА ФІЛЬТРИ
 
     const [search, setSearch] =
         useState("");
@@ -531,504 +210,611 @@ const UserListings = () => {
     const [sortOrder, setSortOrder] =
         useState("newest");
 
+    const [partnerFilterValues, setPartnerFilterValues] =
+        useState({});
+
+
+    // ІНТЕРФЕЙС
+
     const [deletingId, setDeletingId] =
         useState(null);
-    const [expandedDescriptionId, setExpandedDescriptionId] =
+
+    const [selectedListingId, setSelectedListingId] =
         useState(null);
-    const [
-        showStatistics,
-        setShowStatistics,
-    ] = useState(false);
-    // Завантаження оголошень з Firestore
 
-    const loadListings = useCallback(async (
-        session,
-        loadAll = false,
-        initial = false
-    ) => {
-        if (
-            !session ||
-            sessionRef.current !== session ||
-            auth.currentUser?.uid !== session.uid ||
-            session.loading
-        ) {
-            return false;
-        }
+    const [showStatistics, setShowStatistics] =
+        useState(false);
+    const [listingsViewMode, setListingsViewMode] =
+        useState(() => {
 
-        if (!session.hasMore) return true;
+            try {
 
-        session.loading = true;
+                const savedMode = localStorage.getItem(
+                    "rboard:user-listings:view-mode"
+                );
 
-        if (initial) {
-            setLoading(true);
-            setLoadError("");
-        } else {
-            setLoadingMore(true);
-            setLoadMoreError("");
-        }
+                return savedMode === "table"
+                    ? "table"
+                    : "cards";
 
-        const isCurrentSession = () =>
-            sessionRef.current === session &&
-            auth.currentUser?.uid === session.uid;
+            } catch {
+
+                return "cards";
+            }
+        });
+    useEffect(() => {
 
         try {
-            const constraints = [
-                where("author.uid", "==", session.uid),
 
-                orderBy("createdAt", "desc"),
-
-                orderBy(documentId(), "desc"),
-            ];
-
-            // Продовжуємо з останнього документа
-
-            if (session.cursor) {
-                constraints.push(
-                    startAfter(
-                        session.cursor.createdAt,
-                        session.cursor.id
-                    )
-                );
-            }
-
-            // Якщо не потрібні всі оголошення —
-            // завантажуємо лише наступні 10
-
-            if (!loadAll) {
-                constraints.push(limit(PAGE_SIZE));
-            }
-
-            const listingsQuery = query(
-                collection(db, "listings"),
-                ...constraints
+            localStorage.setItem(
+                "rboard:user-listings:view-mode",
+                listingsViewMode
             );
 
-            const snapshot = await getDocsFromServer(
-                listingsQuery
-            );
+        } catch {
 
-            if (!isCurrentSession()) {
-                return false;
-            }
-
-            const receivedListings =
-                snapshot.docs.map(normalizeListing);
-
-            // Об'єднання без дублікатів
-
-            const uniqueListings = new Map(
-                session.items.map((listing) => [
-                    listing.id,
-                    listing,
-                ])
-            );
-
-            receivedListings.forEach((listing) => {
-                if (!session.deletedIds.has(listing.id)) {
-                    uniqueListings.set(
-                        listing.id,
-                        listing
-                    );
-                }
-            });
-
-            session.items = [...uniqueListings.values()];
-
-            // Зберігаємо курсор останнього документа
-
-            if (snapshot.docs.length > 0) {
-                const lastDocument =
-                    snapshot.docs[snapshot.docs.length - 1];
-
-                session.cursor = {
-                    createdAt: lastDocument.data().createdAt,
-                    id: lastDocument.id,
-                };
-            }
-
-            session.hasMore =
-                !loadAll &&
-                snapshot.size === PAGE_SIZE;
-
-            // Дозавантаження не продовжує термін
-            // дії кешу попередніх оголошень
-
-            if (!session.cachedAt) {
-                session.cachedAt = Date.now();
-            }
-
-            setListings(session.items);
-
-            setHasMore(session.hasMore);
-
-            saveCachedListings(session);
-
-            return true;
-
-        } catch (error) {
-            if (!isCurrentSession()) {
-                return false;
-            }
-
-            console.error(
-                "Помилка завантаження оголошень:",
-                error
-            );
-
-            if (initial) {
-                setLoadError(
-                    "Не вдалося завантажити ваші оголошення."
-                );
-            } else {
-                setLoadMoreError(
-                    "Не вдалося завантажити решту оголошень."
-                );
-            }
-
-            return false;
-
-        } finally {
-            session.loading = false;
-
-            if (isCurrentSession()) {
-                setLoading(false);
-                setLoadingMore(false);
-            }
+            // localStorage може бути недоступним
         }
 
-    }, []);
+    }, [listingsViewMode]);
+    // СТАТИСТИКА
 
-    // Початкове завантаження
+    const statisticsCacheRef = useRef(null);
+
+    const [statisticsData, setStatisticsData] =
+        useState(null);
+
+    const [statisticsError, setStatisticsError] =
+        useState("");
+
+    const [statisticsVersion, setStatisticsVersion] =
+        useState(0);
+
+
+    // ЗМІНА ПАРТНЕРСЬКОГО ФІЛЬТРА
+
+    const handlePartnerFilterChange = (
+        filterId,
+        value
+    ) => {
+
+        setPartnerFilterValues((previous) => {
+
+            const next = {
+                ...previous,
+            };
+
+            if (value === "all") {
+                delete next[filterId];
+            } else {
+                next[filterId] = value;
+            }
+
+            return next;
+        });
+    };
+
+
+    // СКИДАННЯ ФІЛЬТРІВ
+
+    const resetFilters = () => {
+
+        setSearch("");
+        setTypeFilter("Усі типи");
+        setStatusFilter("all");
+        setSortOrder("newest");
+        setPartnerFilterValues({});
+    };
+
+
+    // ВИЗНАЧЕННЯ ПОТОЧНОГО КОРИСТУВАЧА
 
     useEffect(() => {
-        const unsubscribeAuth = onAuthStateChanged(
-            auth,
-            (currentUser) => {
-                // Скидаємо попередню сесію
 
-                sessionRef.current = null;
+        let active = true;
 
-                setListings([]);
-                setHasMore(false);
-                setVisibleCount(PAGE_SIZE);
-                setLoadingMore(false);
-                setLoadMoreError("");
-                setLoadError("");
+        let authVersion = 0;
 
-                setSearch("");
-                setTypeFilter("Усі типи");
-                setStatusFilter("all");
-                setSortOrder("newest");
-                setShowStatistics(false);
+        const unsubscribeAuth =
+            onAuthStateChanged(
+                auth,
 
-                if (!currentUser) {
-                    setLoading(false);
+                async (currentUser) => {
 
-                    setLoadError(
-                        "Не вдалося визначити користувача."
+                    const version = ++authVersion;
+
+
+                    // Скидання попередньої сесії
+
+                    setUid(
+                        currentUser?.uid || null
                     );
 
-                    return;
+                    setAuthLoading(false);
+
+                    setAuthError(
+                        currentUser
+                            ? ""
+                            : "Не вдалося визначити користувача."
+                    );
+
+                    setSearch("");
+                    setTypeFilter("Усі типи");
+                    setStatusFilter("all");
+                    setSortOrder("newest");
+
+                    setPartnerType("");
+                    setProductCategories([]);
+                    setPartnerFilterValues({});
+
+                    setDeletingId(null);
+                    setSelectedListingId(null);
+
+                    setShowStatistics(false);
+                    setStatisticsData(null);
+                    setStatisticsError("");
+
+                    statisticsCacheRef.current = null;
+
+
+                    if (!currentUser) {
+                        return;
+                    }
+
+
+                    const isCurrentUser = () =>
+                        active &&
+                        version === authVersion &&
+                        auth.currentUser?.uid ===
+                        currentUser.uid;
+
+
+                    try {
+
+                        // Отримання спеціалізації
+
+                        const userSnapshot =
+                            await getDoc(
+                                doc(
+                                    db,
+                                    "users",
+                                    currentUser.uid
+                                )
+                            );
+
+                        if (!isCurrentUser()) {
+                            return;
+                        }
+
+                        const userData =
+                            userSnapshot.data();
+
+                        const currentPartnerType =
+                            userData?.partner === true &&
+                                typeof userData?.partnerType ===
+                                "string"
+
+                                ? userData.partnerType
+
+                                : "";
+
+
+                        setPartnerType(
+                            currentPartnerType
+                        );
+
+
+                        // Категорії магазину
+
+                        if (
+                            currentPartnerType !== "retail"
+                        ) {
+                            return;
+                        }
+
+
+                        const categoriesSnapshot =
+                            await getDocsFromServer(
+                                query(
+                                    collection(
+                                        db,
+                                        "partners",
+                                        currentUser.uid,
+                                        "categories"
+                                    ),
+
+                                    where(
+                                        "active",
+                                        "==",
+                                        true
+                                    )
+                                )
+                            );
+
+
+                        if (!isCurrentUser()) {
+                            return;
+                        }
+
+
+                        setProductCategories(
+                            categoriesSnapshot.docs.map(
+                                (item) => ({
+                                    id: item.id,
+                                    name: item.data().name,
+                                })
+                            )
+                        );
+
+                    } catch (error) {
+
+                        if (!isCurrentUser()) {
+                            return;
+                        }
+
+                        console.error(
+                            "Не вдалося завантажити дані партнерства:",
+                            error
+                        );
+                    }
                 }
+            );
 
-                const uid = currentUser.uid;
-
-                const cached = getCachedListings(uid);
-
-                const session = {
-                    uid,
-
-                    items: cached?.listings || [],
-
-                    cursor: cached?.cursor || null,
-
-                    hasMore: cached?.hasMore ?? true,
-
-                    cachedAt: cached?.cachedAt || 0,
-
-                    loading: false,
-
-                    deletedIds: new Set(),
-                };
-
-                sessionRef.current = session;
-
-                // Якщо кеш актуальний —
-                // не робимо запит до Firestore
-
-                if (cached) {
-                    setListings(session.items);
-
-                    setHasMore(session.hasMore);
-
-                    setLoading(false);
-
-                    return;
-                }
-
-                // Якщо кешу немає —
-                // завантажуємо перші 10
-
-                loadListings(session, false, true);
-            }
-        );
 
         return () => {
-            sessionRef.current = null;
+
+            active = false;
+
+            authVersion++;
 
             unsubscribeAuth();
         };
 
-    }, [loadListings]);
+    }, []);
 
-    const needsAllListings = Boolean(
-        search.trim() ||
-        typeFilter !== "Усі типи" ||
-        statusFilter !== "all" ||
-        sortOrder !== "newest" ||
-        showStatistics
-    );
 
-    // Дозавантаження для глобальної фільтрації
+    // ЗАВАНТАЖЕННЯ ОГОЛОШЕНЬ
 
-    useEffect(() => {
+    const {
+
+        listings,
+
+        loadedCount,
+
+        hasMore,
+
+        loading: listingsLoading,
+
+        loadingMore,
+
+        loadError: listingsLoadError,
+
+        loadMoreError,
+
+        isSearchPending,
+
+        isDefaultQuery,
+
+        loadMore,
+
+        retry,
+
+        removeListing,
+
+        reload,
+
+    } = useUserListings({
+
+        uid,
+
+        search,
+
+        typeFilter,
+
+        statusFilter,
+
+        sortOrder,
+
+        partnerType,
+
+        partnerFilterValues,
+
+        normalizeListing,
+
+    });
+
+
+    const loading =
+        authLoading || listingsLoading;
+
+
+    const loadError =
+        authError || listingsLoadError;
+
+
+    // Зберігаємо наявні назви змінних,
+    // щоб не переписувати розмітку карток
+
+    const filteredListings = listings;
+
+    const visibleListings = listings;
+
+    const canLoadMore = hasMore;
+    const selectedListing =
+        visibleListings.find(
+            (listing) =>
+                listing.id === selectedListingId
+        ) || null;
+
+    // ПАГІНАЦІЯ
+
+    const handleLoadMore = () => {
+
         if (
-            !needsAllListings ||
-            !hasMore ||
             loading ||
             loadingMore ||
-            loadError ||
-            loadMoreError
+            isSearchPending
         ) {
             return;
         }
 
-        const timeout = setTimeout(() => {
-            loadListings(
-                sessionRef.current,
-                true
+        loadMore();
+    };
+
+
+    // МІНІМАЛЬНА ДОВЖИНА ПОШУКУ
+
+    const hasShortSearch =
+        Boolean(search.trim()) &&
+        !normalizeSearchText(search)
+            .split(" ")
+            .some(
+                (word) =>
+                    word.length >= MIN_SEARCH_LENGTH
             );
-        }, 400);
 
-        return () => clearTimeout(timeout);
 
-    }, [
-        needsAllListings,
-        hasMore,
-        loading,
-        loadingMore,
-        loadError,
-        loadMoreError,
-        search,
-        loadListings,
-    ]);
-
-    // Скидання кількості видимих карток
-    // при зміні параметрів пошуку
+    // НЕЗАЛЕЖНЕ ЗАВАНТАЖЕННЯ СТАТИСТИКИ
 
     useEffect(() => {
-        setVisibleCount(PAGE_SIZE);
-    }, [
-        search,
-        typeFilter,
-        statusFilter,
-        sortOrder,
-    ]);
 
-    const filteredListings =
-        useMemo(() => {
-            const normalizedSearch =
-                search
-                    .trim()
-                    .toLowerCase();
-
-            const result =
-                listings.filter(
-                    (listing) => {
-                        const matchesType =
-                            typeFilter ===
-                            "Усі типи" ||
-                            listing.type ===
-                            typeFilter;
-
-                        const matchesStatus =
-                            statusFilter ===
-                            "all" ||
-                            listing.status ===
-                            statusFilter;
-
-                        const cityName =
-                            typeof listing.city ===
-                                "string"
-                                ? listing.city
-                                : listing.city?.name ||
-                                listing.city
-                                    ?.label ||
-                                "";
-
-                        const searchableText = [
-                            listing.title,
-                            listing.comment,
-                            listing.type,
-                            listing.authorName,
-                            listing.contact,
-                            cityName,
-                            listing.street,
-                            listing.product?.categoryName,
-                        ]
-                            .filter(Boolean)
-                            .join(" ")
-                            .toLowerCase();
-
-                        const matchesSearch =
-                            !normalizedSearch ||
-                            searchableText.includes(
-                                normalizedSearch
-                            );
-
-                        return (
-                            matchesType &&
-                            matchesStatus &&
-                            matchesSearch
-                        );
-                    }
-                );
-
-            result.sort(
-                (
-                    firstListing,
-                    secondListing
-                ) => {
-                    const firstDate =
-                        firstListing.createdAt
-                            ?.toDate?.()
-                            ?.getTime?.() || 0;
-
-                    const secondDate =
-                        secondListing.createdAt
-                            ?.toDate?.()
-                            ?.getTime?.() || 0;
-
-                    if (sortOrder === "oldest") {
-                        return firstDate - secondDate;
-                    }
-
-                    if (sortOrder === "alphabetical") {
-                        return firstListing.title.localeCompare(
-                            secondListing.title,
-                            "uk"
-                        );
-                    }
-
-                    if (sortOrder === "views-desc") {
-                        return (
-                            Number(secondListing.views ?? 0) -
-                            Number(firstListing.views ?? 0)
-                        );
-                    }
-
-                    if (sortOrder === "views-asc") {
-                        return (
-                            Number(firstListing.views ?? 0) -
-                            Number(secondListing.views ?? 0)
-                        );
-                    }
-
-                    return secondDate - firstDate;
-                }
-            );
-
-            return result;
-        }, [
-            listings,
-            search,
-            typeFilter,
-            statusFilter,
-            sortOrder,
-        ]);
-
-
-    // Оголошення, які відображаються
-
-    const visibleListings = useMemo(() => {
-        return filteredListings.slice(
-            0,
-            visibleCount
-        );
-    }, [
-        filteredListings,
-        visibleCount,
-    ]);
-
-    const canLoadMore =
-        visibleCount < filteredListings.length ||
-        hasMore;
-
-    // Завантаження наступної сторінки
-
-    const handleLoadMore = async () => {
-        if (loadingMore) return;
-
-        // Якщо наступні оголошення вже є в кеші,
-        // запит до Firestore не потрібний
-
-        if (visibleCount < filteredListings.length) {
-            setVisibleCount(
-                (previous) => previous + PAGE_SIZE
-            );
-
+        if (!showStatistics || !uid) {
             return;
         }
 
-        if (!hasMore) return;
 
-        const session = sessionRef.current;
+        let active = true;
 
-        const success = await loadListings(session);
 
-        if (
-            success &&
-            sessionRef.current === session
-        ) {
-            setVisibleCount(
-                (previous) => previous + PAGE_SIZE
-            );
-        }
-    };
-    const getCityName = (city) => {
-        if (!city) {
-            return "";
-        }
+        const isCurrentUser = () =>
+            active &&
+            auth.currentUser?.uid === uid;
 
-        if (
-            typeof city === "string"
-        ) {
-            return city;
-        }
 
-        return (
-            city.name ||
-            city.label ||
-            city.city ||
-            ""
-        );
-    };
+        const loadStatistics = async () => {
 
-    const getLocation = (
-        listing
-    ) => {
-        const parts = [
-            getCityName(
-                listing.city
-            ),
-            listing.street,
-        ].filter(Boolean);
+            setStatisticsError("");
 
-        return (
-            parts.join(", ") ||
-            "Не вказано"
-        );
-    };
+
+            // Використовуємо наявний кеш статистики
+
+            const cachedStatistics =
+                statisticsCacheRef.current;
+
+
+            if (
+
+                cachedStatistics?.uid === uid &&
+
+                Date.now() -
+                cachedStatistics.cachedAt <
+                5 * 60 * 1000
+
+            ) {
+
+                setStatisticsData(
+                    cachedStatistics
+                );
+
+                return;
+            }
+
+
+            statisticsCacheRef.current = null;
+
+            setStatisticsData(null);
+
+
+            try {
+
+                // Перевіряємо кеш усіх оголошень,
+                // незалежно від активних фільтрів
+
+                const cached =
+                    getCachedListings(uid);
+
+
+                const cachedCursorValue =
+                    cached?.cursor?.sortValue ??
+                    cached?.cursor?.createdAt;
+
+
+                const canReuseCache = Boolean(
+
+                    cached &&
+
+                    !cached.buffer?.length &&
+
+                    (
+                        !cached.hasMore ||
+
+                        (
+                            cached.cursor?.id &&
+                            cachedCursorValue !== undefined
+                        )
+                    )
+                );
+
+
+                let receivedListings =
+                    canReuseCache
+                        ? [...cached.listings]
+                        : [];
+
+
+                // Якщо всі оголошення вже є в кеші,
+                // запит до Firestore не потрібний
+
+                if (
+                    !canReuseCache ||
+                    cached.hasMore
+                ) {
+
+                    const constraints = [
+
+                        where(
+                            "author.uid",
+                            "==",
+                            uid
+                        ),
+
+                        orderBy(
+                            "createdAt",
+                            "desc"
+                        ),
+
+                        orderBy(
+                            documentId(),
+                            "desc"
+                        ),
+                    ];
+
+
+                    // Дозавантажуємо лише ті документи,
+                    // яких ще немає в кеші
+
+                    if (
+                        canReuseCache &&
+                        cached.hasMore
+                    ) {
+
+                        constraints.push(
+                            startAfter(
+
+                                cachedCursorValue,
+
+                                cached.cursor.id
+
+                            )
+                        );
+                    }
+
+
+                    const snapshot =
+                        await getDocsFromServer(
+                            query(
+                                collection(
+                                    db,
+                                    "listings"
+                                ),
+
+                                ...constraints
+                            )
+                        );
+
+
+                    if (!isCurrentUser()) {
+                        return;
+                    }
+
+
+                    const uniqueListings = new Map(
+
+                        receivedListings.map(
+                            (listing) => [
+                                listing.id,
+                                listing,
+                            ]
+                        )
+                    );
+
+
+                    snapshot.docs
+                        .map(normalizeListing)
+                        .forEach((listing) => {
+
+                            uniqueListings.set(
+                                listing.id,
+                                listing
+                            );
+                        });
+
+
+                    receivedListings = [
+                        ...uniqueListings.values(),
+                    ];
+                }
+
+
+                if (!isCurrentUser()) {
+                    return;
+                }
+
+
+                const statistics = {
+
+                    uid,
+
+                    listings: receivedListings,
+
+                    cachedAt:
+                        canReuseCache
+                            ? cached.cachedAt
+                            : Date.now(),
+
+                };
+
+
+                statisticsCacheRef.current =
+                    statistics;
+
+
+                setStatisticsData(
+                    statistics
+                );
+
+
+            } catch (error) {
+
+                if (!isCurrentUser()) {
+                    return;
+                }
+
+                console.error(
+                    "Помилка завантаження статистики:",
+                    error
+                );
+
+                setStatisticsError(
+                    "Не вдалося завантажити дані статистики."
+                );
+            }
+        };
+
+
+        loadStatistics();
+
+
+        return () => {
+
+            active = false;
+        };
+
+    }, [
+        uid,
+        showStatistics,
+        statisticsVersion,
+    ]);
 
     const handleDelete = async (listing) => {
         let selectedItem = false;
@@ -1146,27 +932,64 @@ const UserListings = () => {
                     "Не вдалося видалити оголошення."
                 );
             }
-            // Видаляємо оголошення зі списку та кешу
 
-            const session = sessionRef.current;
+            // Видаляємо оголошення зі списку
+            // та очищаємо кешовані комбінації
 
-            if (session?.uid === currentUser.uid) {
-                session.deletedIds.add(listing.id);
+            removeListing(
+                listing.id,
+                currentUser.uid
+            );
 
-                session.items = session.items.filter(
-                    (item) => item.id !== listing.id
+            if (auth.currentUser?.uid === currentUser.uid) {
+                setSelectedListingId((previous) =>
+                    previous === listing.id
+                        ? null
+                        : previous
                 );
+            }
+            // Оновлення кешу статистики
 
-                setListings(session.items);
+            if (
+                auth.currentUser?.uid === currentUser.uid
+            ) {
 
-                saveCachedListings(session);
-            } else {
-                try {
-                    localStorage.removeItem(
-                        getCacheKey(currentUser.uid)
+                const cachedStatistics =
+                    statisticsCacheRef.current;
+
+
+                if (
+                    cachedStatistics?.uid === currentUser.uid
+                ) {
+
+                    const updatedStatistics = {
+
+                        ...cachedStatistics,
+
+                        listings: cachedStatistics.listings.filter(
+                            (item) => item.id !== listing.id
+                        ),
+
+                    };
+
+
+                    statisticsCacheRef.current =
+                        updatedStatistics;
+
+
+                    setStatisticsData(
+                        updatedStatistics
                     );
-                } catch {
-                    // localStorage може бути недоступним
+
+                } else {
+
+                    statisticsCacheRef.current = null;
+
+                    setStatisticsData(null);
+
+                    setStatisticsVersion(
+                        (previous) => previous + 1
+                    );
                 }
             }
             await Swal.fire({
@@ -1204,9 +1027,9 @@ const UserListings = () => {
         <div className="flex min-h-screen flex-col bg-slate-100">
             <Navbar />
 
-            <main className="flex-1">
-                <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-                    <div className="space-y-6">
+            <main className="min-w-0 flex-1">
+                <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+                    <div className="min-w-0 space-y-6">
                         {/* Заголовок */}
                         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
@@ -1228,67 +1051,174 @@ const UserListings = () => {
 
                                 {!loading &&
                                     !loadError && (
-                                        <div className="flex flex-wrap items-center gap-3">
-                                            <div className="shrink-0 rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700">
-                                                {hasMore
-                                                    ? "Завантажено: "
-                                                    : "Оголошень: "}
+                                        <div className="flex w-full flex-col gap-2.5 sm:w-auto">
 
-                                                {listings.length}
+                                            {/* Кількість оголошень */}
+
+                                            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+
+                                                <p className="text-center text-xs text-slate-500">
+
+                                                    {isDefaultQuery
+
+                                                        ? hasMore
+                                                            ? "Завантажено"
+                                                            : "Оголошень"
+
+                                                        : hasMore
+                                                            ? "Завантажено збігів"
+                                                            : "Знайдено"
+                                                    }
+
+                                                </p>
+
+                                                <div className="mt-1 flex items-center justify-center gap-2">
+
+                                                    <span className="text-xl font-semibold tabular-nums text-[#2861ed]">
+
+                                                        {loadedCount}
+
+                                                    </span>
+
+                                                    {canCollectBoots && !hasFound("r2k7m4v9p6") && (
+
+                                                        <button
+                                                            type="button"
+                                                            disabled={Boolean(claimingBootId)}
+                                                            onClick={() => claimItem("r2k7m4v9p6")}
+                                                            aria-label="Забрати чобіток"
+                                                            className="h-8 w-8 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-9 sm:w-9"
+                                                        >
+
+                                                            <img
+                                                                src="/images/contest-boot.png"
+                                                                alt=""
+                                                                draggable={false}
+                                                                className="h-full w-full object-contain drop-shadow-md"
+                                                            />
+
+                                                        </button>
+
+                                                    )}
+
+                                                </div>
+
                                             </div>
 
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    setShowStatistics(
-                                                        (previous) => !previous
-                                                    )
-                                                }
-                                                className={`inline-flex h-10 items-center gap-2 rounded-xl px-4 text-sm font-bold transition ${showStatistics
-                                                    ? "bg-slate-900 text-white hover:bg-slate-800"
-                                                    : "bg-blue-600 text-white shadow-sm hover:bg-blue-700"
-                                                    }`}
-                                            >
-                                                <svg
-                                                    className="h-4 w-4"
-                                                    viewBox="0 0 24 24"
-                                                    fill="none"
-                                                    stroke="currentColor"
-                                                    strokeWidth="2"
-                                                    strokeLinecap="round"
-                                                    strokeLinejoin="round"
-                                                >
-                                                    <path d="M3 3v18h18" />
-                                                    <path d="M7 16v-4" />
-                                                    <path d="M12 16V8" />
-                                                    <path d="M17 16v-7" />
-                                                </svg>
 
-                                                {showStatistics
-                                                    ? "Сховати статистику"
-                                                    : "Показати статистику"}
-                                            </button>
+                                            {/* Панель керування відображенням */}
+
+                                            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+
+                                                <ListingsViewSwitcher
+                                                    value={listingsViewMode}
+                                                    onChange={setListingsViewMode}
+                                                />
+
+
+                                                {/* Статистика */}
+
+                                                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={() =>
+                                                            setShowStatistics(
+                                                                (previous) => !previous
+                                                            )
+                                                        }
+                                                        aria-pressed={showStatistics}
+                                                        title={
+                                                            showStatistics
+                                                                ? "Сховати статистику"
+                                                                : "Показати статистику"
+                                                        }
+                                                        className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm ${showStatistics
+                                                                ? "bg-blue-50 text-[#2861ed]"
+                                                                : "text-slate-500 hover:bg-slate-50"
+                                                            }`}
+                                                    >
+
+                                                        <svg
+                                                            className="h-4 w-4 shrink-0"
+                                                            viewBox="0 0 24 24"
+                                                            fill="none"
+                                                            stroke="currentColor"
+                                                            strokeWidth="1.8"
+                                                            strokeLinecap="round"
+                                                            strokeLinejoin="round"
+                                                        >
+                                                            <path d="M3 3v18h18" />
+                                                            <path d="M7 16v-4" />
+                                                            <path d="M12 16V8" />
+                                                            <path d="M17 16v-7" />
+                                                        </svg>
+
+                                                        Статистика
+
+                                                    </button>
+
+                                                </div>
+
+                                            </div>
+
                                         </div>
                                     )}
                             </div>
                         </section>
                         {showStatistics && (
-                            hasMore ? (
-                                <section className="rounded-2xl border border-slate-200 bg-white p-6 text-center text-sm text-slate-500">
 
-                                    {loadMoreError
-                                        ? "Не вдалося завантажити дані статистики."
-                                        : "Завантаження статистики..."}
+                            statisticsError ? (
+
+                                <section className="rounded-2xl border border-red-100 bg-white p-6 text-center">
+
+                                    <p className="text-sm text-red-600">
+                                        {statisticsError}
+                                    </p>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            setStatisticsVersion(
+                                                (previous) => previous + 1
+                                            )
+                                        }
+                                        className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200"
+                                    >
+                                        Повторити
+                                    </button>
 
                                 </section>
-                            ) : (
+
+                            ) : statisticsData?.uid === uid &&
+                                statisticsData ? (
+
                                 <UserListingsStatistics
-                                    listings={listings}
+
+                                    listings={statisticsData.listings}
+
                                     onClose={() =>
                                         setShowStatistics(false)
                                     }
+
                                 />
+
+                            ) : (
+
+                                <section className="rounded-2xl border border-slate-200 bg-white p-6">
+
+                                    <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+
+                                        Завантаження статистики...
+
+                                    </div>
+
+                                </section>
+
                             )
+
                         )}
                         {canCollectBoots && !hasFound("c9m4r7v2k8") && (
                             <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-8">
@@ -1336,148 +1266,103 @@ const UserListings = () => {
                             </section>
                         )}
                         {/* Пошук і фільтри */}
-                        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-                            <div className="flex flex-col gap-3 lg:flex-row">
-                                {/* Пошук */}
-                                <div className="relative flex-1">
-                                    <svg
-                                        className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        strokeWidth="2"
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                    >
-                                        <circle
-                                            cx="11"
-                                            cy="11"
-                                            r="8"
-                                        />
+                        {/* Пошук і фільтри */}
 
-                                        <path d="m21 21-4.3-4.3" />
-                                    </svg>
+                        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
 
-                                    <input
-                                        type="text"
-                                        value={search}
-                                        onChange={(
-                                            event
-                                        ) =>
-                                            setSearch(
-                                                event.target
-                                                    .value
-                                            )
-                                        }
-                                        placeholder="Пошук серед моїх оголошень..."
-                                        className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    />
+                            <UserFilterBar
+
+                                search={search}
+                                onSearchChange={setSearch}
+
+                                searchPlaceholder="Пошук серед моїх оголошень..."
+
+                                primaryFilter={{
+                                    id: "status",
+                                    label: "Статус",
+                                    value: statusFilter,
+                                    defaultValue: "all",
+                                    onChange: setStatusFilter,
+                                    options: STATUS_OPTIONS,
+                                }}
+
+                                filters={[
+                                    {
+                                        id: "type",
+                                        label: "Тип оголошення",
+                                        value: typeFilter,
+                                        defaultValue: "Усі типи",
+                                        onChange: setTypeFilter,
+
+                                        options: LISTING_TYPES.map((type) => ({
+                                            value: type,
+                                            label: type,
+                                        })),
+                                    },
+                                ]}
+
+                                sort={{
+                                    id: "sort",
+                                    label: "Сортування",
+                                    value: sortOrder,
+                                    defaultValue: "newest",
+                                    onChange: setSortOrder,
+
+                                    options: [
+                                        {
+                                            value: "newest",
+                                            label: "Спочатку нові",
+                                        },
+                                        {
+                                            value: "oldest",
+                                            label: "Спочатку старі",
+                                        },
+                                        {
+                                            value: "alphabetical",
+                                            label: "За назвою",
+                                        },
+                                        {
+                                            value: "views-desc",
+                                            label: "Найбільше переглядів",
+                                        },
+                                        {
+                                            value: "views-asc",
+                                            label: "Найменше переглядів",
+                                        },
+                                    ],
+                                }}
+
+                                partnerType={partnerType}
+
+                                listings={listings}
+                                productCategories={productCategories}
+                                partnerFilterValues={partnerFilterValues}
+
+                                onPartnerFilterChange={handlePartnerFilterChange}
+
+                                onReset={resetFilters}
+
+                            />
+                            {hasShortSearch ? (
+
+                                <p className="mt-2 text-xs text-slate-400">
+
+                                    Для пошуку введіть хоча б одне слово
+                                    з трьох або більше символів.
+
+                                </p>
+
+                            ) : isSearchPending ? (
+
+                                <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+
+                                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+
+                                    Підготовка пошуку...
+
                                 </div>
 
-                                {/* Тип */}
-                                <div className="relative lg:w-52">
-                                    <select
-                                        value={typeFilter}
-                                        onChange={(
-                                            event
-                                        ) =>
-                                            setTypeFilter(
-                                                event.target
-                                                    .value
-                                            )
-                                        }
-                                        className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    >
-                                        {LISTING_TYPES.map(
-                                            (type) => (
-                                                <option
-                                                    key={type}
-                                                    value={type}
-                                                >
-                                                    {type}
-                                                </option>
-                                            )
-                                        )}
-                                    </select>
-
-                                    <SelectArrow />
-                                </div>
-
-                                {/* Статус */}
-                                <div className="relative lg:w-48">
-                                    <select
-                                        value={
-                                            statusFilter
-                                        }
-                                        onChange={(
-                                            event
-                                        ) =>
-                                            setStatusFilter(
-                                                event.target
-                                                    .value
-                                            )
-                                        }
-                                        className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    >
-                                        {STATUS_OPTIONS.map(
-                                            (status) => (
-                                                <option
-                                                    key={
-                                                        status.value
-                                                    }
-                                                    value={
-                                                        status.value
-                                                    }
-                                                >
-                                                    {
-                                                        status.label
-                                                    }
-                                                </option>
-                                            )
-                                        )}
-                                    </select>
-
-                                    <SelectArrow />
-                                </div>
-
-                                {/* Сортування */}
-                                <div className="relative lg:w-48">
-                                    <select
-                                        value={sortOrder}
-                                        onChange={(
-                                            event
-                                        ) =>
-                                            setSortOrder(
-                                                event.target
-                                                    .value
-                                            )
-                                        }
-                                        className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
-                                    >
-                                        <option value="newest">
-                                            Спочатку нові
-                                        </option>
-
-                                        <option value="oldest">
-                                            Спочатку старі
-                                        </option>
-
-                                        <option value="alphabetical">
-                                            За назвою
-                                        </option>
-
-                                        <option value="views-desc">
-                                            Найбільше переглядів
-                                        </option>
-
-                                        <option value="views-asc">
-                                            Найменше переглядів
-                                        </option>
-                                    </select>
-
-                                    <SelectArrow />
-                                </div>
-                            </div>
+                            ) : null}
                         </section>
 
                         {/* Завантаження */}
@@ -1496,453 +1381,245 @@ const UserListings = () => {
                         {!loading &&
                             loadError && (
                                 <section className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center">
-                                    <p className="font-semibold text-red-700">
-                                        {loadError}
-                                    </p>
+                                    {!authError && (
+
+                                        <button
+
+                                            type="button"
+
+                                            onClick={reload}
+
+                                            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+
+                                        >
+                                            Повторити
+                                        </button>
+
+                                    )}
                                 </section>
                             )}
 
+
                         {/* Порожній результат */}
+
                         {!loading &&
                             !loadError &&
-                            (!needsAllListings || !hasMore) &&
+                            !loadingMore &&
+                            !loadMoreError &&
+                            !isSearchPending &&
                             filteredListings.length === 0 && (
-                                <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+
+                                <section className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+
+                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+
                                         <svg
                                             className="h-7 w-7"
                                             viewBox="0 0 24 24"
                                             fill="none"
                                             stroke="currentColor"
-                                            strokeWidth="2"
+                                            strokeWidth="1.7"
+                                            strokeLinecap="round"
                                         >
                                             <path d="M4 6h16" />
                                             <path d="M4 12h16" />
                                             <path d="M4 18h10" />
                                         </svg>
+
                                     </div>
 
-                                    <h2 className="mt-4 text-lg font-black text-slate-900">
-                                        Оголошень не
-                                        знайдено
+
+                                    <h2 className="mt-4 text-base font-semibold text-slate-800">
+
+                                        {hasMore
+                                            ? "Поки збігів не знайдено"
+                                            : "Оголошень не знайдено"}
+
                                     </h2>
 
-                                    <p className="mt-1 text-sm text-slate-500">
-                                        Тут з’являться
-                                        ваші оголошення
-                                        або змініть
-                                        параметри пошуку.
+
+                                    <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-slate-500">
+
+                                        {hasMore
+
+                                            ? "Можна продовжити пошук серед наступних оголошень."
+
+                                            : isDefaultQuery
+
+                                                ? "Тут з’являться ваші оголошення."
+
+                                                : "Спробуйте змінити параметри пошуку або скинути фільтри."
+
+                                        }
+
                                     </p>
+
+
+                                    {!isDefaultQuery && (
+
+                                        <button
+
+                                            type="button"
+
+                                            onClick={resetFilters}
+
+                                            className="mt-4 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-[#2861ed] transition hover:bg-blue-100"
+
+                                        >
+                                            Скинути фільтри
+                                        </button>
+
+                                    )}
+
                                 </section>
                             )}
 
-                        {/* Оголошення */}
-                        {!loading &&
+                        {/* ================================== */}
+                        {/* КОМПАКТНІ КАРТКИ ОГОЛОШЕНЬ */}
+                        {/* ================================== */}
+
+                        {listingsViewMode === "cards" &&
+                            !loading &&
                             !loadError &&
-                            filteredListings.length >
-                            0 && (
-                                <div className="space-y-4">
-                                    {visibleListings.map(
-                                        (listing) => {
+                            visibleListings.length > 0 && (
 
-                                            if (
-                                                listing.listingKind === "partner" &&
-                                                listing.partnerType === "real_estate"
-                                            ) {
-                                                return (
-                                                    <RealEstateListingCard
-                                                        key={listing.id}
-                                                        listing={listing}
-                                                        deleting={deletingId === listing.id}
-                                                        onDelete={() => handleDelete(listing)}
-                                                        onEdit={() =>
-                                                            navigate(
-                                                                `/user/partner/edit/real-estate/${listing.id}`
-                                                            )
-                                                        }
-                                                    />
-                                                );
+                                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+
+                                    {visibleListings.map((listing) => (
+
+                                        <UserManagedListingCard
+                                            key={listing.id}
+
+                                            listing={listing}
+
+                                            deleting={
+                                                deletingId === listing.id
                                             }
-                                            if (
-                                                listing.listingKind === "partner" &&
-                                                listing.partnerType === "retail"
-                                            ) {
-                                                return (
-                                                    <ProductListingCard
-                                                        key={listing.id}
-                                                        listing={listing}
-                                                        deleting={deletingId === listing.id}
-                                                        onDelete={() => handleDelete(listing)}
-                                                        onEdit={() =>
-                                                            navigate(
-                                                                `/user/partner/edit/retail/${listing.id}`
-                                                            )
-                                                        }
-                                                    />
-                                                );
-                                            }
-                                            const status =
-                                                getStatusData(
-                                                    listing.status
-                                                );
 
-                                            const {
-                                                groupedContacts,
-                                                socialLinks,
-                                            } = getListingContacts(listing);
+                                            onDelete={handleDelete}
 
-                                            return (
-                                                <article
-                                                    key={
-                                                        listing.id
-                                                    }
-                                                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-6"
-                                                >
-                                                    <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-                                                        <div className="min-w-0 flex-1">
-                                                            {/* Верх картки */}
+                                            onOpenDetails={setSelectedListingId}
+                                        />
 
-                                                            {/* Верх картки */}
-                                                            <div className="space-y-2">
+                                    ))}
 
-                                                                <div className="flex items-start justify-between gap-2 sm:block">
-
-                                                                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5 sm:gap-2">
-
-                                                                        {/* Тип оголошення */}
-                                                                        <span className="inline-flex rounded-full border border-blue-100 bg-blue-50 px-2 py-1 text-[11px] font-bold text-blue-700 sm:px-3 sm:text-xs">
-                                                                            {listing.type}
-                                                                        </span>
-
-                                                                        {/* Статус */}
-                                                                        <span
-                                                                            className={`inline-flex rounded-full border px-2 py-1 text-[11px] font-bold sm:px-3 sm:text-xs ${status.className}`}
-                                                                        >
-                                                                            {status.label}
-                                                                        </span>
-
-                                                                        {/* Дата публікації — ПК */}
-                                                                        <span className="hidden items-center gap-1.5 text-xs font-medium text-slate-400 sm:inline-flex">
-                                                                            <ClockIcon />
-                                                                            {formatDate(listing.createdAt)}
-                                                                        </span>
-
-                                                                        {/* Активне до — ПК */}
-                                                                        {listing.status === "approved" &&
-                                                                            listing.expiresAt && (
-                                                                                <span className="hidden items-center gap-1.5 rounded-lg border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-xs sm:inline-flex">
-                                                                                    <ClockIcon />
-
-                                                                                    <span className="font-medium text-slate-500">
-                                                                                        Активне до:
-                                                                                    </span>
-
-                                                                                    <span className="font-bold text-emerald-700">
-                                                                                        {formatDate(listing.expiresAt)}
-                                                                                    </span>
-                                                                                </span>
-                                                                            )}
-
-                                                                        {/* Перегляди — ПК */}
-                                                                        <span className="hidden items-center gap-1.5 text-xs font-bold text-blue-600 sm:inline-flex">
-                                                                            <EyeIcon />
-                                                                            {listing.views}
-                                                                        </span>
-                                                                    </div>
-
-                                                                    {/* Кнопки дій — мобільні */}
-                                                                    <div className="flex shrink-0 items-center gap-1.5 sm:hidden">
-
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() =>
-                                                                                navigate(
-                                                                                    `/user/listings/${listing.id}/edit`
-                                                                                )
-                                                                            }
-                                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 transition hover:bg-blue-100"
-                                                                            aria-label="Редагувати оголошення"
-                                                                            title="Редагувати оголошення"
-                                                                        >
-                                                                            <EditIcon />
-                                                                        </button>
-
-                                                                        <button
-                                                                            type="button"
-                                                                            onClick={() => handleDelete(listing)}
-                                                                            disabled={deletingId === listing.id}
-                                                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition hover:bg-red-100 disabled:opacity-50"
-                                                                            aria-label="Видалити оголошення"
-                                                                            title="Видалити оголошення"
-                                                                        >
-                                                                            {deletingId === listing.id ? (
-                                                                                <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
-                                                                            ) : (
-                                                                                <TrashIcon />
-                                                                            )}
-                                                                        </button>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-
-
-                                                            {/* Назва */}
-                                                            <h2 className="mt-4 text-xl font-black leading-snug text-slate-950 sm:text-2xl">
-                                                                {listing.title || "Без назви"}
-                                                            </h2>
-
-                                                            {/* Компактна інформація — мобільні */}
-                                                            <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 sm:hidden">
-
-                                                                {/* Дата публікації */}
-                                                                <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-medium text-slate-400">
-                                                                    <ClockIcon />
-                                                                    {formatDate(listing.createdAt, true)}
-                                                                </span>
-
-                                                                {/* Термін дії */}
-                                                                {listing.status === "approved" &&
-                                                                    listing.expiresAt && (
-                                                                        <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-semibold text-emerald-700">
-                                                                            <ClockIcon />
-                                                                            До {formatDate(listing.expiresAt, true)}
-                                                                        </span>
-                                                                    )}
-
-                                                                {/* Перегляди */}
-                                                                <span className="inline-flex items-center gap-1 whitespace-nowrap text-xs font-bold text-blue-600">
-                                                                    <EyeIcon />
-                                                                    {listing.views}
-                                                                </span>
-                                                            </div>
-
-
-                                                            {/* Дані */}
-                                                            <div
-                                                                className={`mt-5 grid gap-5 border-t border-slate-100 pt-5 sm:grid-cols-2 ${listing.additionalLinks.length > 0
-                                                                    ? "lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.4fr)_minmax(0,0.9fr)_minmax(0,1fr)]"
-                                                                    : "lg:grid-cols-3"
-                                                                    }`}
-                                                            >
-                                                                <InfoItem
-                                                                    label="Автор"
-                                                                    value={
-                                                                        listing.authorName ||
-                                                                        "Не вказано"
-                                                                    }
-                                                                />
-
-                                                                <div>
-                                                                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                                                        Контакти
-                                                                    </p>
-
-                                                                    {groupedContacts.length === 0 &&
-                                                                        socialLinks.length === 0 ? (
-                                                                        <p className="mt-1 text-sm font-semibold text-slate-500">
-                                                                            Не вказано
-                                                                        </p>
-                                                                    ) : (
-                                                                        <div className="mt-2 space-y-2">
-                                                                            {groupedContacts.map(
-                                                                                (contact) => (
-                                                                                    <div
-                                                                                        key={
-                                                                                            contact.normalizedValue
-                                                                                        }
-                                                                                        className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5"
-                                                                                    >
-                                                                                        <p className="text-[11px] font-bold text-slate-400">
-                                                                                            {contact.labels.join(
-                                                                                                ", "
-                                                                                            )}
-                                                                                        </p>
-
-                                                                                        <p className="mt-0.5 break-all text-sm font-bold text-slate-800">
-                                                                                            {contact.value}
-                                                                                        </p>
-                                                                                    </div>
-                                                                                )
-                                                                            )}
-
-                                                                            {socialLinks.length > 0 && (
-                                                                                <div className="flex flex-wrap gap-2">
-                                                                                    {socialLinks.map(
-                                                                                        (contact) => (
-                                                                                            <a
-                                                                                                key={contact.key}
-                                                                                                href={getSafeUrl(
-                                                                                                    contact.value,
-                                                                                                    contact.key
-                                                                                                )}
-                                                                                                target="_blank"
-                                                                                                rel="noopener noreferrer"
-                                                                                                className="inline-flex items-center rounded-lg border border-blue-100 bg-blue-50 px-2.5 py-1.5 text-xs font-bold text-blue-600 transition hover:border-blue-200 hover:bg-blue-100 hover:text-blue-700"
-                                                                                            >
-                                                                                                {contact.label}
-                                                                                            </a>
-                                                                                        )
-                                                                                    )}
-                                                                                </div>
-                                                                            )}
-                                                                        </div>
-                                                                    )}
-                                                                </div>
-                                                                {(listing.additionalLinks?.length ?? 0) > 0 && (
-                                                                    <ListingAdditionalLinksDisplay
-                                                                        links={listing.additionalLinks}
-                                                                    />
-                                                                )}
-                                                                <InfoItem
-                                                                    label="Місце"
-                                                                    value={getLocation(
-                                                                        listing
-                                                                    )}
-                                                                />
-                                                            </div>
-
-                                                            {/* Опис */}
-
-                                                            {/* Опис */}
-                                                            <div className="mt-5 rounded-2xl bg-slate-50 p-4">
-                                                                <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                                                    Опис
-                                                                </p>
-
-                                                                <p
-                                                                    className={`
-                                                                mt-2 whitespace-pre-line break-words
-                                                                text-sm leading-6 text-slate-700
-                                                                ${expandedDescriptionId === listing.id
-                                                                            ? ""
-                                                                            : "line-clamp-2 sm:line-clamp-none"
-                                                                        }
-                                                            `}
-                                                                >
-                                                                    {listing.comment || "Опис не вказано"}
-                                                                </p>
-
-                                                                {listing.comment?.length > 90 && (
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            setExpandedDescriptionId(
-                                                                                expandedDescriptionId === listing.id
-                                                                                    ? null
-                                                                                    : listing.id
-                                                                            )
-                                                                        }
-                                                                        className="
-                                                                            mt-2 inline-flex items-center
-                                                                            text-sm font-semibold text-blue-600
-                                                                            transition hover:text-blue-700
-                                                                            sm:hidden
-                                                                        "
-                                                                    >
-                                                                        {expandedDescriptionId === listing.id
-                                                                            ? "Згорнути ↑"
-                                                                            : "Детальніше ↓"}
-                                                                    </button>
-                                                                )}
-                                                            </div>
-
-                                                            <ListingImageGallery
-                                                                images={listing.images}
-                                                            />
-                                                        </div>
-
-                                                        {/* Дії */}
-                                                        <div className="hidden shrink-0 items-center gap-2 self-end sm:flex lg:self-start">
-                                                            {/* Редагувати */}
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    navigate(
-                                                                        `/user/listings/${listing.id}/edit`
-                                                                    )
-                                                                }
-                                                                className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 transition hover:border-blue-200 hover:bg-blue-100 hover:text-blue-700"
-                                                                aria-label="Редагувати оголошення"
-                                                                title="Редагувати оголошення"
-                                                            >
-                                                                <EditIcon />
-                                                            </button>
-
-                                                            {/* Видалити */}
-                                                            <button
-                                                                type="button"
-                                                                onClick={() =>
-                                                                    handleDelete(listing)
-                                                                }
-                                                                disabled={
-                                                                    deletingId === listing.id
-                                                                }
-                                                                className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition hover:border-red-200 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
-                                                                aria-label="Видалити оголошення"
-                                                                title="Видалити оголошення"
-                                                            >
-                                                                {deletingId === listing.id ? (
-                                                                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
-                                                                ) : (
-                                                                    <TrashIcon />
-                                                                )}
-                                                            </button>
-                                                        </div>
-                                                    </div>
-                                                </article>
-                                            );
-                                        }
-                                    )}
                                 </div>
+
+                            )}
+
+
+                        {/* ================================== */}
+                        {/* ТАБЛИЧНИЙ РЕЖИМ */}
+                        {/* ================================== */}
+
+                        {listingsViewMode === "table" &&
+                            !loading &&
+                            !loadError &&
+                            visibleListings.length > 0 && (
+
+                                <UserManagedListingsTable
+                                    listings={visibleListings}
+
+                                    deletingId={deletingId}
+
+                                    onDelete={handleDelete}
+
+                                    onOpenDetails={setSelectedListingId}
+                                />
+
+                            )}
+
+
+                        {/* ================================== */}
+                        {/* ДЕТАЛІ ВИБРАНОГО ОГОЛОШЕННЯ */}
+                        {/* ================================== */}
+
+                        {selectedListing &&
+                            !loading &&
+                            !loadError && (
+
+                                <UserManagedListingDetailsModal
+                                    key={selectedListing.id}
+
+                                    listing={selectedListing}
+
+                                    deleting={
+                                        deletingId === selectedListing.id
+                                    }
+
+                                    onDelete={handleDelete}
+
+                                    onClose={() =>
+                                        setSelectedListingId(null)
+                                    }
+                                />
+
                             )}
 
                         {/* Пагінація */}
 
                         {!loading &&
                             !loadError &&
-                            canLoadMore &&
-                            !(needsAllListings && hasMore) && (
+                            !loadMoreError &&
+                            canLoadMore && (
+
                                 <div className="flex flex-col items-center gap-2 py-3">
 
                                     <button
+
                                         type="button"
+
                                         onClick={handleLoadMore}
-                                        disabled={loadingMore}
-                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+
+                                        disabled={
+                                            loadingMore ||
+                                            isSearchPending
+                                        }
+
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+
                                     >
 
                                         {loadingMore && (
+
                                             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+
                                         )}
 
+
                                         {loadingMore
+
                                             ? "Завантаження..."
-                                            : "Завантажити ще"}
+
+                                            : "Завантажити ще"
+
+                                        }
 
                                     </button>
 
+
                                     <p className="text-xs text-slate-400">
+
                                         Показано {visibleListings.length}
-                                        {!hasMore &&
-                                            ` із ${filteredListings.length}`}
+
                                     </p>
 
                                 </div>
                             )}
 
-                        {/* Дозавантаження для пошуку та статистики */}
 
-                        {needsAllListings && hasMore && !loadError &&
-                            !loadMoreError && (
-                                <div className="flex items-center justify-center gap-2 py-4 text-sm text-slate-500">
+                        {!loading &&
+                            !loadError &&
+                            !hasMore &&
+                            visibleListings.length > 0 && (
 
-                                    <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-blue-600" />
+                                <p className="py-3 text-center text-xs text-slate-400">
 
-                                    Завантаження даних для фільтрації...
+                                    Показано всі {visibleListings.length} оголошень
 
-                                </div>
+                                </p>
+
                             )}
-
                         {/* Помилка дозавантаження */}
 
                         {loadMoreError && (
@@ -1954,16 +1631,7 @@ const UserListings = () => {
 
                                 <button
                                     type="button"
-                                    onClick={() => {
-                                        if (needsAllListings) {
-                                            loadListings(
-                                                sessionRef.current,
-                                                true
-                                            );
-                                        } else {
-                                            handleLoadMore();
-                                        }
-                                    }}
+                                    onClick={() => retry()}
                                     className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
                                 >
                                     Повторити
@@ -1981,106 +1649,5 @@ const UserListings = () => {
     );
 };
 
-const InfoItem = ({
-    label,
-    value,
-    blue = false,
-}) => {
-    return (
-        <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                {label}
-            </p>
 
-            <p
-                className={`mt-1 break-words text-sm font-semibold ${blue
-                    ? "text-blue-600"
-                    : "text-slate-800"
-                    }`}
-            >
-                {value}
-            </p>
-        </div>
-    );
-};
-
-const SelectArrow = () => (
-    <svg
-        className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-    >
-        <path d="m6 9 6 6 6-6" />
-    </svg>
-);
-
-const ClockIcon = () => (
-    <svg
-        className="h-3.5 w-3.5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-    >
-        <circle
-            cx="12"
-            cy="12"
-            r="9"
-        />
-        <path d="M12 7v5l3 2" />
-    </svg>
-);
-
-const EyeIcon = () => (
-    <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-        <circle
-            cx="12"
-            cy="12"
-            r="3"
-        />
-    </svg>
-);
-
-const TrashIcon = () => (
-    <svg
-        className="h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <path d="M3 6h18" />
-        <path d="M8 6V4h8v2" />
-        <path d="M19 6l-1 14H6L5 6" />
-        <path d="M10 11v5" />
-        <path d="M14 11v5" />
-    </svg>
-);
-const EditIcon = () => (
-    <svg
-        className="h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <path d="M12 20h9" />
-        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4Z" />
-    </svg>
-);
 export default UserListings;

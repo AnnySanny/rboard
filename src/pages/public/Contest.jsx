@@ -6,8 +6,8 @@ import {
     ArrowUpRight,
     Instagram,
 } from "lucide-react";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import ContestFirstBoot from "../../components/contest/ContestFirstBoot";
 import { useContest } from "../../context/ContestContext";
 import ContestLeaderboard from "../../components/contest/ContestLeaderboard";

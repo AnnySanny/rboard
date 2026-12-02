@@ -219,7 +219,7 @@ export default function LoginModal() {
             setPhone("");
             setPassword("");
 
-            navigate("/user");
+            navigate("/user/listings");
 
         } catch (err) {
             console.error("Помилка входу:", err);

@@ -634,12 +634,6 @@ const Navbar = () => {
                                     end: true,
                                 },
                                 {
-                                    to: "/user",
-                                    label: "Особистий кабінет",
-                                    icon: LayoutDashboard,
-                                    end: true,
-                                },
-                                {
                                     to: "/create-listing",
                                     label: "Додати оголошення",
                                     icon: Plus,
@@ -739,15 +733,6 @@ const Navbar = () => {
                                 >
                                     Головна
                                 </NavLink>
-
-                                <NavLink
-                                    to="/user"
-                                    end
-                                    className={navLinkClass}
-                                >
-                                    Особистий кабінет
-                                </NavLink>
-
                                 <NavLink
                                     to="/create-listing"
                                     className={navLinkClass}
@@ -1009,18 +994,6 @@ const Navbar = () => {
                                         <span className="flex items-center gap-2">
                                             <House size={17} />
                                             Головна
-                                        </span>
-                                    </NavLink>
-
-                                    <NavLink
-                                        to="/user"
-                                        end
-                                        onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
-                                    >
-                                        <span className="flex items-center gap-2">
-                                            <LayoutDashboard size={17} />
-                                            Особистий кабінет
                                         </span>
                                     </NavLink>
 

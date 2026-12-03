@@ -21,6 +21,7 @@ import {
     MessagesSquare,
     Trophy,
     Wallet,
+    Handshake,
 } from "lucide-react";
 
 import Swal from "sweetalert2";
@@ -57,6 +58,12 @@ const menuItems = [
         to: "/dashboard/users",
         title: "Користувачі",
         icon: Users,
+    },
+    {
+        key: "partners",
+        to: "/dashboard/partners",
+        title: "Партнери",
+        icon: Handshake,
     },
     {
         key: "contacts",
@@ -138,6 +145,7 @@ const menuGroups = [
         title: "Користувачі та комунікація",
         items: [
             "users",
+             "partners",
             "contacts",
             "chats",
         ],

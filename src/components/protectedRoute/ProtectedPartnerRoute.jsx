@@ -12,7 +12,7 @@ export default function ProtectedPartnerRoute({
     requiredType,
 }) {
     const [access, setAccess] = useState("loading");
-
+    const [partnerType, setPartnerType] = useState("");
     useEffect(() => {
         let active = true;
         let requestVersion = 0;
@@ -58,6 +58,10 @@ export default function ProtectedPartnerRoute({
                             !requiredType ||
                             userData.partnerType === requiredType
                         );
+
+                    setPartnerType(
+                        isAllowed ? userData.partnerType : ""
+                    );
 
                     setAccess(isAllowed ? "allowed" : "denied");
 
@@ -106,5 +110,7 @@ export default function ProtectedPartnerRoute({
     }
 
 
-    return children;
+    return typeof children === "function"
+        ? children(partnerType)
+        : children;
 }

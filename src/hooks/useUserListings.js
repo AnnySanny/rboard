@@ -41,7 +41,7 @@ const useUserListings = ({
     sortOrder = "newest",
 
     partnerType = "",
-
+    includePartnerListings = true,
     partnerFilterValues = {},
 
     normalizeListing,
@@ -111,7 +111,7 @@ const useUserListings = ({
             partnerType,
 
             partnerFilterValues,
-
+            includePartnerListings,
         });
 
 
@@ -119,10 +119,14 @@ const useUserListings = ({
 
     const config = useMemo(() => {
 
-        if (queryKey === "default") {
-
+        if (
+            queryKey === "default" ||
+            queryKey === "standard"
+        ) {
             return getUserListingsQueryConfig({
                 uid,
+                includePartnerListings:
+                    queryKey === "default",
             });
         }
 
@@ -144,7 +148,8 @@ const useUserListings = ({
 
             partnerFilterValues:
                 params.partnerFilters,
-
+            includePartnerListings:
+                params.includePartnerListings,
         });
 
     }, [uid, queryKey]);
@@ -190,7 +195,7 @@ const useUserListings = ({
 
                 hasMore:
                     session.visibleCount <
-                        session.items.length ||
+                    session.items.length ||
                     session.buffer.length > 0 ||
                     session.hasMore,
 
@@ -265,7 +270,7 @@ const useUserListings = ({
                 session.items.length < targetCount &&
 
                 checkedCandidates <
-                    MAX_SEARCH_CANDIDATES
+                MAX_SEARCH_CANDIDATES
 
             ) {
 
@@ -293,7 +298,7 @@ const useUserListings = ({
                         session.config.requiresLocalFiltering
                             ? SEARCH_BATCH_SIZE
                             : targetCount -
-                                session.items.length,
+                            session.items.length,
 
                         remainingCandidates
                     );
@@ -356,7 +361,7 @@ const useUserListings = ({
                     session.items.length < targetCount &&
 
                     checkedCandidates <
-                        MAX_SEARCH_CANDIDATES
+                    MAX_SEARCH_CANDIDATES
 
                 ) {
 
@@ -619,7 +624,7 @@ const useUserListings = ({
         const hasMoreResults =
 
             session.visibleCount <
-                session.items.length ||
+            session.items.length ||
 
             session.buffer.length > 0 ||
 
@@ -791,7 +796,7 @@ const useUserListings = ({
 
         snapshot?.uid === uid &&
 
-        snapshot?.queryKey === queryKey
+            snapshot?.queryKey === queryKey
 
             ? snapshot
 

@@ -94,6 +94,11 @@ const AdminListings = lazy(() =>
 const AdminUsers = lazy(() =>
   import("./pages/admin/users/AdminUsers")
 );
+const AdminPartners = lazy(() =>
+  import("./pages/admin/users/AdminPartners")
+);
+
+
 const AdminChats = lazy(() =>
   import("./pages/admin/users/AdminChats")
 );
@@ -139,7 +144,9 @@ const AdminContest = lazy(() =>
   import("./pages/admin/content/AdminContest")
 );
 // Сторінки партнерів
-
+const PartnerDashboard = lazy(() =>
+  import("./pages/partners/PartnerDashboard")
+);
 const CreateRealEstateListing = lazy(() =>
   import("./pages/partners/realEstate/CreateRealEstateListing")
 );
@@ -290,7 +297,20 @@ const App = () => {
               {/* ==============================
               СТОРІНКИ ПАРТНЕРІВ
           ============================== */}
+              {/* Партнерський кабінет */}
 
+              <Route
+                path="/user/partner"
+                element={
+                  <ProtectedPartnerRoute>
+                    {(partnerType) => (
+                      <PartnerDashboard
+                        partnerType={partnerType}
+                      />
+                    )}
+                  </ProtectedPartnerRoute>
+                }
+              />
 
               <Route
                 path="/user/partner/create/real-estate"
@@ -421,17 +441,20 @@ const App = () => {
                   path="statistics"
                   element={<AdminStatistics />}
                 />
-<Route
-  path="finances"
-  element={<AdminFinances />}
-/>
+                <Route
+                  path="finances"
+                  element={<AdminFinances />}
+                />
                 {/* Керування користувачами */}
 
                 <Route
                   path="users"
                   element={<AdminUsers />}
                 />
-
+                <Route
+                  path="partners"
+                  element={<AdminPartners />}
+                />
                 {/* Головна сайту */}
 
                 <Route

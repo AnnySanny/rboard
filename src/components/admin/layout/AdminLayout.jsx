@@ -29,7 +29,10 @@ const adminPages = {
         path: "/dashboard/users",
         title: "Користувачі",
     },
-
+    partners: {
+        path: "/dashboard/partners",
+        title: "Партнери",
+    },
     contacts: {
         path: "/dashboard/contacts",
         title: "Зв’язок",

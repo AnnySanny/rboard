@@ -18,7 +18,9 @@ import {
     serverTimestamp,
 } from "firebase/firestore";
 import { auth, db } from "../../../../firebase";
-
+import {
+    invalidateHomeListingCache,
+} from "../../../../utils/cache/homeListingsCache";
 import CityAutocomplete from "../../../listings/forms/CityAutocomplete";
 import ListingImageUploader from "../../../listings/media/ListingImageUploader";
 import FacebookVideoPreview from "../video/FacebookVideoPreview";
@@ -585,6 +587,16 @@ export default function RealEstateEditForm({ listing }) {
                 }
             );
 
+            // Очищаємо кеш оголошень користувача
+            try {
+                localStorage.removeItem(
+                    `rboard:user-listings:v1:${user.uid}`
+                );
+            } catch {
+                // localStorage може бути недоступним
+            }
+            // Очищення публічного кешу
+            invalidateHomeListingCache(listing.id);
             // Звільняємо тимчасові URL нових фотографій
             images.forEach((image) => {
                 if (

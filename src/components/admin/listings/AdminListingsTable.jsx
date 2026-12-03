@@ -7,6 +7,8 @@ import {
     Clock3,
     XCircle,
     AlertCircle,
+    Unlink,
+    PauseCircle,
 } from "lucide-react";
 
 const TableHeader = ({ children, className = "" }) => (
@@ -26,6 +28,22 @@ const TableCell = ({ children, className = "" }) => (
     </td>
 );
 const getStatusIcon = (status, isExpired) => {
+
+    if (status === "partner_terminated") {
+        return {
+            Icon: Unlink,
+            className: "text-red-500",
+            label: "Партнерство розірвано",
+        };
+    }
+
+    if (status === "partner_paused") {
+        return {
+            Icon: PauseCircle,
+            className: "text-amber-500",
+            label: "Партнерство призупинено",
+        };
+    }
     if (isExpired || status === "expired") {
         return {
             Icon: AlertCircle,
@@ -42,7 +60,7 @@ const getStatusIcon = (status, isExpired) => {
         };
     }
 
-    if (status === "rejected") {
+   if (status === "cancelled" || status === "rejected") {
         return {
             Icon: XCircle,
             className: "text-red-500",

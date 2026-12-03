@@ -589,3 +589,26 @@ code {
         animation: none;
     }
 }
+/* Прокручування довгих імен користувачів */
+
+@keyframes user-name-scroll {
+  0%, 15% {
+    transform: translateX(0);
+  }
+
+  85%, 100% {
+    transform: translateX(var(--name-overflow));
+  }
+}
+
+.user-name-scroll {
+  animation: user-name-scroll
+    var(--name-duration, 3s)
+    ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-name-scroll {
+    animation: none;
+  }
+}

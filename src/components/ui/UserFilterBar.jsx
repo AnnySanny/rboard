@@ -234,7 +234,7 @@ const UserFilterBar = ({
 
                     {/* Пошук */}
 
-                    <div className="relative min-w-[120px] flex-1">
+                    <div className="relative w-full min-w-0 sm:w-auto sm:min-w-[120px] sm:flex-1">
 
                         <Search
                             size={16}
@@ -277,7 +277,7 @@ const UserFilterBar = ({
                     {/* Основний фільтр */}
 
                     {primaryFilter && (
-                        <div className="w-[135px] shrink-0 sm:w-[165px]">
+                        <div className="min-w-0 flex-1 sm:w-[165px] sm:flex-none">
 
                             <FilterSelect
                                 filter={{

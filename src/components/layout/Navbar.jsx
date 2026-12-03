@@ -90,15 +90,17 @@ const Navbar = () => {
     const [currentUser, setCurrentUser] =
         useState(() => auth.currentUser);
     const [isPartner, setIsPartner] = useState(false);
-    const [partnerType, setPartnerType] = useState("");
     const [authLoading, setAuthLoading] =
         useState(() => !auth.currentUser);
 
     const [loginChecking, setLoginChecking] = useState(false);
     const userMode = Boolean(currentUser);
-    const partnerCreatePath = partnerType
-        ? `/user/partner/create/${partnerType.replace(/_/g, "-")}`
-        : "/user/partner";
+
+
+    const partnerCreatePath = "/user/partner";
+
+
+
     const { unreadCount } = useChatNotifications();
     const { isContestEnabled } = useContest();
     const unreadLabel =
@@ -116,7 +118,6 @@ const Navbar = () => {
             async (user) => {
                 const currentGeneration = ++generation;
                 setIsPartner(false);
-                setPartnerType("");
                 if (!user) {
                     if (active) {
                         setCurrentUser(null);
@@ -153,13 +154,6 @@ const Navbar = () => {
                     const userData = userSnapshot.data();
 
                     setIsPartner(userData.partner === true);
-
-                    setPartnerType(
-                        userData.partner === true
-                            ? userData.partnerType || ""
-                            : ""
-                    );
-
                     setCurrentUser(user);
                 } catch (error) {
                     console.error(

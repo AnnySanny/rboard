@@ -14,6 +14,7 @@ import {
     where,
     Timestamp,
     getCountFromServer,
+    runTransaction,
 } from "firebase/firestore";
 
 import ListingsViewSwitcher from "../../../components/ui/ListingsViewSwitcher";
@@ -177,7 +178,12 @@ const getStatusData = (
                 className:
                     "border-emerald-200 bg-emerald-50 text-emerald-700",
             };
-
+        case "partner_terminated":
+            return {
+                label: "Партнерство розірвано",
+                className:
+                    "border-red-200 bg-red-50 text-red-700",
+            };
         case "cancelled":
             return {
                 label: "Скасовано",
@@ -1504,7 +1510,18 @@ const AdminListings = () => {
         ) {
             return;
         }
+        if (
+            ["partner_terminated", "partner_paused"]
+                .includes(listing.status)
+        ) {
+            Toast.fire({
+                icon: "warning",
+                title: "Зміна статусу недоступна",
+                text: "Спочатку відновіть партнерство.",
+            });
 
+            return;
+        }
         const selectedStatus =
             STATUS_OPTIONS.find(
                 (status) =>
@@ -1632,10 +1649,49 @@ const AdminListings = () => {
                 ] = null;
             }
 
-            await updateDoc(
-                listingRef,
-                updateData
-            );
+            if (listing.listingKind === "partner") {
+                await runTransaction(db, async (transaction) => {
+
+                    const listingSnapshot =
+                        await transaction.get(listingRef);
+
+                    const currentListing = listingSnapshot.data();
+
+                    if (
+                        !currentListing ||
+                        currentListing.status !== listing.status ||
+                        ["partner_terminated", "partner_paused"]
+                            .includes(currentListing.status)
+                    ) {
+                        throw new Error(
+                            "Статус оголошення змінився. Оновіть сторінку."
+                        );
+                    }
+
+                    const partnerSnapshot = await transaction.get(
+                        doc(
+                            db,
+                            "partners",
+                            currentListing.partnerUid
+                        )
+                    );
+
+                    const partner = partnerSnapshot.data();
+
+                    if (
+                        partner?.active !== true ||
+                        partner?.partnershipOperation
+                    ) {
+                        throw new Error(
+                            "Партнерство неактивне або оновлюється."
+                        );
+                    }
+
+                    transaction.update(listingRef, updateData);
+                });
+            } else {
+                await updateDoc(listingRef, updateData);
+            }
 
             // Очищення кешу після зміни статусу
 
@@ -2412,6 +2468,10 @@ const AdminListings = () => {
                                 label: "Усі статуси",
                             },
                             ...STATUS_OPTIONS,
+                            {
+                                value: "partner_terminated",
+                                label: "Партнерство розірвано",
+                            },
                         ],
                     }}
 

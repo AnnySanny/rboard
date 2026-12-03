@@ -1,4 +1,6 @@
-
+import {
+    invalidateUserListingsCache,
+} from "../../utils/cache/userListingsCache";
 import { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 
@@ -40,7 +42,7 @@ export default function UserAccessWatcher() {
                 if (!user) return;
 
                 const uid = user.uid;
-
+                let previousPartnerState = null;
                 const handleAccessLost = async (reason) => {
 
                     if (
@@ -100,10 +102,15 @@ export default function UserAccessWatcher() {
                 };
 
                 unsubscribeUser = onSnapshot(
-                    doc(db, "users", uid),
+                    doc(db, "users", uid), { includeMetadataChanges: true },
                     (snapshot) => {
                         if (currentGeneration !== generation) return;
-
+                        if (
+                            snapshot.metadata.fromCache ||
+                            snapshot.metadata.hasPendingWrites
+                        ) {
+                            return;
+                        }
                         // Документ видалено
                         if (!snapshot.exists()) {
                             handleAccessLost("deleted");
@@ -111,9 +118,32 @@ export default function UserAccessWatcher() {
                         }
 
                         // Користувача заблоковано
-                        if (snapshot.data().blocked === true) {
+                        const userData = snapshot.data();
+
+                        if (userData.blocked === true) {
                             handleAccessLost("blocked");
+                            return;
                         }
+
+                        const currentPartnerState = JSON.stringify([
+                            userData.partner === true,
+                            userData.partner === true
+                                ? userData.partnerType || ""
+                                : "",
+                        ]);
+
+                        if (
+                            previousPartnerState !== null &&
+                            previousPartnerState !== currentPartnerState
+                        ) {
+                            invalidateUserListingsCache(uid);
+
+                            window.location.reload();
+
+                            return;
+                        }
+
+                        previousPartnerState = currentPartnerState;
                     },
                     (error) => {
                         console.error(

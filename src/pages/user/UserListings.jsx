@@ -330,7 +330,7 @@ const UserListings = () => {
                         currentUser?.uid || null
                     );
 
-                    setAuthLoading(false);
+                    setAuthLoading(Boolean(currentUser));
 
                     setAuthError(
                         currentUser
@@ -456,6 +456,17 @@ const UserListings = () => {
                             "Не вдалося завантажити дані партнерства:",
                             error
                         );
+
+                        setAuthError(
+                            "Не вдалося перевірити статус користувача."
+                        );
+
+                    } finally {
+
+                        if (isCurrentUser()) {
+                            setAuthLoading(false);
+                        }
+
                     }
                 }
             );
@@ -478,8 +489,6 @@ const UserListings = () => {
     const {
 
         listings,
-
-        loadedCount,
 
         hasMore,
 
@@ -505,7 +514,7 @@ const UserListings = () => {
 
     } = useUserListings({
 
-        uid,
+        uid: authLoading || authError ? null : uid,
 
         search,
 
@@ -516,7 +525,7 @@ const UserListings = () => {
         sortOrder,
 
         partnerType,
-
+        includePartnerListings: Boolean(partnerType),
         partnerFilterValues,
 
         normalizeListing,
@@ -535,9 +544,13 @@ const UserListings = () => {
     // Зберігаємо наявні назви змінних,
     // щоб не переписувати розмітку карток
 
-    const filteredListings = listings;
+    const filteredListings = listings.filter(
+        (listing) =>
+            Boolean(partnerType) ||
+            listing.listingKind !== "partner"
+    );
 
-    const visibleListings = listings;
+    const visibleListings = filteredListings;
 
     const canLoadMore = hasMore;
     const selectedListing =
@@ -578,7 +591,12 @@ const UserListings = () => {
 
     useEffect(() => {
 
-        if (!showStatistics || !uid) {
+        if (
+            !showStatistics ||
+            !uid ||
+            authLoading ||
+            authError
+        ) {
             return;
         }
 
@@ -630,8 +648,10 @@ const UserListings = () => {
                 // Перевіряємо кеш усіх оголошень,
                 // незалежно від активних фільтрів
 
-                const cached =
-                    getCachedListings(uid);
+                const cached = getCachedListings(
+                    uid,
+                    partnerType ? "default" : "standard"
+                );
 
 
                 const cachedCursorValue =
@@ -765,7 +785,12 @@ const UserListings = () => {
 
                     uid,
 
-                    listings: receivedListings,
+                    listings: partnerType
+                        ? receivedListings
+                        : receivedListings.filter(
+                            (listing) =>
+                                listing.listingKind !== "partner"
+                        ),
 
                     cachedAt:
                         canReuseCache
@@ -814,6 +839,9 @@ const UserListings = () => {
         uid,
         showStatistics,
         statisticsVersion,
+        partnerType,
+        authLoading,
+        authError,
     ]);
 
     const handleDelete = async (listing) => {
@@ -1076,7 +1104,7 @@ const UserListings = () => {
 
                                                     <span className="text-xl font-semibold tabular-nums text-[#2861ed]">
 
-                                                        {loadedCount}
+                                                        {visibleListings.length}
 
                                                     </span>
 
@@ -1108,17 +1136,19 @@ const UserListings = () => {
 
                                             {/* Панель керування відображенням */}
 
-                                            <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+                                            <div className="flex w-full flex-col items-stretch gap-2 sm:w-auto sm:flex-row sm:flex-wrap sm:items-center sm:justify-end">
 
-                                                <ListingsViewSwitcher
-                                                    value={listingsViewMode}
-                                                    onChange={setListingsViewMode}
-                                                />
+                                                <div className="w-full sm:w-auto [&>*]:w-full sm:[&>*]:w-auto [&_button]:flex-1 sm:[&_button]:flex-none [&_button]:justify-center">
+                                                    <ListingsViewSwitcher
+                                                        value={listingsViewMode}
+                                                        onChange={setListingsViewMode}
+                                                    />
+                                                </div>
 
 
                                                 {/* Статистика */}
 
-                                                <div className="inline-flex rounded-xl border border-slate-200 bg-white p-1">
+                                                <div className="inline-flex w-full rounded-xl border border-slate-200 bg-white p-1 sm:w-auto">
 
                                                     <button
                                                         type="button"
@@ -1133,9 +1163,9 @@ const UserListings = () => {
                                                                 ? "Сховати статистику"
                                                                 : "Показати статистику"
                                                         }
-                                                        className={`inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm ${showStatistics
-                                                                ? "bg-blue-50 text-[#2861ed]"
-                                                                : "text-slate-500 hover:bg-slate-50"
+                                                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm ${showStatistics
+                                                            ? "bg-blue-50 text-[#2861ed]"
+                                                            : "text-slate-500 hover:bg-slate-50"
                                                             }`}
                                                     >
 
@@ -1334,7 +1364,7 @@ const UserListings = () => {
 
                                 partnerType={partnerType}
 
-                                listings={listings}
+                                listings={visibleListings}
                                 productCategories={productCategories}
                                 partnerFilterValues={partnerFilterValues}
 

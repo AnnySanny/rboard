@@ -72,7 +72,7 @@ export default function ProfileListings({
         profileUid,
         excludePartnerListings
             ? "standard"
-            : "all"
+            : "standard-legacy"
     );
     const buildQuery = useCallback(
         (cursor = null) => {
@@ -138,10 +138,7 @@ export default function ProfileListings({
                         continue;
                     }
 
-                    if (
-                        excludePartnerListings &&
-                        data.listingKind === "partner"
-                    ) {
+                    if (data.listingKind === "partner") {
                         continue;
                     }
 
@@ -168,8 +165,8 @@ export default function ProfileListings({
                 lastDoc: nextCursor,
                 hasMore,
             };
-        },
-        [buildQuery, excludePartnerListings]
+        
+       }, [buildQuery]
     );
 
     useEffect(() => {

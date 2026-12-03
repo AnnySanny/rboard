@@ -1,9 +1,22 @@
-import { useMemo } from "react";
+import { useMemo, useId } from "react";
+
+import {
+    X,
+    Files,
+    CheckCircle2,
+    Eye,
+    ChartNoAxesColumn,
+    ChartNoAxesCombined,
+    PieChart as PieChartIcon,
+    CalendarDays,
+    Trophy,
+    LayoutGrid,
+} from "lucide-react";
 
 import {
     Cell,
-    Line,
-    LineChart,
+    Area,
+    AreaChart,
     Pie,
     PieChart,
     ResponsiveContainer,
@@ -15,7 +28,7 @@ import {
 
 
 const CHART_COLORS = [
-    "#2563eb",
+    "#2861ed",
     "#0ea5e9",
     "#14b8a6",
     "#22c55e",
@@ -26,21 +39,64 @@ const CHART_COLORS = [
     "#64748b",
 ];
 
-
 const STATUS_COLORS = {
-    approved: "#22c55e",
+    approved: "#10b981",
     pending: "#f59e0b",
     cancelled: "#ef4444",
+    other: "#94a3b8",
 };
 
+const numberFormatter = new Intl.NumberFormat("uk-UA");
+
+const formatNumber = (value) =>
+    numberFormatter.format(value || 0);
+
+
+// Перетворення дати Firestore
+
+const getListingDate = (value) => {
+    if (!value) return null;
+
+    const date =
+        value?.toDate?.() ||
+        (value instanceof Date
+            ? value
+            : new Date(value));
+
+    return Number.isNaN(date.getTime())
+        ? null
+        : date;
+};
+
+
+// Локальна дата без зміщення через UTC
+
+const getLocalDateKey = (date) => {
+    const year = date.getFullYear();
+
+    const month = String(
+        date.getMonth() + 1
+    ).padStart(2, "0");
+
+    const day = String(
+        date.getDate()
+    ).padStart(2, "0");
+
+    return `${year}-${month}-${day}`;
+};
+
+
+// =====================================
+// ОСНОВНИЙ КОМПОНЕНТ
+// =====================================
 
 const UserStatisticsModal = ({
     user,
     onClose,
 }) => {
-    /*
-     * Усі оголошення користувача.
-     */
+
+    const gradientId = useId().replace(/:/g, "");
+
     const listings = useMemo(
         () =>
             Array.isArray(user?.listings)
@@ -50,80 +106,63 @@ const UserStatisticsModal = ({
     );
 
 
-    /*
-     * Основна статистика
-     */
+    // Основна статистика
+
     const statistics = useMemo(() => {
+
         const total = listings.length;
 
-        const approved =
-            listings.filter(
-                (listing) =>
-                    listing.status ===
-                    "approved"
-            ).length;
+        let approved = 0;
+        let pending = 0;
+        let cancelled = 0;
+        let totalViews = 0;
+        let mostViewed = null;
 
-        const pending =
-            listings.filter(
-                (listing) =>
-                    listing.status ===
-                    "pending"
-            ).length;
+        listings.forEach((listing) => {
 
-        const cancelled =
-            listings.filter(
-                (listing) =>
-                    listing.status ===
-                    "cancelled"
-            ).length;
+            if (listing.status === "approved") {
+                approved++;
+            }
 
+            if (listing.status === "pending") {
+                pending++;
+            }
 
-        const totalViews =
-            listings.reduce(
-                (totalValue, listing) =>
-                    totalValue +
-                    Number(
-                        listing.views ?? 0
-                    ),
-                0
+            if (listing.status === "cancelled") {
+                cancelled++;
+            }
+
+            const rawViews = Number(
+                listing.views ?? 0
             );
 
+            const views = Number.isFinite(rawViews)
+                ? rawViews
+                : 0;
+
+            totalViews += views;
+
+            if (
+                !mostViewed ||
+                views > mostViewed.views
+            ) {
+                mostViewed = {
+                    ...listing,
+                    views,
+                };
+            }
+
+        });
 
         const averageViews =
             total > 0
-                ? Math.round(
-                      totalViews / total
-                  )
+                ? Math.round(totalViews / total)
                 : 0;
-
 
         const approvalRate =
             total > 0
-                ? Math.round(
-                      (approved / total) *
-                          100
-                  )
+                ? Math.round((approved / total) * 100)
                 : 0;
-
-
-        /*
-         * Найбільше переглядів
-         */
-        const mostViewed =
-            listings.length > 0
-                ? [...listings].sort(
-                      (first, second) =>
-                          Number(
-                              second.views ??
-                                  0
-                          ) -
-                          Number(
-                              first.views ??
-                                  0
-                          )
-                  )[0]
-                : null;
-
 
         return {
             total,
@@ -135,691 +174,515 @@ const UserStatisticsModal = ({
             approvalRate,
             mostViewed,
         };
+
     }, [listings]);
 
 
-    /*
-     * КРУГОВА ДІАГРАМА №1
-     *
-     * Розподіл за статусами
-     */
-    const statusData =
-        useMemo(() => {
-            const result = [
-                {
-                    name:
-                        "Опубліковані",
-                    value:
-                        statistics.approved,
-                    color:
-                        STATUS_COLORS.approved,
-                },
+    // Розподіл за статусами
 
-                {
-                    name:
-                        "На перевірці",
-                    value:
-                        statistics.pending,
-                    color:
-                        STATUS_COLORS.pending,
-                },
+    const statusData = useMemo(() => {
 
-                {
-                    name:
-                        "Скасовані",
-                    value:
-                        statistics.cancelled,
-                    color:
-                        STATUS_COLORS.cancelled,
-                },
-            ];
+        const result = [
+            {
+                name: "Опубліковані",
+                value: statistics.approved,
+                color: STATUS_COLORS.approved,
+            },
+            {
+                name: "На перевірці",
+                value: statistics.pending,
+                color: STATUS_COLORS.pending,
+            },
+            {
+                name: "Скасовані",
+                value: statistics.cancelled,
+                color: STATUS_COLORS.cancelled,
+            },
+        ];
 
-            return result.filter(
-                (item) =>
-                    item.value > 0
-            );
-        }, [statistics]);
-
-
-    /*
-     * КРУГОВА ДІАГРАМА №2
-     *
-     * Розподіл за категоріями
-     */
-    const typeData =
-        useMemo(() => {
-            const typeCounts = {};
-
-            listings.forEach(
-                (listing) => {
-                    const type =
-                        listing.type ||
-                        "Інше";
-
-                    typeCounts[type] =
-                        (typeCounts[
-                            type
-                        ] || 0) + 1;
-                }
-            );
-
-
-            return Object.entries(
-                typeCounts
-            )
-                .map(
-                    ([
-                        name,
-                        value,
-                    ]) => ({
-                        name,
-                        value,
-                    })
-                )
-                .sort(
-                    (first, second) =>
-                        second.value -
-                        first.value
-                );
-        }, [listings]);
-
-
-    /*
-     * Найчастіша категорія
-     */
-    const mostPopularType =
-        useMemo(() => {
-            if (
-                typeData.length === 0
-            ) {
-                return null;
-            }
-
-            return typeData[0];
-        }, [typeData]);
-
-
-    /*
-     * ГРАФІК ЗА 30 ДНІВ
-     */
-    const publicationData =
-        useMemo(() => {
-            const today =
-                new Date();
-
-            today.setHours(
-                0,
-                0,
-                0,
-                0
-            );
-
-
-            const days = [];
-
-
-            /*
-             * Створюємо всі 30 днів,
-             * навіть якщо в конкретний
-             * день оголошень не було.
-             */
-            for (
-                let i = 29;
-                i >= 0;
-                i--
-            ) {
-                const date =
-                    new Date(today);
-
-                date.setDate(
-                    today.getDate() -
-                        i
-                );
-
-
-                days.push({
-                    key:
-                        getLocalDateKey(
-                            date
-                        ),
-
-                    date:
-                        date.toLocaleDateString(
-                            "uk-UA",
-                            {
-                                day:
-                                    "2-digit",
-
-                                month:
-                                    "2-digit",
-                            }
-                        ),
-
-                    fullDate:
-                        date.toLocaleDateString(
-                            "uk-UA",
-                            {
-                                day:
-                                    "numeric",
-
-                                month:
-                                    "long",
-
-                                year:
-                                    "numeric",
-                            }
-                        ),
-
-                    count: 0,
-                });
-            }
-
-
-            const daysMap =
-                new Map(
-                    days.map(
-                        (day) => [
-                            day.key,
-                            day,
-                        ]
-                    )
-                );
-
-
-            /*
-             * Розкладаємо оголошення
-             * по днях.
-             */
-            listings.forEach(
-                (listing) => {
-                    const createdDate =
-                        getListingDate(
-                            listing.createdAt
-                        );
-
-                    if (
-                        !createdDate
-                    ) {
-                        return;
-                    }
-
-
-                    const key =
-                        getLocalDateKey(
-                            createdDate
-                        );
-
-
-                    const day =
-                        daysMap.get(
-                            key
-                        );
-
-
-                    if (day) {
-                        day.count += 1;
-                    }
-                }
-            );
-
-
-            return days;
-        }, [listings]);
-
-
-    /*
-     * Скільки оголошень
-     * створено за останні 30 днів.
-     */
-    const listingsLast30Days =
-        useMemo(
-            () =>
-                publicationData.reduce(
-                    (
-                        total,
-                        day
-                    ) =>
-                        total +
-                        day.count,
-                    0
-                ),
-            [publicationData]
+        const other = Math.max(
+            0,
+            statistics.total -
+            statistics.approved -
+            statistics.pending -
+            statistics.cancelled
         );
 
+        if (other > 0) {
 
-    /*
-     * Найактивніший день
-     */
-    const mostActiveDay =
-        useMemo(() => {
-            const daysWithListings =
-                publicationData.filter(
-                    (day) =>
-                        day.count > 0
-                );
+            result.push({
+                name: "Інші",
+                value: other,
+                color: STATUS_COLORS.other,
+            });
 
-            if (
-                daysWithListings.length ===
-                0
-            ) {
-                return null;
+        }
+
+        return result;
+
+    }, [statistics]);
+
+
+    // Розподіл за категоріями
+
+    const typeData = useMemo(() => {
+
+        const typeCounts = new Map();
+
+        listings.forEach((listing) => {
+
+            const type = listing.type || "Інше";
+
+            typeCounts.set(
+                type,
+                (typeCounts.get(type) || 0) + 1
+            );
+
+        });
+
+        return Array.from(typeCounts.entries())
+            .map(([name, value]) => ({
+                name,
+                value,
+            }))
+            .sort((first, second) =>
+                second.value - first.value
+            )
+            .map((item, index) => ({
+                ...item,
+                color:
+                    CHART_COLORS[
+                        index % CHART_COLORS.length
+                    ],
+            }));
+
+    }, [listings]);
+
+
+    const mostPopularType =
+        typeData[0] || null;
+
+
+    // Публікації за останні 30 днів
+
+    const publicationData = useMemo(() => {
+
+        const today = new Date();
+
+        today.setHours(0, 0, 0, 0);
+
+        const days = [];
+
+        for (let i = 29; i >= 0; i--) {
+
+            const date = new Date(today);
+
+            date.setDate(
+                today.getDate() - i
+            );
+
+            days.push({
+
+                key: getLocalDateKey(date),
+
+                date: date.toLocaleDateString(
+                    "uk-UA",
+                    {
+                        day: "2-digit",
+                        month: "2-digit",
+                    }
+                ),
+
+                fullDate: date.toLocaleDateString(
+                    "uk-UA",
+                    {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                    }
+                ),
+
+                count: 0,
+
+            });
+
+        }
+
+        const daysMap = new Map(
+            days.map((day) => [day.key, day])
+        );
+
+        listings.forEach((listing) => {
+
+            const createdDate = getListingDate(
+                listing.createdAt
+            );
+
+            if (!createdDate) return;
+
+            const day = daysMap.get(
+                getLocalDateKey(createdDate)
+            );
+
+            if (day) {
+                day.count++;
             }
 
+        });
 
-            return [
-                ...daysWithListings,
-            ].sort(
-                (first, second) =>
-                    second.count -
-                    first.count
-            )[0];
-        }, [publicationData]);
+        return days;
+
+    }, [listings]);
 
 
-    if (!user) {
-        return null;
-    }
+    const listingsLast30Days = useMemo(
+        () =>
+            publicationData.reduce(
+                (total, day) => total + day.count,
+                0
+            ),
+        [publicationData]
+    );
+
+
+    const mostActiveDay = useMemo(() => {
+
+        return publicationData.reduce(
+            (best, day) => {
+
+                if (day.count <= 0) {
+                    return best;
+                }
+
+                return !best || day.count > best.count
+                    ? day
+                    : best;
+
+            },
+            null
+        );
+
+    }, [publicationData]);
+
+
+    if (!user) return null;
 
 
     return (
+
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-5"
             onMouseDown={(event) => {
-                if (
-                    event.target ===
-                    event.currentTarget
-                ) {
+                if (event.target === event.currentTarget) {
                     onClose();
                 }
             }}
         >
-            <div className="flex max-h-[94vh] w-full max-w-6xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
 
-                {/* HEADER */}
-                <div className="flex shrink-0 items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-7">
-                    <div>
-                        <span className="text-xs font-bold uppercase tracking-[0.18em] text-blue-600">
-                            Аналітика
-                        </span>
+            <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Статистика користувача ${user.login || ""}`}
+                className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                style={{
+                    maxHeight: "92dvh",
+                }}
+            >
 
-                        <h2 className="mt-2 text-2xl font-black text-slate-950 sm:text-3xl">
-                            {user.login ||
-                                "Користувач"}
-                        </h2>
+                {/* ЗАГОЛОВОК */}
 
-                        <p className="mt-1 text-sm leading-6 text-slate-500">
-                            Статистика
-                            оголошень та
-                            активності
-                            користувача на
-                            RBoard.
-                        </p>
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+
+                    <div className="flex min-w-0 items-center gap-3">
+
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+
+                            <ChartNoAxesCombined
+                                size={21}
+                                strokeWidth={1.8}
+                            />
+
+                        </div>
+
+                        <div className="min-w-0">
+
+                            <h2
+                                title={user.login || "Користувач"}
+                                className="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg"
+                            >
+                                {user.login || "Користувач"}
+                            </h2>
+
+                            <p className="mt-0.5 text-xs text-slate-500">
+                                Статистика користувача
+                            </p>
+
+                        </div>
+
                     </div>
-
 
                     <button
                         type="button"
                         onClick={onClose}
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
                         aria-label="Закрити"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
                     >
-                        <CloseIcon />
+                        <X
+                            size={19}
+                            strokeWidth={1.8}
+                        />
                     </button>
+
                 </div>
 
 
-                {/* SCROLL CONTENT */}
-                <div className="overflow-y-auto p-5 sm:p-7">
+                {/* ОСНОВНИЙ КОНТЕНТ */}
+
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-50/70 p-3 sm:space-y-4 sm:p-5">
+
 
                     {/* ГОЛОВНІ ПОКАЗНИКИ */}
-                    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+                    <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
 
                         <ModalStat
                             label="Оголошень"
-                            value={
-                                statistics.total
-                            }
+                            value={statistics.total}
                             description={`${statistics.pending} на перевірці`}
+                            Icon={Files}
+                            color="text-slate-700"
+                            background="bg-slate-100"
                         />
 
                         <ModalStat
                             label="Активних"
-                            value={
-                                statistics.approved
-                            }
+                            value={statistics.approved}
                             description={`${statistics.approvalRate}% від усіх`}
-                            green
+                            Icon={CheckCircle2}
+                            color="text-emerald-600"
+                            background="bg-emerald-50"
                         />
 
                         <ModalStat
                             label="Переглядів"
-                            value={
-                                statistics.totalViews
-                            }
+                            value={statistics.totalViews}
                             description="Загальна кількість"
-                            blue
+                            Icon={Eye}
+                            color="text-[#2861ed]"
+                            background="bg-blue-50"
                         />
 
                         <ModalStat
                             label="Середні перегляди"
-                            value={
-                                statistics.averageViews
-                            }
+                            value={statistics.averageViews}
                             description="На одне оголошення"
+                            Icon={ChartNoAxesColumn}
+                            color="text-violet-600"
+                            background="bg-violet-50"
                         />
+
                     </div>
 
 
-                    {/* ДВІ КРУГОВІ */}
-                    <div className="mt-6 grid gap-6 lg:grid-cols-2">
+                    {/* ГРАФІКИ */}
 
-                        {/* STATUS PIE */}
+                    <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1.5fr]">
+
+
+                        {/* СТАТУСИ */}
+
                         <ChartCard
                             title="Статуси оголошень"
-                            description="Розподіл усіх оголошень користувача за статусом."
+                            Icon={PieChartIcon}
                         >
-                            {statusData.length >
-                            0 ? (
-                                <>
-                                    <div className="h-[270px] w-full">
-                                        <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
-                                        >
-                                            <PieChart>
-                                                <Pie
-                                                    data={
-                                                        statusData
-                                                    }
-                                                    dataKey="value"
-                                                    nameKey="name"
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    innerRadius="48%"
-                                                    outerRadius="76%"
-                                                    paddingAngle={
-                                                        3
-                                                    }
-                                                    strokeWidth={
-                                                        0
-                                                    }
-                                                >
-                                                    {statusData.map(
-                                                        (
-                                                            item
-                                                        ) => (
-                                                            <Cell
-                                                                key={
-                                                                    item.name
-                                                                }
-                                                                fill={
-                                                                    item.color
-                                                                }
-                                                            />
-                                                        )
-                                                    )}
-                                                </Pie>
 
-                                                <Tooltip
-                                                    content={
-                                                        <PieTooltip />
-                                                    }
-                                                />
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                    </div>
+                            <DonutChart
+                                data={statusData}
+                                centerValue={statistics.total}
+                                centerLabel="Всього"
+                            />
 
+                            <ChartLegend
+                                data={statusData}
+                                total={statistics.total}
+                            />
 
-                                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                                        {statusData.map(
-                                            (
-                                                item
-                                            ) => (
-                                                <LegendItem
-                                                    key={
-                                                        item.name
-                                                    }
-                                                    color={
-                                                        item.color
-                                                    }
-                                                    label={
-                                                        item.name
-                                                    }
-                                                    value={
-                                                        item.value
-                                                    }
-                                                />
-                                            )
-                                        )}
-                                    </div>
-                                </>
-                            ) : (
-                                <EmptyChart />
-                            )}
                         </ChartCard>
 
 
-                        {/* TYPE PIE */}
+                        {/* КАТЕГОРІЇ */}
+
                         <ChartCard
                             title="Типи оголошень"
-                            description="Які категорії користувач використовує найчастіше."
+                            Icon={LayoutGrid}
                         >
-                            {typeData.length >
-                            0 ? (
-                                <>
-                                    <div className="h-[270px] w-full">
-                                        <ResponsiveContainer
-                                            width="100%"
-                                            height="100%"
-                                        >
-                                            <PieChart>
-                                                <Pie
-                                                    data={
-                                                        typeData
-                                                    }
-                                                    dataKey="value"
-                                                    nameKey="name"
-                                                    cx="50%"
-                                                    cy="50%"
-                                                    innerRadius="48%"
-                                                    outerRadius="76%"
-                                                    paddingAngle={
-                                                        2
-                                                    }
-                                                    strokeWidth={
-                                                        0
-                                                    }
-                                                >
-                                                    {typeData.map(
-                                                        (
-                                                            item,
-                                                            index
-                                                        ) => (
-                                                            <Cell
-                                                                key={
-                                                                    item.name
-                                                                }
-                                                                fill={
-                                                                    CHART_COLORS[
-                                                                        index %
-                                                                            CHART_COLORS.length
-                                                                    ]
-                                                                }
-                                                            />
-                                                        )
-                                                    )}
-                                                </Pie>
 
-                                                <Tooltip
-                                                    content={
-                                                        <PieTooltip />
-                                                    }
-                                                />
-                                            </PieChart>
-                                        </ResponsiveContainer>
-                                    </div>
+                            <DonutChart
+                                data={typeData}
+                                centerValue={typeData.length}
+                                centerLabel="Категорії"
+                            />
 
+                            <ChartLegend
+                                data={typeData}
+                                total={statistics.total}
+                            />
 
-                                    <div className="mt-3 grid gap-2 sm:grid-cols-2">
-                                        {typeData.map(
-                                            (
-                                                item,
-                                                index
-                                            ) => (
-                                                <LegendItem
-                                                    key={
-                                                        item.name
-                                                    }
-                                                    color={
-                                                        CHART_COLORS[
-                                                            index %
-                                                                CHART_COLORS.length
-                                                        ]
-                                                    }
-                                                    label={
-                                                        item.name
-                                                    }
-                                                    value={
-                                                        item.value
-                                                    }
-                                                />
-                                            )
-                                        )}
-                                    </div>
-                                </>
-                            ) : (
-                                <EmptyChart />
-                            )}
                         </ChartCard>
-                    </div>
 
 
-                    {/* ГРАФІК 30 ДНІВ */}
-                    <div className="mt-6">
+                        {/* ПУБЛІКАЦІЇ */}
+
                         <ChartCard
-                            title="Публікації за останні 30 днів"
-                            description="Кількість створених оголошень користувача по днях."
+                            title="Публікації за 30 днів"
+                            Icon={CalendarDays}
+                            className="sm:col-span-2 lg:col-span-1"
                         >
-                            <div className="mt-4 h-[310px] w-full">
+
+                            <div className="mt-3 h-[175px] min-w-0 w-full sm:h-[190px]">
+
                                 <ResponsiveContainer
                                     width="100%"
                                     height="100%"
                                 >
-                                    <LineChart
-                                        data={
-                                            publicationData
-                                        }
+
+                                    <AreaChart
+                                        data={publicationData}
                                         margin={{
-                                            top: 10,
-                                            right: 10,
-                                            left: -20,
+                                            top: 8,
+                                            right: 6,
+                                            left: 0,
                                             bottom: 0,
                                         }}
                                     >
+
+                                        <defs>
+
+                                            <linearGradient
+                                                id={gradientId}
+                                                x1="0"
+                                                y1="0"
+                                                x2="0"
+                                                y2="1"
+                                            >
+
+                                                <stop
+                                                    offset="0%"
+                                                    stopColor="#2861ed"
+                                                    stopOpacity={0.23}
+                                                />
+
+                                                <stop
+                                                    offset="100%"
+                                                    stopColor="#2861ed"
+                                                    stopOpacity={0.01}
+                                                />
+
+                                            </linearGradient>
+
+                                        </defs>
+
                                         <CartesianGrid
-                                            strokeDasharray="4 4"
-                                            vertical={
-                                                false
-                                            }
+                                            vertical={false}
                                             stroke="#e2e8f0"
+                                            strokeDasharray="3 4"
                                         />
 
                                         <XAxis
                                             dataKey="date"
-                                            axisLine={
-                                                false
-                                            }
-                                            tickLine={
-                                                false
-                                            }
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{
-                                                fill:
-                                                    "#94a3b8",
-                                                fontSize: 11,
+                                                fill: "#94a3b8",
+                                                fontSize: 10,
                                             }}
-                                            interval={
-                                                4
-                                            }
+                                            interval="preserveStartEnd"
+                                            minTickGap={24}
+                                            dy={5}
                                         />
 
                                         <YAxis
-                                            allowDecimals={
-                                                false
-                                            }
-                                            axisLine={
-                                                false
-                                            }
-                                            tickLine={
-                                                false
-                                            }
+                                            width={24}
+                                            allowDecimals={false}
+                                            axisLine={false}
+                                            tickLine={false}
                                             tick={{
-                                                fill:
-                                                    "#94a3b8",
-                                                fontSize: 11,
+                                                fill: "#94a3b8",
+                                                fontSize: 10,
                                             }}
+                                            domain={[0, "auto"]}
                                         />
 
                                         <Tooltip
-                                            content={
-                                                <LineTooltip />
-                                            }
+                                            content={<LineTooltip />}
+                                            cursor={{
+                                                stroke: "#cbd5e1",
+                                                strokeDasharray: "3 3",
+                                            }}
                                         />
 
-                                        <Line
+                                        <Area
                                             type="monotone"
                                             dataKey="count"
-                                            stroke="#2563eb"
-                                            strokeWidth={
-                                                3
-                                            }
-                                            dot={
-                                                false
-                                            }
+                                            stroke="#2861ed"
+                                            strokeWidth={2}
+                                            fill={`url(#${gradientId})`}
+                                            dot={false}
+                                            isAnimationActive={false}
                                             activeDot={{
-                                                r: 5,
-                                                fill:
-                                                    "#2563eb",
-                                                stroke:
-                                                    "#ffffff",
+                                                r: 4,
+                                                fill: "#2861ed",
+                                                stroke: "#ffffff",
                                                 strokeWidth: 2,
                                             }}
                                         />
-                                    </LineChart>
+
+                                    </AreaChart>
+
                                 </ResponsiveContainer>
+
                             </div>
+
+                            <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+
+                                <span className="text-xs text-slate-500">
+                                    Створено за період
+                                </span>
+
+                                <span className="text-sm font-semibold tabular-nums text-[#2861ed]">
+                                    {formatNumber(listingsLast30Days)}
+                                </span>
+
+                            </div>
+
                         </ChartCard>
+
                     </div>
 
 
-                    {/* АНАЛІТИКА */}
-                    <div className="mt-6 rounded-3xl border border-blue-100 bg-blue-50/70 p-5 sm:p-6">
-                        <div className="flex items-start gap-3">
-                            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white">
-                                <AnalyticsIcon />
-                            </div>
+                    {/* КОРОТКА АНАЛІТИКА */}
 
-                            <div>
-                                <h3 className="text-lg font-black text-slate-950">
-                                    Коротка
-                                    аналітика
-                                </h3>
+                    <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
 
-                                <p className="mt-1 text-sm leading-6 text-slate-500">
-                                    Основні
-                                    показники
-                                    активності
-                                    цього
-                                    користувача.
-                                </p>
-                            </div>
+                        <div className="flex items-center gap-2">
+
+                            <ChartNoAxesCombined
+                                size={17}
+                                strokeWidth={1.8}
+                                className="text-[#2861ed]"
+                            />
+
+                            <h3 className="text-sm font-semibold text-slate-800">
+                                Коротка аналітика
+                            </h3>
+
                         </div>
 
-
-                        <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                        <div className="mt-3 grid grid-cols-2 gap-x-3 gap-y-3 sm:grid-cols-3">
 
                             <AnalyticsItem
                                 label="За останні 30 днів"
-                                value={`${listingsLast30Days} оголошень`}
+                                value={`${formatNumber(listingsLast30Days)} оголошень`}
                             />
 
                             <AnalyticsItem
@@ -829,7 +692,7 @@ const UserStatisticsModal = ({
 
                             <AnalyticsItem
                                 label="Середні перегляди"
-                                value={`${statistics.averageViews} на оголошення`}
+                                value={`${formatNumber(statistics.averageViews)} на оголошення`}
                             />
 
                             <AnalyticsItem
@@ -854,372 +717,459 @@ const UserStatisticsModal = ({
                                 label="Відхилених"
                                 value={`${statistics.cancelled} з ${statistics.total}`}
                             />
+
                         </div>
 
 
-                        {/* MOST VIEWED */}
-                        <div className="mt-4 rounded-2xl border border-blue-100 bg-white p-4 sm:p-5">
-                            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
-                                Найбільш
-                                переглядуване
-                                оголошення
-                            </p>
+                        {/* НАЙПОПУЛЯРНІШЕ ОГОЛОШЕННЯ */}
 
-                            {statistics.mostViewed &&
-                            statistics.totalViews >
-                                0 ? (
-                                <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-3">
 
-                                    <div className="min-w-0">
-                                        <p className="truncate font-black text-slate-900">
-                                            {statistics
-                                                .mostViewed
-                                                .title ||
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+
+                                <Trophy
+                                    size={17}
+                                    strokeWidth={1.8}
+                                />
+
+                            </div>
+
+                            <div className="min-w-0 flex-1">
+
+                                <p className="text-xs text-slate-400">
+                                    Найбільш переглядуване оголошення
+                                </p>
+
+                                {statistics.mostViewed &&
+                                    statistics.totalViews > 0 ? (
+
+                                    <>
+
+                                        <p
+                                            title={statistics.mostViewed.title}
+                                            className="mt-0.5 truncate text-sm font-medium text-slate-800"
+                                        >
+                                            {statistics.mostViewed.title ||
                                                 "Без назви"}
                                         </p>
 
-                                        <p className="mt-1 text-sm text-slate-500">
-                                            {statistics
-                                                .mostViewed
-                                                .type ||
+                                        <p className="mt-0.5 text-[11px] text-slate-500">
+                                            {statistics.mostViewed.type ||
                                                 "Інше"}
                                         </p>
-                                    </div>
 
+                                    </>
 
-                                    <div className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-50 px-4 py-2 text-sm font-black text-blue-700">
-                                        <EyeIcon />
+                                ) : (
 
-                                        {Number(
-                                            statistics
-                                                .mostViewed
-                                                .views ??
-                                                0
-                                        )}
+                                    <p className="mt-1 text-xs text-slate-500">
+                                        Переглядів поки немає.
+                                    </p>
 
-                                        <span className="font-semibold">
-                                            переглядів
-                                        </span>
-                                    </div>
+                                )}
+
+                            </div>
+
+                            {statistics.mostViewed &&
+                                statistics.totalViews > 0 && (
+
+                                <div
+                                    title="Кількість переглядів"
+                                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-2 text-sm font-medium text-[#2861ed]"
+                                >
+
+                                    <Eye
+                                        size={15}
+                                        strokeWidth={1.8}
+                                    />
+
+                                    {formatNumber(
+                                        statistics.mostViewed.views
+                                    )}
+
                                 </div>
-                            ) : (
-                                <p className="mt-2 text-sm text-slate-500">
-                                    Переглядів
-                                    поки немає.
-                                </p>
+
                             )}
+
                         </div>
-                    </div>
+
+                    </section>
+
                 </div>
+
             </div>
+
         </div>
+
     );
+
 };
 
 
-/*
- * Верхня картка
- */
+// =====================================
+// КАРТКА ОСНОВНОГО ПОКАЗНИКА
+// =====================================
+
 const ModalStat = ({
     label,
     value,
     description,
-    green = false,
-    blue = false,
-}) => {
-    let valueClass =
-        "text-slate-950";
+    Icon,
+    color = "text-slate-800",
+    background = "bg-slate-100",
+}) => (
 
-    if (green) {
-        valueClass =
-            "text-emerald-600";
-    }
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5">
 
-    if (blue) {
-        valueClass =
-            "text-blue-600";
-    }
+        <div className="flex items-center gap-2">
 
+            <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${background} ${color}`}>
 
-    return (
-        <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400 sm:text-xs">
+                <Icon
+                    size={15}
+                    strokeWidth={1.8}
+                />
+
+            </div>
+
+            <p className="min-w-0 text-xs font-medium leading-4 text-slate-500">
                 {label}
             </p>
 
-            <p
-                className={`mt-2 text-2xl font-black sm:text-3xl ${valueClass}`}
-            >
-                {value}
+        </div>
+
+        <p className={`mt-2 break-words text-xl font-semibold tabular-nums tracking-tight sm:text-2xl ${color}`}>
+            {formatNumber(value)}
+        </p>
+
+        {description && (
+
+            <p className="mt-1 text-[11px] leading-4 text-slate-400">
+                {description}
             </p>
 
-            {description && (
-                <p className="mt-1 text-xs font-medium text-slate-400">
-                    {description}
-                </p>
-            )}
-        </div>
-    );
-};
+        )}
+
+    </div>
+
+);
 
 
-/*
- * Контейнер графіка
- */
+// =====================================
+// КОНТЕЙНЕР ГРАФІКА
+// =====================================
+
 const ChartCard = ({
     title,
-    description,
+    Icon,
     children,
+    className = "",
 }) => (
-    <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-        <div>
-            <h3 className="text-base font-black text-slate-950 sm:text-lg">
+
+    <section className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 ${className}`}>
+
+        <div className="flex items-center gap-2">
+
+            <Icon
+                size={16}
+                strokeWidth={1.8}
+                className="shrink-0 text-[#2861ed]"
+            />
+
+            <h3 className="text-sm font-medium text-slate-800">
                 {title}
             </h3>
 
-            <p className="mt-1 text-sm leading-6 text-slate-500">
-                {description}
-            </p>
         </div>
 
         {children}
+
     </section>
+
 );
 
 
-/*
- * Legend
- */
-const LegendItem = ({
-    color,
-    label,
-    value,
-}) => (
-    <div className="flex min-w-0 items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-            <span
-                className="h-2.5 w-2.5 shrink-0 rounded-full"
-                style={{
-                    backgroundColor:
-                        color,
-                }}
-            />
+// =====================================
+// УНІВЕРСАЛЬНА КРУГОВА ДІАГРАМА
+// =====================================
 
-            <span className="truncate text-xs font-semibold text-slate-600">
-                {label}
-            </span>
-        </div>
-
-        <span className="shrink-0 text-xs font-black text-slate-900">
-            {value}
-        </span>
-    </div>
-);
-
-
-/*
- * Tooltip Pie
- */
-const PieTooltip = ({
-    active,
-    payload,
+const DonutChart = ({
+    data,
+    centerValue,
+    centerLabel,
 }) => {
-    if (
-        !active ||
-        !payload?.length
-    ) {
-        return null;
-    }
 
-    const item =
-        payload[0];
+    const visibleData = data.filter(
+        (item) => item.value > 0
+    );
+
+    const hasData = visibleData.length > 0;
+
+    const chartData = hasData
+        ? visibleData
+        : [
+            {
+                name: "Немає даних",
+                value: 1,
+                color: "#e2e8f0",
+            },
+        ];
 
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-lg">
-            <p className="text-xs font-semibold text-slate-500">
-                {item.name}
-            </p>
 
-            <p className="mt-1 text-sm font-black text-slate-950">
-                {item.value} огол.
-            </p>
+        <div className="relative h-[145px] min-w-0 w-full sm:h-[155px]">
+
+            <ResponsiveContainer
+                width="100%"
+                height="100%"
+            >
+
+                <PieChart>
+
+                    <Pie
+                        data={chartData}
+                        dataKey="value"
+                        nameKey="name"
+                        cx="50%"
+                        cy="50%"
+                        innerRadius="62%"
+                        outerRadius="82%"
+                        paddingAngle={
+                            chartData.length > 1
+                                ? 3
+                                : 0
+                        }
+                        cornerRadius={4}
+                        stroke="none"
+                        isAnimationActive={false}
+                    >
+
+                        {chartData.map((item) => (
+
+                            <Cell
+                                key={item.name}
+                                fill={item.color}
+                            />
+
+                        ))}
+
+                    </Pie>
+
+                    {hasData && (
+                        <Tooltip
+                            content={<PieTooltip />}
+                        />
+                    )}
+
+                </PieChart>
+
+            </ResponsiveContainer>
+
+
+            {/* Число по центру */}
+
+            <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+
+                <span className="text-2xl font-semibold tabular-nums tracking-tight text-slate-800">
+                    {formatNumber(centerValue)}
+                </span>
+
+                <span className="text-[11px] text-slate-400">
+                    {centerLabel}
+                </span>
+
+            </div>
+
         </div>
+
     );
+
 };
 
 
-/*
- * Tooltip Line
- */
-const LineTooltip = ({
-    active,
-    payload,
+// =====================================
+// ЛЕГЕНДА ДІАГРАМИ
+// =====================================
+
+const ChartLegend = ({
+    data,
+    total,
 }) => {
-    if (
-        !active ||
-        !payload?.length
-    ) {
-        return null;
+
+    if (!data.length) {
+
+        return (
+
+            <div className="py-2 text-center text-xs text-slate-400">
+
+                Немає даних
+
+            </div>
+
+        );
+
     }
 
-    const data =
-        payload[0]?.payload;
-
     return (
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-lg">
-            <p className="text-xs font-semibold text-slate-500">
-                {data?.fullDate}
-            </p>
 
-            <p className="mt-1 text-sm font-black text-blue-600">
-                {data?.count ?? 0} огол.
-            </p>
+        <div className="max-h-[112px] space-y-1 overflow-y-auto overscroll-contain">
+
+            {data.map((item) => {
+
+                const percent =
+                    total > 0
+                        ? Math.round(
+                            (item.value / total) * 100
+                        )
+                        : 0;
+
+                return (
+
+                    <div
+                        key={item.name}
+                        className="flex min-w-0 items-center gap-2 rounded-md px-1 py-1"
+                    >
+
+                        <span
+                            className="h-2 w-2 shrink-0 rounded-full"
+                            style={{
+                                backgroundColor: item.color,
+                            }}
+                        />
+
+                        <span
+                            title={item.name}
+                            className="min-w-0 flex-1 truncate text-xs text-slate-500"
+                        >
+                            {item.name}
+                        </span>
+
+                        <span className="shrink-0 text-xs font-medium tabular-nums text-slate-700">
+                            {formatNumber(item.value)}
+                        </span>
+
+                        <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-slate-400">
+                            {percent}%
+                        </span>
+
+                    </div>
+
+                );
+
+            })}
+
         </div>
+
     );
+
 };
 
 
-/*
- * Analytics item
- */
+// =====================================
+// КОРОТКА АНАЛІТИКА
+// =====================================
+
 const AnalyticsItem = ({
     label,
     value,
 }) => (
-    <div className="rounded-2xl border border-blue-100 bg-white p-4">
-        <p className="text-xs font-bold text-slate-400">
+
+    <div className="min-w-0 rounded-lg bg-slate-50/80 px-3 py-2.5">
+
+        <p className="text-[11px] leading-4 text-slate-500">
+
             {label}
+
         </p>
 
-        <p className="mt-2 text-sm font-black leading-5 text-slate-900">
+        <p
+            title={String(value)}
+            className="mt-1 break-words text-xs font-medium leading-5 text-slate-800 sm:text-sm"
+        >
+
             {value}
+
         </p>
+
     </div>
+
 );
 
 
-/*
- * Empty state
- */
-const EmptyChart = () => (
-    <div className="flex h-[270px] items-center justify-center">
-        <p className="text-sm font-semibold text-slate-400">
-            Недостатньо даних
-            для побудови
-            діаграми
-        </p>
-    </div>
-);
+// =====================================
+// TOOLTIP КРУГОВОЇ ДІАГРАМИ
+// =====================================
 
+const PieTooltip = ({
+    active,
+    payload,
+}) => {
 
-/*
- * Firestore Timestamp -> Date
- */
-const getListingDate = (
-    value
-) => {
-    if (!value) {
+    if (!active || !payload?.length) {
         return null;
     }
 
-    const date =
-        value?.toDate?.() ||
-        (value instanceof Date
-            ? value
-            : new Date(value));
+    const item = payload[0];
 
-    if (
-        Number.isNaN(
-            date.getTime()
-        )
-    ) {
+    return (
+
+        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
+
+            <p className="text-xs text-slate-500">
+
+                {item.name}
+
+            </p>
+
+            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-800">
+
+                {formatNumber(item.value)} огол.
+
+            </p>
+
+        </div>
+
+    );
+
+};
+
+
+// =====================================
+// TOOLTIP ГРАФІКА ПУБЛІКАЦІЙ
+// =====================================
+
+const LineTooltip = ({
+    active,
+    payload,
+}) => {
+
+    if (!active || !payload?.length) {
         return null;
     }
 
-    return date;
+    const data = payload[0]?.payload;
+
+    return (
+
+        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
+
+            <p className="text-xs text-slate-500">
+
+                {data?.fullDate}
+
+            </p>
+
+            <p className="mt-1 text-sm font-semibold tabular-nums text-[#2861ed]">
+
+                {data?.count ?? 0} огол.
+
+            </p>
+
+        </div>
+
+    );
+
 };
-
-
-/*
- * Локальний YYYY-MM-DD.
- *
- * Не використовуємо
- * toISOString(), щоб дата
- * не зміщувалась через UTC.
- */
-const getLocalDateKey = (
-    date
-) => {
-    const year =
-        date.getFullYear();
-
-    const month =
-        String(
-            date.getMonth() + 1
-        ).padStart(2, "0");
-
-    const day =
-        String(
-            date.getDate()
-        ).padStart(2, "0");
-
-    return `${year}-${month}-${day}`;
-};
-
-
-/*
- * Icons
- */
-const CloseIcon = () => (
-    <svg
-        className="h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-    >
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-    </svg>
-);
-
-
-const AnalyticsIcon = () => (
-    <svg
-        className="h-5 w-5"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-    >
-        <path d="M4 19V9" />
-        <path d="M10 19V5" />
-        <path d="M16 19v-7" />
-        <path d="M22 19V3" />
-    </svg>
-);
-
-
-const EyeIcon = () => (
-    <svg
-        className="h-4 w-4"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-    >
-        <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-        <circle
-            cx="12"
-            cy="12"
-            r="3"
-        />
-    </svg>
-);
 
 
 export default UserStatisticsModal;

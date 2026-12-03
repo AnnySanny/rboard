@@ -506,7 +506,7 @@ const Dashboard = () => {
                                     className="text-blue-600"
                                 />
 
-                                <h3 className="text-sm font-medium text-slate-800">
+                                <h3 className="text-sm font-bold text-slate-800">
 
                                     Активність платформи
 
@@ -555,7 +555,7 @@ const Dashboard = () => {
                                     >
                                         <div className="flex items-center justify-between gap-1.5">
 
-                                            <span className="min-w-0 text-xs font-medium text-slate-500">
+                                            <span className="min-w-0 text-xs font-semibold text-slate-500">
                                                 {item.title}
                                             </span>
 
@@ -570,7 +570,7 @@ const Dashboard = () => {
 
                                         <div className="mt-3">
 
-                                            <p className="break-words text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
+                                            <p className="break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-slate-950 tabular-nums">
 
                                                 {statisticsLoading || statisticsError
                                                     ? "—"

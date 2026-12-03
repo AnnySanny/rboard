@@ -34,7 +34,7 @@ import {
     ScrollText,
     X,
 } from "lucide-react";
-
+import AdminFirestoreUsage from "../../components/admin/analytics/AdminFirestoreUsage";
 import { db } from "../../firebase";
 import {
     getSocialStats,
@@ -491,21 +491,32 @@ const Dashboard = () => {
                     )}
                 </div>
 
-                {statisticsError ? (
-                    <div className="rounded-2xl border border-red-100 bg-red-50 px-5 py-4 text-sm font-medium text-red-600">
-                        Не вдалося завантажити статистику.
-                    </div>
-                ) : (
-                    <div className="space-y-4">
-                        <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 sm:p-5">
-                            <div className="mb-4 flex items-center gap-2">
-                                <FileText size={18} className="text-blue-600" />
-                                <h3 className="text-sm font-bold text-slate-800">
+                <div className="space-y-4">
+
+                    <div className="grid items-stretch gap-4 lg:grid-cols-2">
+
+                        {/* АКТИВНІСТЬ ПЛАТФОРМИ */}
+
+                        <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+
+                            <div className="mb-3 flex items-center gap-2">
+
+                                <FileText
+                                    size={18}
+                                    className="text-blue-600"
+                                />
+
+                                <h3 className="text-sm font-medium text-slate-800">
+
                                     Активність платформи
+
                                 </h3>
+
                             </div>
 
-                            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+
+                            <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+
                                 {[
                                     {
                                         key: "listings",
@@ -536,56 +547,95 @@ const Dashboard = () => {
                                         to: "/dashboard/contacts",
                                     },
                                 ].map((item) => (
+
                                     <NavLink
                                         key={item.key}
                                         to={item.to}
-                                        className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 hover:shadow-sm"
+                                        className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 transition hover:border-blue-200 hover:shadow-sm"
                                     >
-                                        <div className="flex items-center justify-between gap-3">
-                                            <span className="text-xs font-semibold text-slate-500">
+                                        <div className="flex items-center justify-between gap-1.5">
+
+                                            <span className="min-w-0 text-xs font-medium text-slate-500">
                                                 {item.title}
                                             </span>
 
-                                            <div
-                                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${item.background} ${item.color}`}
-                                            >
-                                                <item.Icon size={18} />
+                                            <div className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${item.background} ${item.color}`}>
+                                                <item.Icon
+                                                    size={15}
+                                                    strokeWidth={1.8}
+                                                />
                                             </div>
+
                                         </div>
 
                                         <div className="mt-3">
-                                            <p className="break-words text-3xl font-black tracking-tight text-slate-950 tabular-nums">
-                                                {statisticsLoading
+
+                                            <p className="break-words text-2xl font-semibold tracking-tight text-slate-950 tabular-nums">
+
+                                                {statisticsLoading || statisticsError
                                                     ? "—"
-                                                    : new Intl.NumberFormat("uk-UA").format(
-                                                        item.count
-                                                    )}
+                                                    : new Intl.NumberFormat("uk-UA").format(item.count)}
+
                                             </p>
 
-                                            <div className="mt-2 flex items-center justify-between gap-2">
-                                                {item.change !== undefined ? (
-                                                    <div className="flex items-center gap-2">
+                                            <div className="mt-2 flex items-center justify-between gap-1">
+
+                                                {item.change !== undefined &&
+                                                    !statisticsLoading &&
+                                                    !statisticsError ? (
+
+                                                    <div className="flex flex-wrap items-center gap-1">
                                                         {changeBadge(item.change)}
-                                                        <span className="text-xs text-slate-400">
+
+                                                        <span className="text-[10px] text-slate-400">
                                                             сьогодні
                                                         </span>
                                                     </div>
+
                                                 ) : (
-                                                    <span className="text-xs text-slate-400">
+
+                                                    <span className="text-[10px] text-slate-400">
                                                         Переглянути
                                                     </span>
+
                                                 )}
 
                                                 <ArrowRight
-                                                    size={15}
-                                                    className="text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600"
+                                                    size={14}
+                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600"
                                                 />
+
                                             </div>
+
                                         </div>
                                     </NavLink>
+
                                 ))}
+
                             </div>
-                        </div>
+
+
+                            {statisticsError && (
+
+                                <p className="mt-3 text-xs text-red-600">
+
+                                    Не вдалося завантажити статистику.
+
+                                </p>
+
+                            )}
+
+                        </section>
+
+
+                        {/* ЛІМІТИ FIRESTORE */}
+
+                        <AdminFirestoreUsage />
+
+                    </div>
+
+
+                    {!statisticsError && (
 
                         <div className="grid gap-4 lg:grid-cols-2">
                             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
@@ -744,8 +794,8 @@ const Dashboard = () => {
                                 </div>
                             </div>
                         </div>
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
 
             <div>

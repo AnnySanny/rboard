@@ -7,6 +7,14 @@ import { useLocation, useNavigate } from "react-router-dom";
 import {
     buildListingSearchTokens,
 } from "../../../../utils/listings/listingSearch";
+import useFormValidation from "../../../../hooks/useFormValidation";
+import {
+    validateProductForm,
+} from "../../../../utils/validation/productValidation";
+
+import FormField from "../../../ui/forms/FormField";
+
+import FieldError from "../../../ui/forms/FieldError";
 import {
     ShoppingBag,
     Wallet,
@@ -22,7 +30,7 @@ import {
     Link2,
     Copy,
 } from "lucide-react";
-
+import PartnerListingProgressModal from "../../../ui/PartnerListingProgressModal";
 import Swal from "sweetalert2";
 
 import { auth, db } from "../../../../firebase";
@@ -46,8 +54,7 @@ import {
 import ProductCategoriesManager from "../categories//ProductCategoriesManager";
 import ListingImageUploader from "../../../listings/media/ListingImageUploader";
 import CityAutocomplete from "../../../listings/forms/CityAutocomplete";
-const inputClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+
 
 const labelClass =
     "mb-1.5 block text-sm font-semibold text-slate-700";
@@ -372,19 +379,78 @@ export default function ProductCreateForm({
 
 
     const [submitting, setSubmitting] = useState(false);
-
+    const [saveSuccess, setSaveSuccess] = useState(false);
+    const {
+        formRef,
+        errors,
+        validate,
+        clearError,
+        inputClass,
+        getFieldProps,
+        errorId,
+    } = useFormValidation();
     const submittingRef = useRef(false);
     const partnerUid = adminMode
         ? initialListing?.partnerUid
         : auth.currentUser?.uid;
 
     const updateField = (field, value) => {
+
         setForm((previous) => ({
             ...previous,
             [field]: value,
         }));
+
+        clearError(field);
+
+
+        // Помилки залежних полів
+
+        if (field === "retailPrice") {
+
+            clearError(
+                "discountPercent",
+                "wholesalePrice"
+            );
+
+        }
+
+        if (field === "hasCondition") {
+
+            clearError("condition");
+
+        }
+
+        if (field === "hasDiscount") {
+
+            clearError("discountPercent");
+
+        }
+
+        if (field === "hasWholesalePrice") {
+
+            clearError("wholesalePrice");
+
+        }
+
     };
 
+    const handleCategoryChange = (category) => {
+
+        setSelectedCategory(category);
+
+        clearError("category");
+
+    };
+
+
+    const handleImagesChange = (nextImages) => {
+
+        setImages(nextImages);
+
+        clearError("images");
+
+    };
     const handleChange = (event) => {
         const { name, value, checked, type } = event.target;
 
@@ -448,29 +514,48 @@ export default function ProductCreateForm({
         field,
         value
     ) => {
+
         setForm((previous) => ({
+
             ...previous,
 
             attributes: previous.attributes.map(
                 (attribute) =>
+
                     attribute.id === id
                         ? {
                             ...attribute,
                             [field]: value,
                         }
                         : attribute
-            ),
-        }));
-    };
 
+            ),
+
+        }));
+
+        clearError(
+            `attribute-${id}-${field}`
+        );
+
+    };
     const handleRemoveAttribute = (id) => {
+
         setForm((previous) => ({
+
             ...previous,
 
             attributes: previous.attributes.filter(
                 (attribute) => attribute.id !== id
             ),
+
         }));
+
+        clearError(
+            `attribute-${id}-name`,
+            `attribute-${id}-value`,
+            "attributes"
+        );
+
     };
 
     // Доставка
@@ -489,122 +574,23 @@ export default function ProductCreateForm({
     // Перевірка форми
 
     const validateForm = () => {
-        const errors = [];
 
-        if (form.title.trim().length < 3) {
-            errors.push(
-                "Назва товару повинна містити щонайменше 3 символи."
-            );
-        }
-        if (!form.city?.id || !form.city?.name?.trim()) {
-            errors.push("Оберіть населений пункт зі списку.");
-        }
-        if (!selectedCategory?.id) {
-            errors.push("Оберіть категорію товару.");
-        }
-
-        if (!form.description.trim()) {
-            errors.push("Додайте опис товару.");
-        }
-
-        if (
-            form.hasCondition &&
-            !["new", "used"].includes(form.condition)
-        ) {
-            errors.push("Оберіть стан товару.");
-        }
-
-        if (retailCents === null) {
-            errors.push(
-                "Вкажіть коректну роздрібну ціну."
-            );
-        }
-        if (
-            form.orderUrl.trim() &&
-            !normalizeOrderUrl(form.orderUrl)
-        ) {
-            errors.push(
-                "Вкажіть коректне посилання, яке починається з https:// або http://."
-            );
-        }
-        if (
-            form.hasDiscount &&
-            !validDiscount
-        ) {
-            errors.push(
-                "Знижка повинна бути цілим числом від 1 до 99%."
-            );
-        }
-
-        if (
-            form.hasDiscount &&
-            discountedCents !== null &&
-            (
-                discountedCents <= 0 ||
-                discountedCents >= retailCents
-            )
-        ) {
-            errors.push(
-                "Акційна ціна повинна бути більшою за 0 та меншою за роздрібну."
-            );
-        }
-
-        if (form.hasWholesalePrice) {
-            const wholesaleCents =
-                parsePrice(form.wholesalePrice);
-
-            if (wholesaleCents === null) {
-                errors.push(
-                    "Вкажіть коректну оптову ціну."
-                );
-            } else if (
-                retailCents !== null &&
-                wholesaleCents > retailCents
-            ) {
-                errors.push(
-                    "Оптова ціна не може перевищувати роздрібну."
-                );
+        const newErrors = validateProductForm(
+            form,
+            {
+                images,
+                selectedCategory,
+                retailCents,
+                validDiscount,
+                discountedCents,
+                parsePrice,
+                normalizeOrderUrl,
             }
-        }
+        );
 
-        if (form.attributes.length > 10) {
-            errors.push(
-                "Дозволено максимум 10 характеристик."
-            );
-        }
+        return validate(newErrors);
 
-        form.attributes.forEach((attribute, index) => {
-            if (
-                !attribute.name.trim() ||
-                !attribute.value.trim()
-            ) {
-                errors.push(
-                    `Заповніть характеристику №${index + 1} або видаліть її.`
-                );
-            }
-        });
-
-        if (images.length === 0 || images.length > 10) {
-            errors.push(
-                "Додайте від 1 до 10 фотографій товару."
-            );
-        }
-
-        if (errors.length > 0) {
-            Swal.fire({
-                icon: "warning",
-                title: "Перевірте форму",
-                text: errors[0],
-                confirmButtonText: "Зрозуміло",
-                confirmButtonColor: "#2563eb",
-            });
-
-            return false;
-        }
-
-        return true;
     };
-
     const handleSubmit = async (event) => {
         event.preventDefault();
 
@@ -1074,19 +1060,11 @@ export default function ProductCreateForm({
                 }
             });
 
-            Toast.fire({
-                icon: "success",
+            setSaveSuccess(true);
 
-                title: adminMode
-                    ? "Товар успішно відредаговано!"
-                    : isEdit
-                        ? "Зміни надіслано на модерацію!"
-                        : "Товар надіслано на модерацію!",
-
-                text: adminMode
-                    ? "Зміни успішно збережено."
-                    : "Оголошення очікує перевірки.",
-            });
+            await new Promise((resolve) =>
+                setTimeout(resolve, 1500)
+            );
 
             if (isEdit) {
                 onSaved?.();
@@ -1129,15 +1107,16 @@ export default function ProductCreateForm({
                         "Не вдалося зберегти товар.",
             });
 
-        } finally {
             submittingRef.current = false;
             setSubmitting(false);
+            setSaveSuccess(false);
         }
     };
 
     return (
 
         <form
+            ref={formRef}
             onSubmit={handleSubmit}
             className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
             noValidate
@@ -1193,31 +1172,55 @@ export default function ProductCreateForm({
                             </label>
 
                             <input
+                                {...getFieldProps("title")}
                                 id="productTitle"
                                 name="title"
                                 value={form.title}
                                 onChange={handleChange}
                                 maxLength={120}
                                 placeholder="Введіть назву товару"
-                                className={inputClass}
+                                className={inputClass("title")}
+                            />
+
+                            <FieldError
+                                error={errors.title}
+                                id={errorId("title")}
                             />
                         </div>
                         <div className="min-w-0">
-                            <CityAutocomplete
-                                value={form.city}
-                                onChange={(city) =>
-                                    updateField("city", city)
-                                }
-                            />
+                            <FormField name="city">
+
+                                <CityAutocomplete
+                                    value={form.city}
+                                    onChange={(city) =>
+                                        updateField("city", city)
+                                    }
+                                    error={errors.city}
+                                />
+
+                            </FormField>
                         </div>
-                        <ProductCategoriesManager
-                            key={partnerUid}
-                            partnerUid={partnerUid}
-                            value={selectedCategory}
-                            onChange={setSelectedCategory}
-                            disabled={submitting}
-                            allowManage={!adminMode}
-                        />
+                        <FormField
+                            name="category"
+                            error={errors.category}
+                            errorId={errorId("category")}
+                            className={
+                                errors.category
+                                    ? "rounded-2xl ring-1 ring-red-400"
+                                    : ""
+                            }
+                        >
+
+                            <ProductCategoriesManager
+                                key={partnerUid}
+                                partnerUid={partnerUid}
+                                value={selectedCategory}
+                                onChange={handleCategoryChange}
+                                disabled={submitting}
+                                allowManage={!adminMode}
+                            />
+
+                        </FormField>
 
                         <div>
                             <label
@@ -1228,6 +1231,7 @@ export default function ProductCreateForm({
                             </label>
 
                             <textarea
+                                {...getFieldProps("description")}
                                 id="productDescription"
                                 name="description"
                                 value={form.description}
@@ -1235,11 +1239,27 @@ export default function ProductCreateForm({
                                 maxLength={3000}
                                 rows={5}
                                 placeholder="Опишіть товар, його особливості та переваги..."
-                                className={`${inputClass} resize-y`}
+                                className={`${inputClass("description")} resize-y`}
                             />
 
-                            <div className="mt-1 flex justify-end text-xs text-slate-400">
-                                {form.description.length}/3000
+                            <div className="mt-1.5 flex items-start justify-between gap-3">
+
+                                <div className="min-w-0">
+
+                                    <FieldError
+                                        error={errors.description}
+                                        id={errorId("description")}
+                                        className="!mt-0"
+                                    />
+
+                                </div>
+
+                                <span className="shrink-0 text-xs text-slate-400">
+
+                                    {form.description.length}/3000
+
+                                </span>
+
                             </div>
                         </div>
 
@@ -1256,46 +1276,69 @@ export default function ProductCreateForm({
                         />
 
                         {form.hasCondition && (
-                            <div className="grid grid-cols-2 gap-3">
 
-                                {[
-                                    {
-                                        value: "new",
-                                        label: "Новий",
-                                    },
-                                    {
-                                        value: "used",
-                                        label: "Вживаний",
-                                    },
-                                ].map((item) => (
-                                    <label
-                                        key={item.value}
-                                        className="cursor-pointer"
-                                    >
-                                        <input
-                                            type="radio"
-                                            name="condition"
-                                            value={item.value}
-                                            checked={
-                                                form.condition ===
-                                                item.value
-                                            }
-                                            onChange={handleChange}
-                                            className="peer sr-only"
-                                        />
+                            <FormField
+                                name="condition"
+                                error={errors.condition}
+                                errorId={errorId("condition")}
+                            >
 
-                                        <div
-                                            className={`rounded-xl border px-4 py-3 text-center text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 ${form.condition === item.value
-                                                ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                                                }`}
+                                <div className="grid grid-cols-2 gap-3">
+
+                                    {[
+                                        {
+                                            value: "new",
+                                            label: "Новий",
+                                        },
+                                        {
+                                            value: "used",
+                                            label: "Вживаний",
+                                        },
+                                    ].map((item) => (
+
+                                        <label
+                                            key={item.value}
+                                            className="cursor-pointer"
                                         >
-                                            {item.label}
-                                        </div>
-                                    </label>
-                                ))}
 
-                            </div>
+                                            <input
+                                                type="radio"
+                                                name="condition"
+                                                value={item.value}
+                                                checked={
+                                                    form.condition === item.value
+                                                }
+                                                onChange={handleChange}
+                                                aria-describedby={
+                                                    errors.condition
+                                                        ? errorId("condition")
+                                                        : undefined
+                                                }
+                                                className="peer sr-only"
+                                            />
+
+                                            <div
+                                                className={`rounded-xl border px-4 py-3 text-center text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100
+                            ${errors.condition
+                                                        ? "border-red-400 bg-red-50 text-red-600"
+                                                        : form.condition === item.value
+                                                            ? "border-blue-500 bg-blue-50 text-blue-700"
+                                                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                    }`}
+                                            >
+
+                                                {item.label}
+
+                                            </div>
+
+                                        </label>
+
+                                    ))}
+
+                                </div>
+
+                            </FormField>
+
                         )}
 
                     </div>
@@ -1323,6 +1366,7 @@ export default function ProductCreateForm({
                             <div className="relative">
 
                                 <input
+                                    {...getFieldProps("retailPrice")}
                                     id="retailPrice"
                                     name="retailPrice"
                                     type="number"
@@ -1331,14 +1375,17 @@ export default function ProductCreateForm({
                                     value={form.retailPrice}
                                     onChange={handleChange}
                                     placeholder="0.00"
-                                    className={`${inputClass} pr-16`}
+                                    className={`${inputClass("retailPrice")} pr-16`}
                                 />
 
                                 <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-slate-400">
                                     грн
                                 </span>
-
                             </div>
+                            <FieldError
+                                error={errors.retailPrice}
+                                id={errorId("retailPrice")}
+                            />
                         </div>
 
                         <ToggleField
@@ -1364,6 +1411,7 @@ export default function ProductCreateForm({
                                 </label>
 
                                 <input
+                                    {...getFieldProps("discountPercent")}
                                     id="discountPercent"
                                     name="discountPercent"
                                     type="number"
@@ -1373,7 +1421,12 @@ export default function ProductCreateForm({
                                     value={form.discountPercent}
                                     onChange={handleChange}
                                     placeholder="Наприклад, 20"
-                                    className={inputClass}
+                                    className={inputClass("discountPercent")}
+                                />
+
+                                <FieldError
+                                    error={errors.discountPercent}
+                                    id={errorId("discountPercent")}
                                 />
 
                                 {discountedPrice !== null &&
@@ -1436,6 +1489,7 @@ export default function ProductCreateForm({
                                 </label>
 
                                 <input
+                                    {...getFieldProps("wholesalePrice")}
                                     id="wholesalePrice"
                                     name="wholesalePrice"
                                     type="number"
@@ -1444,7 +1498,12 @@ export default function ProductCreateForm({
                                     value={form.wholesalePrice}
                                     onChange={handleChange}
                                     placeholder="Введіть оптову ціну"
-                                    className={inputClass}
+                                    className={inputClass("wholesalePrice")}
+                                />
+
+                                <FieldError
+                                    error={errors.wholesalePrice}
+                                    id={errorId("wholesalePrice")}
                                 />
 
                             </div>
@@ -1475,63 +1534,108 @@ export default function ProductCreateForm({
                         розмір, колір, матеріал, виробник тощо.
                     </p>
 
-                    <div className="space-y-3">
+                    <div className="space-y-3" data-validation-field="attributes">
 
-                        {form.attributes.map((attribute) => (
-                            <div
-                                key={attribute.id}
-                                className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 p-3"
-                            >
+                        {form.attributes.map((attribute) => {
 
-                                <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+                            const nameField =
+                                `attribute-${attribute.id}-name`;
 
-                                    <input
-                                        value={attribute.name}
-                                        maxLength={60}
-                                        aria-label="Назва характеристики"
-                                        onChange={(event) =>
-                                            handleAttributeChange(
-                                                attribute.id,
-                                                "name",
-                                                event.target.value
+                            const valueField =
+                                `attribute-${attribute.id}-value`;
+
+                            return (
+
+                                <div
+                                    key={attribute.id}
+                                    className={`flex items-start gap-2 rounded-xl border p-3
+                ${errors[nameField] || errors[valueField]
+                                            ? "border-red-200 bg-red-50/30"
+                                            : "border-slate-100 bg-slate-50"
+                                        }`}
+                                >
+
+                                    <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
+
+                                        {/* Назва характеристики */}
+
+                                        <div className="min-w-0">
+
+                                            <input
+                                                {...getFieldProps(nameField)}
+                                                value={attribute.name}
+                                                maxLength={60}
+                                                aria-label="Назва характеристики"
+                                                onChange={(event) =>
+                                                    handleAttributeChange(
+                                                        attribute.id,
+                                                        "name",
+                                                        event.target.value
+                                                    )
+                                                }
+                                                placeholder="Назва"
+                                                className={inputClass(nameField)}
+                                            />
+
+                                            <FieldError
+                                                error={errors[nameField]}
+                                                id={errorId(nameField)}
+                                            />
+
+                                        </div>
+
+
+                                        {/* Значення характеристики */}
+
+                                        <div className="min-w-0">
+
+                                            <input
+                                                {...getFieldProps(valueField)}
+                                                value={attribute.value}
+                                                maxLength={200}
+                                                aria-label="Значення характеристики"
+                                                onChange={(event) =>
+                                                    handleAttributeChange(
+                                                        attribute.id,
+                                                        "value",
+                                                        event.target.value
+                                                    )
+                                                }
+                                                placeholder="Значення"
+                                                className={inputClass(valueField)}
+                                            />
+
+                                            <FieldError
+                                                error={errors[valueField]}
+                                                id={errorId(valueField)}
+                                            />
+
+                                        </div>
+
+                                    </div>
+
+
+                                    {/* Видалення характеристики */}
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleRemoveAttribute(
+                                                attribute.id
                                             )
                                         }
-                                        placeholder="Назва"
-                                        className={inputClass}
-                                    />
+                                        aria-label="Видалити характеристику"
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-red-500 transition hover:bg-red-100"
+                                    >
 
-                                    <input
-                                        value={attribute.value}
-                                        maxLength={200}
-                                        aria-label="Значення характеристики"
-                                        onChange={(event) =>
-                                            handleAttributeChange(
-                                                attribute.id,
-                                                "value",
-                                                event.target.value
-                                            )
-                                        }
-                                        placeholder="Значення"
-                                        className={inputClass}
-                                    />
+                                        <Trash2 size={18} />
 
+                                    </button>
                                 </div>
 
-                                <button
-                                    type="button"
-                                    onClick={() =>
-                                        handleRemoveAttribute(
-                                            attribute.id
-                                        )
-                                    }
-                                    aria-label="Видалити характеристику"
-                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-red-500 transition hover:bg-red-100"
-                                >
-                                    <Trash2 size={18} />
-                                </button>
+                            );
 
-                            </div>
-                        ))}
+                        })}
 
                         {form.attributes.length < 10 && (
                             <button
@@ -1549,7 +1653,10 @@ export default function ProductCreateForm({
                                 Досягнуто максимальної кількості характеристик
                             </p>
                         )}
-
+                        <FieldError
+                            error={errors.attributes}
+                            id={errorId("attributes")}
+                        />
                     </div>
 
                 </section>
@@ -1562,11 +1669,24 @@ export default function ProductCreateForm({
                         Фотографії товару
                     </SectionTitle>
 
-                    <ListingImageUploader
-                        images={images}
-                        onChange={setImages}
-                        disabled={submitting}
-                    />
+                    <FormField
+                        name="images"
+                        error={errors.images}
+                        errorId={errorId("images")}
+                        className={
+                            errors.images
+                                ? "rounded-2xl ring-1 ring-red-400"
+                                : ""
+                        }
+                    >
+
+                        <ListingImageUploader
+                            images={images}
+                            onChange={handleImagesChange}
+                            disabled={submitting}
+                        />
+
+                    </FormField>
 
                 </section>
 
@@ -1637,6 +1757,7 @@ export default function ProductCreateForm({
                         </label>
 
                         <input
+                            {...getFieldProps("orderUrl")}
                             id="productOrderUrl"
                             name="orderUrl"
                             type="url"
@@ -1644,7 +1765,12 @@ export default function ProductCreateForm({
                             onChange={handleChange}
                             maxLength={2048}
                             placeholder="https://..."
-                            className={inputClass}
+                            className={inputClass("orderUrl")}
+                        />
+
+                        <FieldError
+                            error={errors.orderUrl}
+                            id={errorId("orderUrl")}
                         />
 
                         <p className="mt-2 text-xs leading-5 text-slate-500">
@@ -1656,6 +1782,35 @@ export default function ProductCreateForm({
                     </div>
 
                 </section>
+                {isEdit && !adminMode && (
+                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                        <div className="flex items-start gap-3">
+                            <svg
+                                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="12" cy="12" r="10" />
+                                <path d="M12 8v4" />
+                                <path d="M12 16h.01" />
+                            </svg>
+
+                            <p className="text-sm leading-6 text-amber-900">
+                                Після збереження змін оголошення товару знову
+                                отримає статус{" "}
+                                <strong>«На перевірці»</strong>.
+                                Воно з’явиться на головній
+                                сторінці лише після схвалення
+                                адміністратором.
+                            </p>
+                        </div>
+                    </div>
+                )}
                 <div className="border-t border-slate-100 pt-5">
 
                     <button
@@ -1673,14 +1828,33 @@ export default function ProductCreateForm({
                                 ? "Зберегти зміни"
                                 : "Надіслати на модерацію"}
                     </button>
-                    {isEdit && !adminMode && (
-                        <div className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-800">
-                            Після збереження змін товар буде повторно
-                            надіслано на модерацію.
-                        </div>
-                    )}
+
                 </div>
             </fieldset>
+
+            {submitting && (
+                <PartnerListingProgressModal
+                    title={
+                        isEdit
+                            ? "Збереження змін"
+                            : "Створення товару"
+                    }
+                    success={saveSuccess}
+                    successTitle={
+                        adminMode
+                            ? "Товар успішно відредаговано!"
+                            : isEdit
+                                ? "Зміни надіслано на модерацію!"
+                                : "Товар надіслано на модерацію!"
+                    }
+                    successDescription={
+                        adminMode
+                            ? "Зміни успішно збережено."
+                            : "Оголошення очікує перевірки."
+                    }
+                />
+            )}
+
         </form>
     );
 }

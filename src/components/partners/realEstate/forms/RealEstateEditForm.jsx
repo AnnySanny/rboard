@@ -1107,6 +1107,34 @@ export default function RealEstateEditForm({ listing }) {
                     </div>
                 )}
             </section>
+                        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                            <div className="flex items-start gap-3">
+                                <svg
+                                    className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                                    viewBox="0 0 24 24"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    strokeWidth="2"
+                                    strokeLinecap="round"
+                                    strokeLinejoin="round"
+                                    aria-hidden="true"
+                                >
+                                    <circle cx="12" cy="12" r="10" />
+                                    <path d="M12 8v4" />
+                                    <path d="M12 16h.01" />
+                                </svg>
+
+                                <p className="text-sm leading-6 text-amber-900">
+                                    Після збереження змін оголошення нерухомості знову
+                                    отримає статус{" "}
+                                    <strong>«На перевірці»</strong>.
+                                    Воно з’явиться на головній
+                                    сторінці лише після схвалення
+                                    адміністратором.
+                                </p>
+                            </div>
+                        </div>
+                    
             <div className="border-t border-slate-100 pt-5">
                 <button
                     type="submit"

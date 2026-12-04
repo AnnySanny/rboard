@@ -2,7 +2,15 @@ import {
     useState,
 } from "react";
 import Swal from "sweetalert2";
+import useFormValidation from "../../../hooks/useFormValidation";
 
+import {
+    validateListingForm,
+} from "../../../utils/validation/listingValidation";
+
+import FormField from "../../ui/forms/FormField";
+
+import FieldError from "../../ui/forms/FieldError";
 import {
     deleteField,
     doc,
@@ -22,7 +30,6 @@ import ListingContacts from "../details/ListingContacts";
 import ListingAdditionalLinks from "../forms/ListingAdditionalLinks";
 
 import {
-    MAX_ADDITIONAL_LINKS,
     parseAdditionalLink,
 } from "../../../utils/listings/additionalLinks";
 const LISTING_TYPES = [
@@ -252,8 +259,16 @@ export default function EditListingForm({
             : []
     );
 
-    const [errors, setErrors] =
-        useState({});
+    const {
+        formRef,
+        errors,
+        validate,
+        clearError,
+        resetErrors,
+        inputClass: validationInputClass,
+        getFieldProps,
+        errorId,
+    } = useFormValidation();
 
     const [submitting, setSubmitting] =
         useState(false);
@@ -270,11 +285,7 @@ export default function EditListingForm({
             [name]: value,
         }));
 
-        setErrors((previousErrors) => ({
-            ...previousErrors,
-            [name]: "",
-            form: "",
-        }));
+        clearError(name);
     };
 
     const handleCityChange = (city) => {
@@ -283,11 +294,7 @@ export default function EditListingForm({
             city,
         }));
 
-        setErrors((previousErrors) => ({
-            ...previousErrors,
-            city: "",
-            form: "",
-        }));
+        clearError("city");
     };
     const handleAdditionalContactsChange = (
         additionalContacts
@@ -297,11 +304,7 @@ export default function EditListingForm({
             additionalContacts,
         }));
 
-        setErrors((previousErrors) => ({
-            ...previousErrors,
-            additionalContacts: "",
-            form: "",
-        }));
+        clearError("additionalContacts");
     };
     const handleAdditionalLinksChange = (additionalLinks) => {
         setForm((previousForm) => ({
@@ -309,11 +312,7 @@ export default function EditListingForm({
             additionalLinks,
         }));
 
-        setErrors((previousErrors) => ({
-            ...previousErrors,
-            additionalLinks: "",
-            form: "",
-        }));
+        clearError("additionalLinks");
     };
     const getCleanAdditionalContacts = () => {
         return Object.entries(
@@ -373,139 +372,19 @@ export default function EditListingForm({
         );
     };
     const validateForm = () => {
-        const newErrors = {};
 
-        const authorName =
-            form.authorName.trim();
-
-        const contact =
-            form.contact.trim();
-
-        const title =
-            form.title.trim();
-
-        const street =
-            form.street.trim();
-
-        const comment =
-            form.comment.trim();
-
-        if (!authorName) {
-            newErrors.authorName =
-                "Вкажіть ваше ім’я.";
-        } else if (
-            authorName.length < 2
-        ) {
-            newErrors.authorName =
-                "Ім’я повинно містити щонайменше 2 символи.";
-        } else if (
-            authorName.length > 80
-        ) {
-            newErrors.authorName =
-                "Ім’я не може перевищувати 80 символів.";
-        }
-
-        if (!contact) {
-            newErrors.contact =
-                "Вкажіть електронну пошту або номер телефону.";
-        } else if (
-            !emailRegex.test(contact) &&
-            !phoneRegex.test(contact)
-        ) {
-            newErrors.contact =
-                "Введіть коректну пошту або номер телефону.";
-        }
-
-        if (!title) {
-            newErrors.title =
-                "Вкажіть назву оголошення.";
-        } else if (title.length < 5) {
-            newErrors.title =
-                "Назва повинна містити щонайменше 5 символів.";
-        } else if (
-            title.length > 120
-        ) {
-            newErrors.title =
-                "Назва не може перевищувати 120 символів.";
-        }
-
-        if (!form.type) {
-            newErrors.type =
-                "Оберіть тип оголошення.";
-        } else if (
-            !LISTING_TYPES.includes(
-                form.type
-            )
-        ) {
-            newErrors.type =
-                "Оберіть коректний тип оголошення.";
-        }
-
-        if (!form.city?.name) {
-            newErrors.city =
-                "Оберіть місто зі списку.";
-        }
-
-        if (street.length > 120) {
-            newErrors.street =
-                "Назва вулиці не може перевищувати 120 символів.";
-        }
-
-        if (comment.length > 1500) {
-            newErrors.comment =
-                "Коментар не може перевищувати 1500 символів.";
-        }
-        const enabledAdditionalContacts =
-            Object.values(
-                form.additionalContacts
-            ).filter(
-                (contact) => contact.enabled
-            );
-
-        const hasEmptyAdditionalContact =
-            enabledAdditionalContacts.some(
-                (contact) =>
-                    !contact.value.trim()
-            );
-
-        if (hasEmptyAdditionalContact) {
-            newErrors.additionalContacts =
-                "Заповніть вибрані способи зв’язку або вимкніть їх.";
-        }
-
-        const filledLinks = form.additionalLinks
-            .map((link) => link.trim())
-            .filter(Boolean);
-
-        const parsedLinks = filledLinks.map(
-            parseAdditionalLink
+        const newErrors = validateListingForm(
+            form,
+            {
+                isAuthenticated: true,
+                listingTypes: LISTING_TYPES,
+                emailRegex,
+                phoneRegex,
+            }
         );
 
-        if (form.additionalLinks.length > MAX_ADDITIONAL_LINKS) {
-            newErrors.additionalLinks =
-                "Можна додати не більше 5 посилань.";
-        } else if (
-            parsedLinks.some(
-                (link) => !link || link.url.length > 500
-            )
-        ) {
-            newErrors.additionalLinks =
-                "Перевірте правильність додаткових посилань.";
-        } else if (
-            new Set(
-                parsedLinks.map((link) => link.url)
-            ).size !== parsedLinks.length
-        ) {
-            newErrors.additionalLinks =
-                "Однакові посилання не можна додавати двічі.";
-        }
+        return validate(newErrors);
 
-        setErrors(newErrors);
-
-        return (
-            Object.keys(newErrors).length ===
-            0
-        );
     };
     const notifyAdminAboutEdit = async () => {
         try {
@@ -566,20 +445,11 @@ export default function EditListingForm({
         }
 
         if (!validateForm()) {
-            await Swal.fire({
-                icon: "warning",
-                title: "Перевірте форму",
-                text: "Заповніть усі обов’язкові поля правильно.",
-                confirmButtonText: "Добре",
-                confirmButtonColor:
-                    "#2563eb",
-            });
-
             return;
         }
 
         setSubmitting(true);
-        setErrors({});
+        resetErrors();
 
         try {
             /*
@@ -797,17 +667,18 @@ export default function EditListingForm({
         }
     };
 
-    const inputClass = (
-        fieldName
-    ) => {
-        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${errors[fieldName]
-            ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-            : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
-            }`;
+    const inputClass = (fieldName) => {
+
+        return validationInputClass(
+            fieldName,
+            "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4"
+        );
+
     };
 
     return (
         <form
+            ref={formRef}
             onSubmit={handleSubmit}
             className="space-y-6"
             noValidate
@@ -832,6 +703,7 @@ export default function EditListingForm({
                     </label>
 
                     <input
+                        {...getFieldProps("authorName")}
                         id="authorName"
                         name="authorName"
                         type="text"
@@ -848,13 +720,10 @@ export default function EditListingForm({
                         )}
                     />
 
-                    {errors.authorName && (
-                        <p className="mt-1.5 text-sm text-red-600">
-                            {
-                                errors.authorName
-                            }
-                        </p>
-                    )}
+                    <FieldError
+                        error={errors.authorName}
+                        id={errorId("authorName")}
+                    />
                 </div>
 
                 <div>
@@ -869,6 +738,7 @@ export default function EditListingForm({
                     </label>
 
                     <input
+                        {...getFieldProps("contact")}
                         id="contact"
                         name="contact"
                         type="text"
@@ -883,11 +753,10 @@ export default function EditListingForm({
                         )}
                     />
 
-                    {errors.contact && (
-                        <p className="mt-1.5 text-sm text-red-600">
-                            {errors.contact}
-                        </p>
-                    )}
+                    <FieldError
+                        error={errors.contact}
+                        id={errorId("contact")}
+                    />
                 </div>
             </div>
 
@@ -904,6 +773,7 @@ export default function EditListingForm({
                 </label>
 
                 <input
+                    {...getFieldProps("title")}
                     id="title"
                     name="title"
                     type="text"
@@ -918,13 +788,11 @@ export default function EditListingForm({
 
                 <div className="mt-1.5 flex items-start justify-between gap-4">
                     <div>
-                        {errors.title && (
-                            <p className="text-sm text-red-600">
-                                {
-                                    errors.title
-                                }
-                            </p>
-                        )}
+                        <FieldError
+                            error={errors.title}
+                            id={errorId("title")}
+                            className="!mt-0"
+                        />
                     </div>
 
                     <span className="shrink-0 text-xs text-slate-400">
@@ -947,6 +815,7 @@ export default function EditListingForm({
                 </label>
 
                 <select
+                    {...getFieldProps("type")}
                     id="type"
                     name="type"
                     value={form.type}
@@ -972,21 +841,22 @@ export default function EditListingForm({
                     )}
                 </select>
 
-                {errors.type && (
-                    <p className="mt-1.5 text-sm text-red-600">
-                        {errors.type}
-                    </p>
-                )}
+                <FieldError
+                    error={errors.type}
+                    id={errorId("type")}
+                />
             </div>
 
             {/* Місто */}
-            <CityAutocomplete
-                value={form.city}
-                onChange={
-                    handleCityChange
-                }
-                error={errors.city}
-            />
+            <FormField name="city">
+
+                <CityAutocomplete
+                    value={form.city}
+                    onChange={handleCityChange}
+                    error={errors.city}
+                />
+
+            </FormField>
 
             {/* Вулиця */}
             <div>
@@ -1001,6 +871,7 @@ export default function EditListingForm({
                 </label>
 
                 <input
+                    {...getFieldProps("street")}
                     id="street"
                     name="street"
                     type="text"
@@ -1013,35 +884,45 @@ export default function EditListingForm({
                     )}
                 />
 
-                {errors.street && (
-                    <p className="mt-1.5 text-sm text-red-600">
-                        {errors.street}
-                    </p>
-                )}
+                <FieldError
+                    error={errors.street}
+                    id={errorId("street")}
+                />
             </div>
             {/* Додаткові контакти */}
-            <ListingContacts
-                value={form.additionalContacts}
-                onChange={handleAdditionalContactsChange}
-                hidePhone={hidePhone}
-                onHidePhoneChange={(event) =>
-                    setHidePhone(event.target.checked)
+            <FormField
+                name="additionalContacts"
+                error={errors.additionalContacts}
+                errorId={errorId("additionalContacts")}
+                className={
+                    errors.additionalContacts
+                        ? "rounded-2xl ring-1 ring-red-400"
+                        : ""
                 }
-                disabled={submitting}
-            />
+            >
 
-            {errors.additionalContacts && (
-                <p className="-mt-4 text-sm font-medium text-red-600">
-                    {errors.additionalContacts}
-                </p>
-            )}
+                <ListingContacts
+                    value={form.additionalContacts}
+                    onChange={handleAdditionalContactsChange}
+                    hidePhone={hidePhone}
+                    onHidePhoneChange={(event) =>
+                        setHidePhone(event.target.checked)
+                    }
+                    disabled={submitting}
+                />
+
+            </FormField>
             {/* Додаткові посилання */}
-            <ListingAdditionalLinks
-                value={form.additionalLinks}
-                onChange={handleAdditionalLinksChange}
-                disabled={submitting}
-                error={errors.additionalLinks}
-            />
+            <FormField name="additionalLinks">
+
+                <ListingAdditionalLinks
+                    value={form.additionalLinks}
+                    onChange={handleAdditionalLinksChange}
+                    disabled={submitting}
+                    error={errors.additionalLinks}
+                />
+
+            </FormField>
             {/* Фото */}
             <ListingImageUploader
                 images={images}
@@ -1071,6 +952,7 @@ export default function EditListingForm({
                 </div>
 
                 <textarea
+                    {...getFieldProps("comment")}
                     id="comment"
                     name="comment"
                     value={form.comment}
@@ -1083,11 +965,10 @@ export default function EditListingForm({
                     )} min-h-36 resize-y`}
                 />
 
-                {errors.comment && (
-                    <p className="mt-1.5 text-sm text-red-600">
-                        {errors.comment}
-                    </p>
-                )}
+                <FieldError
+                    error={errors.comment}
+                    id={errorId("comment")}
+                />
             </div>
 
             {/* Попередження */}

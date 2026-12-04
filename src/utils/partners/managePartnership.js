@@ -1035,96 +1035,185 @@ export const managePartnershipWithProgress = async (
     const renderProgress = (
         currentStep,
         count = null
-    ) => `
+    ) => {
 
-        <div style="text-align:left;padding:8px 0">
+        const completedSteps = Math.max(
+            0,
+            Math.min(currentStep, steps.length)
+        );
 
-            <div style="
-                display:flex;
-                justify-content:space-between;
-                font-size:12px;
-                color:#64748b;
-                margin-bottom:10px;
-            ">
-                <span>Виконання операції</span>
-                <span>${Math.min(currentStep + 1, 5)} / 5</span>
-            </div>
+        const progress = Math.round(
+            (completedSteps / steps.length) * 100
+        );
 
-            <div style="
-                height:7px;
-                border-radius:20px;
-                background:#e2e8f0;
-                overflow:hidden;
-                margin-bottom:20px;
-            ">
-                <div style="
-                    height:100%;
-                    width:${currentStep * 20}%;
-                    background:#2861ed;
-                    border-radius:20px;
-                    transition:width .3s;
-                "></div>
-            </div>
+        return `
 
-            ${steps.map((step, index) => `
+        <div class="space-y-4 text-left">
 
-                <div style="
-                    display:flex;
-                    align-items:center;
-                    gap:10px;
-                    margin-bottom:12px;
-                    font-size:13px;
-                    color:${index < currentStep
-            ? "#059669"
-            : index === currentStep
-                ? "#2861ed"
-                : "#94a3b8"
-        };
-                ">
+            <!-- ЗАГАЛЬНИЙ ПРОГРЕС -->
 
-                    <span style="
-                        width:18px;
-                        text-align:center;
-                        flex-shrink:0;
-                    ">
-                        ${index < currentStep
-            ? "✓"
-            : index === currentStep
-                ? "●"
-                : "○"
-        }
+            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+
+                <div class="mb-3 flex items-center justify-between gap-3">
+
+                    <span class="text-xs text-slate-500">
+                        Загальний прогрес
                     </span>
 
-                    <span>${step}</span>
+                    <span class="text-xl font-semibold tabular-nums text-[#2861ed]">
+                        ${progress}%
+                    </span>
 
                 </div>
 
-            `).join("")}
+                <div
+                    role="progressbar"
+                    aria-label="Прогрес виконання операції"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="${progress}"
+                    class="h-2 overflow-hidden rounded-full bg-slate-200"
+                >
+
+                    <div
+                        class="h-full rounded-full bg-[#2861ed]"
+                        style="width: ${progress}%"
+                    ></div>
+
+                </div>
+
+                <p class="mt-2 text-[11px] text-slate-400">
+
+                    Завершено ${completedSteps} з ${steps.length} етапів
+
+                </p>
+
+            </div>
+
+
+            <!-- ЕТАПИ ВИКОНАННЯ -->
+
+            <div class="space-y-1.5">
+
+                ${steps.map((step, index) => {
+
+            const isCompleted =
+                index < completedSteps;
+
+            const isCurrent =
+                index === completedSteps;
+
+            return `
+
+                        <div class="flex items-center gap-3 rounded-xl px-3 py-2.5
+                            ${isCompleted
+                    ? "bg-slate-50"
+                    : isCurrent
+                        ? "border border-blue-100 bg-blue-50/70"
+                        : "bg-white"
+                }">
+
+                            <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
+                                ${isCompleted
+                    ? "bg-emerald-100 text-emerald-600"
+                    : isCurrent
+                        ? "bg-blue-100 text-[#2861ed]"
+                        : "bg-slate-100 text-slate-400"
+                }">
+
+                                ${isCompleted
+
+                    ? '<span class="text-sm font-semibold">✓</span>'
+
+                    : isCurrent
+
+                        ? '<span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-200 border-t-[#2861ed]"></span>'
+
+                        : `<span class="text-xs">${index + 1}</span>`
+
+                }
+
+                            </div>
+
+
+                            <div class="min-w-0 flex-1">
+
+                                <p class="text-xs leading-5 sm:text-sm
+                                    ${isCompleted
+                    ? "text-slate-600"
+                    : isCurrent
+                        ? "font-medium text-[#2861ed]"
+                        : "text-slate-400"
+                }">
+
+                                    ${step}
+
+                                </p>
+
+                                ${isCurrent ? `
+
+                                    <p class="mt-0.5 text-[10px] text-blue-400">
+
+                                        Виконується...
+
+                                    </p>
+
+                                ` : ""}
+
+                            </div>
+
+                        </div>
+
+                    `;
+
+        }).join("")}
+
+            </div>
+
+
+            <!-- КІЛЬКІСТЬ ОГОЛОШЕНЬ -->
 
             ${Number.isFinite(count) ? `
-                <div style="
-                    padding:10px;
-                    border-radius:8px;
-                    background:#f1f5f9;
-                    font-size:12px;
-                    color:#475569;
-                ">
-                    Оголошень: ${count}
+
+                <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+
+                    <span class="text-xs text-slate-500">
+
+                        ${completedSteps >= 4
+                    ? "Змінено оголошень"
+                    : "Відібрано оголошень"
+                }
+
+                    </span>
+
+                    <span class="text-lg font-semibold tabular-nums text-slate-700">
+
+                        ${count}
+
+                    </span>
+
                 </div>
+
             ` : ""}
 
-            <p style="
-                margin-top:16px;
-                font-size:11px;
-                color:#94a3b8;
-                text-align:center;
-            ">
-                Не закривайте сторінку до завершення операції.
-            </p>
+
+            <!-- ПОПЕРЕДЖЕННЯ -->
+
+            <div class="border-t border-slate-100 pt-3">
+
+                <p class="text-center text-[11px] leading-5 text-slate-400">
+
+                    Не закривайте сторінку до завершення операції.
+
+                </p>
+
+            </div>
 
         </div>
+
     `;
 
+    };
 
     Swal.fire({
 
@@ -1140,11 +1229,31 @@ export const managePartnershipWithProgress = async (
 
         showConfirmButton: false,
 
+        showCloseButton: false,
+
         allowOutsideClick: false,
 
         allowEscapeKey: false,
 
-        width: 460,
+        width: 480,
+
+        padding: "20px",
+
+        background: "#ffffff",
+
+        backdrop: "rgba(15, 23, 42, 0.5)",
+
+        heightAuto: false,
+
+        customClass: {
+
+            popup: "!rounded-2xl !border !border-slate-200 !shadow-2xl",
+
+            title: "!px-0 !pb-4 !pt-1 !text-lg !font-semibold !text-slate-900",
+
+            htmlContainer: "!m-0 !p-0 !text-left",
+
+        },
 
     });
 

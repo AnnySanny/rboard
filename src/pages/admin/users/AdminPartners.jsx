@@ -7,6 +7,7 @@ import {
 import {
     collection,
     getDocsFromServer,
+    getDocFromServer,
     doc,
     runTransaction,
     serverTimestamp,
@@ -16,9 +17,7 @@ import Swal from "sweetalert2";
 import {
     managePartnershipWithProgress,
 } from "../../../utils/partners/managePartnership";
-import {
-    openPartnerSettingsModal,
-} from "../../../components/admin/partners/AdminPartnerSettingsModal";
+import AdminPartnerSettingsModal from "../../../components/admin/partners/AdminPartnerSettingsModal";
 
 import {
     createAdminLog,
@@ -70,7 +69,25 @@ import {
 
 
 const PARTNERS_PER_PAGE = 20;
+const PartnerToast = Swal.mixin({
+    toast: true,
+    position: "top-end",
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
 
+    didOpen: (toast) => {
+        toast.addEventListener(
+            "mouseenter",
+            Swal.stopTimer
+        );
+
+        toast.addEventListener(
+            "mouseleave",
+            Swal.resumeTimer
+        );
+    },
+});
 
 const STATUS_OPTIONS = [
     {
@@ -226,7 +243,8 @@ const AdminPartners = () => {
 
     const [selectedPartnerId, setSelectedPartnerId] =
         useState(null);
-
+    const [settingsPartnerId, setSettingsPartnerId] =
+        useState(null);
 
     const adminUid = auth.currentUser?.uid;
 
@@ -281,13 +299,64 @@ const AdminPartners = () => {
                     collection(db, "partners")
                 );
 
-                const receivedPartners =
+                const receivedPartners = await Promise.all(
+
                     snapshot.docs
+
                         .map(normalizeAdminPartner)
+
                         .filter(
                             (partner) =>
                                 partner.hiddenFromAdminPartners !== true
-                        );
+                        )
+
+                        .map(async (partner) => {
+
+                            try {
+
+                                const profileSnapshot =
+                                    await getDocFromServer(
+                                        doc(
+                                            db,
+                                            "publicProfiles",
+                                            partner.ownerUid
+                                        )
+                                    );
+
+                                const profile =
+                                    profileSnapshot.data();
+
+                                return {
+
+                                    ...partner,
+
+                                    businessName:
+                                        profile?.login?.trim() ||
+                                        partner.businessName,
+
+                                    logoUrl:
+                                        profile?.avatarUrl || "",
+
+                                };
+
+                            } catch (error) {
+
+                                console.warn(
+                                    "Не вдалося завантажити публічний профіль партнера:",
+                                    partner.ownerUid,
+                                    error
+                                );
+
+                                return {
+                                    ...partner,
+                                    logoUrl: "",
+                                };
+
+                            }
+
+                        })
+
+                );
 
                 if (
                     !active ||
@@ -352,7 +421,71 @@ const AdminPartners = () => {
         );
 
     };
+    const refreshSinglePartner = async (partnerId) => {
 
+        invalidateAdminPartnersCache();
+
+        try {
+
+            const snapshot = await getDocFromServer(
+                doc(db, "partners", partnerId)
+            );
+
+            if (
+                !snapshot.exists() ||
+                snapshot.data().hiddenFromAdminPartners === true
+            ) {
+
+                setPartners((previous) =>
+                    previous.filter(
+                        (item) => item.id !== partnerId
+                    )
+                );
+
+                return true;
+
+            }
+
+            const updatedPartner =
+                normalizeAdminPartner(snapshot);
+
+
+            setPartners((previous) =>
+
+                previous.map((item) =>
+
+                    item.id === partnerId
+
+                        ? {
+                            ...updatedPartner,
+
+                            // Зберігаємо дані публічного профілю
+
+                            businessName: item.businessName,
+
+                            logoUrl: item.logoUrl,
+                        }
+
+                        : item
+
+                )
+
+            );
+
+            return true;
+
+        } catch (error) {
+
+            console.error(
+                "Помилка оновлення партнера:",
+                error
+            );
+
+            return false;
+
+        }
+
+    };
 
     // =====================================
     // ЛІЧИЛЬНИКИ
@@ -554,14 +687,27 @@ const AdminPartners = () => {
         (partner) =>
             partner.id === selectedPartnerId
     );
-    const handlePartnerSettings = async (partner) => {
+    const settingsPartner = partners.find(
+        (partner) =>
+            partner.id === settingsPartnerId
+    );
+    const handlePartnerSettings = (partner) => {
+
+        setSettingsPartnerId(partner.id);
+
+    };
+
+
+    const handlePartnerSettingsSaved = async (
+        partner,
+        result
+    ) => {
+
+        if (!result) return;
+
+        setSettingsPartnerId(null);
 
         try {
-
-            const result =
-                await openPartnerSettingsModal(partner);
-
-            if (!result) return;
 
 
             const updatedPartner = {
@@ -654,29 +800,18 @@ const AdminPartners = () => {
             }
 
 
-            await Swal.fire({
-
+            PartnerToast.fire({
                 icon: "success",
-
                 title: "Налаштування збережено",
-
-                timer: 2000,
-
-                showConfirmButton: false,
-
             });
 
         } catch (error) {
 
-            await Swal.fire({
-
+            PartnerToast.fire({
                 icon: "error",
-
-                title: "Помилка",
-
-                text: error.message ||
-                    "Не вдалося відкрити налаштування.",
-
+                title: "Не вдалося зберегти налаштування",
+                text: error.message,
+                timer: 5000,
             });
 
         }
@@ -713,7 +848,7 @@ const AdminPartners = () => {
                 : "Видимими залишаться 10% активних оголошень із округленням вгору. Решта будуть призупинені зі збереженням термінів.",
 
             showCancelButton: true,
-
+            cancelButtonColor: "#2861ed",
             confirmButtonText: isPaused
                 ? "Зняти паузу"
                 : "Призупинити",
@@ -721,7 +856,7 @@ const AdminPartners = () => {
             cancelButtonText: "Скасувати",
 
             confirmButtonColor: isPaused
-                ? "#2861ed"
+                ? "#81dcbb"
                 : "#d97706",
 
         });
@@ -740,11 +875,16 @@ const AdminPartners = () => {
                         : "paused",
                 });
 
-            handleRefresh();
+            const refreshed =
+                await refreshSinglePartner(partner.id);
 
-            await Swal.fire({
+            PartnerToast.fire({
 
-                icon: "success",
+                icon: !refreshed
+                    ? "warning"
+                    : result.changed
+                        ? "success"
+                        : "info",
 
                 title: result.changed
                     ? isPaused
@@ -752,25 +892,24 @@ const AdminPartners = () => {
                         : "Партнерство призупинено"
                     : "Статус не змінився",
 
-                text: `Оголошень змінено: ${result.affectedListings || 0
-                    }`,
-
-                timer: 2500,
-
-                showConfirmButton: false,
+                text: !refreshed
+                    ? "Не вдалося оновити рядок. Оновіть список вручну."
+                    : `Оголошень змінено: ${result.affectedListings || 0}`,
 
             });
 
         } catch (error) {
 
-            await Swal.fire({
+            PartnerToast.fire({
 
                 icon: "error",
 
-                title: "Помилка",
+                title: "Не вдалося виконати операцію",
 
                 text: error.message ||
-                    "Не вдалося виконати операцію.",
+                    "Виникла невідома помилка.",
+
+                timer: 5000,
 
             });
 
@@ -798,9 +937,9 @@ const AdminPartners = () => {
 
             confirmButtonColor: "#dc2626",
 
-            cancelButtonColor: "#64748b",
+             cancelButtonColor: "#2861ed",
 
-            reverseButtons: true,
+           
 
         });
 
@@ -910,28 +1049,23 @@ const AdminPartners = () => {
             }
 
 
-            await Swal.fire({
-
+            PartnerToast.fire({
                 icon: "success",
-
                 title: "Партнера видалено зі списку",
-
-                timer: 2000,
-
-                showConfirmButton: false,
-
             });
 
         } catch (error) {
 
-            await Swal.fire({
+            PartnerToast.fire({
 
                 icon: "error",
 
-                title: "Помилка",
+                title: "Не вдалося видалити партнера",
 
                 text: error.message ||
-                    "Не вдалося видалити партнера.",
+                    "Виникла невідома помилка.",
+
+                timer: 5000,
 
             });
 
@@ -956,7 +1090,7 @@ const AdminPartners = () => {
                 : "Партнерські можливості й оголошення будуть приховані. Дані збережуться.",
 
             showCancelButton: true,
-
+            cancelButtonColor: "#2861ed",
             confirmButtonText: enabled
                 ? "Відновити"
                 : "Розірвати",
@@ -964,7 +1098,7 @@ const AdminPartners = () => {
             cancelButtonText: "Скасувати",
 
             confirmButtonColor: enabled
-                ? "#2861ed"
+                ? "#81dcbb"
                 : "#dc2626",
 
         });
@@ -980,11 +1114,16 @@ const AdminPartners = () => {
                     partnerType: partner.partnerType,
                 });
 
-            handleRefresh();
+            const refreshed =
+                await refreshSinglePartner(partner.id);
 
-            await Swal.fire({
+            PartnerToast.fire({
 
-                icon: "success",
+                icon: !refreshed
+                    ? "warning"
+                    : result.changed
+                        ? "success"
+                        : "info",
 
                 title: result.changed
                     ? enabled
@@ -992,25 +1131,24 @@ const AdminPartners = () => {
                         : "Партнерство розірвано"
                     : "Статус не змінився",
 
-                text: `Оголошень змінено: ${result.affectedListings || 0
-                    }`,
-
-                timer: 2500,
-
-                showConfirmButton: false,
+                text: !refreshed
+                    ? "Не вдалося оновити рядок. Оновіть список вручну."
+                    : `Оголошень змінено: ${result.affectedListings || 0}`,
 
             });
 
         } catch (error) {
 
-            await Swal.fire({
+            PartnerToast.fire({
 
                 icon: "error",
 
-                title: "Помилка",
+                title: "Не вдалося виконати операцію",
 
                 text: error.message ||
-                    "Не вдалося виконати операцію.",
+                    "Виникла невідома помилка.",
+
+                timer: 5000,
 
             });
 
@@ -1471,7 +1609,25 @@ const AdminPartners = () => {
                 />
 
             )}
+            {/* НАЛАШТУВАННЯ ПАРТНЕРСТВА */}
 
+            {settingsPartner && (
+
+                <AdminPartnerSettingsModal
+                    key={settingsPartner.id}
+                    partner={settingsPartner}
+                    onClose={() =>
+                        setSettingsPartnerId(null)
+                    }
+                    onSaved={(result) =>
+                        handlePartnerSettingsSaved(
+                            settingsPartner,
+                            result
+                        )
+                    }
+                />
+
+            )}
         </section>
 
     );

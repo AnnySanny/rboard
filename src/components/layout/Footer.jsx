@@ -2,7 +2,14 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../../firebase";
+import { useContest } from "../../context/ContestContext";
 const Footer = () => {
+  const {
+    canCollectBoots,
+    hasFound,
+    claimItem,
+    claimingBootId,
+  } = useContest();
   const [currentUser, setCurrentUser] = useState(null);
   const [authLoading, setAuthLoading] = useState(true);
 
@@ -31,7 +38,7 @@ const Footer = () => {
           </p>
         </div>
 
-        <div className="flex flex-wrap gap-5 text-sm text-slate-500">
+        <div className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
           <Link
             to="/"
             className="transition hover:text-blue-600"
@@ -75,6 +82,22 @@ const Footer = () => {
           >
             rakhivboardinfo@gmail.com
           </a>
+          {canCollectBoots && !hasFound("m8k4s2p9v7") && (
+            <button
+              type="button"
+              disabled={Boolean(claimingBootId)}
+              onClick={() => claimItem("m8k4s2p9v7")}
+              aria-label="Забрати чобіток"
+              className="h-7 w-7 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-8 sm:w-8"
+            >
+              <img
+                src="/images/contest-boot.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full object-contain drop-shadow-md"
+              />
+            </button>
+          )}
         </div>
       </div>
 

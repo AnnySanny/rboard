@@ -5,6 +5,10 @@ import {
     AlertCircle,
     ArrowUpRight,
     Instagram,
+    UserRound,
+    Pencil,
+    MessageCircle,
+    Save,
 } from "lucide-react";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -304,7 +308,124 @@ const Contest = () => {
 
                         </div>
 
+                        {/* Правило 3 */}
+                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">
 
+                            <div className="flex items-start gap-3 sm:gap-6">
+
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                                    3
+                                </span>
+
+                                <div className="min-w-0 flex-1">
+
+                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                        Додайте свій Instagram до профілю
+                                    </h3>
+
+                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                        Вкажіть свій нікнейм в Instagram у профілі RBoard.
+                                        Це необхідно для перевірки виконання умов конкурсу
+                                        та підтвердження вашої участі.
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            {/* Покрокова інструкція */}
+                            <div className="mt-5 grid grid-cols-1 gap-3 sm:mt-6 sm:grid-cols-2">
+
+                                {[
+                                    {
+                                        icon: UserRound,
+                                        title: "Відкрийте свій профіль",
+                                        description:
+                                            "У верхньому меню сайту оберіть «Профіль».",
+                                    },
+                                    {
+                                        icon: Pencil,
+                                        title: "Редагуйте профіль",
+                                        description:
+                                            "Натисніть на іконку олівця біля інформації про ваш профіль.",
+                                    },
+                                    {
+                                        icon: MessageCircle,
+                                        title: "Додайте Instagram",
+                                        description:
+                                            "Перейдіть до розділу «Додаткові способи зв’язку», оберіть Instagram та введіть свій нікнейм.",
+                                    },
+                                    {
+                                        icon: Save,
+                                        title: "Збережіть зміни",
+                                        description:
+                                            "Перевірте правильність нікнейму та збережіть зміни у профілі.",
+                                    },
+                                ].map((step, index) => (
+                                    <div
+                                        key={index}
+                                        className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4"
+                                    >
+
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600">
+                                            <step.icon className="h-5 w-5" />
+                                        </span>
+
+                                        <div className="min-w-0 flex-1">
+
+                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-600">
+                                                Крок {index + 1}
+                                            </span>
+
+                                            <h4 className="mt-0.5 text-sm font-semibold text-slate-900 sm:text-base">
+                                                {step.title}
+                                            </h4>
+
+                                            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm sm:leading-6">
+                                                {step.description}
+                                            </p>
+
+                                        </div>
+
+                                    </div>
+                                ))}
+
+                            </div>
+
+                            {/* Приклад та перехід до профілю */}
+                            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+
+                                <div className="flex min-w-0 items-center gap-3">
+
+                                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white sm:h-11 sm:w-11">
+                                        <Instagram className="h-5 w-5" />
+                                    </span>
+
+                                    <div className="min-w-0">
+
+                                        <p className="text-xs text-pink-600">
+                                            Приклад нікнейму
+                                        </p>
+
+                                        <p className="text-sm font-semibold text-pink-700 sm:text-base">
+                                            @your_username
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <Link
+                                    to="/user/profile"
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
+                                >
+                                    Перейти до профілю
+                                    <ArrowUpRight className="h-4 w-4" />
+                                </Link>
+
+                            </div>
+
+                        </div>
                         {/* Правило 3 */}
                         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">
 
@@ -312,7 +433,7 @@ const Contest = () => {
                             <div className="flex items-start gap-3 sm:gap-6">
 
                                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
-                                    3
+                                    4
                                 </span>
 
                                 <div className="min-w-0 flex-1">

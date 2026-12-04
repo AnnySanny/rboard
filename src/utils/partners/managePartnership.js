@@ -39,7 +39,7 @@ import {
 
 
 const MAX_LISTINGS = 200;
-
+const PAUSE_VISIBLE_PERCENT = 10;
 
 // =====================================
 // ОНОВЛЕННЯ ПАРТНЕРСЬКОГО СТАТУСУ
@@ -58,6 +58,7 @@ const writePartnershipState = (
         partnerType,
         action,
         operationId,
+        visibleLimit = 0,
     }
 ) => {
 
@@ -85,6 +86,9 @@ const writePartnershipState = (
 
         partnership.restrictionId = operationId;
 
+        partnership.pauseRestrictionId = deleteField();
+
+        partnership.pauseVisibleLimit = deleteField();
     }
 
     if (action === "restored") {
@@ -94,7 +98,17 @@ const writePartnershipState = (
         partnership.restrictionId = deleteField();
 
     }
+    if (action === "paused") {
+        partnership.pausedAt = serverTimestamp();
+        partnership.pauseRestrictionId = operationId;
+        partnership.pauseVisibleLimit = visibleLimit;
+    }
 
+    if (action === "resumed") {
+        partnership.resumedAt = serverTimestamp();
+        partnership.pauseRestrictionId = deleteField();
+        partnership.pauseVisibleLimit = deleteField();
+    }
     transaction.set(
         partnerRef,
         {
@@ -118,14 +132,24 @@ const writePartnershipState = (
             active: enabled,
 
             partnershipStatus:
-                enabled ? "active" : "terminated",
+                action === "paused"
+                    ? "paused"
+                    : enabled
+                        ? "active"
+                        : "terminated",
 
             ...(Object.keys(partnership).length > 0
                 ? { partnership }
                 : {}),
 
             partnershipOperation: deleteField(),
+            ...(enabled
+                ? {
+                    hiddenFromAdminPartners: deleteField(),
 
+                    hiddenFromAdminPartnersAt: deleteField(),
+                }
+                : {}),
             updatedAt: serverTimestamp(),
         },
         { merge: true }
@@ -191,13 +215,24 @@ export const managePartnership = async ({
     uid,
     enabled,
     partnerType,
-    onProgress = () => {},
+    pauseAction = null,
+    onProgress = () => { },
 }) => {
 
     if (!uid || typeof enabled !== "boolean") {
         throw new Error("Некоректні параметри операції.");
     }
-
+    if (
+        pauseAction !== null &&
+        (
+            !["paused", "resumed"].includes(pauseAction) ||
+            enabled !== true
+        )
+    ) {
+        throw new Error(
+            "Некоректні параметри призупинення."
+        );
+    }
     const userRef = doc(db, "users", uid);
 
     const profileRef = doc(db, "publicProfiles", uid);
@@ -263,10 +298,12 @@ export const managePartnership = async ({
                 }
 
                 if (
-                    partner?.partnershipStatus === "paused"
+                    partner?.partnershipStatus === "paused" &&
+                    !pauseAction &&
+                    enabled
                 ) {
                     throw new Error(
-                        "Керування паузою ще не реалізовано."
+                        "Спочатку зніміть паузу партнерства."
                     );
                 }
 
@@ -280,7 +317,14 @@ export const managePartnership = async ({
 
                     if (
                         existingOperation.enabled !== enabled ||
-                        existingOperation.partnerType !== selectedType
+                        existingOperation.partnerType !== selectedType ||
+                        (
+                            pauseAction
+                                ? existingOperation.action !== pauseAction
+                                : ["paused", "resumed"].includes(
+                                    existingOperation.action
+                                )
+                        )
                     ) {
                         throw new Error(
                             "Спочатку завершіть попередню операцію."
@@ -291,14 +335,55 @@ export const managePartnership = async ({
                         operationId: existingOperation.id,
                         partnerType: selectedType,
                         action: existingOperation.action,
+                        wasPaused:
+                            partner?.partnershipStatus === "paused",
                     };
 
                 }
+                if (pauseAction) {
 
+                    if (
+                        user.partner !== true ||
+                        partner?.active !== true ||
+                        selectedType !== currentType
+                    ) {
+                        throw new Error(
+                            "Партнерство неактивне або змінено спеціалізацію."
+                        );
+                    }
+
+                    const currentStatus =
+                        partner.partnershipStatus || "active";
+
+                    if (
+                        (pauseAction === "paused" &&
+                            currentStatus === "paused") ||
+                        (pauseAction === "resumed" &&
+                            currentStatus === "active")
+                    ) {
+                        return {
+                            done: true,
+                            changed: false,
+                        };
+                    }
+
+                    if (
+                        (pauseAction === "paused" &&
+                            currentStatus !== "active") ||
+                        (pauseAction === "resumed" &&
+                            currentStatus !== "paused")
+                    ) {
+                        throw new Error(
+                            "Неприпустимий стан партнерства."
+                        );
+                    }
+
+                }
 
                 // Повторне натискання без зміни стану
 
                 if (
+                    !pauseAction &&
                     enabled &&
                     user.partner === true &&
                     partner?.active === true &&
@@ -330,13 +415,15 @@ export const managePartnership = async ({
 
                 // Визначаємо тип адміністративної дії
 
-                const action = !enabled
-                    ? "terminated"
-                    : !partner
-                        ? "granted"
-                        : user.partner === true
-                            ? "updated"
-                            : "restored";
+                const action = pauseAction || (
+                    !enabled
+                        ? "terminated"
+                        : !partner
+                            ? "granted"
+                            : user.partner === true
+                                ? "updated"
+                                : "restored"
+                );
 
 
                 // При відновленні зберігаємо спеціалізацію
@@ -407,6 +494,8 @@ export const managePartnership = async ({
                     operationId: newOperationId,
                     partnerType: selectedType,
                     action,
+                    wasPaused:
+                        partner?.partnershipStatus === "paused",
                 };
 
             }
@@ -434,13 +523,17 @@ export const managePartnership = async ({
                 where(
                     "status",
                     "==",
-                    enabled
-                        ? "partner_terminated"
-                        : "approved"
+                    plan.action === "paused"
+                        ? "approved"
+                        : plan.action === "resumed"
+                            ? "partner_paused"
+                            : enabled
+                                ? "partner_terminated"
+                                : "approved"
                 ),
             ];
 
-            if (!enabled) {
+            if (!enabled || plan.action === "paused") {
 
                 constraints.push(
                     where(
@@ -468,15 +561,48 @@ export const managePartnership = async ({
                 );
 
             }
+            const listingDocuments = [...snapshot.docs];
 
-            onProgress(2, snapshot.size);
+            if (
+                plan.action === "terminated" &&
+                plan.wasPaused
+            ) {
+                const pausedSnapshot = await getDocsFromServer(
+                    query(
+                        collection(db, "listings"),
+
+                        where("partnerUid", "==", uid),
+
+                        where("listingKind", "==", "partner"),
+
+                        where("status", "==", "partner_paused"),
+
+                        limit(
+                            MAX_LISTINGS + 1 -
+                            listingDocuments.length
+                        )
+                    )
+                );
+
+                listingDocuments.push(
+                    ...pausedSnapshot.docs
+                );
+
+                if (listingDocuments.length > MAX_LISTINGS) {
+                    throw new Error(
+                        `Понад ${MAX_LISTINGS} оголошень. ` +
+                        "Потрібна окрема пакетна обробка."
+                    );
+                }
+            }
+            onProgress(2, listingDocuments.length);
 
 
             // =====================================
             // АТОМАРНЕ ОНОВЛЕННЯ ОГОЛОШЕНЬ
             // =====================================
 
-            onProgress(3, snapshot.size);
+            onProgress(3, listingDocuments.length);
 
             result = await runTransaction(
                 db,
@@ -490,7 +616,7 @@ export const managePartnership = async ({
                         transaction.get(userRef),
                         transaction.get(partnerRef),
 
-                        ...snapshot.docs.map(
+                        ...listingDocuments.map(
                             (item) =>
                                 transaction.get(item.ref)
                         ),
@@ -517,7 +643,56 @@ export const managePartnership = async ({
 
                     let affectedListings = 0;
 
+                    // Оголошення, які залишаються видимими під час паузи
 
+                    let visibleLimit = 0;
+
+                    const visibleListingIds = new Set();
+
+                    if (plan.action === "paused") {
+
+                        const activeListings = listingSnapshots
+                            .filter((item) => {
+
+                                if (!item.exists()) return false;
+
+                                const listing = item.data();
+
+                                return (
+                                    listing.partnerUid === uid &&
+                                    listing.author?.uid === uid &&
+                                    listing.listingKind === "partner" &&
+                                    listing.status === "approved" &&
+                                    !listing.partnerRestriction &&
+                                    listing.expiresAt?.toMillis?.() >
+                                    now.toMillis()
+                                );
+                            })
+                            .sort((a, b) => {
+
+                                const aTime =
+                                    a.data().createdAt?.toMillis?.() || 0;
+
+                                const bTime =
+                                    b.data().createdAt?.toMillis?.() || 0;
+
+                                return (
+                                    bTime - aTime ||
+                                    a.id.localeCompare(b.id)
+                                );
+                            });
+
+                        visibleLimit = Math.ceil(
+                            activeListings.length *
+                            PAUSE_VISIBLE_PERCENT / 100
+                        );
+
+                        activeListings
+                            .slice(0, visibleLimit)
+                            .forEach((item) => {
+                                visibleListingIds.add(item.id);
+                            });
+                    }
                     for (const item of listingSnapshots) {
 
                         if (!item.exists()) continue;
@@ -531,13 +706,57 @@ export const managePartnership = async ({
                         ) {
                             continue;
                         }
-
+                        if (
+                            plan.action === "paused" &&
+                            visibleListingIds.has(item.id)
+                        ) {
+                            continue;
+                        }
 
                         // =====================================
-                        // РОЗРИВ ПАРТНЕРСТВА
+                        // РОЗРИВ АБО ПРИЗУПИНЕННЯ ПАРТНЕРСТВА
                         // =====================================
+                        if (
+                            plan.action === "terminated" &&
+                            listing.status === "partner_paused"
+                        ) {
+                            const restriction =
+                                listing.partnerRestriction;
 
-                        if (!enabled) {
+                            if (
+                                !partner.partnership?.pauseRestrictionId ||
+                                restriction?.operationId !==
+                                partner.partnership.pauseRestrictionId ||
+                                restriction?.previousStatus !== "approved" ||
+                                !Number.isFinite(restriction?.remainingMs) ||
+                                restriction.remainingMs <= 0
+                            ) {
+                                throw new Error(
+                                    "Некоректні дані призупиненого оголошення."
+                                );
+                            }
+
+                            transaction.update(
+                                item.ref,
+                                {
+                                    status: "partner_terminated",
+
+                                    expiresAt: null,
+
+                                    partnerRestriction: {
+                                        ...restriction,
+                                        operationId,
+                                    },
+
+                                    updatedAt: serverTimestamp(),
+                                }
+                            );
+
+                            affectedListings++;
+
+                            continue;
+                        }
+                        if (!enabled || plan.action === "paused") {
 
                             if (
                                 listing.status !== "approved" ||
@@ -562,7 +781,9 @@ export const managePartnership = async ({
                             transaction.update(
                                 item.ref,
                                 {
-                                    status: "partner_terminated",
+                                    status: plan.action === "paused"
+                                        ? "partner_paused"
+                                        : "partner_terminated",
 
                                     expiresAt: null,
 
@@ -592,10 +813,20 @@ export const managePartnership = async ({
                         const restriction =
                             listing.partnerRestriction;
 
+                        const expectedStatus =
+                            plan.action === "resumed"
+                                ? "partner_paused"
+                                : "partner_terminated";
+
+                        const expectedRestrictionId =
+                            plan.action === "resumed"
+                                ? partner.partnership?.pauseRestrictionId
+                                : partner.partnership?.restrictionId;
+
                         if (
-                            listing.status !== "partner_terminated" ||
-                            restriction?.operationId !==
-                                partner.partnership?.restrictionId ||
+                            listing.status !== expectedStatus ||
+                            !expectedRestrictionId ||
+                            restriction?.operationId !== expectedRestrictionId ||
                             restriction?.previousStatus !== "approved" ||
                             listing.partnerType !== plan.partnerType ||
                             !Number.isFinite(
@@ -643,6 +874,7 @@ export const managePartnership = async ({
                             partnerType: plan.partnerType,
                             action: plan.action,
                             operationId,
+                            visibleLimit,
                         }
                     );
 
@@ -680,7 +912,7 @@ export const managePartnership = async ({
                             snapshot.exists() &&
                             snapshot.data()
                                 .partnershipOperation?.id ===
-                                operationId
+                            operationId
                         ) {
 
                             transaction.update(
@@ -731,6 +963,8 @@ export const managePartnership = async ({
             updated: "Змінено спеціалізацію",
             terminated: "Розірвано партнерство",
             restored: "Відновлено партнерство",
+            paused: "Призупинено партнерство",
+            resumed: "Знято паузу партнерства",
         };
 
         const logActions = {
@@ -738,6 +972,8 @@ export const managePartnership = async ({
             updated: "user_partner_specialization_updated",
             terminated: "user_partner_disabled",
             restored: "user_partner_restored",
+            paused: "user_partner_paused",
+            resumed: "user_partner_resumed",
         };
 
         await createAdminLog({
@@ -749,13 +985,11 @@ export const managePartnership = async ({
 
             description:
                 `${result.businessName}. ` +
-                `Спеціалізація: ${
-                    getPartnerSpecializationLabel(
-                        result.partnerType
-                    )
+                `Спеціалізація: ${getPartnerSpecializationLabel(
+                    result.partnerType
+                )
                 }. ` +
-                `Змінено оголошень: ${
-                    result.affectedListings
+                `Змінено оголошень: ${result.affectedListings
                 }.`,
 
             targetId: uid,
@@ -774,17 +1008,27 @@ export const managePartnershipWithProgress = async (
     options
 ) => {
 
-    const { enabled } = options;
+    const { enabled, pauseAction } = options;
 
     const steps = [
         "Перевірка партнерського статусу",
+
         "Завантаження необхідних оголошень",
-        enabled
-            ? "Підготовка термінів публікації"
-            : "Збереження залишку термінів",
-        enabled
-            ? "Відновлення магазину та оголошень"
-            : "Приховування магазину та оголошень",
+
+        pauseAction === "paused"
+            ? "Визначення 10% видимих оголошень"
+            : pauseAction === "resumed" || enabled
+                ? "Підготовка термінів публікації"
+                : "Збереження залишку термінів",
+
+        pauseAction === "paused"
+            ? "Призупинення оголошень"
+            : pauseAction === "resumed"
+                ? "Відновлення призупинених оголошень"
+                : enabled
+                    ? "Відновлення магазину та оголошень"
+                    : "Приховування магазину та оголошень",
+
         "Оновлення кешу та журналу дій",
     ];
 
@@ -830,13 +1074,12 @@ export const managePartnershipWithProgress = async (
                     gap:10px;
                     margin-bottom:12px;
                     font-size:13px;
-                    color:${
-                        index < currentStep
-                            ? "#059669"
-                            : index === currentStep
-                                ? "#2861ed"
-                                : "#94a3b8"
-                    };
+                    color:${index < currentStep
+            ? "#059669"
+            : index === currentStep
+                ? "#2861ed"
+                : "#94a3b8"
+        };
                 ">
 
                     <span style="
@@ -844,13 +1087,12 @@ export const managePartnershipWithProgress = async (
                         text-align:center;
                         flex-shrink:0;
                     ">
-                        ${
-                            index < currentStep
-                                ? "✓"
-                                : index === currentStep
-                                    ? "●"
-                                    : "○"
-                        }
+                        ${index < currentStep
+            ? "✓"
+            : index === currentStep
+                ? "●"
+                : "○"
+        }
                     </span>
 
                     <span>${step}</span>
@@ -886,9 +1128,13 @@ export const managePartnershipWithProgress = async (
 
     Swal.fire({
 
-        title: enabled
-            ? "Оновлення партнерства"
-            : "Розірвання партнерства",
+        title: pauseAction === "paused"
+            ? "Призупинення партнерства"
+            : pauseAction === "resumed"
+                ? "Зняття паузи партнерства"
+                : enabled
+                    ? "Оновлення партнерства"
+                    : "Розірвання партнерства",
 
         html: renderProgress(0),
 

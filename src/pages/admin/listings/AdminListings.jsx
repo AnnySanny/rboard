@@ -184,6 +184,12 @@ const getStatusData = (
                 className:
                     "border-red-200 bg-red-50 text-red-700",
             };
+        case "partner_paused":
+            return {
+                label: "Партнерство призупинено",
+                className:
+                    "border-amber-200 bg-amber-50 text-amber-700",
+            };
         case "cancelled":
             return {
                 label: "Скасовано",
@@ -1686,7 +1692,14 @@ const AdminListings = () => {
                             "Партнерство неактивне або оновлюється."
                         );
                     }
-
+                    if (
+                        partner.partnershipStatus === "paused" &&
+                        newStatus === "approved"
+                    ) {
+                        throw new Error(
+                            "Публікація недоступна до зняття паузи партнерства."
+                        );
+                    }
                     transaction.update(listingRef, updateData);
                 });
             } else {
@@ -1792,6 +1805,66 @@ const AdminListings = () => {
         } finally {
             setUpdatingId(null);
         }
+    };
+
+    const updateListingTermSafely = async (
+        listing,
+        listingRef,
+        updateData
+    ) => {
+
+        if (listing.listingKind !== "partner") {
+            await updateDoc(listingRef, updateData);
+            return;
+        }
+
+        await runTransaction(db, async (transaction) => {
+
+            const listingSnapshot =
+                await transaction.get(listingRef);
+
+            const currentListing =
+                listingSnapshot.data();
+
+            if (
+                !currentListing ||
+                currentListing.status !== listing.status ||
+                currentListing.expiresAt?.toMillis?.() !==
+                listing.expiresAt?.toMillis?.() ||
+                ["partner_terminated", "partner_paused"]
+                    .includes(currentListing.status)
+            ) {
+                throw new Error(
+                    "Оголошення змінилося. Оновіть сторінку."
+                );
+            }
+
+            const partnerSnapshot =
+                await transaction.get(
+                    doc(
+                        db,
+                        "partners",
+                        currentListing.partnerUid
+                    )
+                );
+
+            const partner = partnerSnapshot.data();
+
+            if (
+                partner?.active !== true ||
+                partner?.partnershipOperation ||
+                partner?.partnershipStatus === "paused"
+            ) {
+                throw new Error(
+                    "Зміна терміну недоступна через стан партнерства."
+                );
+            }
+
+            transaction.update(
+                listingRef,
+                updateData
+            );
+        });
     };
     const handleExtendListing = async (
         listing,
@@ -1924,7 +1997,8 @@ const AdminListings = () => {
             const wasExpired =
                 listing.status === "expired";
 
-            await updateDoc(
+            await updateListingTermSafely(
+                listing,
                 listingRef,
                 {
                     expiresAt:
@@ -2157,7 +2231,8 @@ const AdminListings = () => {
                 listing.id
             );
 
-            await updateDoc(
+            await updateListingTermSafely(
+                listing,
                 listingRef,
                 {
                     expiresAt:
@@ -2471,6 +2546,10 @@ const AdminListings = () => {
                             {
                                 value: "partner_terminated",
                                 label: "Партнерство розірвано",
+                            },
+                            {
+                                value: "partner_paused",
+                                label: "Партнерство призупинено",
                             },
                         ],
                     }}

@@ -5,6 +5,7 @@ import {
     PlayCircle,
     Unlink,
     RotateCcw,
+    Trash2,
 } from "lucide-react";
 
 
@@ -40,6 +41,9 @@ const AdminPartnerActions = ({
     onDetails,
     mobile = false,
     onChangePartnership,
+    onPausePartnership,
+    onSettings,
+    onDeletePartner,
 }) => {
 
     const isPaused =
@@ -52,7 +56,7 @@ const AdminPartnerActions = ({
 
         <div className={
             mobile
-                ? "grid grid-cols-4 gap-2"
+                ? "grid grid-cols-5 gap-2"
                 : "flex items-center justify-end gap-1.5"
         }>
 
@@ -71,12 +75,12 @@ const AdminPartnerActions = ({
 
             <ActionButton
                 Icon={Settings}
-                title="Налаштування — в розробці"
+                title="Налаштування партнерства"
                 mobile={mobile}
-                disabled
-                color="border-slate-200 bg-slate-50 text-slate-600"
+                disabled={!onSettings}
+                onClick={() => onSettings(partner)}
+                color="border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
             />
-
 
             {/* Пауза */}
 
@@ -84,12 +88,22 @@ const AdminPartnerActions = ({
                 Icon={isPaused ? PlayCircle : PauseCircle}
                 title={
                     isPaused
-                        ? "Зняти паузу — в розробці"
-                        : "Призупинити — в розробці"
+                        ? "Зняти паузу партнерства"
+                        : "Призупинити партнерство"
                 }
                 mobile={mobile}
-                disabled
-                color="border-amber-100 bg-amber-50 text-amber-600"
+                disabled={
+                    !onPausePartnership ||
+                    !["active", "paused"].includes(
+                        partner.statusKey
+                    )
+                }
+                onClick={() => onPausePartnership(partner)}
+                color={
+                    isPaused
+                        ? "border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
+                        : "border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100"
+                }
             />
 
 
@@ -109,7 +123,7 @@ const AdminPartnerActions = ({
                 mobile={mobile}
                 disabled={
                     !onChangePartnership ||
-                    !["active", "terminated"].includes(
+                    !["active", "paused", "terminated"].includes(
                         partner.statusKey
                     )
                 }
@@ -120,7 +134,23 @@ const AdminPartnerActions = ({
                         : "border-red-100 bg-red-50 text-red-600"
                 }
             />
+            {/* Видалення зі списку партнерів */}
 
+            <ActionButton
+                Icon={Trash2}
+                title={
+                    isTerminated
+                        ? "Видалити зі списку партнерів"
+                        : "Спочатку розірвіть партнерство"
+                }
+                mobile={mobile}
+                disabled={
+                    !onDeletePartner ||
+                    !isTerminated
+                }
+                onClick={() => onDeletePartner(partner)}
+                color="border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100"
+            />
         </div>
 
     );

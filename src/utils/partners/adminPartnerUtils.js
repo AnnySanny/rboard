@@ -31,24 +31,19 @@ export const PARTNER_STATUSES = {
 
 export const PARTNER_FEATURES = [
     {
-        key: "storefront",
-        label: "Партнерський мінімагазин",
+        key: "analytics",
+        label: "Розширена аналітика",
+        shortLabel: "Аналітика",
     },
     {
-        key: "priorityListings",
-        label: "Пріоритетний показ оголошень",
+        key: "recommendations",
+        label: "Персональні рекомендації",
+        shortLabel: "Рекомендації",
     },
     {
-        key: "customDesign",
-        label: "Унікальний дизайн оголошень",
-    },
-    {
-        key: "socialPromotion",
-        label: "Просування в соціальних мережах",
-    },
-    {
-        key: "partnerBadge",
-        label: "Партнерський бейдж",
+        key: "administration",
+        label: "Адміністрування оголошень",
+        shortLabel: "Адміністрування",
     },
 ];
 
@@ -137,19 +132,40 @@ export const getPartnerDuration = (partner) => {
 
 // Тип оплати
 
+export const PARTNER_PAYMENT_TYPES = [
+    {
+        value: "unknown",
+        label: "Не визначено",
+    },
+    {
+        value: "barter",
+        label: "Бартер",
+    },
+    {
+        value: "paid",
+        label: "Оплата",
+    },
+];
+
+export const getPartnerPaymentType = (partner) => {
+
+    const paymentType =
+        partner.partnership?.paymentType;
+
+    return PARTNER_PAYMENT_TYPES.some(
+        (item) => item.value === paymentType
+    )
+        ? paymentType
+        : "unknown";
+};
+
 export const getPartnerPaymentLabel = (partner) => {
 
-    switch (partner.partnership?.paymentType) {
+    return PARTNER_PAYMENT_TYPES.find(
+        (item) =>
+            item.value === getPartnerPaymentType(partner)
+    )?.label || "Не визначено";
 
-        case "free":
-            return "Безкоштовне";
-
-        case "paid":
-            return "Платне";
-
-        default:
-            return "Не визначено";
-    }
 };
 
 
@@ -157,15 +173,15 @@ export const getPartnerPaymentLabel = (partner) => {
 
 export const getPartnerFeatures = (partner) => {
 
-    const features = partner.partnership?.features;
-
     return PARTNER_FEATURES.map((item) => ({
+
         ...item,
+
         enabled:
-            typeof features?.[item.key] === "boolean"
-                ? features[item.key]
-                : null,
+            partner.services?.[item.key] === true,
+
     }));
+
 };
 
 

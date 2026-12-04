@@ -5,7 +5,20 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 
 import PartnerCreateListingButton from "../../components/partners/PartnerCreateListingButton";
+import { useEffect, useState } from "react";
 
+import {
+    doc,
+    getDocFromServer,
+} from "firebase/firestore";
+
+import { auth, db } from "../../firebase";
+
+import PartnerAnalytics from "../../components/partners/services/PartnerAnalytics";
+
+import PartnerRecommendations from "../../components/partners/services/PartnerRecommendations";
+
+import PartnerAdministration from "../../components/partners/services/PartnerAdministration";
 const PARTNER_CREATE_PATHS = {
     real_estate: "/user/partner/create/real-estate",
     retail: "/user/partner/create/retail",
@@ -16,7 +29,81 @@ export default function PartnerDashboard({ partnerType }) {
     const navigate = useNavigate();
 
     const createPath = PARTNER_CREATE_PATHS[partnerType];
+    const [services, setServices] = useState({});
 
+    const [servicesLoading, setServicesLoading] =
+        useState(true);
+
+    const [servicesError, setServicesError] =
+        useState("");
+
+    const uid = auth.currentUser?.uid;
+
+    useEffect(() => {
+
+        let active = true;
+
+        const loadServices = async () => {
+
+            setServicesLoading(true);
+            setServicesError("");
+            setServices({});
+
+            try {
+
+                if (!uid) {
+                    throw new Error("Користувач не авторизований.");
+                }
+
+                const snapshot = await getDocFromServer(
+                    doc(db, "partners", uid)
+                );
+
+                if (!active) return;
+
+                const data = snapshot.data();
+
+                if (
+                    !data ||
+                    data.active !== true ||
+                    data.partnerType !== partnerType
+                ) {
+                    throw new Error(
+                        "Партнерський доступ недоступний."
+                    );
+                }
+
+                setServices(data.services || {});
+
+            } catch (error) {
+
+                console.error(
+                    "Помилка завантаження партнерських послуг:",
+                    error
+                );
+
+                if (active) {
+                    setServicesError(
+                        "Не вдалося завантажити доступні послуги."
+                    );
+                }
+
+            } finally {
+
+                if (active) {
+                    setServicesLoading(false);
+                }
+
+            }
+        };
+
+        loadServices();
+
+        return () => {
+            active = false;
+        };
+
+    }, [uid, partnerType]);
     return (
 
         <div className="flex min-h-screen flex-col bg-slate-100">
@@ -71,7 +158,71 @@ export default function PartnerDashboard({ partnerType }) {
                                     : undefined
                             }
                         />
+                        {/* ДОДАТКОВІ ПАРТНЕРСЬКІ ПОСЛУГИ */}
 
+                        <section className="space-y-3">
+
+                            <div className="mb-4">
+
+                                <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
+
+                                    Додаткові можливості
+
+                                </h2>
+
+                                <p className="mt-1 text-sm leading-6 text-slate-500">
+
+                                    Персональні інструменти та послуги
+                                    для розвитку вашого бізнесу.
+
+                                </p>
+
+                            </div>
+
+                            {servicesLoading ? (
+
+                                <div className="space-y-3">
+
+                                    {[1, 2, 3].map((item) => (
+
+                                        <div
+                                            key={item}
+                                            className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                                        />
+
+                                    ))}
+
+                                </div>
+
+                            ) : servicesError ? (
+
+                                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-500">
+
+                                    {servicesError}
+
+                                </div>
+
+                            ) : (
+
+                                <>
+
+                                    <PartnerAnalytics
+                                        hasAccess={services.analytics === true}
+                                    />
+
+                                    <PartnerRecommendations
+                                        hasAccess={services.recommendations === true}
+                                    />
+
+                                    <PartnerAdministration
+                                        hasAccess={services.administration === true}
+                                    />
+
+                                </>
+
+                            )}
+
+                        </section>
 
                     </div>
 

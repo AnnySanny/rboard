@@ -7,6 +7,8 @@ import {
     XCircle,
     Clock,
     AlertCircle,
+    PauseCircle,
+    Unlink,
 } from "lucide-react";
 
 import UserManagedListingActions from "./UserManagedListingActions";
@@ -62,13 +64,18 @@ const ListingTableRow = ({
 
     const isExpired =
         isListingExpired(listing);
-    const StatusIcon = isExpired
-        ? AlertCircle
-        : listing.status === "approved"
-            ? CheckCircle2
-            : listing.status === "cancelled"
-                ? XCircle
-                : Clock;
+    const StatusIcon =
+        listing.status === "partner_paused"
+            ? PauseCircle
+            : listing.status === "partner_terminated"
+                ? Unlink
+                : isExpired
+                    ? AlertCircle
+                    : listing.status === "approved"
+                        ? CheckCircle2
+                        : listing.status === "cancelled"
+                            ? XCircle
+                            : Clock;
     const remainingTime =
         getListingRemainingTime(listing);
 
@@ -342,8 +349,8 @@ const ListingTableRow = ({
             <td className={cellClass}>
 
                 <div className={`flex items-center gap-1.5 whitespace-nowrap text-xs ${Number(listing.views) > 0
-                        ? "text-[#2861ed]"
-                        : "text-slate-400"
+                    ? "text-[#2861ed]"
+                    : "text-slate-400"
                     }`}>
 
                     <Eye

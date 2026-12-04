@@ -7,12 +7,22 @@ import {
 import {
     collection,
     getDocsFromServer,
+    doc,
+    runTransaction,
+    serverTimestamp,
 } from "firebase/firestore";
 import Swal from "sweetalert2";
 
 import {
     managePartnershipWithProgress,
 } from "../../../utils/partners/managePartnership";
+import {
+    openPartnerSettingsModal,
+} from "../../../components/admin/partners/AdminPartnerSettingsModal";
+
+import {
+    createAdminLog,
+} from "../../../utils/admin/adminLogger";
 import {
     Handshake,
     CheckCircle2,
@@ -45,6 +55,11 @@ import {
 import {
     normalizeAdminPartner,
     getPartnerDate,
+    getPartnerPaymentType,
+    getPartnerPaymentLabel,
+    getPartnerFeatures,
+    PARTNER_PAYMENT_TYPES,
+    getPartnerStatus,
 } from "../../../utils/partners/adminPartnerUtils";
 
 import {
@@ -111,18 +126,8 @@ const PAYMENT_OPTIONS = [
         value: "all",
         label: "Усі умови",
     },
-    {
-        value: "free",
-        label: "Безкоштовне",
-    },
-    {
-        value: "paid",
-        label: "Платне",
-    },
-    {
-        value: "unknown",
-        label: "Не визначено",
-    },
+
+    ...PARTNER_PAYMENT_TYPES,
 ];
 
 
@@ -145,8 +150,8 @@ const PartnerCounter = ({
         onClick={onClick}
         aria-pressed={selected}
         className={`min-w-0 rounded-xl border p-3 text-left transition sm:p-4 ${selected
-                ? "border-blue-300 bg-blue-50/40"
-                : "border-slate-200 bg-slate-50/60 hover:border-blue-200"
+            ? "border-blue-300 bg-blue-50/40"
+            : "border-slate-200 bg-slate-50/60 hover:border-blue-200"
             }`}
     >
 
@@ -277,9 +282,12 @@ const AdminPartners = () => {
                 );
 
                 const receivedPartners =
-                    snapshot.docs.map(
-                        normalizeAdminPartner
-                    );
+                    snapshot.docs
+                        .map(normalizeAdminPartner)
+                        .filter(
+                            (partner) =>
+                                partner.hiddenFromAdminPartners !== true
+                        );
 
                 if (
                     !active ||
@@ -411,13 +419,8 @@ const AdminPartners = () => {
                 specializationFilter;
 
 
-            const paymentType =
-                partner.partnership?.paymentType;
-
             const normalizedPayment =
-                ["free", "paid"].includes(paymentType)
-                    ? paymentType
-                    : "unknown";
+                getPartnerPaymentType(partner);
 
             const matchesPayment =
                 paymentFilter === "all" ||
@@ -551,10 +554,388 @@ const AdminPartners = () => {
         (partner) =>
             partner.id === selectedPartnerId
     );
+    const handlePartnerSettings = async (partner) => {
 
+        try {
+
+            const result =
+                await openPartnerSettingsModal(partner);
+
+            if (!result) return;
+
+
+            const updatedPartner = {
+
+                ...partner,
+
+                services: {
+                    ...partner.services,
+                    ...result.services,
+                },
+
+                partnership: {
+                    ...partner.partnership,
+                    paymentType: result.paymentType,
+                },
+
+            };
+
+
+            // Оновлюємо партнера без повторного
+            // завантаження всієї колекції
+
+            setPartners((previous) =>
+
+                previous.map((item) =>
+
+                    item.id === partner.id
+
+                        ? {
+                            ...item,
+
+                            services: {
+                                ...item.services,
+                                ...result.services,
+                            },
+
+                            partnership: {
+                                ...item.partnership,
+                                paymentType: result.paymentType,
+                            },
+                        }
+
+                        : item
+
+                )
+
+            );
+
+
+            // Очищаємо застарілий кеш
+
+            invalidateAdminPartnersCache();
+
+
+            // Журнал адміністративних дій
+
+            try {
+
+                const enabledServices =
+                    getPartnerFeatures(updatedPartner)
+                        .filter((item) => item.enabled)
+                        .map((item) => item.label)
+                        .join(", ");
+
+                await createAdminLog({
+
+                    action: "partner_settings_updated",
+
+                    category: "users",
+
+                    title: "Змінено налаштування партнерства",
+
+                    description:
+                        `Умови: ${getPartnerPaymentLabel(updatedPartner)}. ` +
+                        `Послуги: ${enabledServices || "Не підключено"}.`,
+
+                    targetId: partner.ownerUid,
+
+                    targetName: partner.businessName,
+
+                });
+
+            } catch (error) {
+
+                console.warn(
+                    "Не вдалося створити адміністративний лог:",
+                    error
+                );
+
+            }
+
+
+            await Swal.fire({
+
+                icon: "success",
+
+                title: "Налаштування збережено",
+
+                timer: 2000,
+
+                showConfirmButton: false,
+
+            });
+
+        } catch (error) {
+
+            await Swal.fire({
+
+                icon: "error",
+
+                title: "Помилка",
+
+                text: error.message ||
+                    "Не вдалося відкрити налаштування.",
+
+            });
+
+        }
+
+    };
     const openDetails = (partner) => {
 
         setSelectedPartnerId(partner.id);
+
+    };
+    const handlePausePartnership = async (partner) => {
+
+        if (
+            !["active", "paused"].includes(
+                partner.statusKey
+            )
+        ) {
+            return;
+        }
+
+        const isPaused =
+            partner.statusKey === "paused";
+
+        const confirmation = await Swal.fire({
+
+            icon: isPaused ? "question" : "warning",
+
+            title: isPaused
+                ? "Зняти паузу партнерства?"
+                : "Призупинити партнерство?",
+
+            text: isPaused
+                ? "Призупинені оголошення будуть відновлені зі збереженими термінами."
+                : "Видимими залишаться 10% активних оголошень із округленням вгору. Решта будуть призупинені зі збереженням термінів.",
+
+            showCancelButton: true,
+
+            confirmButtonText: isPaused
+                ? "Зняти паузу"
+                : "Призупинити",
+
+            cancelButtonText: "Скасувати",
+
+            confirmButtonColor: isPaused
+                ? "#2861ed"
+                : "#d97706",
+
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        try {
+
+            const result =
+                await managePartnershipWithProgress({
+                    uid: partner.ownerUid,
+                    enabled: true,
+                    partnerType: partner.partnerType,
+                    pauseAction: isPaused
+                        ? "resumed"
+                        : "paused",
+                });
+
+            handleRefresh();
+
+            await Swal.fire({
+
+                icon: "success",
+
+                title: result.changed
+                    ? isPaused
+                        ? "Паузу партнерства знято"
+                        : "Партнерство призупинено"
+                    : "Статус не змінився",
+
+                text: `Оголошень змінено: ${result.affectedListings || 0
+                    }`,
+
+                timer: 2500,
+
+                showConfirmButton: false,
+
+            });
+
+        } catch (error) {
+
+            await Swal.fire({
+
+                icon: "error",
+
+                title: "Помилка",
+
+                text: error.message ||
+                    "Не вдалося виконати операцію.",
+
+            });
+
+        }
+    };
+    const handleDeletePartner = async (partner) => {
+
+        if (partner.statusKey !== "terminated") {
+            return;
+        }
+
+        const confirmation = await Swal.fire({
+
+            icon: "warning",
+
+            title: "Видалити зі списку партнерів?",
+
+            text: "Партнер більше не відображатиметься у списку. Акаунт, оголошення та історія співпраці будуть збережені.",
+
+            showCancelButton: true,
+
+            confirmButtonText: "Видалити",
+
+            cancelButtonText: "Скасувати",
+
+            confirmButtonColor: "#dc2626",
+
+            cancelButtonColor: "#64748b",
+
+            reverseButtons: true,
+
+        });
+
+        if (!confirmation.isConfirmed) return;
+
+        try {
+
+            const partnerRef = doc(
+                db,
+                "partners",
+                partner.id
+            );
+
+            await runTransaction(
+                db,
+                async (transaction) => {
+
+                    const snapshot =
+                        await transaction.get(partnerRef);
+
+                    if (!snapshot.exists()) {
+                        throw new Error(
+                            "Партнера не знайдено."
+                        );
+                    }
+
+                    const data = snapshot.data();
+
+                    if (
+                        data.active !== false ||
+                        getPartnerStatus(data) !== "terminated" ||
+                        data.partnershipOperation
+                    ) {
+                        throw new Error(
+                            "Спочатку розірвіть партнерство або дочекайтеся завершення поточної операції."
+                        );
+                    }
+
+                    transaction.update(
+                        partnerRef,
+                        {
+                            hiddenFromAdminPartners: true,
+
+                            hiddenFromAdminPartnersAt:
+                                serverTimestamp(),
+
+                            updatedAt:
+                                serverTimestamp(),
+                        }
+                    );
+
+                }
+            );
+
+
+            // Прибираємо партнера зі списку
+
+            setPartners((previous) =>
+                previous.filter(
+                    (item) => item.id !== partner.id
+                )
+            );
+
+
+            // Закриваємо деталі, якщо вони відкриті
+
+            setSelectedPartnerId((previous) =>
+                previous === partner.id
+                    ? null
+                    : previous
+            );
+
+
+            // Очищаємо кеш
+
+            invalidateAdminPartnersCache();
+
+
+            // Журнал адміністративних дій
+
+            try {
+
+                await createAdminLog({
+
+                    action: "partner_removed_from_list",
+
+                    category: "users",
+
+                    title: "Партнера видалено зі списку",
+
+                    description:
+                        "Запис партнерства та оголошення збережено.",
+
+                    targetId: partner.ownerUid,
+
+                    targetName: partner.businessName,
+
+                });
+
+            } catch (error) {
+
+                console.warn(
+                    "Не вдалося створити адміністративний лог:",
+                    error
+                );
+
+            }
+
+
+            await Swal.fire({
+
+                icon: "success",
+
+                title: "Партнера видалено зі списку",
+
+                timer: 2000,
+
+                showConfirmButton: false,
+
+            });
+
+        } catch (error) {
+
+            await Swal.fire({
+
+                icon: "error",
+
+                title: "Помилка",
+
+                text: error.message ||
+                    "Не вдалося видалити партнера.",
+
+            });
+
+        }
 
     };
     const handleChangePartnership = async (partner) => {
@@ -976,6 +1357,9 @@ const AdminPartners = () => {
                             partners={visiblePartners}
                             onDetails={openDetails}
                             onChangePartnership={handleChangePartnership}
+                            onSettings={handlePartnerSettings}
+                            onDeletePartner={handleDeletePartner}
+                            onPausePartnership={handlePausePartnership}
                         />
 
 
@@ -991,6 +1375,9 @@ const AdminPartners = () => {
                                         partner={partner}
                                         onDetails={openDetails}
                                         onChangePartnership={handleChangePartnership}
+                                        onSettings={handlePartnerSettings}
+                                        onDeletePartner={handleDeletePartner}
+                                        onPausePartnership={handlePausePartnership}
                                     />
 
                                 )

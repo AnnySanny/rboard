@@ -1,6 +1,11 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Handshake } from "lucide-react";
+import {
+    Handshake,
+    ChartNoAxesCombined,
+    Lightbulb,
+    ClipboardList,
+} from "lucide-react";
 
 import AdminPartnerActions from "./AdminPartnerActions";
 
@@ -163,53 +168,77 @@ export const PartnerDuration = ({ partner }) => {
 
 // Можливості партнера
 
+const SERVICE_ICONS = {
+
+    analytics: ChartNoAxesCombined,
+
+    recommendations: Lightbulb,
+
+    administration: ClipboardList,
+
+};
+
+
 export const PartnerFeaturesSummary = ({
     partner,
 }) => {
 
     const features = getPartnerFeatures(partner);
 
-    const known = features.filter(
-        (item) => item.enabled !== null
-    );
-
-    const enabled = features.filter(
-        (item) => item.enabled === true
-    );
-
     return (
 
-        <div className="space-y-1">
+        <div className="space-y-1.5">
 
-            <p className="text-xs font-medium text-slate-700">
+            {features.map((item) => {
 
-                {known.length > 0
-                    ? `${enabled.length} з ${known.length}`
-                    : "Не налаштовано"}
+                const Icon =
+                    SERVICE_ICONS[item.key];
 
-            </p>
-
-            {known.length > 0 && (
-
-                <div className="h-1.5 w-full max-w-[100px] overflow-hidden rounded-full bg-slate-200">
+                return (
 
                     <div
-                        className="h-full rounded-full bg-blue-500"
-                        style={{
-                            width: `${(
-                                enabled.length /
-                                known.length
-                            ) * 100}%`,
-                        }}
-                    />
+                        key={item.key}
+                        title={
+                            `${item.label}: ${item.enabled
+                                ? "Підключено"
+                                : "Не підключено"
+                            }`
+                        }
+                        className={`flex items-center gap-1.5 ${item.enabled
+                                ? "text-[#2861ed]"
+                                : "text-slate-400"
+                            }`}
+                    >
 
-                </div>
+                        <Icon
+                            size={13}
+                            strokeWidth={1.8}
+                            className="shrink-0"
+                        />
 
-            )}
+                        <span className="truncate text-[11px]">
+
+                            {item.shortLabel}
+
+                        </span>
+
+                        <span
+                            className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.enabled
+                                    ? "bg-emerald-500"
+                                    : "bg-slate-300"
+                                }`}
+                        />
+
+                    </div>
+
+                );
+
+            })}
 
         </div>
 
     );
+
 };
 
 
@@ -236,21 +265,23 @@ const AdminPartnersTable = ({
     partners,
     onDetails,
     onChangePartnership,
+    onPausePartnership,
+    onSettings,
+    onDeletePartner,
 }) => (
 
     <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
 
-        <table className="w-full min-w-[940px] table-fixed">
+        <table className="w-full min-w-[1120px] table-fixed">
 
             <colgroup>
-                <col style={{ width: "25%" }} />
-                <col style={{ width: "17%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "13%" }} />
-                <col style={{ width: "19%" }} />
+                <col style={{ width: "23%" }} />
+                <col style={{ width: "16%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "14%" }} />
+                <col style={{ width: "12%" }} />
+                <col style={{ width: "23%" }} />
             </colgroup>
-
             <thead className="border-b border-slate-200 bg-slate-50">
 
                 <tr>
@@ -290,10 +321,10 @@ const AdminPartnersTable = ({
                     <tr
                         key={partner.id}
                         className={`transition ${partner.statusKey === "terminated"
-                                ? "bg-red-50/50 hover:bg-red-50"
-                                : partner.statusKey === "paused"
-                                    ? "bg-amber-50/40 hover:bg-amber-50"
-                                    : "hover:bg-slate-50/70"
+                            ? "bg-red-50/50 hover:bg-red-50"
+                            : partner.statusKey === "paused"
+                                ? "bg-amber-50/40 hover:bg-amber-50"
+                                : "hover:bg-slate-50/70"
                             }`}
                     >
 
@@ -352,6 +383,9 @@ const AdminPartnersTable = ({
                                 partner={partner}
                                 onDetails={onDetails}
                                 onChangePartnership={onChangePartnership}
+                                onPausePartnership={onPausePartnership}
+                                onSettings={onSettings}
+                                onDeletePartner={onDeletePartner}
                             />
 
                         </td>

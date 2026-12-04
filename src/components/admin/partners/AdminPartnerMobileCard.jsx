@@ -16,6 +16,9 @@ const AdminPartnerMobileCard = ({
     partner,
     onDetails,
     onChangePartnership,
+    onPausePartnership,
+    onSettings,
+    onDeletePartner,
 }) => (
 
     <article className={`min-w-0 rounded-2xl border p-3 shadow-sm sm:p-4 ${partner.statusKey === "terminated"
@@ -98,7 +101,10 @@ const AdminPartnerMobileCard = ({
                 partner={partner}
                 onDetails={onDetails}
                 onChangePartnership={onChangePartnership}
+                onPausePartnership={onPausePartnership}
                 mobile
+                onSettings={onSettings}
+                onDeletePartner={onDeletePartner}
             />
 
         </div>

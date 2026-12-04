@@ -97,7 +97,12 @@ export const getListingStatusData = (
                 className:
                     "border-red-200 bg-red-50 text-red-700",
             };
-
+        case "partner_paused":
+            return {
+                label: "Призупинено",
+                className:
+                    "border-amber-200 bg-amber-50 text-amber-700",
+            };
         case "pending":
         default:
             return {
@@ -209,9 +214,9 @@ export const getListingLocation = (listing) => {
             ? listing.city
 
             : listing?.city?.name ||
-              listing?.city?.label ||
-              listing?.city?.city ||
-              "";
+            listing?.city?.label ||
+            listing?.city?.city ||
+            "";
 
     return [
         city,

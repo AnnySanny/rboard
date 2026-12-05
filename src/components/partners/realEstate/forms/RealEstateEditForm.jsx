@@ -11,6 +11,17 @@ import {
     Video,
     Building2,
 } from "lucide-react";
+import useFormValidation from "../../../../hooks/useFormValidation";
+
+import {
+    validateRealEstateForm,
+} from "../../../../utils/validation/realEstateValidation";
+
+import FormField from "../../../ui/forms/FormField";
+
+import FieldError from "../../../ui/forms/FieldError";
+
+import PartnerListingProgressModal from "../../../ui/PartnerListingProgressModal"
 import Swal from "sweetalert2";
 import {
     doc,
@@ -69,33 +80,6 @@ const uploadToCloudinary = async (file) => {
     };
 };
 
-const isPositiveNumber = (value) =>
-    String(value).trim() !== "" &&
-    Number.isFinite(Number(value)) &&
-    Number(value) > 0;
-
-const isValidPhone = (value) => {
-    const phone = value.replace(/\D/g, "");
-
-    return /^(380\d{9}|0\d{9})$/.test(phone);
-};
-
-const isValidFacebookUrl = (value) => {
-    try {
-        const url = new URL(value.trim());
-
-        return (
-            url.protocol === "https:" &&
-            (
-                url.hostname === "facebook.com" ||
-                url.hostname.endsWith(".facebook.com")
-            )
-        );
-    } catch {
-        return false;
-    }
-};
-
 const createInitialForm = () => ({
     title: "",
     propertyType: "house",
@@ -132,8 +116,6 @@ const secondsToTimecode = (value) => {
         ? `${pad(hours)}:${pad(minutes)}:${pad(remaining)}`
         : `${pad(minutes)}:${pad(remaining)}`;
 };
-const inputClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
 
 function SectionTitle({ icon: Icon, children }) {
     return (
@@ -151,7 +133,17 @@ export default function RealEstateEditForm({ listing }) {
     const [form, setForm] = useState(createInitialForm);
     const [images, setImages] = useState([]);
     const [submitting, setSubmitting] = useState(false);
+    const [saveSuccess, setSaveSuccess] = useState(false);
 
+    const {
+        formRef,
+        errors,
+        validate,
+        clearError,
+        inputClass,
+        getFieldProps,
+        errorId,
+    } = useFormValidation();
     // Підставляємо збережені дані оголошення
     useEffect(() => {
         if (!listing) return;
@@ -226,12 +218,40 @@ export default function RealEstateEditForm({ listing }) {
     }, [listing]);
 
     const updateField = (field, value) => {
+
         setForm((previous) => ({
             ...previous,
             [field]: value,
         }));
-    };
 
+        clearError(field);
+
+        if (
+            field === "contact" ||
+            field === "secondContact"
+        ) {
+            clearError("contact", "secondContact");
+        }
+
+        if (
+            field === "hasVideoReview" ||
+            field === "videoUrl"
+        ) {
+            clearError("video", "images");
+        }
+
+        if (field === "videoTimecodes") {
+            clearError("video");
+        }
+
+    };
+    const handleImagesChange = (nextImages) => {
+
+        setImages(nextImages);
+
+        clearError("images");
+
+    };
     const handleChange = (event) => {
         const { name, value, type, checked } = event.target;
 
@@ -242,6 +262,7 @@ export default function RealEstateEditForm({ listing }) {
     };
 
     const handlePropertyTypeChange = (propertyType) => {
+
         setForm((previous) => ({
             ...previous,
             propertyType,
@@ -250,200 +271,30 @@ export default function RealEstateEditForm({ listing }) {
             floors: "",
             priceMode: "total",
         }));
+
+        clearError(
+            "propertyType",
+            "buildingArea",
+            "landArea",
+            "floors",
+            "priceMode"
+        );
+
     };
 
     const validateForm = () => {
-        const errors = [];
 
-        // Назва
-        if (form.title.trim().length < 5) {
-            errors.push(
-                "Назва оголошення повинна містити щонайменше 5 символів."
-            );
-        }
-
-        // Тип нерухомості
-        if (!["house", "land", "commercial"].includes(form.propertyType)) {
-            errors.push("Оберіть тип нерухомості.");
-        }
-        // Населений пункт
-        if (!form.city?.name?.trim()) {
-            errors.push("Оберіть населений пункт зі списку.");
-        }
-
-        // Характеристики будинку
-        if (["house", "commercial"].includes(form.propertyType)) {
-            if (
-                form.buildingArea !== "" &&
-                !isPositiveNumber(form.buildingArea)
-            ) {
-                errors.push(
-                    form.propertyType === "commercial"
-                        ? "Площа приміщення має бути більшою за 0."
-                        : "Площа будинку має бути більшою за 0."
-                );
+        const newErrors = validateRealEstateForm(
+            form,
+            {
+                images,
+                timecodeToSeconds,
             }
+        );
 
-            if (
-                form.floors !== "" &&
-                (
-                    !Number.isInteger(Number(form.floors)) ||
-                    Number(form.floors) < 1
-                )
-            ) {
-                errors.push("Кількість поверхів має бути цілим числом від 1.");
-            }
+        return validate(newErrors);
 
-            if (
-                form.landArea !== "" &&
-                !isPositiveNumber(form.landArea)
-            ) {
-                errors.push("Площа земельної ділянки має бути більшою за 0.");
-            }
-        }
-
-        // Характеристики земельної ділянки
-        if (form.propertyType === "land") {
-            if (!isPositiveNumber(form.landArea)) {
-                errors.push("Вкажіть коректну площу земельної ділянки.");
-            }
-
-            if (!["total", "per_sotka"].includes(form.priceMode)) {
-                errors.push("Оберіть тип ціни земельної ділянки.");
-            }
-        }
-
-        // Ціна та валюта
-        if (!isPositiveNumber(form.price)) {
-            errors.push("Вкажіть коректну ціну, більшу за 0.");
-        }
-
-        if (!["USD", "EUR", "UAH"].includes(form.currency)) {
-            errors.push("Оберіть валюту.");
-        }
-
-        // Контактні телефони
-        const contact = form.contact.trim();
-        const secondContact = form.secondContact.trim();
-
-        if (!contact && !secondContact) {
-            errors.push("Вкажіть хоча б один контактний номер.");
-        }
-
-        if (contact && !isValidPhone(contact)) {
-            errors.push("Основний номер телефону має неправильний формат.");
-        }
-
-        if (secondContact && !isValidPhone(secondContact)) {
-            errors.push("Другий номер телефону має неправильний формат.");
-        }
-
-        if (
-            contact &&
-            secondContact &&
-            isValidPhone(contact) &&
-            isValidPhone(secondContact)
-        ) {
-            const normalizePhone = (phone) => {
-                const digits = phone.replace(/\D/g, "");
-                return digits.startsWith("0")
-                    ? `38${digits}`
-                    : digits;
-            };
-
-            if (
-                normalizePhone(contact) ===
-                normalizePhone(secondContact)
-            ) {
-                errors.push("Контактні номери не повинні дублюватися.");
-            }
-        }
-
-        // Обов'язково хоча б одне: фото або відео
-        if (
-            images.length === 0 &&
-            !(
-                form.hasVideoReview &&
-                isValidFacebookUrl(form.videoUrl)
-            )
-        ) {
-            errors.push(
-                "Додайте хоча б одну фотографію або Facebook-відео."
-            );
-        }
-
-        // Відеоогляд
-        if (form.hasVideoReview) {
-            if (!isValidFacebookUrl(form.videoUrl)) {
-                errors.push(
-                    "Вкажіть коректне HTTPS-посилання на Facebook-відео."
-                );
-            }
-
-            // Таймкоди необов'язкові,
-            // але якщо додані — перевіряємо всі
-            const usedSeconds = new Set();
-
-            form.videoTimecodes.forEach((item, index) => {
-                const seconds = timecodeToSeconds(item.time);
-
-                if (seconds === null) {
-                    errors.push(
-                        `Таймкод №${index + 1}: неправильний формат часу.`
-                    );
-                }
-
-                if (!item.title?.trim()) {
-                    errors.push(
-                        `Таймкод №${index + 1}: вкажіть назву фрагмента.`
-                    );
-                }
-
-                if (seconds !== null) {
-                    if (usedSeconds.has(seconds)) {
-                        errors.push(
-                            `Таймкод №${index + 1}: цей час уже використовується.`
-                        );
-                    }
-
-                    usedSeconds.add(seconds);
-                }
-
-                if (
-                    !["none", "right", "left"].includes(
-                        item.rotation || "none"
-                    )
-                ) {
-                    errors.push(
-                        `Таймкод №${index + 1}: некоректний поворот відео.`
-                    );
-                }
-            });
-        }
-
-        // Показуємо всі помилки одним Toast
-        if (errors.length > 0) {
-            Toast.fire({
-                icon: "warning",
-                title: "Перевірте оголошення",
-                timer: 8000,
-                html: `
-                <div style="text-align:left; font-size:13px; line-height:1.6;">
-                    ${errors.map((error) => `
-                        <div style="margin-bottom:5px;">
-                            • ${error}
-                        </div>
-                    `).join("")}
-                </div>
-            `,
-            });
-
-            return false;
-        }
-
-        return true;
     };
-
 
 
     const handleSubmit = async (event) => {
@@ -607,11 +458,11 @@ export default function RealEstateEditForm({ listing }) {
                 }
             });
 
-            Toast.fire({
-                icon: "success",
-                title: "Зміни успішно збережено!",
-                text: "Оголошення повторно надіслано на модерацію.",
-            });
+            setSaveSuccess(true);
+
+            await new Promise((resolve) =>
+                setTimeout(resolve, 1500)
+            );
 
             navigate("/user/listings");
 
@@ -634,11 +485,13 @@ export default function RealEstateEditForm({ listing }) {
 
         } finally {
             setSubmitting(false);
+            setSaveSuccess(false);
         }
     };
 
     return (
         <form
+            ref={formRef}
             onSubmit={handleSubmit}
             className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
             noValidate
@@ -649,7 +502,10 @@ export default function RealEstateEditForm({ listing }) {
                     Тип нерухомості
                 </SectionTitle>
 
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                <div
+                    data-validation-field="propertyType"
+                    className="grid grid-cols-2 gap-3 sm:grid-cols-3"
+                >
                     {[
                         {
                             value: "house",
@@ -680,6 +536,11 @@ export default function RealEstateEditForm({ listing }) {
                                 <input
                                     type="radio"
                                     name="propertyType"
+                                    aria-describedby={
+                                        errors.propertyType
+                                            ? errorId("propertyType")
+                                            : undefined
+                                    }
                                     value={value}
                                     checked={selected}
                                     onChange={() =>
@@ -689,14 +550,21 @@ export default function RealEstateEditForm({ listing }) {
                                 />
 
                                 <div
-                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 ${selected
-                                        ? "border-blue-500 bg-blue-50 text-blue-700"
-                                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 
+                                      ${errors.propertyType
+                                            ? "border-red-400 bg-red-50 text-red-600"
+                                            : selected
+                                                ? "border-blue-500 bg-blue-50 text-blue-700"
+                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
                                         }`}
                                 >
                                     <Icon size={19} />
                                     <span>{label}</span>
                                 </div>
+                                <FieldError
+                                    error={errors.propertyType}
+                                    id={errorId("propertyType")}
+                                />
                             </label>
                         );
                     })}
@@ -719,6 +587,7 @@ export default function RealEstateEditForm({ listing }) {
                         </label>
 
                         <input
+                            {...getFieldProps("title")}
                             id="realEstateTitle"
                             name="title"
                             value={form.title}
@@ -731,18 +600,24 @@ export default function RealEstateEditForm({ listing }) {
                                         ? "Продається комерційне приміщення у Рахові"
                                         : "Земельна ділянка на Драгобраті"
                             }
-                            className={inputClass}
+                            className={inputClass("title")}
+                        />
+                        <FieldError
+                            error={errors.title}
+                            id={errorId("title")}
                         />
                     </div>
+                    <FormField name="city">
 
-                    <div className="min-w-0">
                         <CityAutocomplete
                             value={form.city}
                             onChange={(city) =>
                                 updateField("city", city)
                             }
+                            error={errors.city}
                         />
-                    </div>
+
+                    </FormField>
 
                     <div className="min-w-0">
                         <label
@@ -762,7 +637,7 @@ export default function RealEstateEditForm({ listing }) {
                             onChange={handleChange}
                             maxLength={120}
                             placeholder="вул. Перемоги, 13"
-                            className={inputClass}
+                            className={inputClass("street")}
                         />
                     </div>
 
@@ -792,7 +667,7 @@ export default function RealEstateEditForm({ listing }) {
                                         ? "Опишіть призначення приміщення, стан, планування, обладнання, парковку та можливості використання для бізнесу..."
                                         : "Опишіть розташування ділянки, під'їзд, комунікації, цільове призначення та інші переваги..."
                             }
-                            className={`${inputClass} resize-y`}
+                            className={`${inputClass("description")} resize-y`}
                         />
 
                         <div className="mt-1 flex justify-between gap-3 text-[11px] text-slate-400">
@@ -830,6 +705,7 @@ export default function RealEstateEditForm({ listing }) {
                             </label>
 
                             <input
+                                {...getFieldProps("buildingArea")}
                                 id="buildingArea"
                                 name="buildingArea"
                                 type="number"
@@ -838,7 +714,12 @@ export default function RealEstateEditForm({ listing }) {
                                 value={form.buildingArea}
                                 onChange={handleChange}
                                 placeholder="120"
-                                className={inputClass}
+                                className={inputClass("buildingArea")}
+                            />
+
+                            <FieldError
+                                error={errors.buildingArea}
+                                id={errorId("buildingArea")}
                             />
                         </div>
 
@@ -852,6 +733,7 @@ export default function RealEstateEditForm({ listing }) {
                             </label>
 
                             <input
+                                {...getFieldProps("floors")}
                                 id="floors"
                                 name="floors"
                                 type="number"
@@ -860,7 +742,12 @@ export default function RealEstateEditForm({ listing }) {
                                 value={form.floors}
                                 onChange={handleChange}
                                 placeholder="1"
-                                className={inputClass}
+                                className={inputClass("floors")}
+                            />
+
+                            <FieldError
+                                error={errors.floors}
+                                id={errorId("floors")}
                             />
                         </div>
 
@@ -873,6 +760,7 @@ export default function RealEstateEditForm({ listing }) {
                             </label>
 
                             <input
+                                {...getFieldProps("landArea")}
                                 id="houseLandArea"
                                 name="landArea"
                                 type="number"
@@ -881,7 +769,12 @@ export default function RealEstateEditForm({ listing }) {
                                 value={form.landArea}
                                 onChange={handleChange}
                                 placeholder="20"
-                                className={inputClass}
+                                className={inputClass("landArea")}
+                            />
+
+                            <FieldError
+                                error={errors.landArea}
+                                id={errorId("landArea")}
                             />
                         </div>
                     </div>
@@ -895,6 +788,7 @@ export default function RealEstateEditForm({ listing }) {
                         </label>
 
                         <input
+                            {...getFieldProps("landArea")}
                             id="landArea"
                             name="landArea"
                             type="number"
@@ -903,7 +797,12 @@ export default function RealEstateEditForm({ listing }) {
                             value={form.landArea}
                             onChange={handleChange}
                             placeholder="10"
-                            className={inputClass}
+                            className={inputClass("landArea")}
+                        />
+
+                        <FieldError
+                            error={errors.landArea}
+                            id={errorId("landArea")}
                         />
 
                         <p className="mt-1.5 text-xs text-slate-400">
@@ -929,6 +828,7 @@ export default function RealEstateEditForm({ listing }) {
                         </label>
 
                         <input
+                            {...getFieldProps("price")}
                             id="realEstatePrice"
                             name="price"
                             type="number"
@@ -937,7 +837,12 @@ export default function RealEstateEditForm({ listing }) {
                             value={form.price}
                             onChange={handleChange}
                             placeholder="17000"
-                            className={inputClass}
+                            className={inputClass("price")}
+                        />
+
+                        <FieldError
+                            error={errors.price}
+                            id={errorId("price")}
                         />
                     </div>
 
@@ -948,18 +853,23 @@ export default function RealEstateEditForm({ listing }) {
                         >
                             Валюта
                         </label>
-
                         <select
+                            {...getFieldProps("currency")}
                             id="currency"
                             name="currency"
                             value={form.currency}
                             onChange={handleChange}
-                            className={inputClass}
+                            className={inputClass("currency")}
                         >
                             <option value="USD">$ — Долари</option>
                             <option value="UAH">₴ — Гривні</option>
                             <option value="EUR">€ — Євро</option>
                         </select>
+
+                        <FieldError
+                            error={errors.currency}
+                            id={errorId("currency")}
+                        />
                     </div>
 
                     {form.propertyType === "land" && (
@@ -972,15 +882,21 @@ export default function RealEstateEditForm({ listing }) {
                             </label>
 
                             <select
+                                {...getFieldProps("priceMode")}
                                 id="priceMode"
                                 name="priceMode"
                                 value={form.priceMode}
                                 onChange={handleChange}
-                                className={inputClass}
+                                className={inputClass("priceMode")}
                             >
                                 <option value="total">За всю ділянку</option>
                                 <option value="per_sotka">За 1 сотку</option>
                             </select>
+
+                            <FieldError
+                                error={errors.priceMode}
+                                id={errorId("priceMode")}
+                            />
                         </div>
                     )}
                 </div>
@@ -1016,13 +932,19 @@ export default function RealEstateEditForm({ listing }) {
                         </label>
 
                         <input
+                            {...getFieldProps("contact")}
                             id="realEstateContact"
                             name="contact"
                             type="tel"
                             value={form.contact}
                             onChange={handleChange}
                             placeholder="+380..."
-                            className={inputClass}
+                            className={inputClass("contact")}
+                        />
+
+                        <FieldError
+                            error={errors.contact}
+                            id={errorId("contact")}
                         />
                     </div>
 
@@ -1038,13 +960,19 @@ export default function RealEstateEditForm({ listing }) {
                         </label>
 
                         <input
+                            {...getFieldProps("secondContact")}
                             id="secondContact"
                             name="secondContact"
                             type="tel"
                             value={form.secondContact}
                             onChange={handleChange}
                             placeholder="+380..."
-                            className={inputClass}
+                            className={inputClass("secondContact")}
+                        />
+
+                        <FieldError
+                            error={errors.secondContact}
+                            id={errorId("secondContact")}
                         />
                     </div>
                 </div>
@@ -1056,11 +984,24 @@ export default function RealEstateEditForm({ listing }) {
                     Фотографії
                 </SectionTitle>
 
-                <ListingImageUploader
-                    images={images}
-                    onChange={setImages}
-                    disabled={false}
-                />
+                <FormField
+                    name="images"
+                    error={errors.images}
+                    errorId={errorId("images")}
+                    className={
+                        errors.images
+                            ? "rounded-2xl ring-1 ring-red-400"
+                            : ""
+                    }
+                >
+
+                    <ListingImageUploader
+                        images={images}
+                        onChange={handleImagesChange}
+                        disabled={submitting}
+                    />
+
+                </FormField>
             </section>
 
             {/* ВІДЕООГЛЯД */}
@@ -1093,7 +1034,15 @@ export default function RealEstateEditForm({ listing }) {
                 </label>
 
                 {form.hasVideoReview && (
-                    <div className="mt-4">
+
+                    <FormField
+                        name="video"
+                        className={`mt-4 ${errors.video
+                            ? "rounded-2xl ring-1 ring-red-400"
+                            : ""
+                            }`}
+                    >
+
                         <FacebookVideoPreview
                             value={form.videoUrl}
                             onChange={(url) =>
@@ -1104,37 +1053,45 @@ export default function RealEstateEditForm({ listing }) {
                                 updateField("videoTimecodes", timecodes)
                             }
                         />
-                    </div>
+
+                        <FieldError
+                            error={errors.video}
+                            id={errorId("video")}
+                            className="whitespace-pre-line"
+                        />
+
+                    </FormField>
+
                 )}
             </section>
-                        <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
-                            <div className="flex items-start gap-3">
-                                <svg
-                                    className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
-                                    viewBox="0 0 24 24"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    strokeWidth="2"
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    aria-hidden="true"
-                                >
-                                    <circle cx="12" cy="12" r="10" />
-                                    <path d="M12 8v4" />
-                                    <path d="M12 16h.01" />
-                                </svg>
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                <div className="flex items-start gap-3">
+                    <svg
+                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        aria-hidden="true"
+                    >
+                        <circle cx="12" cy="12" r="10" />
+                        <path d="M12 8v4" />
+                        <path d="M12 16h.01" />
+                    </svg>
 
-                                <p className="text-sm leading-6 text-amber-900">
-                                    Після збереження змін оголошення нерухомості знову
-                                    отримає статус{" "}
-                                    <strong>«На перевірці»</strong>.
-                                    Воно з’явиться на головній
-                                    сторінці лише після схвалення
-                                    адміністратором.
-                                </p>
-                            </div>
-                        </div>
-                    
+                    <p className="text-sm leading-6 text-amber-900">
+                        Після збереження змін оголошення нерухомості знову
+                        отримає статус{" "}
+                        <strong>«На перевірці»</strong>.
+                        Воно з’явиться на головній
+                        сторінці лише після схвалення
+                        адміністратором.
+                    </p>
+                </div>
+            </div>
+
             <div className="border-t border-slate-100 pt-5">
                 <button
                     type="submit"
@@ -1146,6 +1103,14 @@ export default function RealEstateEditForm({ listing }) {
                         : "Зберегти зміни"}
                 </button>
             </div>
+            {submitting && (
+                <PartnerListingProgressModal
+                    title="Збереження змін"
+                    success={saveSuccess}
+                    successTitle="Зміни успішно збережено!"
+                    successDescription="Оголошення повторно надіслано на модерацію."
+                />
+            )}
         </form>
     );
 }

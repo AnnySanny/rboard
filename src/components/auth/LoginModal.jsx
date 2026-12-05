@@ -43,55 +43,54 @@ const getAuthEmailVariants = (phone) => {
     );
 };
 const formatPhone = (value) => {
-    let digits = value.replace(/\D/g, "");
+    const text = String(value ?? "").trim();
 
-    if (digits.startsWith("380")) {
+    // Дозволяємо цифри та стандартні символи
+    // форматування телефонних номерів
+    if (!/^\+?[\d\s().-]+$/.test(text)) {
+        return "";
+    }
+
+    let digits = text.replace(/\D/g, "");
+
+    if (/^380[1-9]\d{8}$/.test(digits)) {
+        // Міжнародний формат: +380 або 380
         digits = digits.slice(3);
-    } else if (digits.startsWith("0")) {
+
+    } else if (
+        !text.startsWith("+") &&
+        /^0[1-9]\d{8}$/.test(digits)
+    ) {
+        // Локальний формат: 067...
         digits = digits.slice(1);
+
+    } else if (
+        !text.startsWith("+") &&
+        /^[1-9]\d{8}$/.test(digits)
+    ) {
+        // Номер без коду країни: 67...
+    } else {
+        return "";
     }
 
-    digits = digits.slice(0, 9);
-
-    let result = "+380";
-
-    if (digits.length > 0) {
-        result += " " + digits.slice(0, 2);
-    }
-
-    if (digits.length > 2) {
-        result += " " + digits.slice(2, 5);
-    }
-
-    if (digits.length > 5) {
-        result += " " + digits.slice(5, 7);
-    }
-
-    if (digits.length > 7) {
-        result += " " + digits.slice(7, 9);
-    }
-
-    return result;
+    return `+380 ${digits.slice(0, 2)} ${digits.slice(2, 5)} ${digits.slice(5, 7)} ${digits.slice(7, 9)}`;
 };
 
 const validatePhone = (value) => {
-    const digits = value.replace(/\D/g, "");
+    const text = String(value ?? "").trim();
 
-    if (!value || value === "+380") {
+    if (!text || text === "+380") {
         return "Введіть номер телефону";
     }
 
-    if (!/^380\d{9}$/.test(digits)) {
-        return "Номер має містити 9 цифр після +380";
-    }
-
-    // Український мобільний номер
-    if (!/^380\d{2}/.test(digits)) {
-        return "Введіть коректний український номер";
+    if (!formatPhone(text)) {
+        return "Введіть коректний український номер телефону";
     }
 
     return "";
 };
+
+
 
 export default function LoginModal() {
     const navigate = useNavigate();
@@ -111,11 +110,11 @@ export default function LoginModal() {
         setError("");
 
         const normalizedPhone =
-            phone.trim();
+            formatPhone(phone);
 
         const normalizedPassword =
             password.trim();
-        const validationError = validatePhone(normalizedPhone);
+        const validationError = validatePhone(phone);
 
         if (validationError) {
             setPhoneTouched(true);
@@ -220,7 +219,7 @@ export default function LoginModal() {
             setPhone("");
             setPassword("");
 
-            navigate("/user");
+            navigate("/user/listings");
 
         } catch (err) {
             console.error("Помилка входу:", err);
@@ -319,26 +318,42 @@ export default function LoginModal() {
                         inputMode="numeric"
                         value={phone}
                         onChange={(e) => {
-                            const formatted = formatPhone(e.target.value);
+                            const value = e.target.value;
 
-                            setPhone(formatted);
+                            setPhone(value);
 
                             if (phoneTouched) {
-                                setPhoneError(validatePhone(formatted));
+                                setPhoneError(validatePhone(value));
                             }
                         }}
-                        onFocus={() => {
-                            if (!phone) {
-                                setPhone("+380");
+                        onPaste={(e) => {
+                            const pastedText =
+                                e.clipboardData.getData("text");
+
+                            const formatted = formatPhone(pastedText);
+
+                            // Якщо вставлено повний номер,
+                            // замінюємо ним увесь вміст поля
+                            if (formatted) {
+                                e.preventDefault();
+
+                                setPhone(formatted);
+                                setPhoneError("");
                             }
                         }}
                         onBlur={() => {
                             setPhoneTouched(true);
-                            setPhoneError(validatePhone(phone));
+
+                            const validationError = validatePhone(phone);
+
+                            setPhoneError(validationError);
+
+                            if (!validationError) {
+                                setPhone(formatPhone(phone));
+                            }
                         }}
                         placeholder="+380 XX XXX XX XX"
                         autoComplete="tel"
-                        maxLength={17}
                         aria-invalid={!!phoneError}
                         aria-describedby="login-phone-help"
                         className={`

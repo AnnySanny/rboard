@@ -19,26 +19,31 @@ import {
     startAfter,
     where,
     Timestamp,
-    getDocFromServer,
 } from "firebase/firestore";
 import {
     onAuthStateChanged,
 } from "firebase/auth";
 
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import SearchFilters from "../../components/ui/SearchFilters";
-import ListingsSection from "../../components/listings/ListingsSection";
-import AddListingButton from "../../components/listings/AddListingButton";
-import ListingDetailsModal from "../../components/listings/ListingDetailsModal";
-import { mapListingDocument } from "../../utils/listingMapper";
-import ListingReels from "../../components/listings/ListingReels";
+import ListingsSection from "../../components/listings/cards/ListingsSection";
+import AddListingButton from "../../components/listings/forms/AddListingButton";
+import ListingDetailsModal from "../../components/listings/details/ListingDetailsModal";
+import { mapListingDocument } from "../../utils/listings/listingMapper";
+import {
+    readHomeListingsCache,
+    saveHomeListingsCache,
+    readPartnerRosterCache,
+    savePartnerRosterCache,
+} from "../../utils/cache/homeListingsCache";
+import ListingReels from "../../components/listings/reels/ListingReels";
 import PartnerCreateListingButton from "../../components/partners/PartnerCreateListingButton";
-import RealEstateDetailsModal from "../../components/partners/realEstate/RealEstateDetailsModal";
-import ListingUnavailableModal from "../../components/listings/ListingUnavailableModal";
+import RealEstateDetailsModal from "../../components/partners/realEstate/details/RealEstateDetailsModal";
+import ProductDetailsModal from "../../components/partners/retail/details/ProductDetailsModal";
 import {
     normalizeSearchText,
-} from "../../utils/listingSearch";
+} from "../../utils/listings/listingSearch";
 import {
     auth,
     db,
@@ -239,8 +244,9 @@ const Home = () => {
     const searchBufferRef = useRef([]);
     const searchCursorRef = useRef(null);
     const searchHasMoreRef = useRef(true);
-    const partnerLastDocumentRef = useRef(null);
+    const partnerRotationRef = useRef(null);
     const partnerHasMoreRef = useRef(true);
+    const cacheLoadedAtRef = useRef(0);
     useEffect(() => {
         let cancelled = false;
         let requestId = 0;
@@ -365,31 +371,23 @@ const Home = () => {
     }, []);
 
     const [activeCategory, setActiveCategory] =
-        useState(() =>
-            categoryRoutes[categorySlug] || "Усі"
+        useState(
+            () => categoryRoutes[categorySlug] || "Усі"
         );
 
 
     useEffect(() => {
-        if (categorySlug) {
-            const category =
-                categoryRoutes[categorySlug];
-
-            if (category) {
-                setActiveCategory(category);
-            }
-
+        if (!categorySlug) {
             return;
         }
 
-        if (!listingId) {
-            setActiveCategory((currentCategory) =>
-                currentCategory === "Обрані"
-                    ? currentCategory
-                    : "Усі"
-            );
+        const category =
+            categoryRoutes[categorySlug];
+
+        if (category) {
+            setActiveCategory(category);
         }
-    }, [categorySlug, listingId]);
+    }, [categorySlug]);
 
 
     const handleCategoryChange = (category) => {
@@ -421,8 +419,6 @@ const Home = () => {
     const [listings, setListings] =
         useState([]);
     const [directListing, setDirectListing] =
-        useState(null);
-    const [directListingStatus, setDirectListingStatus] =
         useState(null);
     const [loading, setLoading] =
         useState(true);
@@ -510,6 +506,134 @@ const Home = () => {
     };
 
 
+    const getPartnerUids = async (version) => {
+        const cache = readPartnerRosterCache();
+
+        if (cache !== null) {
+            return cache;
+        }
+
+        const snapshot = await getDocs(
+            query(
+                collection(db, "publicProfiles"),
+                where("partner", "==", true)
+            )
+        );
+
+        if (version !== requestVersionRef.current) {
+            return null;
+        }
+
+        const uids = snapshot.docs.map(
+            (document) => document.id
+        );
+
+        savePartnerRosterCache(uids);
+
+        return uids;
+    };
+    const fetchPartnerListings = async (
+        count,
+        version,
+        previousRotation
+    ) => {
+        let rotation = previousRotation;
+
+        if (!rotation) {
+            const uids = await getPartnerUids(version);
+
+            if (
+                !uids ||
+                version !== requestVersionRef.current
+            ) {
+                return null;
+            }
+
+            rotation = {
+                uids,
+
+                nextIndex: uids.length > 0
+                    ? Math.floor(Math.random() * uids.length)
+                    : 0,
+
+                cursors: new Map(),
+                exhausted: new Set(),
+            };
+        }
+
+        const uids = rotation.uids;
+
+        let nextIndex = rotation.nextIndex;
+
+        const cursors = new Map(rotation.cursors);
+
+        const exhausted = new Set(rotation.exhausted);
+
+        const receivedListings = [];
+
+        while (
+            receivedListings.length < count &&
+            exhausted.size < uids.length
+        ) {
+            if (version !== requestVersionRef.current) {
+                return null;
+            }
+
+            const partnerUid = uids[nextIndex];
+
+            nextIndex =
+                (nextIndex + 1) % uids.length;
+
+            if (exhausted.has(partnerUid)) {
+                continue;
+            }
+
+            const cursor =
+                cursors.get(partnerUid) || null;
+
+            const snapshot = await getDocs(
+                buildListingsQuery(
+                    cursor,
+                    1,
+                    "partner",
+                    partnerUid
+                )
+            );
+
+            if (version !== requestVersionRef.current) {
+                return null;
+            }
+
+            if (snapshot.empty) {
+                exhausted.add(partnerUid);
+                continue;
+            }
+
+            const listingDocument = snapshot.docs[0];
+
+            cursors.set(
+                partnerUid,
+                listingDocument
+            );
+
+            receivedListings.push(
+                mapListingDocument(listingDocument)
+            );
+        }
+
+        return {
+            listings: receivedListings,
+
+            hasMore: exhausted.size < uids.length,
+
+            rotation: {
+                uids,
+                nextIndex,
+                cursors,
+                exhausted,
+            },
+        };
+    };
 
     const fetchListingsPage = async (
         cursor = null,
@@ -597,7 +721,7 @@ const Home = () => {
         let nextStandardCursor = standardResult.lastDocument;
         let hasMoreStandard = standardResult.hasMore;
 
-        let nextPartnerCursor = partnerLastDocumentRef.current;
+        let nextPartnerRotation = partnerRotationRef.current;
         let hasMorePartners = partnerHasMoreRef.current;
 
         let partnerListings = [];
@@ -614,16 +738,18 @@ const Home = () => {
         );
 
         if (partnerLimit > 0 && hasMorePartners) {
-            const partnerResult = await readKind(
-                "partner",
+            const partnerResult = await fetchPartnerListings(
                 partnerLimit,
-                nextPartnerCursor
+                version,
+                nextPartnerRotation
             );
 
             if (!partnerResult) return null;
 
             partnerListings = partnerResult.listings;
-            nextPartnerCursor = partnerResult.lastDocument;
+
+            nextPartnerRotation = partnerResult.rotation;
+
             hasMorePartners = partnerResult.hasMore;
         }
 
@@ -647,7 +773,6 @@ const Home = () => {
             nextStandardCursor = extraResult.lastDocument;
             hasMoreStandard = extraResult.hasMore;
         }
-
         return {
             listings: mixPartnerListings(
                 standardListings,
@@ -655,7 +780,7 @@ const Home = () => {
             ),
             lastDocument: nextStandardCursor,
             hasMore: hasMoreStandard,
-            partnerLastDocument: nextPartnerCursor,
+            partnerRotation: nextPartnerRotation,
             partnerHasMore: hasMorePartners,
         };
     };
@@ -663,7 +788,8 @@ const Home = () => {
     const buildListingsQuery = (
         lastVisibleDocument = null,
         pageLimit = LISTINGS_PER_PAGE,
-        listingKind = null
+        listingKind = null,
+        partnerUid = null
     ) => {
         const constraints = [
             where(
@@ -683,6 +809,15 @@ const Home = () => {
                     "listingKind",
                     "==",
                     listingKind
+                )
+            );
+        }
+        if (partnerUid) {
+            constraints.push(
+                where(
+                    "partnerUid",
+                    "==",
+                    partnerUid
                 )
             );
         }
@@ -922,7 +1057,52 @@ const Home = () => {
             hasMore: buffer.length > 0 || hasMore,
         };
     };
+    const normalizedSearch =
+        normalizeSearchText(debouncedSearch);
 
+    const effectiveSearch =
+        normalizedSearch.length >= MIN_SEARCH_LENGTH
+            ? normalizedSearch
+            : "";
+
+    const listingsCacheKey =
+        activeCategory === "Обрані"
+            ? null
+            : JSON.stringify([
+                activeCategory,
+                sortOrder,
+                effectiveSearch,
+            ]);
+
+    const saveCurrentListingsCache = (
+        nextListings,
+        nextLastDocument,
+        nextHasMore
+    ) => {
+        if (!listingsCacheKey) return;
+
+        saveHomeListingsCache(listingsCacheKey, {
+            listings: nextListings,
+
+            lastDocument: nextLastDocument,
+
+            hasMoreListings: nextHasMore,
+
+            partnerRotation: partnerRotationRef.current,
+
+            partnerHasMore: partnerHasMoreRef.current,
+
+            searchBuffer: [...searchBufferRef.current],
+
+            searchCursor: searchCursorRef.current,
+
+            searchHasMore: searchHasMoreRef.current,
+
+            isSearching: Boolean(effectiveSearch),
+
+            loadedAt: cacheLoadedAtRef.current,
+        });
+    };
 
     const loadListings = async (version) => {
         setLoading(true);
@@ -938,6 +1118,46 @@ const Home = () => {
         const isSearching =
             normalizedSearch.length >= MIN_SEARCH_LENGTH;
 
+        // Перевіряємо наявність актуального кешу
+
+        const cache = readHomeListingsCache(
+            listingsCacheKey
+        );
+
+        if (cache) {
+            setListings(cache.listings);
+
+            setLastDocument(cache.lastDocument);
+
+            setHasMoreListings(cache.hasMoreListings);
+
+            partnerRotationRef.current =
+                cache.partnerRotation;
+
+            partnerHasMoreRef.current =
+                cache.partnerHasMore;
+
+            searchBufferRef.current =
+                [...cache.searchBuffer];
+
+            searchCursorRef.current =
+                cache.searchCursor;
+
+            searchHasMoreRef.current =
+                cache.searchHasMore;
+
+            cacheLoadedAtRef.current =
+                cache.loadedAt;
+
+            setLoading(false);
+
+            return;
+        }
+
+        // Якщо кешу немає — завантажуємо з Firestore
+
+        cacheLoadedAtRef.current = Date.now();
+
         try {
             if (isSearching) {
                 const result =
@@ -952,6 +1172,13 @@ const Home = () => {
 
                 setListings(result.listings);
                 setHasMoreListings(result.hasMore);
+
+                saveCurrentListingsCache(
+                    result.listings,
+                    null,
+                    result.hasMore
+                );
+
             } else {
                 const result = await fetchListingsPage(
                     null,
@@ -970,13 +1197,20 @@ const Home = () => {
                 setHasMoreListings(result.hasMore);
 
                 if (activeCategory !== "Обрані") {
-                    partnerLastDocumentRef.current =
-                        result.partnerLastDocument;
+                    partnerRotationRef.current =
+                        result.partnerRotation;
 
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
                 }
+
+                saveCurrentListingsCache(
+                    result.listings,
+                    result.lastDocument,
+                    result.hasMore
+                );
             }
+
         } catch (error) {
             if (
                 version !== requestVersionRef.current
@@ -994,6 +1228,7 @@ const Home = () => {
             setLoadError(
                 "Не вдалося завантажити оголошення."
             );
+
         } finally {
             if (
                 version === requestVersionRef.current
@@ -1042,12 +1277,20 @@ const Home = () => {
                     return;
                 }
 
-                setListings((currentListings) => [
-                    ...currentListings,
+                const nextListings = [
+                    ...listings,
                     ...result.listings,
-                ]);
+                ];
+
+                setListings(nextListings);
 
                 setHasMoreListings(result.hasMore);
+
+                saveCurrentListingsCache(
+                    nextListings,
+                    null,
+                    result.hasMore
+                );
             } else {
                 const result = await fetchListingsPage(
                     lastDocument,
@@ -1061,28 +1304,33 @@ const Home = () => {
                     return;
                 }
 
-                setListings((currentListings) => {
-                    const existingIds = new Set(
-                        currentListings.map((item) => item.id)
-                    );
+                const existingIds = new Set(
+                    listings.map((item) => item.id)
+                );
 
-                    return [
-                        ...currentListings,
-                        ...result.listings.filter(
-                            (item) => !existingIds.has(item.id)
-                        ),
-                    ];
-                });
+                const nextListings = [
+                    ...listings,
+                    ...result.listings.filter(
+                        (item) => !existingIds.has(item.id)
+                    ),
+                ];
+
+                setListings(nextListings);
 
                 setLastDocument(result.lastDocument);
                 setHasMoreListings(result.hasMore);
                 if (activeCategory !== "Обрані") {
-                    partnerLastDocumentRef.current =
-                        result.partnerLastDocument;
+                    partnerRotationRef.current =
+                        result.partnerRotation;
 
                     partnerHasMoreRef.current =
                         result.partnerHasMore;
                 }
+                saveCurrentListingsCache(
+                    nextListings,
+                    result.lastDocument,
+                    result.hasMore
+                );
             }
         } catch (error) {
             if (
@@ -1111,38 +1359,46 @@ const Home = () => {
 
     const listingsUserId =
         activeCategory === "Обрані" ? currentUser?.uid : null;
+
+
     useEffect(() => {
         requestVersionRef.current += 1;
 
         const version = requestVersionRef.current;
+
         searchBufferRef.current = [];
         searchCursorRef.current = null;
         searchHasMoreRef.current = true;
-        partnerLastDocumentRef.current = null;
+
+        partnerRotationRef.current = null;
         partnerHasMoreRef.current = true;
+
         loadingMoreRef.current = false;
         setLoadingMore(false);
 
         loadListings(version);
+
+        return () => {
+            requestVersionRef.current += 1;
+        };
 
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [
         activeCategory,
         sortOrder,
         listingsUserId,
-        debouncedSearch,
+        effectiveSearch,
     ]);
-
-    const existingListing = listings.find(
-        (item) => item.id === listingId
-    );
 
     useEffect(() => {
         if (!listingId) {
             setDirectListing(null);
-            setDirectListingStatus(null);
             return;
         }
+
+        const existingListing = listings.find(
+            (item) => item.id === listingId
+        );
 
         if (
             existingListing ||
@@ -1153,11 +1409,6 @@ const Home = () => {
 
         let active = true;
 
-        setDirectListingStatus({
-            id: listingId,
-            status: "loading",
-        });
-
         const loadDirectListing = async () => {
             try {
                 const listingRef = doc(
@@ -1166,60 +1417,35 @@ const Home = () => {
                     listingId
                 );
 
-                const snapshot =
-                    await getDocFromServer(listingRef);
+                const snapshot = await getDoc(listingRef);
 
                 if (!active) return;
 
                 if (!snapshot.exists()) {
-                    setDirectListingStatus({
-                        id: listingId,
-                        status: "not-found",
-                    });
-
+                    setDirectListing(null);
                     return;
                 }
 
                 const data = snapshot.data();
 
-                if (data.status !== "approved") {
-                    setDirectListingStatus({
-                        id: listingId,
-                        status: "unavailable",
-                    });
-
-                    return;
-                }
-
-                if (!isListingActive(data.expiresAt)) {
-                    setDirectListingStatus({
-                        id: listingId,
-                        status: "expired",
-                    });
-
+                if (
+                    data.status !== "approved" ||
+                    !isListingActive(data.expiresAt)
+                ) {
+                    setDirectListing(null);
                     return;
                 }
 
                 setDirectListing(
                     mapListingDocument(snapshot)
                 );
-
-                setDirectListingStatus({
-                    id: listingId,
-                    status: "active",
-                });
             } catch (error) {
-                if (!active) return;
-
-                console.error(
-                    "Помилка завантаження оголошення:",
-                    error
-                );
-
-                setDirectListingStatus({
-                    id: listingId,
-                    status: "error",
-                });
+                if (active) {
+                    console.error(
+                        "Помилка завантаження оголошення:",
+                        error
+                    );
+                }
             }
         };
 
@@ -1228,11 +1454,8 @@ const Home = () => {
         return () => {
             active = false;
         };
-    }, [
-        listingId,
-        existingListing,
-        directListing?.id,
-    ]);
+    }, [listingId, listings, directListing]);
+
 
 
     const selectedListing = useMemo(() => {
@@ -1253,12 +1476,6 @@ const Home = () => {
         return null;
     }, [listings, listingId, directListing]);
 
-    const listingStatus =
-        !listingId || selectedListing
-            ? null
-            : directListingStatus?.id === listingId
-                ? directListingStatus.status
-                : "loading";
 
     useEffect(() => {
         const defaultTitle =
@@ -1269,6 +1486,10 @@ const Home = () => {
 
         const descriptionMeta = document.querySelector(
             'meta[name="description"]'
+        );
+
+        const canonicalLink = document.querySelector(
+            'link[rel="canonical"]'
         );
 
         const ogTitle = document.querySelector(
@@ -1311,7 +1532,10 @@ const Home = () => {
                 listingDescription
             );
 
-
+            canonicalLink?.setAttribute(
+                "href",
+                listingUrl
+            );
 
             ogTitle?.setAttribute(
                 "content",
@@ -1326,49 +1550,6 @@ const Home = () => {
             ogUrl?.setAttribute(
                 "content",
                 listingUrl
-            );
-
-            return;
-        }
-        if (listingId) {
-            const isLoading =
-                listingStatus === "loading";
-
-            const isError =
-                listingStatus === "error";
-
-            const title = isLoading
-                ? "Завантаження оголошення | RBoard"
-                : isError
-                    ? "Помилка завантаження оголошення | RBoard"
-                    : "Оголошення недоступне | RBoard";
-
-            const description = isLoading
-                ? "Завантаження інформації про оголошення."
-                : isError
-                    ? "Не вдалося завантажити оголошення. Спробуйте ще раз."
-                    : "Це оголошення більше недоступне. Перегляньте інші актуальні пропозиції на RBoard.";
-
-            document.title = title;
-
-            descriptionMeta?.setAttribute(
-                "content",
-                description
-            );
-
-            ogTitle?.setAttribute(
-                "content",
-                title
-            );
-
-            ogDescription?.setAttribute(
-                "content",
-                description
-            );
-
-            ogUrl?.setAttribute(
-                "content",
-                `https://rboard.netlify.app/listing/${listingId}`
             );
 
             return;
@@ -1390,6 +1571,10 @@ const Home = () => {
                 currentCategorySeo.description
             );
 
+            canonicalLink?.setAttribute(
+                "href",
+                categoryUrl
+            );
 
             ogTitle?.setAttribute(
                 "content",
@@ -1415,6 +1600,11 @@ const Home = () => {
             defaultDescription
         );
 
+        canonicalLink?.setAttribute(
+            "href",
+            "https://rboard.netlify.app/"
+        );
+
         ogTitle?.setAttribute(
             "content",
             "RBoard — оголошення Рахів"
@@ -1429,116 +1619,8 @@ const Home = () => {
             "content",
             "https://rboard.netlify.app/"
         );
-    }, [
-        selectedListing,
-        categorySlug,
-        listingId,
-        listingStatus,
-    ]);
+    }, [selectedListing, categorySlug]);
 
-    useEffect(() => {
-        let canonicalUrl = "";
-
-        if (listingId) {
-            if (selectedListing?.id !== listingId) {
-                return;
-            }
-
-            canonicalUrl =
-                `https://rboard.netlify.app/listing/${listingId}`;
-        } else if (categorySlug) {
-            if (!Object.prototype.hasOwnProperty.call(
-                categoryRoutes,
-                categorySlug
-            )) {
-                return;
-            }
-
-            canonicalUrl =
-                `https://rboard.netlify.app/category/${categorySlug}`;
-        } else {
-            canonicalUrl =
-                "https://rboard.netlify.app/";
-        }
-
-        let canonicalLink = document.querySelector(
-            'link[rel="canonical"]'
-        );
-
-        if (!canonicalLink) {
-            canonicalLink = document.createElement("link");
-
-            canonicalLink.setAttribute(
-                "rel",
-                "canonical"
-            );
-
-            document.head.appendChild(canonicalLink);
-        }
-
-        canonicalLink.setAttribute(
-            "href",
-            canonicalUrl
-        );
-
-        return () => {
-            canonicalLink.remove();
-        };
-    }, [listingId, selectedListing, categorySlug]);
-
-    useEffect(() => {
-        const unavailableStatuses = [
-            "not-found",
-            "expired",
-            "unavailable",
-        ];
-
-        if (
-            !listingId ||
-            selectedListing ||
-            !unavailableStatuses.includes(listingStatus)
-        ) {
-            return;
-        }
-
-        let robotsMeta = document.querySelector(
-            'meta[name="robots"]'
-        );
-
-        const existed = Boolean(robotsMeta);
-
-        if (!robotsMeta) {
-            robotsMeta = document.createElement("meta");
-
-            robotsMeta.setAttribute(
-                "name",
-                "robots"
-            );
-
-            document.head.appendChild(robotsMeta);
-        }
-
-        const previousContent =
-            robotsMeta.getAttribute("content");
-
-        robotsMeta.setAttribute(
-            "content",
-            "noindex, follow"
-        );
-
-        return () => {
-            if (!existed) {
-                robotsMeta.remove();
-            } else if (previousContent === null) {
-                robotsMeta.removeAttribute("content");
-            } else {
-                robotsMeta.setAttribute(
-                    "content",
-                    previousContent
-                );
-            }
-        };
-    }, [listingId, selectedListing, listingStatus]);
     useEffect(() => {
         const scriptId = "listing-structured-data";
 
@@ -1661,22 +1743,24 @@ const Home = () => {
         navigate("/");
     };
 
-
+    const isRegularListing = (item) =>
+        item.listingKind !== "partner";
+    const photoItemListing =
+        listings.find((item) =>
+            isRegularListing(item) &&
+            Array.isArray(item.images) &&
+            item.images.filter((image) => image?.imageUrl).length >= 2
+        ) ||
+        listings.find(isRegularListing);
     return (
         <div className="flex min-h-screen flex-col bg-slate-100">
             <Navbar />
 
             <main className="flex-1">
                 <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
-                    {!listingId && (
-                        <h1 className="sr-only">
-                            {categorySeo[categorySlug]?.title?.replace(" | RBoard", "") ||
-                                "Оголошення Рахів — локальна дошка оголошень RBoard"}
-                        </h1>
-                    )}
-
-
-
+                    <h1 className="sr-only">
+                        Оголошення Рахів — локальна дошка оголошень RBoard
+                    </h1>
                     <div
                         className={`grid gap-3 ${partnerType ? "sm:grid-cols-2" : "grid-cols-1"
                             }`}
@@ -1692,6 +1776,8 @@ const Home = () => {
                                     onCreate={(type) => {
                                         if (type === "real_estate") {
                                             navigate("/user/partner/create/real-estate");
+                                        } else if (type === "retail") {
+                                            navigate("/user/partner/create/retail");
                                         }
                                     }}
                                 />
@@ -1711,7 +1797,6 @@ const Home = () => {
                         setViewMode={setViewMode}
                         canSeeFavorites={canSeeFavorites}
                         favoritesRoleLoading={favoritesRoleLoading}
-                        categorySlugs={categorySlugs}
                         onOpenReels={() => {
                             if (!loading && !loadError && listings.length > 0) {
                                 setIsReelsOpen(true);
@@ -1753,6 +1838,9 @@ const Home = () => {
                                 viewMode={viewMode}
                                 onListingClick={openListing}
                                 canSeeFavorites={canSeeFavorites}
+                                showFavoriteItem={activeCategory === "Обрані" && canSeeFavorites}
+                                showEndItem={activeCategory === "Усі" && !search.trim() && !debouncedSearch.trim()}
+                                hasMoreListings={hasMoreListings || loadingMore}
                             />
 
                             {hasMoreListings && !loading && (
@@ -1774,30 +1862,41 @@ const Home = () => {
 
                 </div>
             </main>
-            {listingId && !selectedListing && listingStatus && (
-                <ListingUnavailableModal
-                    status={listingStatus}
-                    onClose={() => {
-                        setActiveCategory("Усі");
-                        navigate("/", { replace: true });
-                    }}
-                />
-            )}
             {selectedListing?.listingKind === "partner" &&
                 selectedListing?.partnerType === "real_estate" ? (
+
                 <RealEstateDetailsModal
                     listing={selectedListing}
                     onClose={closeListing}
                     onSelectRelated={openRelatedListing}
-                    Heading="h1"
                 />
+
+            ) : selectedListing?.listingKind === "partner" &&
+                selectedListing?.partnerType === "retail" ? (
+
+                <ProductDetailsModal
+                    listing={selectedListing}
+                    onClose={closeListing}
+                    onSelectRelated={openRelatedListing}
+                />
+
             ) : (
+
                 <ListingDetailsModal
                     listing={selectedListing}
                     onClose={closeListing}
                     onSelectRelated={openRelatedListing}
-                    Heading="h1"
+                    showPhotoItem={
+                        activeCategory === "Усі" &&
+                        !search.trim() &&
+                        !debouncedSearch.trim() &&
+                        Boolean(
+                            selectedListing &&
+                            selectedListing.id === photoItemListing?.id
+                        )
+                    }
                 />
+
             )}
             {isReelsOpen && (
                 <ListingReels

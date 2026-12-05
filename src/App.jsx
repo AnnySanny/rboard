@@ -14,17 +14,21 @@ import Home from "./pages/public/Home";
 import ProtectedAdminRoute from "./components/protectedRoute/ProtectedAdminRoute";
 import ProtectedPartnerRoute from "./components/protectedRoute/ProtectedPartnerRoute";
 import { ChatNotificationsProvider } from "./context/ChatNotificationsContext";
+import { ContestProvider } from "./context/ContestContext";
 import UserPresenceTracker from "./components/system/UserPresenceTracker";
 import UserAccessWatcher from "./components/system/UserAccessWatcher";
 import NetworkStatus from "./components/system/NetworkStatus";
-import AdminRealEstateEdit from "./pages/admin/AdminRealEstateEdit";
-import PageSEO from "./components/seo/PageSEO";
+import AdminRealEstateEdit from "./pages/admin/listings/AdminRealEstateEdit";
+import AdminProductEdit from "./pages/admin/listings/AdminProductEdit";
 // Публічні сторінки
 const About = lazy(() =>
   import("./pages/public/About")
 );
 const Partners = lazy(() =>
   import("./pages/public/Partners")
+);
+const Contest = lazy(() =>
+  import("./pages/public/Contest")
 );
 const Contacts = lazy(() =>
   import("./pages/public/Contacts")
@@ -54,10 +58,7 @@ const Help = lazy(() =>
 const Fundraisers = lazy(() =>
   import("./pages/public/Fundraisers")
 );
-// Сторінки користувача
-const UserHome = lazy(() =>
-  import("./pages/user/UserHome")
-);
+
 
 const UserListings = lazy(() =>
   import("./pages/user/UserListings")
@@ -78,7 +79,7 @@ const EditListing = lazy(() =>
 
 // Компоненти адміністративної панелі
 const AdminLayout = lazy(() =>
-  import("./components/admin/AdminLayout")
+  import("./components/admin/layout/AdminLayout")
 );
 
 // Сторінки адміністративної панелі
@@ -87,76 +88,76 @@ const Dashboard = lazy(() =>
 );
 
 const AdminListings = lazy(() =>
-  import("./pages/admin/AdminListings")
+  import("./pages/admin/listings/AdminListings")
 );
 
 const AdminUsers = lazy(() =>
-  import("./pages/admin/AdminUsers")
+  import("./pages/admin/users/AdminUsers")
 );
+const AdminPartners = lazy(() =>
+  import("./pages/admin/users/AdminPartners")
+);
+
+
 const AdminChats = lazy(() =>
-  import("./pages/admin/AdminChats")
+  import("./pages/admin/users/AdminChats")
 );
 const AdminListingViews = lazy(() =>
-  import("./pages/admin/AdminListingViews")
+  import("./pages/admin/analytics/AdminListingViews")
 );
 const AdminContacts = lazy(() =>
-  import("./pages/admin/AdminContacts")
+  import("./pages/admin/users/AdminContacts")
 );
 const AdminFundraisers = lazy(() =>
-  import("./pages/admin/AdminFundraisers")
+  import("./pages/admin/content/AdminFundraisers")
 );
 const AdminCreateListing = lazy(() =>
-  import("./pages/admin/AdminCreateListing")
+  import("./pages/admin/listings/AdminCreateListing")
 );
 
 const AdminNews = lazy(() =>
-  import("./pages/admin/AdminNews")
+  import("./pages/admin/content/AdminNews")
 );
 
 const AdminLogs = lazy(() =>
-  import("./pages/admin/AdminLogs")
+  import("./pages/admin/system/AdminLogs")
 );
 
 const AdminTouristPlaces = lazy(() =>
-  import("./pages/admin/AdminTouristPlaces")
+  import("./pages/admin/content/AdminTouristPlaces")
 );
 
 const AdminStatistics = lazy(() =>
-  import("./pages/admin/AdminStatistics")
+  import("./pages/admin/analytics/AdminStatistics")
 );
-
+const AdminFinances = lazy(() =>
+  import("./pages/admin/analytics/AdminFinances")
+);
 const AdminEditListing = lazy(() =>
-  import("./pages/admin/AdminEditListing")
+  import("./pages/admin/listings/AdminEditListing")
 );
 
 const AdminSite = lazy(() =>
-  import("./pages/admin/AdminSite")
+  import("./pages/admin/system/AdminSite")
 );
-
+const AdminContest = lazy(() =>
+  import("./pages/admin/content/AdminContest")
+);
 // Сторінки партнерів
-
+const PartnerDashboard = lazy(() =>
+  import("./pages/partners/PartnerDashboard")
+);
 const CreateRealEstateListing = lazy(() =>
-  import("./pages/partners/CreateRealEstateListing")
+  import("./pages/partners/realEstate/CreateRealEstateListing")
 );
-
+const CreateProductListing = lazy(() =>
+  import("./pages/partners/retail/CreateProductListing")
+);
+const EditProductListing = lazy(() =>
+  import("./pages/partners/retail/EditProductListing")
+);
 const EditRealEstateListing = lazy(() =>
-  import("./pages/partners/EditRealEstateListing")
-);
-
-
-const noIndexPage = (
-  element,
-  title,
-  robots = "noindex, nofollow"
-) => (
-  <PageSEO
-    title={`${title} | RBoard`}
-    description="Службова сторінка платформи RBoard."
-    robots={robots}
-    canonical={false}
-  >
-    {element}
-  </PageSEO>
+  import("./pages/partners/realEstate/EditRealEstateListing")
 );
 const App = () => {
   return (
@@ -165,337 +166,324 @@ const App = () => {
       <UserAccessWatcher />
       <UserPresenceTracker />
       <ChatNotificationsProvider>
-        <Suspense fallback={null}>
-          <Routes>
+        <ContestProvider>
+          <Suspense fallback={null}>
+            <Routes>
 
-            {/* ==============================
+              {/* ==============================
               ПУБЛІЧНІ СТОРІНКИ
           ============================== */}
 
-            <Route
-              path="/"
-              element={<Home />}
-            />
+              <Route
+                path="/"
+                element={<Home />}
+              />
 
-            <Route
-              path="/listing/:listingId"
-              element={<Home />}
-            />
+              <Route
+                path="/listing/:listingId"
+                element={<Home />}
+              />
 
-            <Route
-              path="/category/:categorySlug"
-              element={<Home />}
-            />
+              <Route
+                path="/category/:categorySlug"
+                element={<Home />}
+              />
 
-            <Route
-              path="/about"
-              element={
-                <PageSEO
-                  title="Про RBoard — локальна дошка оголошень Рахова"
-                  description="Дізнайтеся більше про RBoard — безкоштовну локальну дошку оголошень для жителів Рахова та Рахівського району."
-                  path="/about"
-                >
-                  <About />
-                </PageSEO>
-              }
-            />
-            <Route
-              path="/partners"
-              element={
-                <PageSEO
-                  title="Наші партнери — реклама та співпраця в Рахові | RBoard"
-                  description="Партнерство з RBoard для місцевого бізнесу. Пріоритетний показ оголошень, унікальний дизайн, просування та реклама в соціальних мережах."
-                  path="/partners"
-                >
-                  <Partners />
-                </PageSEO>
-              }
-            />
-            <Route
-              path="/contacts"
-              element={
-                <PageSEO
-                  title="Контакти RBoard — зв'язок з адміністрацією"
-                  description="Зв'яжіться з адміністрацією RBoard. Допомога користувачам, пропозиції, співпраця та повідомлення про проблеми на сайті."
-                  path="/contacts"
-                >
-                  <Contacts />
-                </PageSEO>
-              }
-            />
+              <Route
+                path="/about"
+                element={<About />}
+              />
+              <Route
+                path="/partners"
+                element={<Partners />}
+              />
+              <Route
+                path="/contest"
+                element={<Contest />}
+              />
+              <Route
+                path="/contacts"
+                element={<Contacts />}
+              />
 
-            <Route
-              path="/rules"
-              element={
-                <PageSEO
-                  title="Правила користування дошкою оголошень | RBoard"
-                  description="Правила публікації оголошень та користування платформою RBoard. Вимоги до оголошень, модерація та безпека користувачів."
-                  path="/rules"
-                >
-                  <Rules />
-                </PageSEO>
-              }
-            />
+              <Route
+                path="/rules"
+                element={<Rules />}
+              />
 
-            <Route
-              path="/help"
-              element={
-                <PageSEO
-                  title="Допомога та поширені запитання | RBoard"
-                  description="Як зареєструватися, безкоштовно розмістити оголошення та користуватися функціями RBoard. Допомога та відповіді на поширені запитання."
-                  path="/help"
-                >
-                  <Help />
-                </PageSEO>
-              }
-            />
-            <Route
-              path="/fundraisers"
-              element={
-                <PageSEO
-                  title="Благодійні збори Рахова та Рахівщини | RBoard"
-                  description="Актуальні благодійні збори Рахова та Рахівського району. Підтримайте важливі ініціативи та долучайтеся до допомоги громаді."
-                  path="/fundraisers"
-                >
-                  <Fundraisers />
-                </PageSEO>
-              }
-            />
-            <Route
-              path="/create-listing"
-              element={<CreateListing />}
-            />
+              <Route
+                path="/help"
+                element={<Help />}
+              />
+              <Route
+                path="/fundraisers"
+                element={<Fundraisers />}
+              />
+              <Route
+                path="/create-listing"
+                element={<CreateListing />}
+              />
 
-            <Route
-              path="/admin-login"
-              element={noIndexPage(
-                <AdminLogin />,
-                "Вхід до адміністративної панелі"
-              )}
-            />
+              <Route
+                path="/admin-login"
+                element={<AdminLogin />}
+              />
 
-            {/* Сторінка відмови в доступі */}
+              {/* Сторінка відмови в доступі */}
 
-            <Route
-              path="/403"
-              element={noIndexPage(
-                <AccessDenied />,
-                "Доступ заборонено",
-                "noindex, follow"
-              )}
-            />
+              <Route
+                path="/403"
+                element={<AccessDenied />}
+              />
 
-            {/* ==============================
+              {/* ==============================
               СТОРІНКИ КОРИСТУВАЧА
           ============================== */}
 
-            {/* Особистий кабінет */}
-            <Route
-              path="/user"
-              element={noIndexPage(
-                <UserHome />,
-                "Особистий кабінет"
-              )}
-            />
+              {/* Мої оголошення */}
+              <Route
+                path="/user/listings"
+                element={
 
+                  <UserListings />
 
-            {/* Мої оголошення */}
-            <Route
-              path="/user/listings"
-              element={noIndexPage(
-                <UserListings />,
-                "Мої оголошення"
-              )}
-            />
+                }
+              />
 
-            {/* Чати */}
-            <Route
-              path="/user/chats"
-              element={noIndexPage(
-                <UserChats />,
-                "Мої повідомлення"
-              )}
-            />
+              {/* Чати */}
+              <Route
+                path="/user/chats"
+                element={
 
-            {/* Власний профіль */}
-            <Route
-              path="/user/profile"
-              element={noIndexPage(
-                <UserProfile />,
-                "Мій профіль"
-              )}
-            />
-            {/* Публічний профіль за UID */}
-            <Route
-              path="/user/:uid"
-              element={<UserProfile />}
-            />
+                  <UserChats />
 
-            {/* Налаштування акаунта */}
-            <Route
-              path="/user/settings"
-              element={noIndexPage(
-                <UserSettings />,
-                "Налаштування акаунта"
-              )}
-            />
+                }
+              />
 
-            {/* Редагування оголошення */}
-            <Route
-              path="/user/listings/:listingId/edit"
-              element={noIndexPage(
-                <EditListing />,
-                "Редагування оголошення"
-              )}
-            />
-            {/* ==============================
+              {/* Власний профіль */}
+              <Route
+                path="/user/profile"
+                element={
+
+                  <UserProfile />
+
+                }
+              />
+              {/* Публічний профіль за UID */}
+              <Route
+                path="/user/:uid"
+                element={<UserProfile />}
+              />
+
+              {/* Налаштування акаунта */}
+              <Route
+                path="/user/settings"
+                element={
+
+                  <UserSettings />
+
+                }
+              />
+
+              {/* Редагування оголошення */}
+              <Route
+                path="/user/listings/:listingId/edit"
+                element={
+
+                  <EditListing />
+
+                }
+              />
+              {/* ==============================
               СТОРІНКИ ПАРТНЕРІВ
           ============================== */}
+              {/* Партнерський кабінет */}
+
+              <Route
+                path="/user/partner"
+                element={
+                  <ProtectedPartnerRoute>
+                    {(partnerType) => (
+                      <PartnerDashboard
+                        partnerType={partnerType}
+                      />
+                    )}
+                  </ProtectedPartnerRoute>
+                }
+              />
+
+              <Route
+                path="/user/partner/create/real-estate"
+                element={
+                  <ProtectedPartnerRoute requiredType="real_estate">
+                    <CreateRealEstateListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
+
+              <Route
+                path="/user/partner/edit/real-estate/:listingId"
+                element={
+                  <ProtectedPartnerRoute partnerType="real_estate">
+                    <EditRealEstateListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
+
+              <Route
+                path="/user/partner/create/retail"
+                element={
+                  <ProtectedPartnerRoute requiredType="retail">
+                    <CreateProductListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
+              <Route
+                path="/user/partner/edit/retail/:listingId"
+                element={
+                  <ProtectedPartnerRoute requiredType="retail">
+                    <EditProductListing />
+                  </ProtectedPartnerRoute>
+                }
+              />
 
 
-            <Route
-              path="/user/partner/create/real-estate"
-              element={noIndexPage(
-                <ProtectedPartnerRoute requiredType="real_estate">
-                  <CreateRealEstateListing />
-                </ProtectedPartnerRoute>,
-                "Створення оголошення нерухомості"
-              )}
-            />
-
-            <Route
-              path="/user/partner/edit/real-estate/:listingId"
-              element={noIndexPage(
-                <ProtectedPartnerRoute partnerType="real_estate">
-                  <EditRealEstateListing />
-                </ProtectedPartnerRoute>,
-                "Редагування оголошення нерухомості"
-              )}
-            />
-
-            {/* ==============================
+              {/* ==============================
               ЗАХИЩЕНА АДМІН-ПАНЕЛЬ
           ============================== */}
 
-            <Route
-              path="/dashboard"
-              element={noIndexPage(
-                <ProtectedAdminRoute>
-                  <AdminLayout />
-                </ProtectedAdminRoute>,
-                "Адміністративна панель"
-              )}
-            >
-
-              {/* Головна сторінка адмін-панелі */}
-
               <Route
-                index
-                element={<Dashboard />}
-              />
+                path="/dashboard"
+                element={
+                  <ProtectedAdminRoute>
+                    <AdminLayout />
+                  </ProtectedAdminRoute>
+                }
+              >
 
-              {/* Керування оголошеннями */}
+                {/* Головна сторінка адмін-панелі */}
 
-              <Route
-                path="listings"
-                element={<AdminListings />}
-              />
+                <Route
+                  index
+                  element={<Dashboard />}
+                />
 
-              <Route
-                path="listings/:listingId/edit"
-                element={<AdminEditListing />}
-              />
-              <Route
-                path="listings/:listingId/edit/real-estate"
-                element={<AdminRealEstateEdit />}
-              />
-              <Route
-                path="admin-create-listing"
-                element={<AdminCreateListing />}
-              />
-              <Route
-                path="users/:uid"
-                element={<UserProfile adminView />}
-              />
-              {/* Новини */}
+                {/* Керування оголошеннями */}
 
-              <Route
-                path="news"
-                element={<AdminNews />}
-              />
+                <Route
+                  path="listings"
+                  element={<AdminListings />}
+                />
 
-              {/* Логи */}
-              {/* Збори */}
+                <Route
+                  path="listings/:listingId/edit"
+                  element={<AdminEditListing />}
+                />
+                <Route
+                  path="listings/:listingId/edit/real-estate"
+                  element={<AdminRealEstateEdit />}
+                />
+                <Route
+                  path="listings/:listingId/edit/retail"
+                  element={<AdminProductEdit />}
+                />
+                <Route
+                  path="admin-create-listing"
+                  element={<AdminCreateListing />}
+                />
+                <Route
+                  path="users/:uid"
+                  element={<UserProfile adminView />}
+                />
+                {/* Новини */}
 
-              <Route
-                path="fundraisers"
-                element={<AdminFundraisers />}
-              />
-              <Route
-                path="logs"
-                element={<AdminLogs />}
-              />
+                <Route
+                  path="news"
+                  element={<AdminNews />}
+                />
 
-              {/* Туристичні місця */}
+                {/* Логи */}
+                {/* Збори */}
 
-              <Route
-                path="tourist-places"
-                element={<AdminTouristPlaces />}
-              />
-              <Route
-                path="listing-views"
-                element={<AdminListingViews />}
-              />
-              <Route
-                path="chats"
-                element={<AdminChats />}
-              />
-              {/* Статистика */}
+                <Route
+                  path="fundraisers"
+                  element={<AdminFundraisers />}
+                />
+                {/* Управління конкурсом */}
 
-              <Route
-                path="statistics"
-                element={<AdminStatistics />}
-              />
+                <Route
+                  path="contest"
+                  element={<AdminContest />}
+                />
 
-              {/* Керування користувачами */}
+                <Route
+                  path="logs"
+                  element={<AdminLogs />}
+                />
 
-              <Route
-                path="users"
-                element={<AdminUsers />}
-              />
+                {/* Туристичні місця */}
 
-              {/* Головна сайту */}
+                <Route
+                  path="tourist-places"
+                  element={<AdminTouristPlaces />}
+                />
+                <Route
+                  path="listing-views"
+                  element={<AdminListingViews />}
+                />
+                <Route
+                  path="chats"
+                  element={<AdminChats />}
+                />
+                {/* Статистика */}
 
-              <Route
-                path="site"
-                element={<AdminSite />}
-              />
+                <Route
+                  path="statistics"
+                  element={<AdminStatistics />}
+                />
+                <Route
+                  path="finances"
+                  element={<AdminFinances />}
+                />
+                {/* Керування користувачами */}
 
-              {/* Повідомлення з форми
+                <Route
+                  path="users"
+                  element={<AdminUsers />}
+                />
+                <Route
+                  path="partners"
+                  element={<AdminPartners />}
+                />
+                {/* Головна сайту */}
+
+                <Route
+                  path="site"
+                  element={<AdminSite />}
+                />
+
+                {/* Повідомлення з форми
                 зворотного зв'язку */}
 
-              <Route
-                path="contacts"
-                element={<AdminContacts />}
-              />
+                <Route
+                  path="contacts"
+                  element={<AdminContacts />}
+                />
 
-            </Route>
+              </Route>
 
-            {/* ==============================
+              {/* ==============================
               НЕВІДОМА АДРЕСА
           ============================== */}
 
-            <Route
-              path="*"
-              element={noIndexPage(
-                <NotFound />,
-                "Сторінку не знайдено",
-                "noindex, follow"
-              )}
-            />
+              <Route
+                path="*"
+                element={<NotFound />}
+              />
 
-          </Routes>
-        </Suspense>
+            </Routes>
+          </Suspense>
+        </ContestProvider>
       </ChatNotificationsProvider>
     </BrowserRouter>
   );

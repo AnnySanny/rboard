@@ -9,6 +9,7 @@ import {
     Lock,
     Eye,
     EyeOff,
+    ShieldCheck,
 } from "lucide-react";
 
 import {
@@ -279,7 +280,7 @@ export default function RegisterModal() {
             setFieldErrors({});
             setTouched({});
 
-            navigate("/user");
+            navigate("/user/listings");
 
         } catch (err) {
             console.error("Помилка реєстрації:", err);
@@ -371,7 +372,7 @@ export default function RegisterModal() {
                         <User
                             size={17}
                             strokeWidth={2}
-                            className="text-indigo-600"
+                            className="text-blue-600"
                         />
 
                         Ім’я
@@ -430,7 +431,7 @@ export default function RegisterModal() {
                         <Phone
                             size={17}
                             strokeWidth={2}
-                            className="text-indigo-600"
+                            className="text-blue-600"
                         />
 
                         Номер телефону
@@ -493,7 +494,7 @@ export default function RegisterModal() {
                         <Lock
                             size={17}
                             strokeWidth={2}
-                            className="text-indigo-600"
+                            className="text-blue-600"
                         />
 
                         Пароль
@@ -579,7 +580,7 @@ export default function RegisterModal() {
                 </div>
                 {/* Порада щодо збереження пароля */}
                 <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3">
-                    <Lock
+                    <ShieldCheck
                         size={16}
                         className="mt-0.5 shrink-0 text-blue-500"
                     />

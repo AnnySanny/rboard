@@ -6,7 +6,7 @@ import {
     orderBy,
     query,
 } from "firebase/firestore";
-
+import Swal from "sweetalert2";
 import {
     ArrowUpRight,
     HeartHandshake,
@@ -16,9 +16,10 @@ import {
 } from "lucide-react";
 
 import { db } from "../../firebase";
-import Navbar from "../../components/pageComponent/Navbar";
-import Footer from "../../components/pageComponent/Footer";
+import Navbar from "../../components/layout/Navbar";
+import Footer from "../../components/layout/Footer";
 import fundraisersBackground from "../../image/fundraisers-background.webp";
+import { useContest } from "../../context/ContestContext";
 // Форматування суми
 const formatMoney = (amount) => {
     const value = Number(amount);
@@ -51,9 +52,14 @@ const getSafeBankUrl = (value) => {
 };
 
 // Окремий блок благодійного збору
-const FundraiserCard = ({ fundraiser }) => {
+const FundraiserCard = ({ fundraiser, showItem = false }) => {
     const bankUrl = getSafeBankUrl(fundraiser.bankUrl);
-
+    const {
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
     return (
         <article className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_8px_35px_rgba(15,23,42,0.05)]">
             <div className="grid lg:grid-cols-[1fr_1.05fr]">
@@ -73,15 +79,34 @@ const FundraiserCard = ({ fundraiser }) => {
                         </p>
                     </div>
 
-                    <div className="mt-7 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-blue-600">
-                            <Wallet size={18} />
-                            Необхідна сума
+                    <div className="mt-7 flex items-center justify-between gap-3 rounded-2xl border border-blue-100 bg-white p-5 shadow-sm">
+                        <div className="min-w-0">
+                            <div className="flex items-center gap-2 text-sm font-semibold text-blue-600">
+                                <Wallet size={18} />
+                                Необхідна сума
+                            </div>
+
+                            <p className="mt-3 break-words text-3xl font-black tracking-tight text-blue-600 sm:text-4xl">
+                                {formatMoney(fundraiser.amount)}
+                            </p>
                         </div>
 
-                        <p className="mt-3 break-words text-3xl font-black tracking-tight text-blue-600 sm:text-4xl">
-                            {formatMoney(fundraiser.amount)}
-                        </p>
+                        {showItem && canCollectBoots && !hasFound("a8n4v7q2m6") && (
+                            <button
+                                type="button"
+                                disabled={Boolean(claimingBootId)}
+                                onClick={() => claimItem("a8n4v7q2m6")}
+                                aria-label="Забрати чобіток"
+                                className="h-16 w-16 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-20 sm:w-20"
+                            >
+                                <img
+                                    src="/images/contest-boot.png"
+                                    alt=""
+                                    draggable={false}
+                                    className="h-full w-full object-contain drop-shadow-md"
+                                />
+                            </button>
+                        )}
                     </div>
 
                     {fundraiser.description && (
@@ -155,6 +180,71 @@ const FundraiserCard = ({ fundraiser }) => {
 };
 
 const Fundraisers = () => {
+    const {
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
+
+    const [movingStep, setMovingStep] = useState(0);
+
+    const showMovingItem =
+        canCollectBoots &&
+        !hasFound("t8m5q2v7n4");
+
+    const handleMovingClick = async () => {
+        if (!showMovingItem || claimingBootId) return;
+
+        if (movingStep < 2) {
+            const hints = [
+                "Шукай мене там, де закінчуються благодійні збори.",
+                "Повернись туди, де починається список зборів.",
+            ];
+
+            setMovingStep((previous) => Math.min(previous + 1, 2));
+
+            Swal.fire({
+                toast: true,
+                position: "top-end",
+                icon: "info",
+                title: movingStep === 0
+                    ? "Йой, чобіток утік! 😄"
+                    : "Майже спіймав мене!",
+                text: hints[movingStep],
+                showConfirmButton: false,
+                showCloseButton: true,
+                timer: 5000,
+                timerProgressBar: true,
+            });
+
+            return;
+        }
+
+        await claimItem("t8m5q2v7n4");
+    };
+    const renderMovingItem = (step, size) => {
+        if (!showMovingItem || movingStep !== step) {
+            return null;
+        }
+
+        return (
+            <button
+                type="button"
+                disabled={Boolean(claimingBootId)}
+                onClick={handleMovingClick}
+                aria-label="Забрати чобіток"
+                className={`${size} shrink-0 cursor-pointer touch-manipulation select-none transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50`}
+            >
+                <img
+                    src="/images/contest-boot.png"
+                    alt=""
+                    draggable={false}
+                    className="h-full w-full object-contain drop-shadow-lg"
+                />
+            </button>
+        );
+    };
     const [fundraisers, setFundraisers] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
@@ -221,9 +311,16 @@ const Fundraisers = () => {
 
                     {/* Заголовок і опис */}
                     <div className="relative z-10 mx-auto max-w-5xl px-5 text-center sm:px-6">
-                        <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
-                            Благодійні збори
-                        </h1>
+                        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-5">
+                            <h1 className="text-4xl font-black tracking-tight text-white sm:text-6xl md:text-7xl">
+                                Благодійні збори
+                            </h1>
+
+                            {renderMovingItem(
+                                0,
+                                "h-16 w-16 sm:h-24 sm:w-24"
+                            )}
+                        </div>
 
                         <p className="mx-auto mt-5 max-w-3xl text-lg font-medium leading-8 text-white sm:mt-7 sm:text-2xl sm:leading-10">
                             Підтримуйте важливі ініціативи Рахова та району.
@@ -234,6 +331,14 @@ const Fundraisers = () => {
 
                 {/* Збори */}
                 <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
+                    {showMovingItem && movingStep === 2 && (
+                        <div className="mb-8 flex justify-end">
+                            {renderMovingItem(
+                                2,
+                                "h-14 w-14 sm:h-20 sm:w-20"
+                            )}
+                        </div>
+                    )}
                     {loading && (
                         <div className="space-y-6">
                             {[1, 2].map((item) => (
@@ -279,14 +384,23 @@ const Fundraisers = () => {
                         !error &&
                         fundraisers.length > 0 && (
                             <div className="space-y-8">
-                                {fundraisers.map((fundraiser) => (
+                                {fundraisers.map((fundraiser, index) => (
                                     <FundraiserCard
                                         key={fundraiser.id}
                                         fundraiser={fundraiser}
+                                        showItem={index === 0}
                                     />
                                 ))}
                             </div>
                         )}
+                    {showMovingItem && movingStep === 1 && (
+                        <div className="mt-8 flex justify-center sm:mt-12">
+                            {renderMovingItem(
+                                1,
+                                "h-20 w-20 sm:h-28 sm:w-28"
+                            )}
+                        </div>
+                    )}
                 </section>
             </main>
 

@@ -1,7 +1,7 @@
 
 import { useEffect } from "react";
 import { Heart } from "lucide-react";
-import { Link } from "react-router-dom";
+import { useContest } from "../../context/ContestContext";
 const categories = [
   "Усі",
   "Продаж",
@@ -24,7 +24,6 @@ const SearchFilters = ({
   searchPlaceholder,
   activeCategory,
   setActiveCategory,
-  categorySlugs,
   sortOrder,
   setSortOrder,
   viewMode,
@@ -33,7 +32,12 @@ const SearchFilters = ({
   canSeeFavorites = false,
   favoritesRoleLoading = false,
 }) => {
-
+  const {
+    canCollectBoots,
+    hasFound,
+    claimItem,
+    claimingBootId,
+  } = useContest();
 
   // Якщо користувач не має доступу до обраного,
   // скидаємо категорію на "Усі".
@@ -209,61 +213,28 @@ const SearchFilters = ({
           const isActive =
             activeCategory === category;
 
-          const className = `flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition ${isActive
-              ? "bg-blue-600 text-white shadow-sm"
-              : "bg-white text-slate-700 shadow-sm hover:bg-slate-100"
-            }`;
-
-          if (category === "Обрані") {
-            return (
-              <button
-                key={category}
-                type="button"
-                onClick={() =>
-                  setActiveCategory(category)
-                }
-                className={className}
-              >
+          return (
+            <button
+              key={category}
+              type="button"
+              onClick={() =>
+                setActiveCategory(category)
+              }
+              className={`flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition ${isActive
+                ? "bg-blue-600 text-white shadow-sm"
+                : "bg-white text-slate-700 shadow-sm hover:bg-slate-100"
+                }`}
+            >
+              {category === "Обрані" && (
                 <Heart
                   size={15}
                   strokeWidth={2.4}
                   className="mr-1.5 fill-[#f35179] text-[#f35179]"
                 />
+              )}
 
-                {category}
-              </button>
-            );
-          }
-
-          return (
-            <Link
-              key={category}
-              to={
-                category === "Усі"
-                  ? "/"
-                  : `/category/${categorySlugs[category]}`
-              }
-              aria-current={
-                isActive ? "page" : undefined
-              }
-              onClick={(event) => {
-                if (
-                  event.button !== 0 ||
-                  event.ctrlKey ||
-                  event.metaKey ||
-                  event.shiftKey ||
-                  event.altKey
-                ) {
-                  return;
-                }
-
-                event.preventDefault();
-                setActiveCategory(category);
-              }}
-              className={className}
-            >
               {category}
-            </Link>
+            </button>
           );
         })}
       </div>
@@ -296,6 +267,26 @@ const SearchFilters = ({
           <span>Режим Reels</span>
         </button>
       </div>
+      {activeCategory === "Інше" &&
+        canCollectBoots &&
+        !hasFound("k8v3p6dkn4") && (
+          <div className="mt-4 flex w-full justify-center">
+            <button
+              type="button"
+              disabled={Boolean(claimingBootId)}
+              onClick={() => claimItem("k8v3p6dkn4")}
+              aria-label="Забрати чобіток"
+              className="h-24 w-24 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-32 sm:w-32"
+            >
+              <img
+                src="/images/contest-boot.png"
+                alt=""
+                draggable={false}
+                className="h-full w-full object-contain drop-shadow-lg"
+              />
+            </button>
+          </div>
+        )}
     </section>
   );
 };

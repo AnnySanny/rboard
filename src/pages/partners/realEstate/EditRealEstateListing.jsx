@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import { doc, getDoc } from "firebase/firestore";
 import { PencilLine } from "lucide-react";
 
@@ -13,93 +13,127 @@ import RealEstateEditForm from "../../../components/partners/realEstate/forms/Re
 export default function EditRealEstateListing() {
     const { listingId } = useParams();
 
+    const {
+        currentUser,
+        status,
+    } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
+    return (
+        <EditRealEstateListingContent
+            key={`${uid || "guest"}:${listingId}`}
+            listingId={listingId}
+            uid={uid}
+            authStatus={status}
+        />
+    );
+}
+
+function EditRealEstateListingContent({
+    listingId,
+    uid,
+    authStatus,
+}) {
+
     const [listing, setListing] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
 
     useEffect(() => {
+        if (authStatus === "loading") {
+            setLoading(true);
+            return;
+        }
+
+        if (
+            authStatus !== "ready" ||
+            !uid
+        ) {
+            setListing(null);
+            setError("Необхідна авторизація.");
+            setLoading(false);
+            return;
+        }
+
         let active = true;
 
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            async (user) => {
-                if (!user) {
-                    if (active) {
-                        setListing(null);
-                        setError("Необхідна авторизація.");
-                        setLoading(false);
-                    }
-                    return;
+        const loadListing = async () => {
+            setLoading(true);
+            setError("");
+            setListing(null);
+
+            try {
+                const snapshot = await getDoc(
+                    doc(db, "listings", listingId)
+                );
+
+                if (!active) return;
+
+                if (auth.currentUser?.uid !== uid) {
+                    throw new Error(
+                        "Сесія користувача змінилася."
+                    );
                 }
 
+                if (!snapshot.exists()) {
+                    throw new Error(
+                        "Оголошення не знайдено."
+                    );
+                }
+
+                const data = snapshot.data();
+
+                if (
+                    data.listingKind !== "partner" ||
+                    data.partnerType !== "real_estate"
+                ) {
+                    throw new Error(
+                        "Це не партнерське оголошення нерухомості."
+                    );
+                }
+
+                if (
+                    data.author?.uid !== uid ||
+                    data.partnerUid !== uid
+                ) {
+                    throw new Error(
+                        "Ви не можете редагувати це оголошення."
+                    );
+                }
+
+                setListing({
+                    ...data,
+                    id: snapshot.id,
+                });
+
+            } catch (error) {
+                if (!active) return;
+
+                console.error(
+                    "Помилка завантаження оголошення:",
+                    error
+                );
+
+                setError(
+                    error.message ||
+                    "Не вдалося завантажити оголошення."
+                );
+
+            } finally {
                 if (active) {
-                    setLoading(true);
-                    setError("");
-                    setListing(null);
-                }
-
-                try {
-                    const snapshot = await getDoc(
-                        doc(db, "listings", listingId)
-                    );
-
-                    if (!active) return;
-
-                    if (!snapshot.exists()) {
-                        throw new Error("Оголошення не знайдено.");
-                    }
-
-                    const data = snapshot.data();
-
-                    if (
-                        data.listingKind !== "partner" ||
-                        data.partnerType !== "real_estate"
-                    ) {
-                        throw new Error(
-                            "Це не партнерське оголошення нерухомості."
-                        );
-                    }
-
-                    if (
-                        data.author?.uid !== user.uid ||
-                        data.partnerUid !== user.uid
-                    ) {
-                        throw new Error(
-                            "Ви не можете редагувати це оголошення."
-                        );
-                    }
-
-                    setListing({
-                        id: snapshot.id,
-                        ...data,
-                    });
-
-                    setError("");
-                } catch (error) {
-                    if (!active) return;
-
-                    console.error(
-                        "Помилка завантаження оголошення:",
-                        error
-                    );
-
-                    setError(
-                        error.message ||
-                        "Не вдалося завантажити оголошення."
-                    );
-                } finally {
-                    if (active) {
-                        setLoading(false);
-                    }
+                    setLoading(false);
                 }
             }
-        );
+        };
+
+        void loadListing();
 
         return () => {
             active = false;
-            unsubscribe();
         };
-    }, [listingId]);
+
+    }, [listingId, uid, authStatus]);
 
     return (
         <div className="flex min-h-screen flex-col bg-[#f5f8ff]">

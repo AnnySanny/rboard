@@ -20,9 +20,7 @@ import {
     where,
     Timestamp,
 } from "firebase/firestore";
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+
 
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -45,11 +43,10 @@ import {
     normalizeSearchText,
 } from "../../utils/listings/listingSearch";
 import {
-    auth,
-    db,
+    db
 } from "../../firebase";
 
-
+import { useCurrentUser } from "../../context/CurrentUserContext";
 const searchPhrases = [
     "Шукаю козу...",
     "Загубив телефон...",
@@ -215,13 +212,31 @@ const Home = () => {
         listingId,
         categorySlug,
     } = useParams();
-    const [currentUser, setCurrentUser] =
-        useState(null);
-    const [canSeeFavorites, setCanSeeFavorites] =
-        useState(false);
-    const [partnerType, setPartnerType] = useState("");
-    const [favoritesRoleLoading, setFavoritesRoleLoading] =
-        useState(true);
+
+    const {
+        currentUser: verifiedUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    const favoritesRoleLoading = status === "loading";
+
+    const canSeeFavorites =
+        status === "ready" &&
+        Boolean(verifiedUser) &&
+        profile?.role === "user" &&
+        profile?.blocked !== true;
+
+    const currentUser =
+        canSeeFavorites ? verifiedUser : null;
+
+    const partnerType =
+        canSeeFavorites &&
+            profile?.partner === true &&
+            typeof profile?.partnerType === "string"
+            ? profile.partnerType
+            : "";
+
     const [search, setSearch] = useState("");
     const [debouncedSearch, setDebouncedSearch] =
         useState("");
@@ -247,86 +262,6 @@ const Home = () => {
     const partnerRotationRef = useRef(null);
     const partnerHasMoreRef = useRef(true);
     const cacheLoadedAtRef = useRef(0);
-    useEffect(() => {
-        let cancelled = false;
-        let requestId = 0;
-
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            async (user) => {
-                const currentRequest = ++requestId;
-
-                setCurrentUser(user);
-                setCanSeeFavorites(false);
-                setFavoritesRoleLoading(true);
-                setPartnerType("");
-                // Гість
-                if (!user) {
-                    setFavoritesRoleLoading(false);
-                    return;
-                }
-
-                try {
-                    const userSnapshot = await getDoc(
-                        doc(db, "users", user.uid)
-                    );
-
-                    if (
-                        cancelled ||
-                        currentRequest !== requestId
-                    ) {
-                        return;
-                    }
-
-                    const userData = userSnapshot.data();
-
-
-
-                    const isValidUser =
-                        userSnapshot.exists() &&
-                        userData?.role === "user" &&
-                        userData?.blocked !== true;
-
-                    setCanSeeFavorites(isValidUser);
-
-                    setPartnerType(
-                        isValidUser &&
-                            userData?.partner === true &&
-                            typeof userData?.partnerType === "string"
-                            ? userData.partnerType
-                            : ""
-                    );
-                } catch (error) {
-                    console.error(
-                        "Помилка перевірки ролі користувача:",
-                        error
-                    );
-
-                    if (
-                        !cancelled &&
-                        currentRequest === requestId
-                    ) {
-                        setCanSeeFavorites(false);
-                        setPartnerType("");
-                    }
-                } finally {
-                    if (
-                        !cancelled &&
-                        currentRequest === requestId
-                    ) {
-                        setFavoritesRoleLoading(false);
-                    }
-                }
-            }
-        );
-
-        return () => {
-            cancelled = true;
-            requestId++;
-            unsubscribe();
-        };
-    }, []);
-
     useEffect(() => {
         let phraseIndex = 0;
         let charIndex = 0;

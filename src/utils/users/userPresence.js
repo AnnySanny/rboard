@@ -1,11 +1,9 @@
-
 import {
-  collection,
-  deleteDoc,
-  doc,
-  getDoc,
-  serverTimestamp,
-  setDoc,
+    collection,
+    deleteDoc,
+    doc,
+    serverTimestamp,
+    setDoc,
 } from "firebase/firestore";
 
 import { auth, db } from "../../firebase";
@@ -24,79 +22,46 @@ export const startUserPresence = (uid) => {
 
   const presenceRef = doc(sessionsRef);
 
-  let stopped = false;
-  let verified = false;
-  let created = false;
-  let writing = null;
-  let stopping = null;
+let stopped = false;
+let created = false;
+let writing = null;
+let stopping = null;
 
   const isCurrentUser = () =>
     !stopped && auth.currentUser?.uid === uid;
 
-  const verifyUser = async () => {
-    if (!isCurrentUser()) return false;
-
-    try {
-      const snapshot = await getDoc(
-        doc(db, "users", uid)
-      );
-
-      if (!isCurrentUser()) return false;
-
-      return (
-        snapshot.exists() &&
-        snapshot.data().blocked !== true
-      );
-    } catch (error) {
-      if (!stopped) {
-        console.error(
-          "Помилка перевірки користувача:",
-          error
-        );
-      }
-
-      return false;
-    }
-  };
+ 
 
   const updatePresence = async () => {
     if (!isCurrentUser() || writing) return;
 
     const task = (async () => {
-      try {
-        if (!verified) {
-          verified = await verifyUser();
-        }
+        try {
+            await setDoc(presenceRef, {
+                lastSeenAt: serverTimestamp(),
+            });
 
-        if (!verified || !isCurrentUser()) {
-          return;
+            created = true;
+        } catch (error) {
+            if (!stopped) {
+                console.error(
+                    "Помилка оновлення онлайн-статусу:",
+                    error
+                );
+            }
         }
-
-        await setDoc(presenceRef, {
-          lastSeenAt: serverTimestamp(),
-        });
-
-        created = true;
-      } catch (error) {
-        if (!stopped) {
-          console.error(
-            "Помилка оновлення онлайн-статусу:",
-            error
-          );
-        }
-      }
     })();
 
     writing = task;
 
     try {
-      await task;
+        await task;
     } finally {
-      if (writing === task) {
-        writing = null;
-      }
+        if (writing === task) {
+            writing = null;
+        }
     }
-  };
+};
 
   updatePresence();
 

@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
     House,
     Mountain,
@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 
 import Swal from "sweetalert2";
-import { onAuthStateChanged } from "firebase/auth";
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 import {
     collection,
     doc,
-    getDoc,
+    getDocFromServer,
     setDoc,
     serverTimestamp,
 } from "firebase/firestore";
@@ -118,9 +118,43 @@ function SectionTitle({ icon: Icon, children }) {
 }
 
 export default function RealEstateCreateForm() {
-    const [form, setForm] = useState(createInitialForm);
+    const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    return (
+        <RealEstateCreateFormContent
+            key={currentUser?.uid || "guest"}
+            currentUser={currentUser}
+            userProfile={profile}
+            authStatus={status}
+        />
+    );
+}
+
+function RealEstateCreateFormContent({
+    currentUser,
+    userProfile,
+    authStatus,
+}) {
+    const [form, setForm] = useState(() => ({
+        ...createInitialForm(),
+
+        contact:
+            userProfile?.privacy?.hidePhone === false
+                ? userProfile.phone || ""
+                : "",
+    }));
+
     const [images, setImages] = useState([]);
-    const [profileLoading, setProfileLoading] = useState(true);
+
+    const profileLoading =
+        authStatus === "loading";
+
+
+
     const [submitting, setSubmitting] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -134,62 +168,7 @@ export default function RealEstateCreateForm() {
         getFieldProps,
         errorId,
     } = useFormValidation();
-    // Отримуємо телефон із публічного профілю
-    useEffect(() => {
-        let active = true;
-        let requestVersion = 0;
 
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            async (user) => {
-                const version = ++requestVersion;
-
-                if (!active) return;
-
-                setProfileLoading(true);
-
-                if (!user) {
-                    setForm(createInitialForm());
-                    setProfileLoading(false);
-                    return;
-                }
-
-                try {
-                    const snapshot = await getDoc(
-                        doc(db, "publicProfiles", user.uid)
-                    );
-
-                    if (!active || version !== requestVersion) {
-                        return;
-                    }
-
-                    const phone = snapshot.exists()
-                        ? snapshot.data().phone || ""
-                        : "";
-
-                    setForm((previous) => ({
-                        ...previous,
-                        contact: phone,
-                    }));
-                } catch (error) {
-                    console.error(
-                        "Помилка завантаження телефону:",
-                        error
-                    );
-                } finally {
-                    if (active && version === requestVersion) {
-                        setProfileLoading(false);
-                    }
-                }
-            }
-        );
-
-        return () => {
-            active = false;
-            requestVersion++;
-            unsubscribe();
-        };
-    }, []);
 
     const updateField = (field, value) => {
 
@@ -387,7 +366,11 @@ export default function RealEstateCreateForm() {
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (
+            authStatus !== "ready" ||
+            !user ||
+            user.uid !== currentUser?.uid
+        ) {
             Toast.fire({
                 icon: "error",
                 title: "Для створення оголошення потрібно увійти в акаунт.",
@@ -400,8 +383,13 @@ export default function RealEstateCreateForm() {
         try {
             // Перевіряємо статус партнера перед завантаженням фото
             const [userSnapshot, partnerSnapshot] = await Promise.all([
-                getDoc(doc(db, "users", user.uid)),
-                getDoc(doc(db, "partners", user.uid)),
+                getDocFromServer(
+                    doc(db, "users", user.uid)
+                ),
+
+                getDocFromServer(
+                    doc(db, "partners", user.uid)
+                ),
             ]);
 
             if (!userSnapshot.exists() || !partnerSnapshot.exists()) {
@@ -439,7 +427,11 @@ export default function RealEstateCreateForm() {
                     )
                 )
                 : [];
-
+            if (auth.currentUser?.uid !== user.uid) {
+                throw new Error(
+                    "Сесія користувача змінилася."
+                );
+            }
             // Якщо основний номер порожній,
             // використовуємо другий як контакт оголошення
             const contact = (
@@ -664,7 +656,13 @@ export default function RealEstateCreateForm() {
             </div>
         );
     }
-
+    if (authStatus !== "ready" || !currentUser) {
+        return (
+            <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center text-sm font-medium text-red-700">
+                Не вдалося перевірити доступ до створення оголошення.
+            </div>
+        );
+    }
     return (
         <form
             ref={formRef}

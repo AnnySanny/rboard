@@ -11,7 +11,7 @@ import {
     onSnapshot,
 } from "firebase/firestore";
 
-import { onAuthStateChanged } from "firebase/auth";
+import { useCurrentUser } from "./CurrentUserContext";
 
 import Swal from "sweetalert2";
 
@@ -37,7 +37,11 @@ export const ContestProvider = ({ children }) => {
     const [error, setError] = useState(null);
     const [isSynced, setIsSynced] = useState(false);
 
-    const [currentUser, setCurrentUser] = useState(undefined);
+    const {
+        currentUser,
+        status: authStatus,
+    } = useCurrentUser();
+
     const [progress, setProgress] = useState(null);
     const [claimingBootId, setClaimingBootId] = useState(null);
 
@@ -187,12 +191,7 @@ export const ContestProvider = ({ children }) => {
         endsAt,
     ]);
 
-    useEffect(() => {
-        return onAuthStateChanged(
-            auth,
-            setCurrentUser
-        );
-    }, []);
+
 
     const uid = currentUser?.uid;
 
@@ -260,7 +259,7 @@ export const ContestProvider = ({ children }) => {
     }, [uid, isContestEnabled]);
 
     const authLoading =
-        currentUser === undefined;
+        authStatus === "loading";
 
     const progressLoading =
         Boolean(uid) &&
@@ -317,8 +316,11 @@ export const ContestProvider = ({ children }) => {
 
         if (!currentUser) {
             Toast.fire({
-                icon: "info",
-                title: "Увійдіть у свій обліковий запис",
+                icon: authStatus === "error" ? "warning" : "info",
+                title:
+                    authStatus === "error"
+                        ? "Не вдалося перевірити ваш профіль"
+                        : "Увійдіть у свій обліковий запис",
             });
 
             return false;

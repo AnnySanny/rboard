@@ -4,7 +4,7 @@ import {
     useNavigate,
     useSearchParams,
 } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+
 import {
     doc,
     getDoc,
@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { auth, db } from "../../firebase";
-
+import { db } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 
@@ -458,6 +458,27 @@ const getErrorText = (error) => {
 };
 
 export default function UserChats() {
+    const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    return (
+        <UserChatsContent
+            key={currentUser?.uid || "guest"}
+            currentUser={currentUser}
+            currentProfile={profile}
+            authStatus={status}
+        />
+    );
+}
+
+function UserChatsContent({
+    currentUser,
+    currentProfile,
+    authStatus,
+}) {
     const [searchParams] = useSearchParams();
     useEffect(() => {
         window.scrollTo({
@@ -473,7 +494,7 @@ export default function UserChats() {
     const directChatId = searchParams.get("chat");
 
     const openedDirectChatRef = useRef(null);
-    const [currentUser, setCurrentUser] = useState(undefined);
+
 
     const [savedChats, setSavedChats] = useState([]);
     const [draftChat, setDraftChat] = useState(null);
@@ -490,15 +511,15 @@ export default function UserChats() {
     const [sending, setSending] = useState(false);
 
     const [error, setError] = useState("");
-
+    const displayError =
+        authStatus === "error"
+            ? "Не вдалося перевірити ваш профіль."
+            : error;
     const [listingCache, setListingCache] = useState({});
     const [openedListing, setOpenedListing] = useState(null);
     const [loadingListing, setLoadingListing] = useState(false);
 
-    // Firebase Authentication
-    useEffect(() => {
-        return onAuthStateChanged(auth, setCurrentUser);
-    }, []);
+
 
     // Список збережених чатів
     useEffect(() => {
@@ -940,28 +961,13 @@ export default function UserChats() {
         const otherName =
             chat.otherUser?.name || "Користувач RBoard";
 
-        let reporterName =
-            currentUser.displayName || "Користувач RBoard";
+        const reporterName =
+            currentProfile?.login ||
+            currentUser.displayName ||
+            "Користувач RBoard";
 
-        let reporterPhone = "";
-
-        try {
-            const snapshot = await getDoc(
-                doc(db, "users", currentUser.uid)
-            );
-
-            if (snapshot.exists()) {
-                const profile = snapshot.data();
-
-                reporterName = profile.login || reporterName;
-                reporterPhone = profile.phone || "";
-            }
-        } catch (error) {
-            console.error(
-                "Помилка завантаження профілю:",
-                error
-            );
-        }
+        const reporterPhone =
+            currentProfile?.phone || "";
 
         const complaintText = [
             "Скарга на листування в RBoard.",
@@ -1315,7 +1321,7 @@ export default function UserChats() {
 
 
 
-                    {currentUser === null && (
+                    {authStatus === "guest" && (
                         <div
                             role="dialog"
                             aria-modal="true"
@@ -1420,58 +1426,70 @@ export default function UserChats() {
 
             </main>
 
-            {(openingChat || loadingChats || error) && (
-                <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[3px]">
+            {(
+                authStatus === "loading" ||
+                openingChat ||
+                loadingChats ||
+                displayError
+            ) && (
+                    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[3px]">
 
-                    {error ? (
-                        <div
-                            role="alert"
-                            className="w-full max-w-md rounded-3xl border border-red-100 bg-white p-7 text-center shadow-2xl"
-                        >
-                            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
-                                <AlertCircle size={32} />
-                            </div>
-
-                            <h3 className="text-xl font-black text-slate-900">
-                                Виникла помилка
-                            </h3>
-
-                            <p className="mt-3 break-words text-sm leading-7 text-slate-600">
-                                {error}
-                            </p>
-
-                            <button
-                                type="button"
-                                onClick={() => setError("")}
-                                className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                        {displayError ? (
+                            <div
+                                role="alert"
+                                className="w-full max-w-md rounded-3xl border border-red-100 bg-white p-7 text-center shadow-2xl"
                             >
-                                Зрозуміло
-                            </button>
-                        </div>
-                    ) : (
-                        <div
-                            role="status"
-                            className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-slate-200 bg-white px-8 py-10 text-center shadow-2xl"
-                        >
-                            <LoaderCircle
-                                size={42}
-                                className="animate-spin text-blue-600"
-                            />
+                                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                                    <AlertCircle size={32} />
+                                </div>
 
-                            <h3 className="mt-6 text-lg font-black text-slate-900">
-                                {openingChat
-                                    ? "Відкриваємо розмову"
-                                    : "Завантажуємо чати"}
-                            </h3>
+                                <h3 className="text-xl font-black text-slate-900">
+                                    Виникла помилка
+                                </h3>
 
-                            <p className="mt-2 text-sm text-slate-500">
-                                Отримуємо необхідні дані...
-                            </p>
-                        </div>
-                    )}
+                                <p className="mt-3 break-words text-sm leading-7 text-slate-600">
+                                    {displayError}
+                                </p>
 
-                </div>
-            )}
+                                <button
+                                    type="button"
+                                    onClick={() => {
+                                        if (authStatus === "error") {
+                                            navigate("/");
+                                            return;
+                                        }
+
+                                        setError("");
+                                    }}
+                                    className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                >
+                                    Зрозуміло
+                                </button>
+                            </div>
+                        ) : (
+                            <div
+                                role="status"
+                                className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-slate-200 bg-white px-8 py-10 text-center shadow-2xl"
+                            >
+                                <LoaderCircle
+                                    size={42}
+                                    className="animate-spin text-blue-600"
+                                />
+
+                                <h3 className="mt-6 text-lg font-black text-slate-900">
+                                    {openingChat
+                                        ? "Відкриваємо розмову"
+                                        : "Завантажуємо чати"}
+                                </h3>
+
+                                <p className="mt-2 text-sm text-slate-500">
+                                    Отримуємо необхідні дані...
+                                </p>
+                            </div>
+                        )}
+
+                    </div>
+                )}
 
             <Footer />
 

@@ -6,7 +6,7 @@ import {
     LoaderCircle,
     AlertCircle,
 } from "lucide-react";
-
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     useParams,
     useNavigate,
@@ -24,7 +24,10 @@ import Footer from "../../../components/layout/Footer";
 
 import ProductCreateForm from "../../../components/partners/retail/forms/ProductCreateForm";
 
-function EditProductListingContent({ listingId }) {
+function EditProductListingContent({
+    listingId,
+    uid,
+}) {
     const navigate = useNavigate();
 
     const [listing, setListing] = useState(null);
@@ -43,7 +46,11 @@ function EditProductListingContent({ listingId }) {
             try {
                 const user = auth.currentUser;
 
-                if (!user) {
+                if (
+                    !uid ||
+                    !user ||
+                    user.uid !== uid
+                ) {
                     throw new Error(
                         "Необхідна авторизація."
                     );
@@ -122,7 +129,7 @@ function EditProductListingContent({ listingId }) {
         return () => {
             active = false;
         };
-    }, [listingId]);
+    }, [listingId, uid]);
 
     return (
         <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
@@ -252,10 +259,15 @@ function EditProductListingContent({ listingId }) {
 export default function EditProductListing() {
     const { listingId } = useParams();
 
+    const { currentUser } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
     return (
         <EditProductListingContent
-            key={listingId}
+            key={`${uid || "guest"}:${listingId}`}
             listingId={listingId}
+            uid={uid}
         />
     );
 }

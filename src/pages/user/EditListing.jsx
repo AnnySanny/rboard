@@ -7,22 +7,40 @@ import {
     doc,
     getDoc,
 } from "firebase/firestore";
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import EditListingForm from "../../components/listings/forms/EditListingForm";
-import {
-    auth,
-    db,
-} from "../../firebase";
+import { db } from "../../firebase";
 
-
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 const EditListing = () => {
-    const navigate = useNavigate();
     const { listingId } = useParams();
+
+    const {
+        currentUser,
+        status,
+    } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
+    return (
+        <EditListingContent
+            key={`${uid || "guest"}:${listingId}`}
+            uid={uid}
+            listingId={listingId}
+            authStatus={status}
+        />
+    );
+};
+
+const EditListingContent = ({
+    uid,
+    listingId,
+    authStatus,
+}) => {
+    const navigate = useNavigate();
 
     const [listing, setListing] =
         useState(null);
@@ -34,98 +52,97 @@ const EditListing = () => {
         useState("");
 
     useEffect(() => {
+    if (authStatus === "loading") {
+        setLoading(true);
+        return;
+    }
+
+    if (
+        authStatus !== "ready" ||
+        !uid
+    ) {
+        setListing(null);
+
+        setError(
+            "Не вдалося визначити користувача."
+        );
+
+        setLoading(false);
+        return;
+    }
+
     let isActive = true;
 
-    const unsubscribe =
-        onAuthStateChanged(
-            auth,
-            async (currentUser) => {
-                if (!isActive) {
-                    return;
-                }
+    const loadListing = async () => {
+        setLoading(true);
+        setError("");
+        setListing(null);
 
-                if (!currentUser) {
-                    setListing(null);
-                    setError(
-                        "Не вдалося визначити користувача."
-                    );
-                    setLoading(false);
-                    return;
-                }
+        try {
+            const listingRef = doc(
+                db,
+                "listings",
+                listingId
+            );
 
-                try {
-                    setLoading(true);
-                    setError("");
+            const snapshot =
+                await getDoc(listingRef);
 
-                    const listingRef = doc(
-                        db,
-                        "listings",
-                        listingId
-                    );
+            if (!isActive) return;
 
-                    const snapshot =
-                        await getDoc(
-                            listingRef
-                        );
+            if (!snapshot.exists()) {
+                setError(
+                    "Оголошення не знайдено."
+                );
 
-                    if (!isActive) {
-                        return;
-                    }
-
-                    if (!snapshot.exists()) {
-                        setError(
-                            "Оголошення не знайдено."
-                        );
-                        return;
-                    }
-
-                    const data =
-                        snapshot.data();
-
-                    if (
-                        data.author?.uid !==
-                        currentUser.uid
-                    ) {
-                        setError(
-                            "У вас немає доступу до редагування цього оголошення."
-                        );
-                        return;
-                    }
-
-                    setListing({
-                        id: snapshot.id,
-                        ...data,
-                        images:
-                            Array.isArray(
-                                data.images
-                            )
-                                ? data.images
-                                : [],
-                    });
-                } catch (error) {
-                    console.error(
-                        "Помилка завантаження оголошення:",
-                        error
-                    );
-
-                    if (isActive) {
-                        setError(
-                            "Не вдалося завантажити оголошення."
-                        );
-                    }
-                } finally {
-                    if (isActive) {
-                        setLoading(false);
-                    }
-                }
+                return;
             }
-        );
+
+            const data = snapshot.data();
+
+            if (data.author?.uid !== uid) {
+                setError(
+                    "У вас немає доступу до редагування цього оголошення."
+                );
+
+                return;
+            }
+
+            setListing({
+                ...data,
+                id: snapshot.id,
+
+                images: Array.isArray(data.images)
+                    ? data.images
+                    : [],
+            });
+
+        } catch (error) {
+            if (!isActive) return;
+
+            console.error(
+                "Помилка завантаження оголошення:",
+                error
+            );
+
+            setError(
+                "Не вдалося завантажити оголошення."
+            );
+
+        } finally {
+            if (isActive) {
+                setLoading(false);
+            }
+        }
+    };
+
+    void loadListing();
 
     return () => {
         isActive = false;
-        unsubscribe();
     };
-}, [listingId]);
+
+}, [listingId, uid, authStatus]);
 
     return (
         <div className="flex min-h-screen flex-col bg-slate-100">

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Swal from "sweetalert2";
 import { useContest } from "../../../context/ContestContext";
 import {
@@ -6,11 +6,8 @@ import {
     doc,
     runTransaction,
     serverTimestamp,
-    getDoc,
 } from "firebase/firestore";
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     auth,
     db,
@@ -245,14 +242,17 @@ export default function CreateListingForm({
 
     const [submitting, setSubmitting] = useState(false);
     const [images, setImages] = useState([]);
-    const [currentUser, setCurrentUser] =
-        useState(null);
+    const {
+        currentUser,
+        profile: userProfile,
+        status,
+    } = useCurrentUser();
 
-    const [userProfile, setUserProfile] =
-        useState(null);
+    const authLoading = status === "loading";
 
-    const [authLoading, setAuthLoading] =
-        useState(true);
+    const lastPrefilledUid = useRef(null);
+
+
     const [hidePhone, setHidePhone] = useState(false);
 
     const isAuthenticated =
@@ -265,125 +265,49 @@ export default function CreateListingForm({
         !hasFound("p4v8n6k2m9");
 
     useEffect(() => {
-        let isActive = true;
+        if (status === "guest") {
+            if (lastPrefilledUid.current !== null) {
+                lastPrefilledUid.current = null;
 
-        const unsubscribe =
-            onAuthStateChanged(
-                auth,
-                async (firebaseUser) => {
-                    if (!isActive) {
-                        return;
-                    }
+                setForm((previousForm) => ({
+                    ...previousForm,
+                    authorName: "",
+                    contact: "",
+                }));
 
-                    setCurrentUser(
-                        firebaseUser
-                    );
+                setHidePhone(false);
+            }
 
-                    /*
-                     * ГІСТЬ.
-                     *
-                     * Це нормальний сценарій.
-                     * Форму НЕ блокуємо.
-                     */
-                    if (!firebaseUser) {
-                        setUserProfile(null);
-                        setAuthLoading(false);
+            return;
+        }
 
-                        return;
-                    }
+        if (
+            status !== "ready" ||
+            !currentUser?.uid ||
+            !userProfile
+        ) {
+            return;
+        }
 
-                    /*
-                     * АВТОРИЗОВАНИЙ КОРИСТУВАЧ.
-                     *
-                     * Завантажуємо його профіль
-                     * users/{Firebase UID}.
-                     */
-                    try {
-                        const userRef = doc(
-                            db,
-                            "users",
-                            firebaseUser.uid
-                        );
+        if (
+            lastPrefilledUid.current === currentUser.uid
+        ) {
+            return;
+        }
 
-                        const userSnapshot =
-                            await getDoc(
-                                userRef
-                            );
+        lastPrefilledUid.current = currentUser.uid;
 
-                        if (
-                            !isActive
-                        ) {
-                            return;
-                        }
+        setForm((previousForm) => ({
+            ...previousForm,
 
-                        if (
-                            !userSnapshot.exists()
-                        ) {
-                            setUserProfile(null);
-                            setAuthLoading(false);
+            authorName:
+                userProfile.login || "",
 
-                            return;
-                        }
+            contact:
+                userProfile.phone || "",
+        }));
 
-                        const userData =
-                            userSnapshot.data();
-                        const profile = {
-                            uid:
-                                firebaseUser.uid,
-
-                            login:
-                                userData.login ||
-                                "",
-
-                            phone:
-                                userData.phone ||
-                                "",
-                        };
-
-                        setUserProfile(
-                            profile
-                        );
-
-                        /*
-                         * Для зареєстрованого
-                         * користувача автоматично
-                         * заповнюємо ім'я та телефон.
-                         */
-                        setForm(
-                            (previousForm) => ({
-                                ...previousForm,
-
-                                authorName:
-                                    profile.login,
-
-                                contact:
-                                    profile.phone,
-                            })
-                        );
-                    } catch (error) {
-                        console.error(
-                            "Помилка завантаження даних користувача:",
-                            error
-                        );
-
-                        setUserProfile(
-                            null
-                        );
-                    } finally {
-                        if (isActive) {
-                            setAuthLoading(
-                                false
-                            );
-                        }
-                    }
-                }
-            );
-
-        return () => {
-            isActive = false;
-            unsubscribe();
-        };
-    }, []);
+    }, [status, currentUser?.uid, userProfile]);
 
     const handleAdditionalContactsChange = (
         additionalContacts
@@ -794,6 +718,13 @@ export default function CreateListingForm({
     };
 
     const saveListing = async () => {
+
+        if (
+            (auth.currentUser?.uid || null) !==
+            (currentUser?.uid || null)
+        ) {
+            throw new Error("Сесія користувача змінилася.");
+        }
         /*
          * Гість не може додавати фотографії.
          * Тому одразу створюємо гостьове оголошення
@@ -821,7 +752,12 @@ export default function CreateListingForm({
                     )
                 );
         }
-
+        if (
+            (auth.currentUser?.uid || null) !==
+            (currentUser?.uid || null)
+        ) {
+            throw new Error("Сесія користувача змінилася.");
+        }
         /*
          * У Firestore передаємо вже не File,
          * а тільки imageUrl та imagePublicId.
@@ -1100,6 +1036,16 @@ export default function CreateListingForm({
 
                     Завантаження...
                 </div>
+            </div>
+        );
+    }
+    if (
+        status !== "ready" &&
+        status !== "guest"
+    ) {
+        return (
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-center text-sm font-medium text-red-700">
+                Не вдалося перевірити доступ до створення оголошення.
             </div>
         );
     }

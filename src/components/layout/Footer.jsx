@@ -1,7 +1,7 @@
-import { useEffect, useState } from "react";
+
 import { Link } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../firebase";
+
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import { useContest } from "../../context/ContestContext";
 const Footer = () => {
   const {
@@ -10,17 +10,8 @@ const Footer = () => {
     claimItem,
     claimingBootId,
   } = useContest();
-  const [currentUser, setCurrentUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setAuthLoading(false);
-    });
-
-    return unsubscribe;
-  }, []);
+const { status } = useCurrentUser();
 
   return (
     <footer
@@ -106,7 +97,7 @@ const Footer = () => {
           © {new Date().getFullYear()} RBoard.{" "}
 
 
-          {!authLoading && !currentUser ? (
+          {status === "guest" ? (
             <Link
               to="/admin-login"
               className="transition hover:text-blue-600"

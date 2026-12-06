@@ -1,64 +1,45 @@
-
 import { useEffect } from "react";
-import { onAuthStateChanged } from "firebase/auth";
 
-import { auth } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import { startUserPresence } from "../../utils/users/userPresence";
 
 export default function UserPresenceTracker() {
-  useEffect(() => {
-    let stopTracking = null;
-    let activeUid = null;
+    const { currentUser, status } = useCurrentUser();
 
-    const stopCurrentTracking = () => {
-      const stop = stopTracking;
+    const uid =
+        status === "ready"
+            ? currentUser?.uid
+            : null;
 
-      stopTracking = null;
-      activeUid = null;
+    useEffect(() => {
+        if (!uid) return;
 
-      return stop ? stop() : Promise.resolve();
-    };
+        const stopTracking = startUserPresence(uid);
 
-    const handlePresenceStop = (event) => {
-      if (event.detail?.uid !== activeUid) {
-        return;
-      }
+        const handlePresenceStop = (event) => {
+            if (event.detail?.uid !== uid) {
+                return;
+            }
 
-      const task = stopCurrentTracking();
+            const task = stopTracking();
 
-      event.detail?.pending?.push(task);
-    };
+            event.detail?.pending?.push(task);
+        };
 
-    window.addEventListener(
-      "rboard:presence-stop",
-      handlePresenceStop
-    );
+        window.addEventListener(
+            "rboard:presence-stop",
+            handlePresenceStop
+        );
 
-    const unsubscribe = onAuthStateChanged(
-      auth,
-      (user) => {
-        if (user?.uid === activeUid) return;
+        return () => {
+            window.removeEventListener(
+                "rboard:presence-stop",
+                handlePresenceStop
+            );
 
-        void stopCurrentTracking();
+            void stopTracking();
+        };
+    }, [uid]);
 
-        if (user?.uid) {
-          activeUid = user.uid;
-          stopTracking = startUserPresence(user.uid);
-        }
-      }
-    );
-
-    return () => {
-      unsubscribe();
-
-      void stopCurrentTracking();
-
-      window.removeEventListener(
-        "rboard:presence-stop",
-        handlePresenceStop
-      );
-    };
-  }, []);
-
-  return null;
+    return null;
 }

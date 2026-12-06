@@ -6,10 +6,9 @@ import {
     Link,
 } from "react-router-dom";
 import {
-    onAuthStateChanged,
     signOut,
 } from "firebase/auth";
-
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import { auth } from "../../firebase";
 import { stopAndRemoveUserPresence } from "../../utils/users/userPresence";
 import {
@@ -87,13 +86,14 @@ const Navbar = () => {
     const navigate = useNavigate();
     const location = useLocation();
 
-    const [currentUser, setCurrentUser] =
-        useState(() => auth.currentUser);
-    const [isPartner, setIsPartner] = useState(false);
-    const [authLoading, setAuthLoading] =
-        useState(() => !auth.currentUser);
+    const { currentUser, profile, status } = useCurrentUser();
 
-    const [loginChecking, setLoginChecking] = useState(false);
+    const authLoading = status === "loading";
+
+    const isPartner =
+        status === "ready" &&
+        profile?.partner === true;
+
     const userMode = Boolean(currentUser);
 
 
@@ -109,83 +109,15 @@ const Navbar = () => {
 
 
 
-    useEffect(() => {
-        let active = true;
-        let generation = 0;
 
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            async (user) => {
-                const currentGeneration = ++generation;
-                setIsPartner(false);
-                if (!user) {
-                    if (active) {
-                        setCurrentUser(null);
-                        setAuthLoading(false);
-                        setLoginChecking(false);
-                    }
-                    return;
-                }
-
-                if (active) {
-                    setLoginChecking(true);
-                }
-
-                try {
-                    const { doc, getDoc } = await import("firebase/firestore");
-                    const { db } = await import("../../firebase");
-
-                    const userSnapshot = await getDoc(
-                        doc(db, "users", user.uid)
-                    );
-
-                    if (!active || currentGeneration !== generation) {
-                        return;
-                    }
-
-                    if (
-                        !userSnapshot.exists() ||
-                        userSnapshot.data().blocked === true
-                    ) {
-                        setCurrentUser(null);
-                        return;
-                    }
-
-                    const userData = userSnapshot.data();
-
-                    setIsPartner(userData.partner === true);
-                    setCurrentUser(user);
-                } catch (error) {
-                    console.error(
-                        "Помилка перевірки користувача:",
-                        error
-                    );
-
-                    if (active && currentGeneration === generation) {
-                        setCurrentUser(null);
-                    }
-                } finally {
-                    if (active && currentGeneration === generation) {
-                        setLoginChecking(false);
-                        setAuthLoading(false);
-                    }
-                }
-            }
-        );
-
-        return () => {
-            active = false;
-            generation++;
-            unsubscribe();
-        };
-    }, []);
 
     useEffect(() => {
-        if (currentUser && !loginChecking) {
+        if (currentUser) {
             setShowLogin(false);
             setShowRegister(false);
         }
-    }, [currentUser, loginChecking]);
+    }, [currentUser]);
+
     useEffect(() => {
         if (authLoading) {
             return;
@@ -390,8 +322,7 @@ const Navbar = () => {
             console.error("Помилка виходу:", error);
         }
     };
-
-    if (authLoading) {
+    if (authLoading && !showLogin && !showRegister) {
         return (
             <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
                 <div className="mx-auto min-h-16 max-w-6xl px-4 sm:px-6" />

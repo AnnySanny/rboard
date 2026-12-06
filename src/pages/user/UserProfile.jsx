@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useEffect, useState, useRef, useMemo } from "react";
+import { useParams, Link, useLocation } from "react-router-dom";
 
 import {
     collection,
@@ -10,9 +10,7 @@ import {
     sum,
 } from "firebase/firestore";
 
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+
 
 import {
     UserRound,
@@ -32,7 +30,8 @@ import ProfileContacts from "../../components/profile/editor/ProfileContacts";
 import ProfileListingsRouter from "../../components/profile/listings/ProfileListingsRouter";
 import ProfileListingStats from "../../components/profile/listings/ProfileListingStats";
 import ProfileReviews from "../../components/profile/reviews/ProfileReviews";
-import { auth, db } from "../../firebase";
+import { db } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import useUserPresence from "../../hooks/useUserPresence";
 import { useContest } from "../../context/ContestContext";
 
@@ -40,20 +39,38 @@ export default function UserProfile({
     adminView = false,
 }) {
     const { uid } = useParams();
+    const location = useLocation();
+
+    const trackedProfileVisitRef = useRef(null);
     const {
         canCollectBoots,
         hasFound,
         claimItem,
         claimingBootId,
     } = useContest();
-    const [currentUser, setCurrentUser] = useState(null);
-    const [authLoading, setAuthLoading] = useState(true);
-    const [profileLoading, setProfileLoading] = useState(true);
 
-    const [profile, setProfile] = useState(null);
+
+
+    const {
+        currentUser,
+        profile: currentProfile,
+        status,
+    } = useCurrentUser();
+
+    const authLoading = status === "loading";
+
+    const [publicProfileState, setPublicProfileState] = useState({
+        uid: null,
+        status: "idle",
+        profile: null,
+        error: "",
+    });
+
     const [reviewsVersion, setReviewsVersion] = useState(0);
     const [isEditing, setIsEditing] = useState(false);
-    const [error, setError] = useState("");
+
+
+
     const [reviewStats, setReviewStats] = useState({
         count: 0,
         average: 0,
@@ -65,7 +82,26 @@ export default function UserProfile({
         currentUser &&
         profileUid === currentUser.uid
     );
+    const profile = useMemo(() => {
+        if (isOwner) {
+            return currentProfile
+                ? {
+                    ...currentProfile,
+                    uid: profileUid,
+                }
+                : null;
+        }
 
+        return publicProfileState.uid === profileUid
+            ? publicProfileState.profile
+            : null;
+
+    }, [
+        isOwner,
+        currentProfile,
+        profileUid,
+        publicProfileState,
+    ]);
     useEffect(() => {
         if (!profileUid) return;
 
@@ -134,79 +170,135 @@ export default function UserProfile({
         };
     }, [profileUid, reviewsVersion]);
 
-    useEffect(() => {
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            (user) => {
-                setCurrentUser(user);
-                setAuthLoading(false);
-            }
-        );
 
-        return unsubscribe;
-    }, []);
 
     useEffect(() => {
-        if (authLoading) return;
-
-        if (!profileUid) {
-            setProfile(null);
-            setProfileLoading(false);
-            setError("Увійдіть, щоб переглянути свій профіль.");
+        if (
+            authLoading ||
+            !profileUid ||
+            isOwner
+        ) {
             return;
         }
 
         let active = true;
 
         const loadProfile = async () => {
-            setProfileLoading(true);
-            setError("");
-            setProfile(null);
+            setPublicProfileState({
+                uid: profileUid,
+                status: "loading",
+                profile: null,
+                error: "",
+            });
 
             try {
-                // Власник читає власний документ.
-                // Відвідувач читає лише publicProfiles.
-                const collectionName = isOwner
-                    ? "users"
-                    : "publicProfiles";
-
                 const snapshot = await getDoc(
-                    doc(db, collectionName, profileUid)
+                    doc(db, "publicProfiles", profileUid)
                 );
 
                 if (!active) return;
 
                 if (!snapshot.exists()) {
-                    setError("Профіль користувача не знайдено.");
+                    setPublicProfileState({
+                        uid: profileUid,
+                        status: "error",
+                        profile: null,
+                        error: "Профіль користувача не знайдено.",
+                    });
+
                     return;
                 }
 
-                setProfile({
+                setPublicProfileState({
                     uid: profileUid,
-                    ...snapshot.data(),
+                    status: "ready",
+                    profile: {
+                        ...snapshot.data(),
+                        uid: profileUid,
+                    },
+                    error: "",
                 });
-            } catch (err) {
-                console.error("Помилка профілю:", err);
 
-                if (active) {
-                    setError("Не вдалося завантажити профіль.");
-                }
-            } finally {
-                if (active) {
-                    setProfileLoading(false);
-                }
+            } catch (error) {
+                console.error("Помилка профілю:", error);
+
+                if (!active) return;
+
+                setPublicProfileState({
+                    uid: profileUid,
+                    status: "error",
+                    profile: null,
+                    error: "Не вдалося завантажити профіль.",
+                });
             }
         };
 
-        loadProfile();
+        void loadProfile();
 
         return () => {
             active = false;
         };
+
     }, [profileUid, authLoading, isOwner]);
 
-    const loading = authLoading || profileLoading;
+    const loading =
+        authLoading ||
+        (
+            Boolean(profileUid) &&
+            !isOwner &&
+            (
+                publicProfileState.uid !== profileUid ||
+                publicProfileState.status === "loading"
+            )
+        );
 
+    const error = !profileUid
+        ? status === "guest"
+            ? "Увійдіть, щоб переглянути свій профіль."
+            : "Не вдалося перевірити ваш профіль."
+        : isOwner
+            ? !currentProfile
+                ? "Не вдалося завантажити профіль."
+                : ""
+            : publicProfileState.uid === profileUid
+                ? publicProfileState.error
+                : "";
+
+
+
+    useEffect(() => {
+        if (
+            loading ||
+            error ||
+            !profile ||
+            !profileUid ||
+            profile.uid !== profileUid ||
+            isOwner ||
+            adminView
+        ) {
+            return;
+        }
+
+        const visitKey = `${profileUid}:${location.key}`;
+
+        // Захист від повторної реєстрації
+        if (trackedProfileVisitRef.current === visitKey) {
+            return;
+        }
+
+        trackedProfileVisitRef.current = visitKey;
+
+
+
+    }, [
+        loading,
+        error,
+        profile,
+        profileUid,
+        isOwner,
+        adminView,
+        location.key,
+    ]);
     const getJoinedDate = (value) => {
         const date = value?.toDate?.();
 
@@ -260,30 +352,8 @@ export default function UserProfile({
 
     const showCity = !profile?.privacy?.hideCity;
 
-    const handleProfileSaved = async () => {
-        try {
-            const user = auth.currentUser;
-
-            if (!user || user.uid !== profileUid) return;
-
-            const snapshot = await getDoc(
-                doc(db, "users", user.uid)
-            );
-
-            if (snapshot.exists()) {
-                setProfile({
-                    uid: user.uid,
-                    ...snapshot.data(),
-                });
-            }
-
-            setIsEditing(false);
-        } catch (error) {
-            console.error(
-                "Не вдалося оновити відображення профілю:",
-                error
-            );
-        }
+    const handleProfileSaved = () => {
+        setIsEditing(false);
     };
 
     return (

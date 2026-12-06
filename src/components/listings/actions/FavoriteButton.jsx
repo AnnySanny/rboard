@@ -10,17 +10,12 @@ import {
     updateDoc,
 } from "firebase/firestore";
 
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+
 
 import Swal from "sweetalert2";
 
-import {
-    auth,
-    db,
-} from "../../../firebase";
-
+import { db } from "../../../firebase";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     HOME_FAVORITE_EVENT,
     readHomeFavoriteOverride,
@@ -29,28 +24,13 @@ import {
 const FavoriteButton = ({
     listing,
 }) => {
-    const [currentUser, setCurrentUser] =
-        useState(null);
-
-    const [authLoading, setAuthLoading] =
-        useState(true);
+    const { currentUser, status } = useCurrentUser();
 
     const [updating, setUpdating] =
         useState(false);
     const [, setFavoriteRevision] = useState(0);
 
-    useEffect(() => {
-        const unsubscribe =
-            onAuthStateChanged(
-                auth,
-                (user) => {
-                    setCurrentUser(user);
-                    setAuthLoading(false);
-                }
-            );
 
-        return unsubscribe;
-    }, []);
 
     useEffect(() => {
         const handleFavoriteChange = (event) => {
@@ -86,7 +66,7 @@ const FavoriteButton = ({
      * кнопку не показуємо.
      */
     if (
-        authLoading ||
+        status !== "ready" ||
         !currentUser
     ) {
         return null;

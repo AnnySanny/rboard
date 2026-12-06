@@ -11,7 +11,7 @@ import useFormValidation from "../../../../hooks/useFormValidation";
 import {
     validateProductForm,
 } from "../../../../utils/validation/productValidation";
-
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 import FormField from "../../../ui/forms/FormField";
 
 import FieldError from "../../../ui/forms/FieldError";
@@ -339,6 +339,11 @@ export default function ProductCreateForm({
     onSaved,
     adminMode = false,
 }) {
+
+    const {
+        currentUser,
+        status,
+    } = useCurrentUser();
     const isEdit = Boolean(initialListing?.id);
 
     const location = useLocation();
@@ -347,8 +352,8 @@ export default function ProductCreateForm({
     const copyListing =
         !isEdit &&
             !adminMode &&
-            auth.currentUser?.uid &&
-            location.state?.productCopy?.uid === auth.currentUser.uid
+            currentUser?.uid &&
+            location.state?.productCopy?.uid === currentUser.uid
             ? location.state.productCopy.data
             : null;
 
@@ -392,7 +397,7 @@ export default function ProductCreateForm({
     const submittingRef = useRef(false);
     const partnerUid = adminMode
         ? initialListing?.partnerUid
-        : auth.currentUser?.uid;
+        : currentUser?.uid;
 
     const updateField = (field, value) => {
 
@@ -600,7 +605,11 @@ export default function ProductCreateForm({
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (
+            status !== "ready" ||
+            !user ||
+            user.uid !== currentUser?.uid
+        ) {
             Toast.fire({
                 icon: "error",
                 title: "Необхідна авторизація.",

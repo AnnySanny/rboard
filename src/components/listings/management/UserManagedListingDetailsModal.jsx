@@ -762,9 +762,29 @@ const UserManagedListingDetailsModal = ({
 
                     {currentTab === "general" && (
 
+
                         <div className="space-y-5">
 
+                            {listing.status === "cancelled" &&
+                                rejectionReason && (
 
+                                    <div className="rounded-xl border border-red-200 bg-red-50 p-4">
+
+                                        <h3 className="text-sm font-medium text-red-700">
+
+                                            Причина відхилення
+
+                                        </h3>
+
+                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-red-600">
+
+                                            {rejectionReason}
+
+                                        </p>
+
+                                    </div>
+
+                                )}
                             <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
 
                                 <InfoItem
@@ -818,27 +838,6 @@ const UserManagedListingDetailsModal = ({
 
 
                             {/* Причина відхилення */}
-
-                            {listing.status === "cancelled" &&
-                                rejectionReason && (
-
-                                    <div className="rounded-xl border border-red-200 bg-red-50 p-4">
-
-                                        <h3 className="text-sm font-medium text-red-700">
-
-                                            Причина відхилення
-
-                                        </h3>
-
-                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm text-red-600">
-
-                                            {rejectionReason}
-
-                                        </p>
-
-                                    </div>
-
-                                )}
 
 
                             {/* Основні дані */}

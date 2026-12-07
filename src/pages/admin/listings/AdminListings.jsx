@@ -16,7 +16,7 @@ import {
     getCountFromServer,
     runTransaction,
 } from "firebase/firestore";
-
+import ListingCancellationModal from "../../../components/admin/listings/ListingCancellationModal";
 import ListingsViewSwitcher from "../../../components/ui/ListingsViewSwitcher";
 import FacebookPostModal from "../../../components/admin/FacebookPostModal";
 import AdminListingActions from "../../../components/admin/listings/AdminListingActions";
@@ -668,7 +668,8 @@ const AdminListings = () => {
 
     const [updatingId, setUpdatingId] =
         useState(null);
-
+    const [cancellationListing, setCancellationListing] =
+        useState(null);
     const [deletingId, setDeletingId] =
         useState(null);
     const [extendingId, setExtendingId] =
@@ -1508,7 +1509,8 @@ const AdminListings = () => {
     };
     const handleStatusChange = async (
         listing,
-        newStatus
+        newStatus,
+        rejectionReason = null
     ) => {
         if (
             !newStatus ||
@@ -1528,17 +1530,40 @@ const AdminListings = () => {
 
             return;
         }
+        // Для скасування спочатку відкриваємо
+        // модалку вибору причини.
+
+        if (
+            newStatus === "cancelled" &&
+            rejectionReason === null
+        ) {
+            setCancellationListing(listing);
+            return;
+        }
+
+        if (
+            newStatus === "cancelled" &&
+            !rejectionReason?.trim()
+        ) {
+            return false;
+        }
         const selectedStatus =
             STATUS_OPTIONS.find(
                 (status) =>
                     status.value === newStatus
             );
 
-        const confirmation = await Swal.fire({
-            icon: "question",
-            title: "Змінити статус?",
+        const confirmation =
+            newStatus === "cancelled"
+                ? {
+                    isConfirmed: true,
+                    value: 0,
+                }
+                : await Swal.fire({
+                    icon: "question",
+                    title: "Змінити статус?",
 
-            html: `
+                    html: `
         <p style="line-height: 1.6;">
             Оголошення
             <strong>«${listing.title || "Без назви"}»</strong>
@@ -1547,24 +1572,24 @@ const AdminListings = () => {
         </p>
     `,
 
-            // Галочка тільки під час публікації
-            ...(newStatus === "approved" &&
-                listing.status !== "approved"
-                ? {
-                    input: "checkbox",
-                    inputValue: 0,
-                    inputPlaceholder:
-                        "Надіслати сповіщення користувачам Telegram",
-                }
-                : {}),
+                    // Галочка тільки під час публікації
+                    ...(newStatus === "approved" &&
+                        listing.status !== "approved"
+                        ? {
+                            input: "checkbox",
+                            inputValue: 0,
+                            inputPlaceholder:
+                                "Надіслати сповіщення користувачам Telegram",
+                        }
+                        : {}),
 
-            showCancelButton: true,
-            confirmButtonText: "Так, змінити",
-            cancelButtonText: "Скасувати",
-            confirmButtonColor: "#2563eb",
-            cancelButtonColor: "#64748b",
-            reverseButtons: true,
-        });
+                    showCancelButton: true,
+                    confirmButtonText: "Так, змінити",
+                    cancelButtonText: "Скасувати",
+                    confirmButtonColor: "#2563eb",
+                    cancelButtonColor: "#64748b",
+                    reverseButtons: true,
+                });
 
         if (!confirmation.isConfirmed) {
             return;
@@ -1640,6 +1665,12 @@ const AdminListings = () => {
             if (newStatus === "cancelled") {
                 updateData.approvedAt = null;
                 updateData.expiresAt = null;
+
+                updateData["moderation.rejectionReason"] =
+                    rejectionReason.trim();
+
+                updateData["moderation.reviewedBy"] =
+                    auth.currentUser?.uid || null;
             }
 
             if (newStatus === "pending") {
@@ -1720,6 +1751,23 @@ const AdminListings = () => {
                         ? {
                             ...item,
                             status: newStatus,
+                            moderation: {
+                                ...item.moderation,
+
+                                ...(updateData["moderation.rejectionReason"] !== undefined
+                                    ? {
+                                        rejectionReason:
+                                            updateData["moderation.rejectionReason"],
+                                    }
+                                    : {}),
+
+                                ...(newStatus === "cancelled"
+                                    ? {
+                                        reviewedBy:
+                                            updateData["moderation.reviewedBy"],
+                                    }
+                                    : {}),
+                            },
                             approvedAt:
                                 updateData.approvedAt !== undefined
                                     ? updateData.approvedAt
@@ -1790,6 +1838,7 @@ const AdminListings = () => {
                 title: "Статус змінено",
                 text: `Новий статус: ${selectedStatus?.label || newStatus}`,
             });
+            return true;
         } catch (error) {
             console.error(
                 "Помилка зміни статусу:",
@@ -1802,6 +1851,7 @@ const AdminListings = () => {
                 text: "Перевірте з’єднання та права доступу.",
                 timer: 4000,
             });
+            return false;
         } finally {
             setUpdatingId(null);
         }
@@ -2975,7 +3025,35 @@ const AdminListings = () => {
                         </button>
                     </div>
                 )}
+            {cancellationListing && (
+                <ListingCancellationModal
+                    key={cancellationListing.id}
+                    listing={cancellationListing}
+                    isSubmitting={
+                        updatingId === cancellationListing.id
+                    }
+                    onClose={() => {
+                        if (updatingId === cancellationListing.id) {
+                            return;
+                        }
 
+                        setCancellationListing(null);
+                    }}
+                    onConfirm={async (reason) => {
+
+                        const success = await handleStatusChange(
+                            cancellationListing,
+                            "cancelled",
+                            reason
+                        );
+
+                        if (success) {
+                            setCancellationListing(null);
+                        }
+
+                    }}
+                />
+            )}
             <FacebookPostModal
                 isOpen={Boolean(facebookListing)}
                 onClose={() => setFacebookListing(null)}

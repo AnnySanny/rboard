@@ -24,14 +24,34 @@ const PARTNER_CREATE_PATHS = {
     real_estate: "/user/partner/create/real-estate",
     retail: "/user/partner/create/retail",
 };
-
+const PARTNERSHIP_STATUSES = {
+    active: {
+        label: "Активне партнерство",
+        className: "border-emerald-200 bg-emerald-50 text-emerald-700",
+        dotClassName: "bg-emerald-500",
+    },
+    paused: {
+        label: "Партнерство призупинено",
+        className: "border-amber-200 bg-amber-50 text-amber-700",
+        dotClassName: "bg-amber-500",
+    },
+    terminated: {
+        label: "Партнерство припинено",
+        className: "border-red-200 bg-red-50 text-red-700",
+        dotClassName: "bg-red-500",
+    },
+};
 export default function PartnerDashboard({ partnerType }) {
 
     const navigate = useNavigate();
 
     const createPath = PARTNER_CREATE_PATHS[partnerType];
     const [services, setServices] = useState({});
+    const [partnershipStatus, setPartnershipStatus] =
+        useState(null);
 
+    const partnershipStatusConfig =
+        PARTNERSHIP_STATUSES[partnershipStatus];
     const [servicesLoading, setServicesLoading] =
         useState(true);
 
@@ -51,6 +71,7 @@ export default function PartnerDashboard({ partnerType }) {
             setServicesLoading(true);
             setServicesError("");
             setServices({});
+            setPartnershipStatus(null);
 
             try {
 
@@ -65,7 +86,12 @@ export default function PartnerDashboard({ partnerType }) {
                 if (!active) return;
 
                 const data = snapshot.data();
-
+                if (data && data.partnerType === partnerType) {
+                    setPartnershipStatus(
+                        data.partnershipStatus ||
+                        (data.active === true ? "active" : "terminated")
+                    );
+                }
                 if (
                     !data ||
                     data.active !== true ||
@@ -123,14 +149,44 @@ export default function PartnerDashboard({ partnerType }) {
 
                         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
 
-                            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-600">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
 
-                                <Handshake
-                                    size={18}
-                                    strokeWidth={1.8}
-                                />
+                                <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-600">
 
-                                Партнерство RBoard
+                                    <Handshake
+                                        size={18}
+                                        strokeWidth={1.8}
+                                    />
+
+                                    Партнерство RBoard
+
+                                </div>
+
+                                {servicesLoading ? (
+
+                                    <div className="h-7 w-40 animate-pulse rounded-full bg-slate-100" />
+
+                                ) : partnershipStatusConfig ? (
+
+                                    <span
+                                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${partnershipStatusConfig.className}`}
+                                    >
+
+                                        <span
+                                            className={`h-2 w-2 shrink-0 rounded-full ${partnershipStatusConfig.dotClassName}`}
+                                        />
+
+                                        {partnershipStatusConfig.label}
+
+                                    </span>
+
+                                ) : (
+
+                                    <span className="rounded-full border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-500">
+                                        Статус недоступний
+                                    </span>
+
+                                )}
 
                             </div>
 
@@ -153,14 +209,18 @@ export default function PartnerDashboard({ partnerType }) {
 
                         {/* СТВОРЕННЯ ОГОЛОШЕННЯ */}
 
-                        <PartnerCreateListingButton
-                            partnerType={partnerType}
-                            onCreate={
-                                createPath
-                                    ? () => navigate(createPath)
-                                    : undefined
-                            }
-                        />
+                        <div className="mx-auto w-fit max-w-full">
+
+                            <PartnerCreateListingButton
+                                partnerType={partnerType}
+                                onCreate={
+                                    createPath
+                                        ? () => navigate(createPath)
+                                        : undefined
+                                }
+                            />
+
+                        </div>
                         {/* ДОДАТКОВІ ПАРТНЕРСЬКІ ПОСЛУГИ */}
 
                         <section className="space-y-3">

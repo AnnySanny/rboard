@@ -15,6 +15,8 @@ import {
     writeBatch,
     updateDoc,
     FieldPath,
+    startAfter,
+    getDocsFromServer,
 } from "firebase/firestore";
 
 import { auth, db } from "../../firebase";
@@ -23,7 +25,7 @@ export const MAX_CHAT_MESSAGE_LENGTH = 1000;
 const activeChatSubscriptions = new Map();
 const CHAT_DETAILS_CACHE_TTL = 5 * 60 * 1000;
 const CHAT_DETAILS_CACHE_LIMIT = 200;
-
+export const CHAT_MESSAGES_PAGE_SIZE = 30;
 const chatDetailsCache = new Map();
 
 let chatDetailsCacheUid = null;
@@ -130,55 +132,55 @@ export const getChatId = (listingId, userA, userB) => {
 };
 
 export const chatTimestampToMillis = (value) => {
-  if (!value) return 0;
+    if (!value) return 0;
 
-  if (typeof value.toMillis === "function") {
-    return value.toMillis();
-  }
+    if (typeof value.toMillis === "function") {
+        return value.toMillis();
+    }
 
-  if (value instanceof Date) {
-    return value.getTime();
-  }
+    if (value instanceof Date) {
+        return value.getTime();
+    }
 
-  const parsed = new Date(value).getTime();
+    const parsed = new Date(value).getTime();
 
-  return Number.isFinite(parsed) ? parsed : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
 };
 
 export const isChatUnread = (chat, userId) => {
-  if (!chat || !userId) return false;
+    if (!chat || !userId) return false;
 
-  if (!chat.lastMessageAt || !chat.lastSenderId) {
-    return false;
-  }
+    if (!chat.lastMessageAt || !chat.lastSenderId) {
+        return false;
+    }
 
-  if (chat.lastSenderId === userId) {
-    return false;
-  }
+    if (chat.lastSenderId === userId) {
+        return false;
+    }
 
-  const messageTime = chatTimestampToMillis(
-    chat.lastMessageAt
-  );
+    const messageTime = chatTimestampToMillis(
+        chat.lastMessageAt
+    );
 
-  const readTime = chatTimestampToMillis(
-    chat.lastReadAt?.[userId]
-  );
+    const readTime = chatTimestampToMillis(
+        chat.lastReadAt?.[userId]
+    );
 
-  return messageTime > readTime;
+    return messageTime > readTime;
 };
 
 export const markChatAsRead = async (chatId, userId) => {
-  if (!chatId || !userId) {
-    throw new Error("Не вказано чат або користувача.");
-  }
+    if (!chatId || !userId) {
+        throw new Error("Не вказано чат або користувача.");
+    }
 
-  const chatRef = doc(db, "chats", chatId);
+    const chatRef = doc(db, "chats", chatId);
 
-  await updateDoc(
-    chatRef,
-    new FieldPath("lastReadAt", userId),
-    serverTimestamp()
-  );
+    await updateDoc(
+        chatRef,
+        new FieldPath("lastReadAt", userId),
+        serverTimestamp()
+    );
 };
 
 export const subscribeUserChats = (
@@ -186,7 +188,7 @@ export const subscribeUserChats = (
     onData,
     onError
 ) => {
-    if (!userId) return () => {};
+    if (!userId) return () => { };
 
     const subscriber = {
         onData,
@@ -296,31 +298,89 @@ export const subscribeChatMessages = (
     onData,
     onError
 ) => {
-    if (!chatId) return () => { };
+    if (!chatId) return () => {};
 
     const messagesQuery = query(
         collection(db, "chats", chatId, "messages"),
         orderBy("createdAt", "desc"),
-        limit(50)
+        limit(CHAT_MESSAGES_PAGE_SIZE + 1)
     );
 
     return onSnapshot(
         messagesQuery,
+
         (snapshot) => {
-            const messages = snapshot.docs
+            const pageDocs = snapshot.docs.slice(
+                0,
+                CHAT_MESSAGES_PAGE_SIZE
+            );
+
+            const messages = pageDocs
                 .map((item) => ({
                     id: item.id,
                     ...item.data(),
                 }))
                 .reverse();
 
-            onData(messages);
+            const cursor =
+                pageDocs[pageDocs.length - 1] || null;
+
+            onData(messages, {
+                cursor,
+
+                hasMore:
+                    snapshot.size > CHAT_MESSAGES_PAGE_SIZE,
+            });
         },
+
         onError
     );
 };
+export const getOlderChatMessages = async (
+    chatId,
+    cursor
+) => {
+    if (!chatId || !cursor) {
+        return {
+            messages: [],
+            cursor: null,
+            hasMore: false,
+        };
+    }
 
+    const messagesQuery = query(
+        collection(db, "chats", chatId, "messages"),
+        orderBy("createdAt", "desc"),
+        startAfter(cursor),
+        limit(CHAT_MESSAGES_PAGE_SIZE + 1)
+    );
 
+    const snapshot = await getDocsFromServer(
+        messagesQuery
+    );
+
+    const pageDocs = snapshot.docs.slice(
+        0,
+        CHAT_MESSAGES_PAGE_SIZE
+    );
+
+    const messages = pageDocs
+        .map((item) => ({
+            id: item.id,
+            ...item.data(),
+        }))
+        .reverse();
+
+    return {
+        messages,
+
+        cursor:
+            pageDocs[pageDocs.length - 1] || cursor,
+
+        hasMore:
+            snapshot.size > CHAT_MESSAGES_PAGE_SIZE,
+    };
+};
 export const sendChatMessage = async ({
     listingId,
     recipientUid,
@@ -458,9 +518,9 @@ export const sendChatMessage = async ({
     });
 
     return {
-    chatId,
-    messageId: messageRef.id,
-};
+        chatId,
+        messageId: messageRef.id,
+    };
 };
 
 
@@ -495,7 +555,7 @@ export const toggleMessageReaction = async (
         messageId
     );
 
-    await runTransaction(db, async (transaction) => {
+    return runTransaction(db, async (transaction) => {
         const snapshot = await transaction.get(messageRef);
 
         if (!snapshot.exists()) {
@@ -515,45 +575,46 @@ export const toggleMessageReaction = async (
         transaction.update(messageRef, {
             reactions,
         });
+        return reactions;
     });
 };
 
 export const deleteChatForEveryone = async (chatId) => {
-  if (!chatId) {
-    throw new Error("Не вказано чат для видалення.");
-  }
+    if (!chatId) {
+        throw new Error("Не вказано чат для видалення.");
+    }
 
-  const chatRef = doc(db, "chats", chatId);
-  const messagesRef = collection(
-    db,
-    "chats",
-    chatId,
-    "messages"
-  );
-
-  const chatSnapshot = await getDoc(chatRef);
-
-  if (!chatSnapshot.exists()) {
-    throw new Error("Чат не знайдено.");
-  }
-
-  while (true) {
-    const snapshot = await getDocs(
-      query(messagesRef, limit(100))
+    const chatRef = doc(db, "chats", chatId);
+    const messagesRef = collection(
+        db,
+        "chats",
+        chatId,
+        "messages"
     );
 
-    if (snapshot.empty) break;
+    const chatSnapshot = await getDoc(chatRef);
 
-    const batch = writeBatch(db);
+    if (!chatSnapshot.exists()) {
+        throw new Error("Чат не знайдено.");
+    }
 
-    snapshot.docs.forEach((message) => {
-      batch.delete(message.ref);
-    });
+    while (true) {
+        const snapshot = await getDocs(
+            query(messagesRef, limit(100))
+        );
 
-    await batch.commit();
-  }
+        if (snapshot.empty) break;
 
-  await deleteDoc(chatRef);
+        const batch = writeBatch(db);
 
-  return true;
+        snapshot.docs.forEach((message) => {
+            batch.delete(message.ref);
+        });
+
+        await batch.commit();
+    }
+
+    await deleteDoc(chatRef);
+
+    return true;
 };

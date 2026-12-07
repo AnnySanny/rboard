@@ -34,6 +34,7 @@ import {
     deleteChatForEveryone,
     toggleMessageReaction,
     getCachedChatDoc,
+    getOlderChatMessages,
 } from "../../utils/chats/chatService";
 
 const normalizeListing = (id, data) => {
@@ -471,7 +472,17 @@ export default function UserChats() {
         />
     );
 }
+const mergeChatMessages = (...groups) => {
+    const messages = new Map();
 
+    groups.forEach((group) => {
+        group.forEach((message) => {
+            messages.set(message.id, message);
+        });
+    });
+
+    return [...messages.values()];
+};
 function UserChatsContent({
     currentUser,
     currentProfile,
@@ -492,14 +503,23 @@ function UserChatsContent({
     const directChatId = searchParams.get("chat");
 
     const openedDirectChatRef = useRef(null);
-
+    const pendingReadRequestsRef = useRef(new Set());
 
     const [savedChats, setSavedChats] = useState([]);
     const [draftChat, setDraftChat] = useState(null);
 
     const [selectedChatId, setSelectedChatId] = useState(null);
     const [messages, setMessages] = useState([]);
+    const [loadingOlderMessages, setLoadingOlderMessages] =
+        useState(false);
 
+    const [hasMoreOlderMessages, setHasMoreOlderMessages] =
+        useState(false);
+
+    const [messagesKey, setMessagesKey] =
+        useState(null);
+
+    const messageHistoryRef = useRef(null);
     const [search, setSearch] = useState("");
     const [mobileChatOpen, setMobileChatOpen] = useState(false);
 
@@ -788,7 +808,9 @@ function UserChatsContent({
         if (!currentUser?.uid || !selectedChatId) return;
 
         const checkAndMarkRead = async () => {
-            if (document.visibilityState !== "visible") return;
+            if (document.visibilityState !== "visible") {
+                return;
+            }
 
             if (!mobileChatOpen && window.innerWidth < 768) {
                 return;
@@ -805,6 +827,19 @@ function UserChatsContent({
                 return;
             }
 
+            const requestKey = JSON.stringify([
+                currentUser.uid,
+                selectedChatId,
+                selectedLastMessageTime,
+            ]);
+
+            // Такий запис уже виконується.
+            if (pendingReadRequestsRef.current.has(requestKey)) {
+                return;
+            }
+
+            pendingReadRequestsRef.current.add(requestKey);
+
             try {
                 await markChatAsRead(
                     selectedChatId,
@@ -815,9 +850,10 @@ function UserChatsContent({
                     "Не вдалося позначити чат прочитаним:",
                     error
                 );
+            } finally {
+                pendingReadRequestsRef.current.delete(requestKey);
             }
         };
-
         checkAndMarkRead();
 
         document.addEventListener(
@@ -865,25 +901,115 @@ function UserChatsContent({
         setMobileChatOpen(true);
     }, [directChatId, directChatExists]);
 
-    // Повідомлення вибраної розмови
     useEffect(() => {
         setMessages([]);
+        setMessagesKey(null);
+        setHasMoreOlderMessages(false);
+        setLoadingOlderMessages(false);
 
-        if (!isSelectedChatSaved) {
+        if (
+            !isSelectedChatSaved ||
+            !selectedChatId ||
+            !currentUser?.uid
+        ) {
+            messageHistoryRef.current = null;
             setLoadingMessages(false);
             return;
         }
+
         let active = true;
+
+        const session = {
+            chatId: selectedChatId,
+            uid: currentUser.uid,
+
+            liveMessages: [],
+            olderMessages: [],
+
+            cursor: null,
+            historyStarted: false,
+
+            pendingRequest: null,
+        };
+
+        messageHistoryRef.current = session;
+
+        setMessagesKey(
+            JSON.stringify([
+                session.uid,
+                session.chatId,
+            ])
+        );
+
         setLoadingMessages(true);
 
         const unsubscribe = subscribeChatMessages(
             selectedChatId,
-            (items) => {
+
+            (items, pagination) => {
                 if (!active) return;
 
-                setMessages(items);
+                const nextIds = new Set(
+                    items.map((item) => item.id)
+                );
+
+                // Зберігаємо повідомлення, які вийшли
+                // за межі останньої сторінки.
+                if (
+                    session.historyStarted &&
+                    session.liveMessages.length > 0
+                ) {
+                    const firstOverlap =
+                        session.liveMessages.findIndex(
+                            (item) => nextIds.has(item.id)
+                        );
+
+                    if (firstOverlap > 0) {
+                        const previousMessages =
+                            session.liveMessages.slice(
+                                0,
+                                firstOverlap
+                            );
+
+                        session.olderMessages =
+                            mergeChatMessages(
+                                session.olderMessages,
+                                previousMessages
+                            );
+
+                    } else if (firstOverlap === -1) {
+                        // Якщо вибірки більше не перетинаються,
+                        // відновлюємо коректну межу пагінації.
+                        session.olderMessages = [];
+                        session.historyStarted = false;
+                        session.pendingRequest = null;
+
+                        setLoadingOlderMessages(false);
+                    }
+                }
+
+                session.liveMessages = items;
+
+                if (!session.historyStarted) {
+                    session.cursor = pagination.cursor;
+
+                    setHasMoreOlderMessages(
+                        pagination.hasMore &&
+                        Boolean(pagination.cursor) &&
+                        !pagination.cursor?.metadata.hasPendingWrites
+                    );
+                }
+
+                setMessages(
+                    mergeChatMessages(
+                        session.olderMessages,
+                        session.liveMessages
+                    )
+                );
+
                 setLoadingMessages(false);
             },
+
             (listenError) => {
                 if (!active) return;
 
@@ -899,10 +1025,95 @@ function UserChatsContent({
 
         return () => {
             active = false;
+
+            if (messageHistoryRef.current === session) {
+                messageHistoryRef.current = null;
+            }
+
             unsubscribe();
         };
-    }, [selectedChatId, isSelectedChatSaved, currentUser?.uid]);
 
+    }, [
+        selectedChatId,
+        isSelectedChatSaved,
+        currentUser?.uid,
+    ]);
+    const handleLoadOlderMessages = async () => {
+        const session = messageHistoryRef.current;
+
+        if (
+            !session ||
+            session.pendingRequest ||
+            !session.cursor ||
+            !hasMoreOlderMessages ||
+            session.chatId !== selectedChatId ||
+            session.uid !== currentUser?.uid
+        ) {
+            return;
+        }
+
+        const request = {};
+
+        session.pendingRequest = request;
+        session.historyStarted = true;
+
+        setLoadingOlderMessages(true);
+
+        try {
+            const result = await getOlderChatMessages(
+                session.chatId,
+                session.cursor
+            );
+
+            if (
+                messageHistoryRef.current !== session ||
+                session.pendingRequest !== request
+            ) {
+                return;
+            }
+
+            session.olderMessages = mergeChatMessages(
+                result.messages,
+                session.olderMessages
+            );
+
+            session.cursor = result.cursor;
+
+            setMessages(
+                mergeChatMessages(
+                    session.olderMessages,
+                    session.liveMessages
+                )
+            );
+
+            setHasMoreOlderMessages(result.hasMore);
+
+        } catch (error) {
+            if (
+                messageHistoryRef.current !== session ||
+                session.pendingRequest !== request
+            ) {
+                return;
+            }
+
+            console.error(
+                "Помилка завантаження історії:",
+                error
+            );
+
+            setError(getErrorText(error));
+
+        } finally {
+            if (
+                messageHistoryRef.current === session &&
+                session.pendingRequest === request
+            ) {
+                session.pendingRequest = null;
+
+                setLoadingOlderMessages(false);
+            }
+        }
+    };
     const handleSelectChat = (chatId) => {
         setSelectedChatId(chatId);
         setMobileChatOpen(true);
@@ -1055,7 +1266,50 @@ function UserChatsContent({
             setDeletingChat(false);
         }
     };
+    const notifyChatMessage = async (sentMessage, sender) => {
+        try {
+            const idToken = await sender.getIdToken();
 
+            const response = await fetch(
+                "/.netlify/functions/notify-chat-message",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${idToken}`,
+                    },
+
+                    body: JSON.stringify({
+                        chatId: sentMessage.chatId,
+                        messageId: sentMessage.messageId,
+                    }),
+
+                    keepalive: true,
+                }
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `Telegram notification HTTP ${response.status}`
+                );
+            }
+
+            const result = await response.json();
+
+            if (!result.success) {
+                throw new Error(
+                    result.error || "Помилка Telegram-сповіщення"
+                );
+            }
+
+        } catch (notificationError) {
+            console.warn(
+                "Telegram-сповіщення не надіслано:",
+                notificationError
+            );
+        }
+    };
 
 
 
@@ -1103,46 +1357,11 @@ function UserChatsContent({
                 replyTo,
             });
 
-            // Telegram-сповіщення після успішного запису в Firestore
-            try {
-                const idToken = await currentUser.getIdToken();
-
-                const response = await fetch(
-                    "/.netlify/functions/notify-chat-message",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            Authorization: `Bearer ${idToken}`,
-                        },
-                        body: JSON.stringify({
-                            chatId: sentMessage.chatId,
-                            messageId: sentMessage.messageId,
-                        }),
-                    }
-                );
-
-                if (!response.ok) {
-                    throw new Error(
-                        `Telegram notification HTTP ${response.status}`
-                    );
-                }
-
-                const result = await response.json();
-
-                if (!result.success) {
-                    throw new Error(
-                        result.error || "Помилка Telegram-сповіщення"
-                    );
-                }
-            } catch (notificationError) {
-                // Повідомлення у Firestore вже успішно збережене.
-                // Помилка Telegram не повинна заважати роботі чату.
-                console.warn(
-                    "Telegram-сповіщення не надіслано:",
-                    notificationError
-                );
-            }
+            // Telegram-сповіщення у фоновому режимі.
+            void notifyChatMessage(
+                sentMessage,
+                currentUser
+            );
 
 
             if (rememberChoice) {
@@ -1191,12 +1410,41 @@ function UserChatsContent({
         }
 
         try {
-            await toggleMessageReaction(
+            const session = messageHistoryRef.current;
+
+            const reactions = await toggleMessageReaction(
                 chatId,
                 messageId,
                 currentUser.uid,
                 emoji
             );
+
+            if (
+                session &&
+                messageHistoryRef.current === session &&
+                session.chatId === chatId &&
+                session.uid === currentUser.uid &&
+                session.olderMessages.some(
+                    (message) => message.id === messageId
+                )
+            ) {
+                session.olderMessages =
+                    session.olderMessages.map((message) =>
+                        message.id === messageId
+                            ? {
+                                ...message,
+                                reactions,
+                            }
+                            : message
+                    );
+
+                setMessages(
+                    mergeChatMessages(
+                        session.olderMessages,
+                        session.liveMessages
+                    )
+                );
+            }
         } catch (error) {
             console.error("Помилка реакції:", error);
 
@@ -1211,46 +1459,46 @@ function UserChatsContent({
         }
     };
 
-const handleOpenListing = async (id) => {
-    if (
-        !id ||
-        loadingListing ||
-        !currentUser?.uid
-    ) {
-        return;
-    }
-
-    setLoadingListing(true);
-
-    try {
-        const snapshot = await getCachedChatDoc(
-            currentUser.uid,
-            "listings",
-            id
-        );
-
-        if (!snapshot.exists()) {
-            throw new Error(
-                "Оголошення не знайдено."
-            );
+    const handleOpenListing = async (id) => {
+        if (
+            !id ||
+            loadingListing ||
+            !currentUser?.uid
+        ) {
+            return;
         }
 
-        const normalized = normalizeListing(
-            snapshot.id,
-            snapshot.data()
-        );
+        setLoadingListing(true);
 
-        setOpenedListing(normalized);
+        try {
+            const snapshot = await getCachedChatDoc(
+                currentUser.uid,
+                "listings",
+                id
+            );
 
-    } catch (listingError) {
-        setError(
-            getErrorText(listingError)
-        );
+            if (!snapshot.exists()) {
+                throw new Error(
+                    "Оголошення не знайдено."
+                );
+            }
 
-    } finally {
-        setLoadingListing(false);
-    }
-};
+            const normalized = normalizeListing(
+                snapshot.id,
+                snapshot.data()
+            );
+
+            setOpenedListing(normalized);
+
+        } catch (listingError) {
+            setError(
+                getErrorText(listingError)
+            );
+
+        } finally {
+            setLoadingListing(false);
+        }
+    };
 
     const handleSelectRelated = async (related) => {
         const id =
@@ -1367,7 +1615,27 @@ const handleOpenListing = async (id) => {
                         >
                             <ChatWindow
                                 chat={selectedChat}
-                                messages={loadingMessages ? [] : displayedMessages}
+
+                                messages={
+                                    loadingMessages ||
+                                        messagesKey !== JSON.stringify([
+                                            currentUser?.uid,
+                                            selectedChatId,
+                                        ])
+                                        ? []
+                                        : displayedMessages
+                                }
+
+                                hasMoreOlderMessages={
+                                    messagesKey === JSON.stringify([
+                                        currentUser?.uid,
+                                        selectedChatId,
+                                    ]) && hasMoreOlderMessages
+                                }
+
+                                loadingOlderMessages={loadingOlderMessages}
+
+                                onLoadOlderMessages={handleLoadOlderMessages}
                                 onReactMessage={handleReactMessage}
                                 onDeleteChat={
                                     isSelectedChatSaved

@@ -1,5 +1,5 @@
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useLayoutEffect } from "react";
 import { Link } from "react-router-dom";
 import {
     ArrowLeft,
@@ -11,6 +11,7 @@ import {
     Flag,
     Trash2,
     LoaderCircle,
+    ChevronUp,
 } from "lucide-react";
 import { useContest } from "../../context/ContestContext";
 import ChatMessage from "./ChatMessage";
@@ -19,6 +20,9 @@ import useUserPresence from "../../hooks/useUserPresence";
 export default function ChatWindow({
     chat,
     messages = [],
+    hasMoreOlderMessages = false,
+    loadingOlderMessages = false,
+    onLoadOlderMessages,
     currentUserId,
     onSendMessage,
     onReactMessage,
@@ -37,6 +41,7 @@ export default function ChatWindow({
         claimingBootId,
     } = useContest();
     const scrollRef = useRef(null);
+    const historyAnchorRef = useRef(null);
     const presence = useUserPresence(chat?.otherUser?.uid);
     const chatId = chat?.id;
 
@@ -68,7 +73,37 @@ export default function ChatWindow({
             text: message.text,
         });
     };
+    const handleLoadOlderMessages = () => {
+        const container = scrollRef.current;
 
+        if (
+            !container ||
+            loadingOlderMessages ||
+            !hasMoreOlderMessages ||
+            !onLoadOlderMessages
+        ) {
+            return;
+        }
+
+        const firstMessage = container.querySelector(
+            "[data-message-id]"
+        );
+
+        if (firstMessage) {
+            historyAnchorRef.current = {
+                chatId,
+
+                messageId:
+                    firstMessage.dataset.messageId,
+
+                offset:
+                    firstMessage.getBoundingClientRect().top -
+                    container.getBoundingClientRect().top,
+            };
+        }
+
+        void onLoadOlderMessages();
+    };
     const jumpToMessage = (messageId) => {
         const target = Array.from(
             scrollRef.current?.querySelectorAll("[data-message-id]") || []
@@ -94,15 +129,56 @@ export default function ChatWindow({
         }, 1800);
     };
 
-    useEffect(() => {
-        if (!chatId) return;
+    const firstMessageId = messages[0]?.id;
 
+    const lastMessageId =
+        messages[messages.length - 1]?.id;
+
+    useLayoutEffect(() => {
         const container = scrollRef.current;
 
-        if (container) {
-            container.scrollTop = container.scrollHeight;
+        if (!chatId || !container) return;
+
+        const anchor = historyAnchorRef.current;
+
+        if (anchor?.chatId === chatId) {
+            if (loadingOlderMessages) return;
+
+            const target = Array.from(
+                container.querySelectorAll(
+                    "[data-message-id]"
+                )
+            ).find(
+                (element) =>
+                    element.dataset.messageId ===
+                    anchor.messageId
+            );
+
+            if (target) {
+                const currentOffset =
+                    target.getBoundingClientRect().top -
+                    container.getBoundingClientRect().top;
+
+                container.scrollTop +=
+                    currentOffset - anchor.offset;
+            }
+
+            historyAnchorRef.current = null;
+
+            return;
         }
-    }, [chatId, messages.length]);
+
+        historyAnchorRef.current = null;
+
+        container.scrollTop = container.scrollHeight;
+
+    }, [
+        chatId,
+        messages.length,
+        firstMessageId,
+        lastMessageId,
+        loadingOlderMessages,
+    ]);
 
     if (!chat) {
         return (
@@ -299,7 +375,32 @@ export default function ChatWindow({
                             </div>
                         </button>
                     )}
+                    {hasMoreOlderMessages && (
+                        <div className="flex justify-center py-2">
 
+                            <button
+                                type="button"
+                                onClick={handleLoadOlderMessages}
+                                disabled={loadingOlderMessages}
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                            >
+                                {loadingOlderMessages ? (
+                                    <LoaderCircle
+                                        size={16}
+                                        className="animate-spin"
+                                    />
+                                ) : (
+                                    <ChevronUp size={16} />
+                                )}
+
+                                {loadingOlderMessages
+                                    ? "Завантаження..."
+                                    : "Завантажити старіші повідомлення"}
+
+                            </button>
+
+                        </div>
+                    )}
                     {messages.length === 0 ? (
                         <div className="py-10 text-center">
                             <MessageCircle

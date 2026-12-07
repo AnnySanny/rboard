@@ -1847,6 +1847,7 @@ const Home = () => {
                     onLoadMore={loadMoreListings}
                     hasMoreListings={hasMoreListings}
                     loadingMore={loadingMore}
+                    canSeeFavorites={canSeeFavorites}
                 />
             )}
             <Footer />

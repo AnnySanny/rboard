@@ -97,7 +97,31 @@ const SORT_OPTIONS = [
     label: "За ім’ям",
   },
 ];
+const getUserLimitOptions = (total, selectedLimit) => {
+  const options = [10, 25, 50, 100]
+    .filter((limit) => limit < total);
 
+  const step =
+    total >= 1000 ? 100 :
+      total >= 500 ? 50 : 25;
+
+  const middle =
+    Math.round(total / 2 / step) * step;
+
+  const extra =
+    typeof selectedLimit === "number" &&
+      selectedLimit < total &&
+      !options.includes(selectedLimit)
+      ? selectedLimit
+      : middle;
+
+  if (extra > 100 && extra < total) {
+    options.push(extra);
+  }
+
+  return [...new Set(options)]
+    .sort((a, b) => a - b);
+};
 
 const AdminUsers = () => {
   const [users, setUsers] =
@@ -138,7 +162,8 @@ const AdminUsers = () => {
 
   const [sortOrder, setSortOrder] =
     useState("newest");
-
+  const [visibleUsersLimit, setVisibleUsersLimit] =
+    useState(25);
   const [
     changingBlockId,
     setChangingBlockId,
@@ -252,67 +277,67 @@ const AdminUsers = () => {
 
 
 
-useEffect(() => {
+  useEffect(() => {
     const activeSince = Timestamp.fromMillis(
-        Date.now() - ONLINE_TIMEOUT
+      Date.now() - ONLINE_TIMEOUT
     );
 
     const sessionsQuery = query(
-        collectionGroup(db, "sessions"),
-        where("lastSeenAt", ">=", activeSince)
+      collectionGroup(db, "sessions"),
+      where("lastSeenAt", ">=", activeSince)
     );
 
     const unsubscribe = onSnapshot(
-        sessionsQuery,
+      sessionsQuery,
 
-        (snapshot) => {
-            const presence = {};
-            const now = Date.now();
+      (snapshot) => {
+        const presence = {};
+        const now = Date.now();
 
-            snapshot.docs.forEach((sessionDoc) => {
-                const userRef =
-                    sessionDoc.ref.parent.parent;
+        snapshot.docs.forEach((sessionDoc) => {
+          const userRef =
+            sessionDoc.ref.parent.parent;
 
-                // Враховуємо лише сесії з userPresence.
-                if (
-                    userRef?.parent.path !== "userPresence"
-                ) {
-                    return;
-                }
+          // Враховуємо лише сесії з userPresence.
+          if (
+            userRef?.parent.path !== "userPresence"
+          ) {
+            return;
+          }
 
-                const uid = userRef.id;
+          const uid = userRef.id;
 
-                const lastSeenAt =
-                    sessionDoc.data().lastSeenAt?.toMillis?.();
+          const lastSeenAt =
+            sessionDoc.data().lastSeenAt?.toMillis?.();
 
-                if (!uid || !Number.isFinite(lastSeenAt)) {
-                    return;
-                }
+          if (!uid || !Number.isFinite(lastSeenAt)) {
+            return;
+          }
 
-                // Беремо найновішу сесію користувача.
-                if (
-                    !presence[uid] ||
-                    lastSeenAt > presence[uid]
-                ) {
-                    presence[uid] = lastSeenAt;
-                }
-            });
+          // Беремо найновішу сесію користувача.
+          if (
+            !presence[uid] ||
+            lastSeenAt > presence[uid]
+          ) {
+            presence[uid] = lastSeenAt;
+          }
+        });
 
-            setUserPresence(presence);
-            setPresenceNow(now);
-        },
+        setUserPresence(presence);
+        setPresenceNow(now);
+      },
 
-        (error) => {
-            console.error(
-                "Помилка завантаження онлайн-статусів:",
-                error
-            );
-        }
+      (error) => {
+        console.error(
+          "Помилка завантаження онлайн-статусів:",
+          error
+        );
+      }
     );
 
     return unsubscribe;
 
-}, []);
+  }, []);
 
 
   useEffect(() => {
@@ -628,7 +653,25 @@ useEffect(() => {
       statusFilter,
       sortOrder,
     ]);
+  const totalFilteredUsers = filteredUsers.length;
 
+  const userLimitOptions = getUserLimitOptions(
+    totalFilteredUsers,
+    visibleUsersLimit
+  );
+
+  const selectedUserLimit =
+    visibleUsersLimit === "all" ||
+      visibleUsersLimit >= totalFilteredUsers
+      ? "all"
+      : String(visibleUsersLimit);
+
+  const visibleUsers = filteredUsers.slice(
+    0,
+    visibleUsersLimit === "all"
+      ? totalFilteredUsers
+      : visibleUsersLimit
+  );
 
 
   const handleResetPassword = async (user, newPassword) => {
@@ -1209,9 +1252,9 @@ useEffect(() => {
       </div>
       {/* Пошук + фільтри */}
       <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
           {/* Пошук */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 lg:min-w-[240px]">
             <SearchIcon />
 
             <input
@@ -1284,6 +1327,36 @@ useEffect(() => {
                   </option>
                 )
               )}
+            </select>
+
+            <SelectArrow />
+          </div>
+          {/* Кількість користувачів */}
+          <div className="relative lg:w-56">
+            <select
+              aria-label="Кількість показаних користувачів"
+              value={selectedUserLimit}
+              disabled={totalFilteredUsers === 0 || loading}
+              onChange={(event) =>
+                setVisibleUsersLimit(
+                  event.target.value === "all"
+                    ? "all"
+                    : Number(event.target.value)
+                )
+              }
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {userLimitOptions.map((limit) => (
+                <option key={limit} value={limit}>
+                  Показано: {limit} із {totalFilteredUsers}
+                </option>
+              ))}
+
+              <option value="all">
+                {totalFilteredUsers === 0
+                  ? "Показано: 0"
+                  : `Показано: усі (${totalFilteredUsers})`}
+              </option>
             </select>
 
             <SelectArrow />
@@ -1372,9 +1445,10 @@ useEffect(() => {
                 </thead>
 
                 <tbody className="divide-y divide-slate-100">
-                  {filteredUsers.map(
-                    (user) => (
+                  {visibleUsers.map(
+                    (user, index) => (
                       <UserRow
+                        index={index + 1}
                         key={
                           user.id
                         }
@@ -1424,7 +1498,7 @@ useEffect(() => {
 
             {/* MOBILE / TABLET */}
             <div className="space-y-4 bg-[#f5f8ff] p-3 sm:p-5 xl:hidden">
-              {filteredUsers.map(
+              {visibleUsers.map(
                 (user) => (
                   <UserMobileCard
                     key={user.id}
@@ -1613,6 +1687,7 @@ const UserRow = ({
   onDelete,
   changingPartner,
   onTogglePartner,
+  index,
 }) => {
   return (
     <tr
@@ -1624,6 +1699,9 @@ const UserRow = ({
       {/* Користувач */}
       <td className="px-6 py-5">
         <div className="flex items-center gap-3">
+          <span className="flex h-7 min-w-[28px] shrink-0 items-center justify-center self-center rounded-lg bg-slate-100 px-1.5 text-xs font-semibold tabular-nums text-slate-500">
+            {index}
+          </span>
           <UserAvatar
             name={user.login}
             avatarUrl={user.avatarUrl}

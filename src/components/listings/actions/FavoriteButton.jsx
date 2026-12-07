@@ -23,6 +23,9 @@ import {
 } from "../../../utils/cache/homeListingsCache";
 const FavoriteButton = ({
     listing,
+    variant = "card",
+    theme = "dark",
+    disabled = false,
 }) => {
     const { currentUser, status } = useCurrentUser();
 
@@ -114,7 +117,7 @@ const FavoriteButton = ({
             event.preventDefault();
             event.stopPropagation();
 
-            if (updating) {
+            if (updating || disabled) {
                 return;
             }
 
@@ -226,28 +229,30 @@ const FavoriteButton = ({
             onClick={
                 handleFavorite
             }
-            disabled={updating}
+            disabled={updating || disabled}
+            aria-pressed={isFavorite}
             className={`
-                absolute
-                bottom-2
-                right-1
-                z-20
-                flex
-                h-11
-                w-11
-                items-center
-                justify-center
-                transition-all
-                duration-200
-${isFavorite
-                    ? "text-[#f35179]"
-                    : "text-[#f35179] hover:text-[#f35179]"
+    flex h-11 w-11 shrink-0
+    items-center justify-center
+    text-[#f35179]
+    transition-all duration-200
+
+    ${variant === "reels"
+                    ? `rounded-full border backdrop-blur-md
+            ${theme === "dark"
+                        ? "border-white/10 bg-black/30"
+                        : "border-slate-300/60 bg-white/80"
+                    }`
+                    : "absolute bottom-2 right-1 z-20"
                 }
-                ${updating
+
+    ${updating
                     ? "cursor-wait opacity-50"
-                    : "hover:scale-110 active:scale-95"
+                    : disabled
+                        ? "cursor-not-allowed opacity-50"
+                        : "hover:scale-110 active:scale-95"
                 }
-            `}
+`}
             title={
                 isFavorite
                     ? "Видалити з обраного"

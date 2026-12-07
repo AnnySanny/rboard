@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import {
     Search,
@@ -12,14 +12,10 @@ import {
     LoaderCircle,
 } from "lucide-react";
 import { useContest } from "../../context/ContestContext";
-import { onAuthStateChanged } from "firebase/auth";
 
-import {
-    doc,
-    onSnapshot,
-} from "firebase/firestore";
 
-import { auth, db } from "../../firebase";
+import { auth } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 const formatTime = (value) => {
     if (!value) return "";
@@ -61,62 +57,29 @@ export default function ChatSidebar({
         claimingBootId,
     } = useContest();
     // Telegram
-    const [telegramStatus, setTelegramStatus] = useState(null);
-    const [telegramLoading, setTelegramLoading] = useState(true);
+    const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    const telegramLoading =
+        status === "loading";
+
+    const telegramStatus =
+        status === "ready"
+            ? {
+                connected: Boolean(profile?.telegramChatId),
+                notifications: Boolean(profile?.telegramChatId),
+            }
+            : null;
+
+
+
     const [telegramConnecting, setTelegramConnecting] = useState(false);
     const [telegramError, setTelegramError] = useState("");
     const [telegramDisconnecting, setTelegramDisconnecting] = useState(false);
-    // Перевірка прив'язки Telegram
-    useEffect(() => {
-        let unsubscribeProfile = null;
 
-        const unsubscribeAuth = onAuthStateChanged(
-            auth,
-            (user) => {
-                unsubscribeProfile?.();
-                unsubscribeProfile = null;
-
-                setTelegramStatus(null);
-                setTelegramLoading(true);
-
-                if (!user) {
-                    setTelegramLoading(false);
-                    return;
-                }
-
-                unsubscribeProfile = onSnapshot(
-                    doc(db, "users", user.uid),
-                    (snapshot) => {
-                        const data = snapshot.data();
-
-                        setTelegramStatus({
-                            connected: Boolean(data?.telegramChatId),
-                            notifications: Boolean(data?.telegramChatId),
-                        });
-
-                        setTelegramLoading(false);
-                    },
-                    (error) => {
-                        console.error(
-                            "Помилка перевірки Telegram:",
-                            error
-                        );
-
-                        setTelegramStatus(null);
-                        setTelegramLoading(false);
-                        setTelegramError(
-                            "Не вдалося перевірити підключення Telegram."
-                        );
-                    }
-                );
-            }
-        );
-
-        return () => {
-            unsubscribeAuth();
-            unsubscribeProfile?.();
-        };
-    }, []);
 
     // Підключення Telegram
 
@@ -444,7 +407,11 @@ export default function ChatSidebar({
                     <button
                         type="button"
                         onClick={handleConnectTelegram}
-                        disabled={telegramConnecting || Boolean(telegramError && !auth.currentUser)}
+                        disabled={
+                            telegramConnecting ||
+                            status !== "ready" ||
+                            !currentUser
+                        }
                         className="group flex w-full items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-3 text-left transition-all duration-200 hover:border-blue-200 hover:bg-blue-100/70 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
 

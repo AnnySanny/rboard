@@ -5,7 +5,7 @@ import {
   useRef,
 } from "react";
 import {
-    managePartnershipWithProgress,
+  managePartnershipWithProgress,
 } from "../../../utils/partners/managePartnership";
 import { Link } from "react-router-dom";
 import {
@@ -14,7 +14,10 @@ import {
   doc,
   onSnapshot,
   updateDoc,
-
+  getDocsFromServer,
+  query,
+  where,
+  Timestamp,
 } from "firebase/firestore";
 import Swal from "sweetalert2";
 
@@ -23,7 +26,12 @@ import {
   ADMIN_LOG_ACTIONS,
 } from "../../../utils/admin/adminLogger";
 import { auth, db } from "../../../firebase";
-import { Settings, Handshake, Unlink } from "lucide-react";
+import {
+  Settings,
+  Handshake,
+  Unlink,
+  RefreshCw,
+} from "lucide-react";
 import UserStatisticsModal from "../../../components/admin/users/UserStatisticsModal";
 import ResetPasswordModal from "../../../components/admin/users/ResetPasswordModal";
 import {
@@ -38,6 +46,7 @@ const Toast = Swal.mixin({
   timer: 3000,
   timerProgressBar: true,
 });
+const ONLINE_TIMEOUT = 5 * 60 * 1000;
 const STATUS_FILTERS = [
   {
     value: "all",
@@ -98,7 +107,14 @@ const AdminUsers = () => {
 
   const [listings, setListings] =
     useState([]);
+  const [listingsRefreshKey, setListingsRefreshKey] =
+    useState(0);
 
+  const [listingsUpdatedAt, setListingsUpdatedAt] =
+    useState(null);
+
+  const [listingsError, setListingsError] =
+    useState("");
   const [usersLoading, setUsersLoading] =
     useState(true);
 
@@ -107,8 +123,10 @@ const AdminUsers = () => {
     setListingsLoading,
   ] = useState(true);
 
-  const [loadError, setLoadError] =
+  const [usersError, setLoadError] =
     useState("");
+
+  const loadError = usersError || listingsError;
 
   const [search, setSearch] =
     useState("");
@@ -234,44 +252,67 @@ const AdminUsers = () => {
 
 
 
-  useEffect(() => {
+useEffect(() => {
+    const activeSince = Timestamp.fromMillis(
+        Date.now() - ONLINE_TIMEOUT
+    );
+
+    const sessionsQuery = query(
+        collectionGroup(db, "sessions"),
+        where("lastSeenAt", ">=", activeSince)
+    );
+
     const unsubscribe = onSnapshot(
-      collectionGroup(db, "sessions"),
-      (snapshot) => {
-        const presence = {};
+        sessionsQuery,
 
-        snapshot.docs.forEach((sessionDoc) => {
-          const uid = sessionDoc.ref.parent.parent?.id;
+        (snapshot) => {
+            const presence = {};
+            const now = Date.now();
 
-          const lastSeenAt =
-            sessionDoc.data().lastSeenAt?.toMillis?.();
+            snapshot.docs.forEach((sessionDoc) => {
+                const userRef =
+                    sessionDoc.ref.parent.parent;
 
-          if (!uid || !Number.isFinite(lastSeenAt)) {
-            return;
-          }
+                // Враховуємо лише сесії з userPresence.
+                if (
+                    userRef?.parent.path !== "userPresence"
+                ) {
+                    return;
+                }
 
-          // Беремо найновішу сесію користувача
-          if (
-            !presence[uid] ||
-            lastSeenAt > presence[uid]
-          ) {
-            presence[uid] = lastSeenAt;
-          }
-        });
+                const uid = userRef.id;
 
-        setUserPresence(presence);
-        setPresenceNow(Date.now());
-      },
-      (error) => {
-        console.error(
-          "Помилка завантаження онлайн-статусів:",
-          error
-        );
-      }
+                const lastSeenAt =
+                    sessionDoc.data().lastSeenAt?.toMillis?.();
+
+                if (!uid || !Number.isFinite(lastSeenAt)) {
+                    return;
+                }
+
+                // Беремо найновішу сесію користувача.
+                if (
+                    !presence[uid] ||
+                    lastSeenAt > presence[uid]
+                ) {
+                    presence[uid] = lastSeenAt;
+                }
+            });
+
+            setUserPresence(presence);
+            setPresenceNow(now);
+        },
+
+        (error) => {
+            console.error(
+                "Помилка завантаження онлайн-статусів:",
+                error
+            );
+        }
     );
 
     return unsubscribe;
-  }, []);
+
+}, []);
 
 
   useEffect(() => {
@@ -295,81 +336,76 @@ const AdminUsers = () => {
    * - каскадного видалення.
    */
   useEffect(() => {
-    const unsubscribe =
-      onSnapshot(
-        collection(
-          db,
-          "listings"
-        ),
+    let active = true;
 
-        (snapshot) => {
-          const receivedListings =
-            snapshot.docs.map(
-              (document) => {
-                const data =
-                  document.data();
+    const loadListings = async () => {
+      setListingsLoading(true);
+      setListingsError("");
 
-                return {
-                  id:
-                    document.id,
+      try {
+        const snapshot = await getDocsFromServer(
+          collection(db, "listings")
+        );
 
-                  authorUid:
-                    data.author
-                      ?.uid ||
-                    null,
+        if (!active) return;
 
-                  title:
-                    data.title ||
-                    "",
+        const receivedListings = snapshot.docs.map(
+          (document) => {
+            const data = document.data();
 
-                  status:
-                    data.status ||
-                    "pending",
+            return {
+              id: document.id,
 
-                  type:
-                    data.type ||
-                    "Інше",
+              authorUid:
+                data.author?.uid || null,
 
-                  views:
-                    Number(
-                      data.views ??
-                      0
-                    ),
+              title:
+                data.title || "",
 
-                  createdAt:
-                    data.createdAt ||
-                    null,
-                };
-              }
-            );
+              status:
+                data.status || "pending",
 
-          setListings(
-            receivedListings
-          );
+              type:
+                data.type || "Інше",
 
-          setListingsLoading(
-            false
-          );
-        },
+              views:
+                Number(data.views ?? 0),
 
-        (error) => {
-          console.error(
-            "Помилка завантаження оголошень:",
-            error
-          );
+              createdAt:
+                data.createdAt || null,
+            };
+          }
+        );
 
-          setLoadError(
-            "Не вдалося завантажити дані оголошень."
-          );
+        setListings(receivedListings);
 
-          setListingsLoading(
-            false
-          );
+        setListingsUpdatedAt(Date.now());
+
+      } catch (error) {
+        if (!active) return;
+
+        console.error(
+          "Помилка завантаження оголошень:",
+          error
+        );
+
+        setListingsError(
+          "Не вдалося завантажити дані оголошень."
+        );
+
+      } finally {
+        if (active) {
+          setListingsLoading(false);
         }
-      );
+      }
+    };
 
-    return unsubscribe;
-  }, []);
+    loadListings();
+
+    return () => {
+      active = false;
+    };
+  }, [listingsRefreshKey]);
 
   /*
    * Формуємо статистику
@@ -460,7 +496,7 @@ const AdminUsers = () => {
               !user.blocked &&
               typeof userPresence[user.id] === "number" &&
               presenceNow - userPresence[user.id] >= 0 &&
-              presenceNow - userPresence[user.id] < 5 * 60 * 1000,
+              presenceNow - userPresence[user.id] < ONLINE_TIMEOUT,
             listings:
               userListings,
 
@@ -864,67 +900,71 @@ const AdminUsers = () => {
   const handleTogglePartner = async (
     user,
     { enabled, partnerType = user.partnerType || "" }
-) => {
+  ) => {
 
     if (
-        changingPartnerId ||
-        deletingId ||
-        changingBlockId
+      changingPartnerId ||
+      deletingId ||
+      changingBlockId
     ) return;
 
     setChangingPartnerId(user.id);
 
     try {
 
-        const result =
-            await managePartnershipWithProgress({
-                uid: user.id,
-                enabled,
-                partnerType,
-            });
-
-        setPartnerUser(null);
-
-        if (!result.changed) return;
-
-        const titles = {
-            granted: "Партнерство успішно надано",
-            updated: "Спеціалізацію оновлено",
-            terminated: "Партнерство розірвано",
-            restored: "Партнерство відновлено",
-        };
-
-        Toast.fire({
-            icon: "success",
-            title: titles[result.action],
-
-            ...(result.affectedListings > 0
-                ? {
-                    text: `Оголошень змінено: ${result.affectedListings}`,
-                }
-                : {}),
+      const result =
+        await managePartnershipWithProgress({
+          uid: user.id,
+          enabled,
+          partnerType,
         });
+
+      setPartnerUser(null);
+
+      if (!result.changed) return;
+      if (result.affectedListings > 0) {
+        setListingsRefreshKey(
+          (current) => current + 1
+        );
+      }
+      const titles = {
+        granted: "Партнерство успішно надано",
+        updated: "Спеціалізацію оновлено",
+        terminated: "Партнерство розірвано",
+        restored: "Партнерство відновлено",
+      };
+
+      Toast.fire({
+        icon: "success",
+        title: titles[result.action],
+
+        ...(result.affectedListings > 0
+          ? {
+            text: `Оголошень змінено: ${result.affectedListings}`,
+          }
+          : {}),
+      });
 
     } catch (error) {
 
-        console.error(
-            "Помилка керування партнерством:",
-            error
-        );
+      console.error(
+        "Помилка керування партнерством:",
+        error
+      );
 
-        Toast.fire({
-            icon: "error",
-            title: error.message ||
-                "Не вдалося змінити партнерство",
-        });
+      Toast.fire({
+        icon: "error",
+        title: error.message ||
+          "Не вдалося змінити партнерство",
+      });
 
     } finally {
 
-        setChangingPartnerId(null);
+      setChangingPartnerId(null);
 
     }
 
-};
+  };
 
 
   const handleDelete = async (user) => {
@@ -1001,7 +1041,11 @@ const AdminUsers = () => {
           "Не вдалося повністю видалити користувача."
         );
       }
-
+      setListings((current) =>
+        current.filter(
+          (listing) => listing.authorUid !== user.id
+        )
+      );
       // Закриваємо відкриту модалку статистики.
       setStatisticsUser((current) =>
         current?.id === user.id ? null : current
@@ -1077,7 +1121,7 @@ const AdminUsers = () => {
 
           {!loading &&
             !loadError && (
-              <div className="flex flex-nowrap items-center gap-1 sm:flex-wrap sm:gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <CounterBadge
                   label="Всього"
                   value={
@@ -1095,7 +1139,15 @@ const AdminUsers = () => {
                   }
                   green
                 />
-
+                <CounterBadge
+                  label="На платформі"
+                  value={
+                    usersWithStatistics.filter(
+                      (user) => user.online
+                    ).length
+                  }
+                  online
+                />
                 <CounterBadge
                   label="Заблоковані"
                   value={
@@ -1110,7 +1162,51 @@ const AdminUsers = () => {
             )}
         </div>
       </section>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
 
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-slate-700">
+            Статистика оголошень
+          </p>
+
+          <p className="text-xs text-slate-400">
+            {listingsUpdatedAt
+              ? `Оновлено: ${new Date(
+                listingsUpdatedAt
+              ).toLocaleString("uk-UA")}`
+              : "Дані ще не завантажено"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={
+            listingsLoading ||
+            Boolean(deletingId) ||
+            Boolean(changingPartnerId)
+          }
+          onClick={() =>
+            setListingsRefreshKey(
+              (current) => current + 1
+            )
+          }
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw
+            size={15}
+            className={
+              listingsLoading
+                ? "animate-spin"
+                : ""
+            }
+          />
+
+          {listingsLoading
+            ? "Оновлення..."
+            : "Оновити"}
+        </button>
+
+      </div>
       {/* Пошук + фільтри */}
       <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row">
@@ -2070,6 +2166,7 @@ const CounterBadge = ({
   value,
   green,
   red,
+  online,
 }) => {
   let className =
     "bg-blue-50 text-blue-700";
@@ -2083,10 +2180,12 @@ const CounterBadge = ({
     className =
       "bg-red-50 text-red-700";
   }
-
+  if (online) {
+    className = "bg-teal-50 text-teal-600";
+  }
   return (
     <div
-      className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[10px] font-semibold sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm sm:font-bold ${className}`}
+      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium sm:px-3 sm:py-2 sm:text-xs ${className}`}
     >
       {label}: {value}
     </div>

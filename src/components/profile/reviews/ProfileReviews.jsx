@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useContest } from "../../../context/ContestContext";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     collection,
     deleteDoc,
@@ -172,7 +173,14 @@ export default function ProfileReviews({
     const [checkingPermissions, setCheckingPermissions] = useState(
         Boolean(currentUser?.uid)
     );
-    const [isAdmin, setIsAdmin] = useState(false);
+    const {
+        profile: currentProfile,
+        status,
+    } = useCurrentUser();
+
+    const isAdmin =
+        status === "ready" &&
+        currentProfile?.role === "admin";
 
     const [emojiOpen, setEmojiOpen] = useState(false);
     const [emojiGroup, setEmojiGroup] = useState(0);
@@ -293,56 +301,55 @@ export default function ProfileReviews({
         loadReviews();
     }, [loadReviews]);
 
-    useEffect(() => {
-        let active = true;
+useEffect(() => {
+    let active = true;
 
-        setOwnReviewExists(false);
-        setIsAdmin(false);
-        setCheckingPermissions(Boolean(currentUser?.uid));
+    setOwnReviewExists(false);
+    setCheckingPermissions(Boolean(currentUser?.uid));
 
-        if (!currentUser?.uid || !profileUid) {
-            setCheckingPermissions(false);
-            return undefined;
-        }
+    if (!currentUser?.uid || !profileUid) {
+        setCheckingPermissions(false);
+        return;
+    }
 
-        const checkPermissions = async () => {
-            try {
-                const [reviewSnapshot, userSnapshot] =
-                    await Promise.all([
-                        getDoc(
-                            doc(
-                                db,
-                                "publicProfiles",
-                                profileUid,
-                                "reviews",
-                                currentUser.uid
-                            )
-                        ),
-                        getDoc(doc(db, "users", currentUser.uid)),
-                    ]);
+    const checkPermissions = async () => {
+        try {
+            const reviewSnapshot = await getDoc(
+                doc(
+                    db,
+                    "publicProfiles",
+                    profileUid,
+                    "reviews",
+                    currentUser.uid
+                )
+            );
 
-                if (!active) return;
+            if (!active) return;
 
-                setOwnReviewExists(reviewSnapshot.exists());
-                setIsAdmin(userSnapshot.data()?.role === "admin");
-            } catch (err) {
-                console.error(
-                    "Помилка перевірки відгуку:",
-                    err
-                );
-            } finally {
-                if (active) {
-                    setCheckingPermissions(false);
-                }
+            setOwnReviewExists(
+                reviewSnapshot.exists()
+            );
+
+        } catch (error) {
+            console.error(
+                "Помилка перевірки відгуку:",
+                error
+            );
+
+        } finally {
+            if (active) {
+                setCheckingPermissions(false);
             }
-        };
+        }
+    };
 
-        checkPermissions();
+    void checkPermissions();
 
-        return () => {
-            active = false;
-        };
-    }, [profileUid, currentUser?.uid]);
+    return () => {
+        active = false;
+    };
+
+}, [profileUid, currentUser?.uid]);
 
     const loadMore = async () => {
         if (!reviewsRef || !cursor || !hasMore || loadingMore) return;

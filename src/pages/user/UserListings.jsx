@@ -8,8 +8,6 @@ import {
 } from "../../utils/cache/userListingsCache";
 import {
     collection,
-    doc,
-    getDoc,
     getDocsFromServer,
     query,
     where,
@@ -28,9 +26,7 @@ import {
     auth,
     db,
 } from "../../firebase";
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import UserManagedListingCard from "../../components/listings/management/UserManagedListingCard";
 import UserManagedListingsTable from "../../components/listings/management/UserManagedListingsTable";
 import UserManagedListingDetailsModal from "../../components/listings/management/UserManagedListingDetailsModal";
@@ -138,6 +134,36 @@ const normalizeListing = (document) => {
 };
 const UserListings = () => {
     const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
+    const partnerType =
+        status === "ready" &&
+            profile?.partner === true &&
+            typeof profile?.partnerType === "string"
+            ? profile.partnerType
+            : "";
+
+    return (
+        <UserListingsContent
+            key={`${uid || "guest"}:${partnerType}`}
+            uid={uid}
+            partnerType={partnerType}
+            authStatus={status}
+        />
+    );
+};
+
+const UserListingsContent = ({
+    uid,
+    partnerType,
+    authStatus,
+}) => {
+    const {
         canCollectBoots,
         hasFound,
         claimItem,
@@ -180,20 +206,24 @@ const UserListings = () => {
 
     // АВТОРИЗАЦІЯ ТА ПАРТНЕРСТВО
 
-    const [uid, setUid] =
-        useState(null);
+    const [categoriesLoading, setCategoriesLoading] =
+        useState(Boolean(uid) && partnerType === "retail");
 
-    const [authLoading, setAuthLoading] =
-        useState(true);
-
-    const [authError, setAuthError] =
-        useState("");
-
-    const [partnerType, setPartnerType] =
+    const [categoriesError, setCategoriesError] =
         useState("");
 
     const [productCategories, setProductCategories] =
         useState([]);
+
+    const authLoading =
+        authStatus === "loading" ||
+        categoriesLoading;
+
+    const authError =
+        authStatus !== "loading" &&
+            authStatus !== "ready"
+            ? "Не вдалося визначити користувача."
+            : categoriesError;
 
 
     // ПОШУК ТА ФІЛЬТРИ
@@ -307,181 +337,74 @@ const UserListings = () => {
     };
 
 
-    // ВИЗНАЧЕННЯ ПОТОЧНОГО КОРИСТУВАЧА
+    // ЗАВАНТАЖЕННЯ КАТЕГОРІЙ ПАРТНЕРА
 
     useEffect(() => {
+        if (!uid || partnerType !== "retail") {
+            return;
+        }
 
         let active = true;
 
-        let authVersion = 0;
+        const isCurrentUser = () =>
+            active &&
+            auth.currentUser?.uid === uid;
 
-        const unsubscribeAuth =
-            onAuthStateChanged(
-                auth,
+        const loadProductCategories = async () => {
+            setCategoriesLoading(true);
+            setCategoriesError("");
 
-                async (currentUser) => {
-
-                    const version = ++authVersion;
-
-
-                    // Скидання попередньої сесії
-
-                    setUid(
-                        currentUser?.uid || null
+            try {
+                const categoriesSnapshot =
+                    await getDocsFromServer(
+                        query(
+                            collection(
+                                db,
+                                "partners",
+                                uid,
+                                "categories"
+                            ),
+                            where("active", "==", true)
+                        )
                     );
 
-                    setAuthLoading(Boolean(currentUser));
+                if (!isCurrentUser()) return;
 
-                    setAuthError(
-                        currentUser
-                            ? ""
-                            : "Не вдалося визначити користувача."
-                    );
+                setProductCategories(
+                    categoriesSnapshot.docs.map(
+                        (item) => ({
+                            id: item.id,
+                            name: item.data().name,
+                        })
+                    )
+                );
 
-                    setSearch("");
-                    setTypeFilter("Усі типи");
-                    setStatusFilter("all");
-                    setSortOrder("newest");
+            } catch (error) {
+                if (!isCurrentUser()) return;
 
-                    setPartnerType("");
-                    setProductCategories([]);
-                    setPartnerFilterValues({});
+                console.error(
+                    "Не вдалося завантажити категорії партнера:",
+                    error
+                );
 
-                    setDeletingId(null);
-                    setSelectedListingId(null);
+                setCategoriesError(
+                    "Не вдалося завантажити категорії партнера."
+                );
 
-                    setShowStatistics(false);
-                    setStatisticsData(null);
-                    setStatisticsError("");
-
-                    statisticsCacheRef.current = null;
-
-
-                    if (!currentUser) {
-                        return;
-                    }
-
-
-                    const isCurrentUser = () =>
-                        active &&
-                        version === authVersion &&
-                        auth.currentUser?.uid ===
-                        currentUser.uid;
-
-
-                    try {
-
-                        // Отримання спеціалізації
-
-                        const userSnapshot =
-                            await getDoc(
-                                doc(
-                                    db,
-                                    "users",
-                                    currentUser.uid
-                                )
-                            );
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-                        const userData =
-                            userSnapshot.data();
-
-                        const currentPartnerType =
-                            userData?.partner === true &&
-                                typeof userData?.partnerType ===
-                                "string"
-
-                                ? userData.partnerType
-
-                                : "";
-
-
-                        setPartnerType(
-                            currentPartnerType
-                        );
-
-
-                        // Категорії магазину
-
-                        if (
-                            currentPartnerType !== "retail"
-                        ) {
-                            return;
-                        }
-
-
-                        const categoriesSnapshot =
-                            await getDocsFromServer(
-                                query(
-                                    collection(
-                                        db,
-                                        "partners",
-                                        currentUser.uid,
-                                        "categories"
-                                    ),
-
-                                    where(
-                                        "active",
-                                        "==",
-                                        true
-                                    )
-                                )
-                            );
-
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-
-                        setProductCategories(
-                            categoriesSnapshot.docs.map(
-                                (item) => ({
-                                    id: item.id,
-                                    name: item.data().name,
-                                })
-                            )
-                        );
-
-                    } catch (error) {
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-                        console.error(
-                            "Не вдалося завантажити дані партнерства:",
-                            error
-                        );
-
-                        setAuthError(
-                            "Не вдалося перевірити статус користувача."
-                        );
-
-                    } finally {
-
-                        if (isCurrentUser()) {
-                            setAuthLoading(false);
-                        }
-
-                    }
+            } finally {
+                if (isCurrentUser()) {
+                    setCategoriesLoading(false);
                 }
-            );
-
-
-        return () => {
-
-            active = false;
-
-            authVersion++;
-
-            unsubscribeAuth();
+            }
         };
 
-    }, []);
+        void loadProductCategories();
+
+        return () => {
+            active = false;
+        };
+
+    }, [uid, partnerType]);
 
 
     // ЗАВАНТАЖЕННЯ ОГОЛОШЕНЬ
@@ -845,24 +768,24 @@ const UserListings = () => {
     ]);
 
     const handleDelete = async (listing) => {
-    const result = await Swal.fire({
-        icon: "warning",
-        title: "Видалити оголошення?",
-        text: `Оголошення «${listing.title || "Без назви"}» буде назавжди видалено.`,
-        showCancelButton: true,
-        confirmButtonText: "Видалити",
-        cancelButtonText: "Скасувати",
-        confirmButtonColor: "#dc2626",
-        cancelButtonColor: "#64748b",
-        reverseButtons: true,
-        focusCancel: true,
-    });
+        const result = await Swal.fire({
+            icon: "warning",
+            title: "Видалити оголошення?",
+            text: `Оголошення «${listing.title || "Без назви"}» буде назавжди видалено.`,
+            showCancelButton: true,
+            confirmButtonText: "Видалити",
+            cancelButtonText: "Скасувати",
+            confirmButtonColor: "#dc2626",
+            cancelButtonColor: "#64748b",
+            reverseButtons: true,
+            focusCancel: true,
+        });
 
-    if (!result.isConfirmed) {
-        return;
-    }
+        if (!result.isConfirmed) {
+            return;
+        }
 
-    setDeletingId(listing.id);
+        setDeletingId(listing.id);
 
         try {
             const currentUser = auth.currentUser;

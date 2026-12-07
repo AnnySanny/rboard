@@ -12,7 +12,8 @@ import {
     getDocFromServer,
 } from "firebase/firestore";
 
-import { auth, db } from "../../firebase";
+import { db } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 import PartnerAnalytics from "../../components/partners/services/PartnerAnalytics";
 
@@ -37,7 +38,9 @@ export default function PartnerDashboard({ partnerType }) {
     const [servicesError, setServicesError] =
         useState("");
 
-    const uid = auth.currentUser?.uid;
+    const { currentUser } = useCurrentUser();
+
+    const uid = currentUser?.uid;
 
     useEffect(() => {
 

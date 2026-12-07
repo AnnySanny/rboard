@@ -17,9 +17,103 @@ import {
     FieldPath,
 } from "firebase/firestore";
 
-import { db } from "../../firebase";
+import { auth, db } from "../../firebase";
 
 export const MAX_CHAT_MESSAGE_LENGTH = 1000;
+const activeChatSubscriptions = new Map();
+const CHAT_DETAILS_CACHE_TTL = 5 * 60 * 1000;
+const CHAT_DETAILS_CACHE_LIMIT = 200;
+
+const chatDetailsCache = new Map();
+
+let chatDetailsCacheUid = null;
+
+export const clearChatDetailsCache = (userId) => {
+    if (chatDetailsCacheUid !== userId) return;
+
+    chatDetailsCache.clear();
+    chatDetailsCacheUid = null;
+};
+
+export const getCachedChatDoc = (
+    userId,
+    collectionName,
+    id,
+    { refresh = false } = {}
+) => {
+    if (
+        !userId ||
+        auth.currentUser?.uid !== userId
+    ) {
+        return Promise.reject(
+            new Error("Сесія користувача змінилася.")
+        );
+    }
+
+    // Не використовуємо кеш іншого акаунта
+    if (chatDetailsCacheUid !== userId) {
+        chatDetailsCache.clear();
+        chatDetailsCacheUid = userId;
+    }
+
+    const key = `${collectionName}:${id}`;
+
+    const cached = chatDetailsCache.get(key);
+
+    if (
+        cached &&
+        (
+            cached.pending ||
+            (
+                !refresh &&
+                Date.now() < cached.expiresAt
+            )
+        )
+    ) {
+        return cached.promise;
+    }
+
+    const entry = {
+        pending: true,
+        expiresAt: 0,
+        promise: null,
+    };
+
+    entry.promise = getDoc(
+        doc(db, collectionName, id)
+    )
+        .then((snapshot) => {
+            entry.pending = false;
+
+            entry.expiresAt =
+                Date.now() + CHAT_DETAILS_CACHE_TTL;
+
+            return snapshot;
+        })
+        .catch((error) => {
+            if (chatDetailsCache.get(key) === entry) {
+                chatDetailsCache.delete(key);
+            }
+
+            throw error;
+        });
+
+    chatDetailsCache.delete(key);
+    chatDetailsCache.set(key, entry);
+
+    // Обмежуємо розмір кешу
+    while (
+        chatDetailsCache.size > CHAT_DETAILS_CACHE_LIMIT
+    ) {
+        const oldestKey =
+            chatDetailsCache.keys().next().value;
+
+        chatDetailsCache.delete(oldestKey);
+    }
+
+    return entry.promise;
+};
+
 
 export const getChatId = (listingId, userA, userB) => {
     if (!listingId || !userA || !userB) {
@@ -87,28 +181,114 @@ export const markChatAsRead = async (chatId, userId) => {
   );
 };
 
-export const subscribeUserChats = (userId, onData, onError) => {
-    if (!userId) return () => { };
+export const subscribeUserChats = (
+    userId,
+    onData,
+    onError
+) => {
+    if (!userId) return () => {};
 
-    const chatsQuery = query(
-        collection(db, "chats"),
-        where("participants", "array-contains", userId),
-        orderBy("lastMessageAt", "desc"),
-        limit(50)
-    );
+    const subscriber = {
+        onData,
+        onError,
+    };
 
-    return onSnapshot(
-        chatsQuery,
-        (snapshot) => {
-            const chats = snapshot.docs.map((item) => ({
-                id: item.id,
-                ...item.data(),
-            }));
+    let entry = activeChatSubscriptions.get(userId);
 
-            onData(chats);
-        },
-        onError
-    );
+    // Якщо підписка вже існує
+    if (entry) {
+        entry.subscribers.add(subscriber);
+
+        // Одразу передаємо останні отримані дані
+        if (entry.items !== null) {
+            onData(entry.items);
+        }
+
+    } else {
+
+        // Створюємо підписку лише один раз
+        const chatsQuery = query(
+            collection(db, "chats"),
+            where(
+                "participants",
+                "array-contains",
+                userId
+            ),
+            orderBy("lastMessageAt", "desc"),
+            limit(50)
+        );
+
+        entry = {
+            subscribers: new Set([subscriber]),
+            items: null,
+            unsubscribe: null,
+        };
+
+        activeChatSubscriptions.set(userId, entry);
+
+        entry.unsubscribe = onSnapshot(
+            chatsQuery,
+
+            (snapshot) => {
+                if (
+                    activeChatSubscriptions.get(userId) !== entry
+                ) {
+                    return;
+                }
+
+                const chats = snapshot.docs.map((item) => ({
+                    ...item.data(),
+                    id: item.id,
+                }));
+
+                entry.items = chats;
+
+                // Передаємо дані всім компонентам
+                entry.subscribers.forEach((listener) => {
+                    try {
+                        listener.onData(chats);
+                    } catch (error) {
+                        console.error(
+                            "Помилка обробки чатів:",
+                            error
+                        );
+                    }
+                });
+            },
+
+            (error) => {
+                if (
+                    activeChatSubscriptions.get(userId) !== entry
+                ) {
+                    return;
+                }
+
+                activeChatSubscriptions.delete(userId);
+
+                entry.subscribers.forEach((listener) => {
+                    listener.onError?.(error);
+                });
+
+                entry.subscribers.clear();
+            }
+        );
+    }
+
+    // Відписка конкретного компонента
+    return () => {
+        entry.subscribers.delete(subscriber);
+
+        // Закриваємо підписку Firestore,
+        // лише коли вона більше нікому не потрібна
+        if (
+            entry.subscribers.size === 0 &&
+            activeChatSubscriptions.get(userId) === entry
+        ) {
+            activeChatSubscriptions.delete(userId);
+
+            entry.unsubscribe?.();
+        }
+    };
 };
 
 export const subscribeChatMessages = (

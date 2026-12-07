@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-
-import {
-    collection,
-    getDocs,
-    limit,
-    orderBy,
-    query,
-    Timestamp,
-    where,
-} from "firebase/firestore";
-
 import Swal from "sweetalert2";
-
 import {
     X,
     ShoppingBag,
@@ -47,8 +34,10 @@ import {
     FaWhatsapp,
     FaTiktok,
 } from "react-icons/fa";
-
-import { auth, db } from "../../../../firebase";
+import {
+    getCachedPartnerListingDocs,
+} from "../../../../utils/cache/listingDetailsCache";
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 
 import {
     CONTACT_TYPES,
@@ -380,6 +369,7 @@ function ProductContactPanel({
     currentUser,
     authorUid,
     onOpenChat,
+    authUnavailable,
 }) {
     const { phoneRows, socialLinks } =
         getContacts(listing);
@@ -577,7 +567,7 @@ function ProductContactPanel({
                             <button
                                 type="button"
                                 onClick={onOpenChat}
-                                disabled={currentUser === undefined}
+                                disabled={authUnavailable}
                                 className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
                             >
 
@@ -597,9 +587,6 @@ function ProductContactPanel({
                                 rel="noopener noreferrer nofollow sponsored"
                                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-3.5 text-sm font-bold text-blue-600 transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98]"
                             >
-
-                                <ShoppingBag size={18} />
-
                                 Замовити
 
                                 <ExternalLink size={14} />
@@ -650,22 +637,15 @@ function PartnerRelatedProducts({
 
         const loadRelated = async () => {
             try {
-                const snapshot = await getDocs(
-                    query(
-                        collection(db, "listings"),
-                        where("partnerUid", "==", partnerUid),
-                        where("partnerType", "==", "retail"),
-                        where("status", "==", "approved"),
-                        where("expiresAt", ">", Timestamp.now()),
-                        orderBy("expiresAt", "asc"),
-                        limit(5)
-                    )
+                const docs = await getCachedPartnerListingDocs(
+                    partnerUid,
+                    "retail"
                 );
 
                 if (!active) return;
 
                 setRelated(
-                    snapshot.docs
+                    docs
                         .map(mapListingDocument)
                         .filter(
                             (item) =>
@@ -694,7 +674,6 @@ function PartnerRelatedProducts({
         return () => {
             active = false;
         };
-
     }, [partnerUid]);
 
     const visibleRelated = related
@@ -777,20 +756,16 @@ export default function ProductDetailsModal({
     }, [listing?.id]);
 
 
-    const [currentUser, setCurrentUser] =
-        useState(undefined);
+    const { currentUser, status } = useCurrentUser();
+
+    const authUnavailable =
+        status !== "ready" &&
+        status !== "guest";
 
     const [currentTime, setCurrentTime] =
         useState(Date.now());
 
-    useEffect(() => {
-        if (!listing?.id) return;
 
-        return onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-        });
-
-    }, [listing?.id]);
 
     useEffect(() => {
         if (!listing?.id) return;
@@ -969,7 +944,7 @@ export default function ProductDetailsModal({
     const isLongDescription =
         shortDescription.length < description.trimEnd().length;
     const handleOpenChat = async () => {
-        if (currentUser === undefined) return;
+        if (authUnavailable) return;
 
         if (!currentUser) {
             await Swal.fire({
@@ -1472,6 +1447,7 @@ export default function ProductDetailsModal({
                         currentUser={currentUser}
                         authorUid={authorUid}
                         onOpenChat={handleOpenChat}
+                        authUnavailable={authUnavailable}
                     />
 
                 </div>

@@ -245,7 +245,7 @@ const Home = () => {
             setDebouncedSearch(
                 search.trim()
             );
-        }, 500);
+        }, 800);
 
         return () => {
             clearTimeout(timeoutId);
@@ -1325,20 +1325,23 @@ const Home = () => {
         effectiveSearch,
     ]);
 
+    const listingAlreadyLoaded = Boolean(
+        listingId &&
+        (
+            listings.some(
+                (item) => item.id === listingId
+            ) ||
+            directListing?.id === listingId
+        )
+    );
+
     useEffect(() => {
         if (!listingId) {
             setDirectListing(null);
             return;
         }
 
-        const existingListing = listings.find(
-            (item) => item.id === listingId
-        );
-
-        if (
-            existingListing ||
-            directListing?.id === listingId
-        ) {
+        if (listingAlreadyLoaded) {
             return;
         }
 
@@ -1374,6 +1377,7 @@ const Home = () => {
                 setDirectListing(
                     mapListingDocument(snapshot)
                 );
+
             } catch (error) {
                 if (active) {
                     console.error(
@@ -1389,7 +1393,8 @@ const Home = () => {
         return () => {
             active = false;
         };
-    }, [listingId, listings, directListing]);
+
+    }, [listingId, listingAlreadyLoaded]);
 
 
 

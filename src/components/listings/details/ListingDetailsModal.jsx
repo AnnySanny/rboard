@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../../firebase";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
   Phone,
   Instagram,
@@ -447,18 +446,16 @@ const ListingDetailsModal = ({
 }) => {
   const navigate = useNavigate();
 
-  const [currentUser, setCurrentUser] = useState(undefined);
+const { currentUser, status } = useCurrentUser();
 
-  useEffect(() => {
-    return onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-    });
-  }, []);
+const authUnavailable =
+    status !== "ready" &&
+    status !== "guest";
 
   const authorUid = listing?.author?.uid || null;
 
   const handleOpenChat = async () => {
-    if (currentUser === undefined) return;
+    if (authUnavailable) return;
 
     if (!currentUser) {
       await Swal.fire({
@@ -1096,7 +1093,7 @@ const ListingDetailsModal = ({
                 <button
                   type="button"
                   onClick={handleOpenChat}
-                  disabled={currentUser === undefined}
+                  disabled={authUnavailable}
                   className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
                 >
                   <MessageCircle size={18} />

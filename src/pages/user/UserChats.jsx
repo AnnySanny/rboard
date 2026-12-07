@@ -5,10 +5,7 @@ import {
     useSearchParams,
 } from "react-router-dom";
 
-import {
-    doc,
-    getDoc,
-} from "firebase/firestore";
+
 import {
     LoaderCircle,
     AlertCircle,
@@ -17,7 +14,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 
-import { db } from "../../firebase";
+
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
@@ -36,6 +33,7 @@ import {
     markChatAsRead,
     deleteChatForEveryone,
     toggleMessageReaction,
+    getCachedChatDoc,
 } from "../../utils/chats/chatService";
 
 const normalizeListing = (id, data) => {
@@ -515,7 +513,7 @@ function UserChatsContent({
         authStatus === "error"
             ? "Не вдалося перевірити ваш профіль."
             : error;
-    const [listingCache, setListingCache] = useState({});
+
     const [openedListing, setOpenedListing] = useState(null);
     const [loadingListing, setLoadingListing] = useState(false);
 
@@ -530,41 +528,6 @@ function UserChatsContent({
         }
 
         let active = true;
-
-
-        // Кеш профілів та оголошень на 5 хвилин
-        const cache = new Map();
-
-        const getCachedDoc = (collectionName, id) => {
-            const key = `${collectionName}:${id}`;
-            const cached = cache.get(key);
-
-            if (
-                cached &&
-                Date.now() < cached.expiresAt
-            ) {
-                return cached.promise;
-            }
-
-            const promise = getDoc(
-                doc(db, collectionName, id)
-            );
-
-            cache.set(key, {
-                promise,
-                expiresAt: Date.now() + 5 * 60 * 1000,
-            });
-
-            // Не кешуємо помилки Firestore
-            promise.catch(() => {
-                if (cache.get(key)?.promise === promise) {
-                    cache.delete(key);
-                }
-            });
-
-            return promise;
-        };
-
         setLoadingChats(true);
         setError("");
 
@@ -587,7 +550,11 @@ function UserChatsContent({
 
                                 if (otherUid) {
                                     requests.push(
-                                        getCachedDoc("publicProfiles", otherUid)
+                                        getCachedChatDoc(
+                                            currentUser.uid,
+                                            "publicProfiles",
+                                            otherUid
+                                        )
                                     );
                                 } else {
                                     requests.push(Promise.resolve(null));
@@ -595,7 +562,11 @@ function UserChatsContent({
 
                                 if (chat.listingId) {
                                     requests.push(
-                                        getCachedDoc("listings", chat.listingId)
+                                        getCachedChatDoc(
+                                            currentUser.uid,
+                                            "listings",
+                                            chat.listingId
+                                        )
                                     );
                                 } else {
                                     requests.push(Promise.resolve(null));
@@ -692,8 +663,11 @@ function UserChatsContent({
                     recipientUid
                 );
 
-                const listingSnapshot = await getDoc(
-                    doc(db, "listings", listingId)
+                const listingSnapshot = await getCachedChatDoc(
+                    currentUser.uid,
+                    "listings",
+                    listingId,
+                    { refresh: true }
                 );
 
                 if (!active) return;
@@ -728,8 +702,10 @@ function UserChatsContent({
                     );
                 }
 
-                const profileSnapshot = await getDoc(
-                    doc(db, "publicProfiles", recipientUid)
+                const profileSnapshot = await getCachedChatDoc(
+                    currentUser.uid,
+                    "publicProfiles",
+                    recipientUid
                 );
 
                 if (!active) return;
@@ -763,14 +739,6 @@ function UserChatsContent({
                 setDraftChat(prepared);
                 setSelectedChatId(chatId);
                 setMobileChatOpen(true);
-
-                setListingCache((previous) => ({
-                    ...previous,
-                    [listingId]: normalizeListing(
-                        listingSnapshot.id,
-                        listing
-                    ),
-                }));
             } catch (prepareError) {
                 if (!active) return;
 
@@ -1243,42 +1211,46 @@ function UserChatsContent({
         }
     };
 
-    const handleOpenListing = async (id) => {
-        if (!id || loadingListing) return;
+const handleOpenListing = async (id) => {
+    if (
+        !id ||
+        loadingListing ||
+        !currentUser?.uid
+    ) {
+        return;
+    }
 
-        if (listingCache[id]) {
-            setOpenedListing(listingCache[id]);
-            return;
+    setLoadingListing(true);
+
+    try {
+        const snapshot = await getCachedChatDoc(
+            currentUser.uid,
+            "listings",
+            id
+        );
+
+        if (!snapshot.exists()) {
+            throw new Error(
+                "Оголошення не знайдено."
+            );
         }
 
-        setLoadingListing(true);
+        const normalized = normalizeListing(
+            snapshot.id,
+            snapshot.data()
+        );
 
-        try {
-            const snapshot = await getDoc(
-                doc(db, "listings", id)
-            );
+        setOpenedListing(normalized);
 
-            if (!snapshot.exists()) {
-                throw new Error("Оголошення не знайдено.");
-            }
+    } catch (listingError) {
+        setError(
+            getErrorText(listingError)
+        );
 
-            const normalized = normalizeListing(
-                snapshot.id,
-                snapshot.data()
-            );
-
-            setListingCache((previous) => ({
-                ...previous,
-                [id]: normalized,
-            }));
-
-            setOpenedListing(normalized);
-        } catch (listingError) {
-            setError(getErrorText(listingError));
-        } finally {
-            setLoadingListing(false);
-        }
-    };
+    } finally {
+        setLoadingListing(false);
+    }
+};
 
     const handleSelectRelated = async (related) => {
         const id =

@@ -15,6 +15,7 @@ import {
   subscribeUserChats,
   isChatUnread,
   chatTimestampToMillis,
+  clearChatDetailsCache,
 } from "../utils/chats/chatService";
 
 const ChatNotificationsContext = createContext(null);
@@ -33,10 +34,10 @@ export function ChatNotificationsProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-const { currentUser } = useCurrentUser();
+  const { currentUser } = useCurrentUser();
 
-const [chats, setChats] = useState([]);
-const [toast, setToast] = useState(null);
+  const [chats, setChats] = useState([]);
+  const [toast, setToast] = useState(null);
 
   const initializedRef = useRef(false);
   const previousRef = useRef(new Map());
@@ -127,7 +128,12 @@ const [toast, setToast] = useState(null);
 
     return () => {
       active = false;
+
       unsubscribe();
+
+      clearChatDetailsCache(
+        currentUser.uid
+      );
     };
   }, [currentUser?.uid]);
 

@@ -1,18 +1,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
+
 import { useContest } from "../../../../context/ContestContext";
 import FacebookVideo from "../video/FacebookVideo";
-import {
-    collection,
-    getDocs,
-    limit,
-    orderBy,
-    query,
-    Timestamp,
-    where,
-} from "firebase/firestore";
+
+
 import Swal from "sweetalert2";
 
 import {
@@ -42,8 +35,10 @@ import {
     FaWhatsapp,
     FaTiktok,
 } from "react-icons/fa";
-
-import { auth, db } from "../../../../firebase";
+import {
+    getCachedPartnerListingDocs,
+} from "../../../../utils/cache/listingDetailsCache";
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 import {
     CONTACT_TYPES,
     detectContactType,
@@ -365,35 +360,26 @@ function PartnerRelatedListings({
     useEffect(() => {
         if (!partnerUid || !listing?.id) {
             setRelated([]);
+            setLoading(false);
             return;
         }
 
         let active = true;
+
         setLoading(true);
         setRelated([]);
 
         const loadRelated = async () => {
             try {
-                const snapshot = await getDocs(
-                    query(
-                        collection(db, "listings"),
-                        where("partnerUid", "==", partnerUid),
-                        where("partnerType", "==", "real_estate"),
-                        where("status", "==", "approved"),
-                        where(
-                            "expiresAt",
-                            ">",
-                            Timestamp.now()
-                        ),
-                        orderBy("expiresAt", "asc"),
-                        limit(5)
-                    )
+                const docs = await getCachedPartnerListingDocs(
+                    partnerUid,
+                    "real_estate"
                 );
 
                 if (!active) return;
 
                 setRelated(
-                    snapshot.docs
+                    docs
                         .filter((doc) => doc.id !== listing.id)
                         .map((doc) => ({
                             id: doc.id,
@@ -401,16 +387,20 @@ function PartnerRelatedListings({
                         }))
                         .slice(0, 4)
                 );
+
             } catch (error) {
                 if (active) {
                     console.error(
                         "Помилка завантаження схожої нерухомості:",
                         error
                     );
+
                     setRelated([]);
                 }
             } finally {
-                if (active) setLoading(false);
+                if (active) {
+                    setLoading(false);
+                }
             }
         };
 
@@ -872,14 +862,14 @@ export default function RealEstateDetailsModal({
         claimItem,
         claimingBootId,
     } = useContest();
-    const [currentUser, setCurrentUser] = useState(undefined);
+    const { currentUser, status } = useCurrentUser();
+
+    const authUnavailable =
+        status !== "ready" &&
+        status !== "guest";
     const [currentTime, setCurrentTime] = useState(Date.now());
 
-    useEffect(() => {
-        return onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-        });
-    }, []);
+
 
     useEffect(() => {
         const interval = setInterval(
@@ -1019,7 +1009,7 @@ export default function RealEstateDetailsModal({
     };
 
     const handleOpenChat = async () => {
-        if (currentUser === undefined) return;
+        if (authUnavailable) return;
 
         if (!currentUser) {
             await Swal.fire({
@@ -1156,270 +1146,270 @@ export default function RealEstateDetailsModal({
                     disabled={Boolean(claimingBootId)}
                     modalRef={modalRef}
                 >
-                        <div className="grid gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
+                    <div className="grid gap-6 p-4 sm:p-7 lg:grid-cols-[minmax(0,1fr)_280px] lg:gap-8">
 
-                            {/* Ліва колонка */}
-                            <section className="min-w-0">
-                                {/* Ціна */}
+                        {/* Ліва колонка */}
+                        <section className="min-w-0">
+                            {/* Ціна */}
 
-                                <div className="border-b border-slate-100 pb-4">
-                                    <p className="text-xs font-medium text-slate-500">
-                                        Вартість об'єкта
-                                    </p>
+                            <div className="border-b border-slate-100 pb-4">
+                                <p className="text-xs font-medium text-slate-500">
+                                    Вартість об'єкта
+                                </p>
 
-                                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
-                                        <div className="flex flex-wrap items-baseline gap-1.5">
-                                            <span className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
-                                                {price}
-                                            </span>
+                                <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
+                                    <div className="flex flex-wrap items-baseline gap-1.5">
+                                        <span className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                                            {price}
+                                        </span>
 
-                                            {priceSuffix && (
-                                                <span className="text-xs font-medium text-slate-500">
-                                                    {priceSuffix}
-                                                </span>
-                                            )}
-                                        </div>
-
-                                        {realEstate.negotiable === true && (
-                                            <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
-                                                <CheckCircle2 size={13} />
-                                                Можливий торг
+                                        {priceSuffix && (
+                                            <span className="text-xs font-medium text-slate-500">
+                                                {priceSuffix}
                                             </span>
                                         )}
                                     </div>
+
+                                    {realEstate.negotiable === true && (
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                                            <CheckCircle2 size={13} />
+                                            Можливий торг
+                                        </span>
+                                    )}
                                 </div>
+                            </div>
 
 
-                                {/* Характеристики */}
+                            {/* Характеристики */}
 
-                                {/* Характеристики нерухомості */}
-                                <div className="mt-5">
-                                    <h3 className="mb-2 text-sm font-semibold text-slate-800">
-                                        Характеристики нерухомості
-                                    </h3>
-
-                                    <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
-                                        <InfoItem
-                                            icon={
-                                                isLand
-                                                    ? Trees
-                                                    : isCommercial
-                                                        ? Building2
-                                                        : House
-                                            }
-                                            label="Тип об'єкта"
-                                            value={
-                                                isLand
-                                                    ? "Земельна ділянка"
-                                                    : isCommercial
-                                                        ? "Комерція"
-                                                        : "Будинок"
-                                            }
-                                        />
-
-                                        {!isLand && hasValue(realEstate.buildingArea) && (
-                                            <InfoItem
-                                                icon={Ruler}
-                                                label={
-                                                    isCommercial
-                                                        ? "Площа приміщення"
-                                                        : "Площа будинку"
-                                                }
-                                                value={`${formatNumber(realEstate.buildingArea)} м²`}
-                                            />
-                                        )}
-
-                                        {hasValue(realEstate.landArea) && (
-                                            <InfoItem
-                                                icon={Trees}
-                                                label="Площа ділянки"
-                                                value={`${formatNumber(realEstate.landArea)} сот.`}
-                                            />
-                                        )}
-
-                                        {!isLand && hasValue(realEstate.floors) && (
-                                            <InfoItem
-                                                icon={Layers3}
-                                                label="Поверхи"
-                                                value={`${formatNumber(realEstate.floors)} пов.`}
-                                            />
-                                        )}
-                                    </div>
-                                </div>
-
-
-                                {/* Опис, якщо є */}
-                                {(listing.comment || listing.description) && (
-                                    <div className="mt-6">
-                                        <h3 className="text-base font-black text-slate-950">
-                                            Опис об'єкта
-                                        </h3>
-
-                                        <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
-                                            {listing.comment || listing.description}
-                                        </p>
-                                    </div>
-                                )}
-
-                                {/* Та сама галерея, що в стандартній модалці */}
-                                <ListingImageGallery
-                                    images={listing.images || []}
-                                />
-
-                                {/* Відеоогляд */}
-                                <FacebookVideo
-                                    video={video}
-                                    listingId={listing.id}
-                                />
-                            </section>
-
-                            {/* Права колонка: контакти та чат */}
-                            <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                                <h3 className="text-base font-black text-slate-950">
-                                    Контактна інформація
+                            {/* Характеристики нерухомості */}
+                            <div className="mt-5">
+                                <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                                    Характеристики нерухомості
                                 </h3>
 
-                                <div className="mt-5 space-y-5">
-                                    <ListingAuthor listing={listing} />
+                                <div className="grid grid-cols-1 gap-x-5 sm:grid-cols-2">
+                                    <InfoItem
+                                        icon={
+                                            isLand
+                                                ? Trees
+                                                : isCommercial
+                                                    ? Building2
+                                                    : House
+                                        }
+                                        label="Тип об'єкта"
+                                        value={
+                                            isLand
+                                                ? "Земельна ділянка"
+                                                : isCommercial
+                                                    ? "Комерція"
+                                                    : "Будинок"
+                                        }
+                                    />
 
-                                    {phoneRows.length === 0 &&
-                                        socialLinks.length === 0 ? (
-                                        <p className="text-xs font-semibold text-slate-600">
-                                            Контакти не вказано
-                                        </p>
-                                    ) : (
-                                        <div className="space-y-4">
-                                            {phoneRows.length > 0 && (
-                                                <div>
-                                                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                                        Телефон та месенджери
-                                                    </p>
-
-                                                    <div className="space-y-2">
-                                                        {phoneRows.map((row) => (
-                                                            <div
-                                                                key={row.normalized}
-                                                                className="rounded-xl border border-slate-200 bg-white p-2.5"
-                                                            >
-                                                                <div className="flex flex-wrap gap-1.5">
-                                                                    {row.services.map(
-                                                                        (service) => (
-                                                                            <span
-                                                                                key={service}
-                                                                                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
-                                                                            >
-                                                                                <span className="text-blue-600">
-                                                                                    {getServiceIcon(service)}
-                                                                                </span>
-
-                                                                                {serviceLabels[service]}
-                                                                            </span>
-                                                                        )
-                                                                    )}
-                                                                </div>
-
-                                                                <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
-                                                                    <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
-                                                                        {row.value}
-                                                                    </span>
-
-                                                                    <button
-                                                                        type="button"
-                                                                        onClick={() =>
-                                                                            handleCopyContact(
-                                                                                row.value
-                                                                            )
-                                                                        }
-                                                                        aria-label="Скопіювати номер"
-                                                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
-                                                                    >
-                                                                        <Copy size={15} />
-                                                                    </button>
-                                                                </div>
-                                                            </div>
-                                                        ))}
-                                                    </div>
-                                                </div>
-                                            )}
-
-                                            {socialLinks.length > 0 && (
-                                                <div className="border-t border-slate-200 pt-3">
-                                                    <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
-                                                        Інші способи зв'язку
-                                                    </p>
-
-                                                    <div className="flex flex-wrap gap-1.5">
-                                                        {socialLinks.map(
-                                                            (contact, index) => {
-                                                                const href =
-                                                                    contact.href ||
-                                                                    (contact.service === "email"
-                                                                        ? `mailto:${contact.value}`
-                                                                        : contact.value.startsWith("http")
-                                                                            ? contact.value
-                                                                            : null);
-
-                                                                if (!href) return null;
-
-                                                                return (
-                                                                    <a
-                                                                        key={`${contact.service}-${index}`}
-                                                                        href={href}
-                                                                        target={
-                                                                            contact.service === "email"
-                                                                                ? undefined
-                                                                                : "_blank"
-                                                                        }
-                                                                        rel={
-                                                                            contact.service === "email"
-                                                                                ? undefined
-                                                                                : "noopener noreferrer"
-                                                                        }
-                                                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
-                                                                            "border-slate-200 bg-white text-slate-700"
-                                                                            }`}
-                                                                    >
-                                                                        {getServiceIcon(
-                                                                            contact.service
-                                                                        )}
-
-                                                                        {serviceLabels[
-                                                                            contact.service
-                                                                        ] || contact.service}
-                                                                    </a>
-                                                                );
-                                                            }
-                                                        )}
-                                                    </div>
-                                                </div>
-                                            )}
-                                        </div>
+                                    {!isLand && hasValue(realEstate.buildingArea) && (
+                                        <InfoItem
+                                            icon={Ruler}
+                                            label={
+                                                isCommercial
+                                                    ? "Площа приміщення"
+                                                    : "Площа будинку"
+                                            }
+                                            value={`${formatNumber(realEstate.buildingArea)} м²`}
+                                        />
                                     )}
 
-                                    {Array.isArray(listing.additionalLinks) &&
-                                        listing.additionalLinks.length > 0 && (
-                                            <div className="border-t border-slate-200 pt-4">
-                                                <ListingAdditionalLinksDisplay
-                                                    links={listing.additionalLinks}
-                                                />
+                                    {hasValue(realEstate.landArea) && (
+                                        <InfoItem
+                                            icon={Trees}
+                                            label="Площа ділянки"
+                                            value={`${formatNumber(realEstate.landArea)} сот.`}
+                                        />
+                                    )}
+
+                                    {!isLand && hasValue(realEstate.floors) && (
+                                        <InfoItem
+                                            icon={Layers3}
+                                            label="Поверхи"
+                                            value={`${formatNumber(realEstate.floors)} пов.`}
+                                        />
+                                    )}
+                                </div>
+                            </div>
+
+
+                            {/* Опис, якщо є */}
+                            {(listing.comment || listing.description) && (
+                                <div className="mt-6">
+                                    <h3 className="text-base font-black text-slate-950">
+                                        Опис об'єкта
+                                    </h3>
+
+                                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
+                                        {listing.comment || listing.description}
+                                    </p>
+                                </div>
+                            )}
+
+                            {/* Та сама галерея, що в стандартній модалці */}
+                            <ListingImageGallery
+                                images={listing.images || []}
+                            />
+
+                            {/* Відеоогляд */}
+                            <FacebookVideo
+                                video={video}
+                                listingId={listing.id}
+                            />
+                        </section>
+
+                        {/* Права колонка: контакти та чат */}
+                        <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                            <h3 className="text-base font-black text-slate-950">
+                                Контактна інформація
+                            </h3>
+
+                            <div className="mt-5 space-y-5">
+                                <ListingAuthor listing={listing} />
+
+                                {phoneRows.length === 0 &&
+                                    socialLinks.length === 0 ? (
+                                    <p className="text-xs font-semibold text-slate-600">
+                                        Контакти не вказано
+                                    </p>
+                                ) : (
+                                    <div className="space-y-4">
+                                        {phoneRows.length > 0 && (
+                                            <div>
+                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                                    Телефон та месенджери
+                                                </p>
+
+                                                <div className="space-y-2">
+                                                    {phoneRows.map((row) => (
+                                                        <div
+                                                            key={row.normalized}
+                                                            className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                                        >
+                                                            <div className="flex flex-wrap gap-1.5">
+                                                                {row.services.map(
+                                                                    (service) => (
+                                                                        <span
+                                                                            key={service}
+                                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
+                                                                        >
+                                                                            <span className="text-blue-600">
+                                                                                {getServiceIcon(service)}
+                                                                            </span>
+
+                                                                            {serviceLabels[service]}
+                                                                        </span>
+                                                                    )
+                                                                )}
+                                                            </div>
+
+                                                            <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
+                                                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
+                                                                    {row.value}
+                                                                </span>
+
+                                                                <button
+                                                                    type="button"
+                                                                    onClick={() =>
+                                                                        handleCopyContact(
+                                                                            row.value
+                                                                        )
+                                                                    }
+                                                                    aria-label="Скопіювати номер"
+                                                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
+                                                                >
+                                                                    <Copy size={15} />
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+                                                </div>
                                             </div>
                                         )}
 
-                                    {authorUid &&
-                                        currentUser?.uid !== authorUid && (
-                                            <button
-                                                type="button"
-                                                onClick={handleOpenChat}
-                                                disabled={currentUser === undefined}
-                                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
-                                            >
-                                                <MessageCircle size={18} />
-                                                Написати автору
-                                            </button>
+                                        {socialLinks.length > 0 && (
+                                            <div className="border-t border-slate-200 pt-3">
+                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                                    Інші способи зв'язку
+                                                </p>
+
+                                                <div className="flex flex-wrap gap-1.5">
+                                                    {socialLinks.map(
+                                                        (contact, index) => {
+                                                            const href =
+                                                                contact.href ||
+                                                                (contact.service === "email"
+                                                                    ? `mailto:${contact.value}`
+                                                                    : contact.value.startsWith("http")
+                                                                        ? contact.value
+                                                                        : null);
+
+                                                            if (!href) return null;
+
+                                                            return (
+                                                                <a
+                                                                    key={`${contact.service}-${index}`}
+                                                                    href={href}
+                                                                    target={
+                                                                        contact.service === "email"
+                                                                            ? undefined
+                                                                            : "_blank"
+                                                                    }
+                                                                    rel={
+                                                                        contact.service === "email"
+                                                                            ? undefined
+                                                                            : "noopener noreferrer"
+                                                                    }
+                                                                    className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
+                                                                        "border-slate-200 bg-white text-slate-700"
+                                                                        }`}
+                                                                >
+                                                                    {getServiceIcon(
+                                                                        contact.service
+                                                                    )}
+
+                                                                    {serviceLabels[
+                                                                        contact.service
+                                                                    ] || contact.service}
+                                                                </a>
+                                                            );
+                                                        }
+                                                    )}
+                                                </div>
+                                            </div>
                                         )}
-                                </div>
-                            </aside>
-                        </div>
+                                    </div>
+                                )}
+
+                                {Array.isArray(listing.additionalLinks) &&
+                                    listing.additionalLinks.length > 0 && (
+                                        <div className="border-t border-slate-200 pt-4">
+                                            <ListingAdditionalLinksDisplay
+                                                links={listing.additionalLinks}
+                                            />
+                                        </div>
+                                    )}
+
+                                {authorUid &&
+                                    currentUser?.uid !== authorUid && (
+                                        <button
+                                            type="button"
+                                            onClick={handleOpenChat}
+                                            disabled={authUnavailable}
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                                        >
+                                            <MessageCircle size={18} />
+                                            Написати автору
+                                        </button>
+                                    )}
+                            </div>
+                        </aside>
+                    </div>
                 </EstateRadar>
 
                 {/* Схожі об'єкти саме цього партнера */}

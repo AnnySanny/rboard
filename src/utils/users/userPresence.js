@@ -1,17 +1,17 @@
 import {
-    collection,
-    deleteDoc,
-    doc,
-    serverTimestamp,
-    setDoc,
+  collection,
+  deleteDoc,
+  doc,
+  serverTimestamp,
+  setDoc,
 } from "firebase/firestore";
 
 import { auth, db } from "../../firebase";
 
 const HEARTBEAT_INTERVAL = 3 * 60 * 1000;
-
+const MIN_UPDATE_INTERVAL = 60 * 1000;
 export const startUserPresence = (uid) => {
-  if (!uid) return async () => {};
+  if (!uid) return async () => { };
 
   const sessionsRef = collection(
     db,
@@ -22,56 +22,71 @@ export const startUserPresence = (uid) => {
 
   const presenceRef = doc(sessionsRef);
 
-let stopped = false;
-let created = false;
-let writing = null;
-let stopping = null;
-
+  let stopped = false;
+  let created = false;
+  let writing = null;
+  let stopping = null;
+  let lastUpdateAt = null;
   const isCurrentUser = () =>
     !stopped && auth.currentUser?.uid === uid;
 
- 
+
 
   const updatePresence = async () => {
-    if (!isCurrentUser() || writing) return;
+    if (
+      !isCurrentUser() ||
+      writing ||
+      !navigator.onLine ||
+      document.visibilityState !== "visible"
+    ) {
+      return;
+    }
+
+    const now = performance.now();
+
+    // Не допускаємо надто частих записів.
+    if (
+      lastUpdateAt !== null &&
+      now - lastUpdateAt < MIN_UPDATE_INTERVAL
+    ) {
+      return;
+    }
+
+    lastUpdateAt = now;
 
     const task = (async () => {
-        try {
-            await setDoc(presenceRef, {
-                lastSeenAt: serverTimestamp(),
-            });
+      try {
+        await setDoc(presenceRef, {
+          lastSeenAt: serverTimestamp(),
+        });
 
-            created = true;
-        } catch (error) {
-            if (!stopped) {
-                console.error(
-                    "Помилка оновлення онлайн-статусу:",
-                    error
-                );
-            }
+        created = true;
+        lastUpdateAt = performance.now();
+
+      } catch (error) {
+        if (!stopped) {
+          console.error(
+            "Помилка оновлення онлайн-статусу:",
+            error
+          );
         }
+      }
     })();
 
     writing = task;
 
     try {
-        await task;
+      await task;
     } finally {
-        if (writing === task) {
-            writing = null;
-        }
+      if (writing === task) {
+        writing = null;
+      }
     }
-};
-
+  };
   updatePresence();
 
   const interval = setInterval(() => {
-    if (
-      document.visibilityState === "visible" &&
-      navigator.onLine
-    ) {
-      updatePresence();
-    }
+    void updatePresence();
   }, HEARTBEAT_INTERVAL);
 
   const handleVisibilityChange = () => {
@@ -108,31 +123,31 @@ let stopping = null;
       handleOnline
     );
 
-stopping = (async () => {
-  if (writing) {
-    await writing;
-  }
+    stopping = (async () => {
+      if (writing) {
+        await writing;
+      }
 
-  if (!created || auth.currentUser?.uid !== uid) {
-    return;
-  }
+      if (!created || auth.currentUser?.uid !== uid) {
+        return;
+      }
 
-  try {
-    await deleteDoc(presenceRef);
-  } catch (error) {
-    if (
-      error.code === "permission-denied" &&
-      auth.currentUser?.uid !== uid
-    ) {
-      return;
-    }
+      try {
+        await deleteDoc(presenceRef);
+      } catch (error) {
+        if (
+          error.code === "permission-denied" &&
+          auth.currentUser?.uid !== uid
+        ) {
+          return;
+        }
 
-    console.error(
-      "Помилка видалення сесії:",
-      error
-    );
-  }
-})();
+        console.error(
+          "Помилка видалення сесії:",
+          error
+        );
+      }
+    })();
 
     return stopping;
   };
@@ -154,5 +169,17 @@ export const stopAndRemoveUserPresence = async (uid) => {
     })
   );
 
-  await Promise.allSettled(pending);
+  let timeoutId;
+
+  try {
+    await Promise.race([
+      Promise.allSettled(pending),
+
+      new Promise((resolve) => {
+        timeoutId = setTimeout(resolve, 1500);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeoutId);
+  }
 };

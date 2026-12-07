@@ -19,6 +19,14 @@ export default function ProtectedAdminRoute({ children }) {
         profile?.blocked !== true;
 
     if (!isAdmin) {
+        // Перехід на головну вже ініційовано.
+        if (
+            status === "guest" &&
+            window.location.pathname === "/"
+        ) {
+            return null;
+        }
+
         return <Navigate to="/403" replace />;
     }
 

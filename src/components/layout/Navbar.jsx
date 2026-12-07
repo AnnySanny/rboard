@@ -316,8 +316,17 @@ const Navbar = () => {
                 }
             }
 
+            const uid = auth.currentUser?.uid;
+
+            if (uid) {
+                await stopAndRemoveUserPresence(uid);
+            }
+
+            navigate("/", {
+                replace: true,
+            });
+
             await signOut(auth);
-            navigate("/");
         } catch (error) {
             console.error("Помилка виходу:", error);
         }

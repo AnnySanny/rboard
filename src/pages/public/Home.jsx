@@ -1693,7 +1693,7 @@ const Home = () => {
         ) ||
         listings.find(isRegularListing);
     return (
-        <div className="flex min-h-screen flex-col bg-slate-100">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="flex-1">
@@ -1747,26 +1747,26 @@ const Home = () => {
                     {loading && (
                         <div className="flex flex-col items-center justify-center py-20">
                             <div className="relative">
-                                <div className="h-11 w-11 rounded-full border-4 border-blue-100" />
+                                <div className="h-11 w-11 rounded-full border-4 border-accent-soft" />
 
-                                <div className="absolute inset-0 h-11 w-11 animate-spin rounded-full border-4 border-transparent border-t-blue-600" />
+                                <div className="absolute inset-0 h-11 w-11 animate-spin rounded-full border-4 border-transparent border-t-accent" />
                             </div>
 
-                            <p className="mt-5 text-sm font-semibold text-slate-700">
+                            <p className="mt-5 text-sm font-semibold text-secondary">
                                 Завантаження оголошень
                                 <span className="animate-pulse">
                                     ...
                                 </span>
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs text-tertiary">
                                 Зачекайте кілька секунд
                             </p>
                         </div>
                     )}
 
                     {loadError && (
-                        <div className="my-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm font-medium text-red-700">
+                        <div className="my-8 rounded-2xl border border-danger-border bg-danger-soft p-4 text-center text-sm font-medium text-danger">
                             {loadError}
                         </div>
                     )}
@@ -1789,7 +1789,7 @@ const Home = () => {
                                         type="button"
                                         onClick={loadMoreListings}
                                         disabled={loadingMore || loading}
-                                        className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {loadingMore
                                             ? "Завантаження..."
@@ -1857,7 +1857,7 @@ const Home = () => {
                     onClick={scrollToTop}
                     aria-label="Повернутися наверх"
                     title="Наверх"
-                    className="fixed bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-blue-600 text-white shadow-lg transition duration-200 hover:-translate-y-1 hover:bg-blue-700 hover:shadow-xl sm:bottom-7 sm:right-7 sm:h-14 sm:w-14"
+                    className="fixed bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-on-brand shadow-elevated transition duration-200 hover:-translate-y-1 hover:bg-brand-hover sm:bottom-7 sm:right-7 sm:h-14 sm:w-14"
                 >
                     <svg
                         className="h-6 w-6"

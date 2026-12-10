@@ -11,6 +11,7 @@ import {
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import { auth } from "../../firebase";
 import { stopAndRemoveUserPresence } from "../../utils/users/userPresence";
+import ThemeSwitcher from "../ui/ThemeSwitcher";
 import {
     LogOut,
     User,
@@ -200,23 +201,25 @@ const Navbar = () => {
 
     const navLinkClass = ({ isActive }) =>
         `text-sm font-medium transition ${isActive
-            ? "text-blue-600"
-            : "text-slate-600 hover:text-blue-600"
+            ? "text-accent"
+            : "text-secondary hover:text-accent"
         }`;
+
 
     const compactNavLinkClass = ({ isActive }) =>
         `relative flex h-10 shrink-0 items-center justify-center
     rounded-xl transition-all duration-200 active:scale-95
-    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500
+    focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent
     ${isActive
-            ? "w-auto gap-2 bg-blue-50 px-3 text-blue-600"
-            : "w-10 text-slate-600 hover:bg-slate-100 hover:text-blue-600"
+            ? "w-auto gap-2 bg-accent-soft px-3 text-accent"
+            : "w-10 text-secondary hover:bg-slate-100 dark:hover:bg-hover hover:text-accent"
         }`;
+
 
     const mobileNavLinkClass = ({ isActive }) =>
         `block rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive
-            ? "bg-blue-50 text-blue-600"
-            : "text-slate-700 hover:bg-slate-100 hover:text-blue-600"
+            ? "bg-accent-soft text-accent"
+            : "text-slate-700 dark:text-primary dark:text-primary hover:bg-slate-100 dark:hover:bg-hover hover:text-accent"
         }`;
 
     // Збори — десктопне меню
@@ -333,7 +336,7 @@ const Navbar = () => {
     };
     if (authLoading && !showLogin && !showRegister) {
         return (
-            <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+            <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur-md">
                 <div className="mx-auto min-h-16 max-w-6xl px-4 sm:px-6" />
             </header>
         );
@@ -341,12 +344,12 @@ const Navbar = () => {
     return (
 
         <>
-            <header className="sticky top-0 z-50 border-b border-slate-200 bg-white/95 backdrop-blur-md">
+            <header className="sticky top-0 z-50 border-b border-border bg-surface/95 backdrop-blur-md">
 
                 <div
                     className={`
         mx-auto flex min-h-16 items-center justify-between gap-3 px-4 sm:px-6
-        ${userMode ? "max-w-[1600px]" : "max-w-6xl"}
+        ${userMode ? "max-w-[1900px]" : "max-w-7xl"}
     `}
                 >
 
@@ -354,12 +357,23 @@ const Navbar = () => {
                     <div className="flex items-center gap-2">
                         <Link
                             to="/"
-                            className="flex shrink-0 items-center"
+                            className="relative flex shrink-0 items-center"
                         >
+                            {/* Світла тема */}
                             <img
                                 src="/logo.webp"
                                 alt="RBoard"
-                                className="h-16 w-auto object-contain"
+                                className="h-16 w-auto object-contain dark:opacity-0"
+                            />
+
+                            {/* Темна тема */}
+                            <img
+                                src="/logo-dark.webp"
+                                alt=""
+                                aria-hidden="true"
+                                className="pointer-events-none absolute inset-0
+                   h-full w-full object-contain
+                   opacity-0 dark:opacity-100"
                             />
                         </Link>
 
@@ -386,7 +400,14 @@ const Navbar = () => {
                                     onClick={openOnboarding}
                                     title="Що таке RBoard?"
                                     aria-label="Що таке RBoard?"
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                    className="
+    flex h-8 w-8 items-center justify-center
+    rounded-full border border-border
+    bg-surface text-tertiary transition
+    hover:border-accent-border
+    hover:bg-accent-soft
+    hover:text-accent
+"
                                 >
                                     <Info size={16} strokeWidth={2.2} />
                                 </button>
@@ -398,7 +419,19 @@ const Navbar = () => {
                                     rel="noopener noreferrer"
                                     title="Instagram RBoard"
                                     aria-label="Instagram RBoard"
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-pink-200 hover:bg-pink-50 hover:text-pink-600"
+                                    className="
+    flex h-8 w-8 items-center justify-center
+    rounded-full border border-border
+    bg-surface text-tertiary transition
+
+    hover:border-pink-200
+    hover:bg-pink-50
+    hover:text-pink-600
+
+    dark:hover:border-pink-500/30
+    dark:hover:bg-pink-500/10
+    dark:hover:text-pink-400
+"
                                 >
                                     <Instagram size={16} />
                                 </a>
@@ -410,7 +443,19 @@ const Navbar = () => {
                                     rel="noopener noreferrer"
                                     title="Telegram-бот RBoard"
                                     aria-label="Telegram-бот RBoard"
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-sky-200 hover:bg-sky-50 hover:text-sky-500"
+                                    className="
+    flex h-8 w-8 items-center justify-center
+    rounded-full border border-border
+    bg-surface text-tertiary transition
+
+    hover:border-sky-200
+    hover:bg-sky-50
+    hover:text-sky-500
+
+    dark:hover:border-sky-500/30
+    dark:hover:bg-sky-500/10
+    dark:hover:text-sky-400
+"
                                 >
                                     <FaTelegramPlane size={15} />
                                 </a>
@@ -422,7 +467,14 @@ const Navbar = () => {
                                     rel="noopener noreferrer"
                                     title="Facebook RBoard"
                                     aria-label="Facebook RBoard"
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                    className="
+    flex h-8 w-8 items-center justify-center
+    rounded-full border border-border
+    bg-surface text-tertiary transition
+    hover:border-accent-border
+    hover:bg-accent-soft
+    hover:text-accent
+"
                                 >
                                     <FaFacebookF size={15} />
                                 </a>
@@ -442,14 +494,23 @@ const Navbar = () => {
                                     aria-label="Додаткові посилання RBoard"
                                     title="Додаткові посилання"
                                     aria-haspopup="true"
-                                    className="flex h-8 w-8 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 group-focus-within:border-blue-300 group-focus-within:text-blue-600"
+                                    className="
+    flex h-8 w-8 items-center justify-center
+    rounded-full border border-border
+    bg-surface text-tertiary transition
+    hover:border-accent-border
+    hover:bg-accent-soft
+    hover:text-accent
+    group-focus-within:border-accent-border
+    group-focus-within:text-accent
+"
                                 >
                                     <Ellipsis size={19} strokeWidth={2.2} />
                                 </button>
 
                                 {/* Меню вниз */}
                                 <div
-                                    className="pointer-events-none absolute left-1/2 top-full z-[70] w-12 -translate-x-1/2 translate-y-1 rounded-2xl border border-slate-200 bg-white p-1.5 opacity-0 shadow-lg transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-2 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-2 group-focus-within:opacity-100"
+                                    className="pointer-events-none absolute left-1/2 top-full z-[70] w-12 -translate-x-1/2 translate-y-1 rounded-2xl border border-border bg-elevated p-1.5 opacity-0 shadow-lg dark:shadow-elevated transition-all duration-200 group-hover:pointer-events-auto group-hover:translate-y-2 group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:translate-y-2 group-focus-within:opacity-100"
                                 >
                                     <div className="flex flex-col items-center gap-1.5">
 
@@ -458,7 +519,7 @@ const Navbar = () => {
                                             onClick={openOnboarding}
                                             title="Що таке RBoard?"
                                             aria-label="Що таке RBoard?"
-                                            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+                                            className="flex h-8 w-8 items-center justify-center rounded-full text-tertiary transition hover:bg-accent-soft hover:text-accent"
                                         >
                                             <Info size={17} />
                                         </button>
@@ -469,7 +530,7 @@ const Navbar = () => {
                                             rel="noopener noreferrer"
                                             title="Instagram RBoard"
                                             aria-label="Instagram RBoard"
-                                            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-pink-50 hover:text-pink-600"
+                                            className="flex h-8 w-8 items-center justify-center rounded-full text-tertiary transition hover:bg-pink-50 hover:text-pink-600"
                                         >
                                             <Instagram size={17} />
                                         </a>
@@ -480,7 +541,7 @@ const Navbar = () => {
                                             rel="noopener noreferrer"
                                             title="Telegram-бот RBoard"
                                             aria-label="Telegram-бот RBoard"
-                                            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-sky-50 hover:text-sky-500"
+                                            className="flex h-8 w-8 items-center justify-center rounded-full text-tertiary transition hover:bg-sky-50 hover:text-sky-500"
                                         >
                                             <FaTelegramPlane size={16} />
                                         </a>
@@ -491,7 +552,7 @@ const Navbar = () => {
                                             rel="noopener noreferrer"
                                             title="Facebook RBoard"
                                             aria-label="Facebook RBoard"
-                                            className="flex h-8 w-8 items-center justify-center rounded-full text-slate-500 transition hover:bg-blue-50 hover:text-blue-600"
+                                            className="flex h-8 w-8 items-center justify-center rounded-full text-tertiary transition hover:bg-accent-soft hover:text-accent"
                                         >
                                             <FaFacebookF size={16} />
                                         </a>
@@ -501,7 +562,11 @@ const Navbar = () => {
                             </div>
 
                         </div>
+                        {/* Перемикач теми */}
 
+                        <div className="hidden shrink-0 xl:block">
+                            <ThemeSwitcher />
+                        </div>
                         {isContestEnabled && (
                             <Link
                                 to="/contest"
@@ -636,7 +701,7 @@ const Navbar = () => {
                                             )}
 
                                             {to === "/user/chats" && unreadCount > 0 && (
-                                                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-blue-600 px-1 text-[10px] font-bold leading-none text-white">
+                                                <span className="absolute -right-1 -top-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-surface bg-brand px-1 text-[10px] font-bold leading-none text-on-brand">
                                                     {unreadLabel}
                                                 </span>
                                             )}
@@ -684,15 +749,15 @@ const Navbar = () => {
                                     to="/user/chats"
                                     className={({ isActive }) =>
                                         `inline-flex items-center gap-1.5 text-sm font-medium transition ${isActive
-                                            ? "text-blue-600"
-                                            : "text-slate-600 hover:text-blue-600"
+                                            ? "text-accent"
+                                            : "text-secondary hover:text-accent"
                                         }`
                                     }
                                 >
                                     Чати
 
                                     {unreadCount > 0 && (
-                                        <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-blue-600 px-1 text-[10px] font-bold leading-none text-white">
+                                        <span className="inline-flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-on-brand">
                                             {unreadLabel}
                                         </span>
                                     )}
@@ -790,8 +855,8 @@ const Navbar = () => {
                                         `flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition active:scale-95
         xl:h-auto xl:w-auto xl:gap-2 xl:rounded-xl xl:px-4 xl:py-2 xl:text-sm xl:font-semibold
         ${isActive
-                                            ? "border-blue-200 bg-blue-50 text-blue-600"
-                                            : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                            ? "border-accent-border bg-accent-soft text-accent"
+                                            : "border-border bg-surface text-tertiary hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                         }`
                                     }
                                 >
@@ -815,9 +880,9 @@ const Navbar = () => {
                                     title="Вийти з акаунта"
                                     className="
         flex h-8 w-8 shrink-0 items-center justify-center
-        rounded-full border border-slate-200 bg-white
-        text-slate-500 transition active:scale-95
-        hover:border-red-200 hover:bg-red-50 hover:text-red-600
+        rounded-full border border-border bg-surface
+        text-tertiary transition active:scale-95
+        hover:border-danger-border hover:bg-danger-soft hover:text-danger
 
         xl:h-auto xl:w-auto xl:gap-2
         xl:rounded-xl xl:px-4 xl:py-2
@@ -841,7 +906,7 @@ const Navbar = () => {
                                 <button
                                     type="button"
                                     onClick={openLoginModal}
-                                    className="rounded-xl border border-slate-200 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                    className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-slate-700 dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                 >
                                     Вхід
                                 </button>
@@ -849,7 +914,7 @@ const Navbar = () => {
                                 <button
                                     type="button"
                                     onClick={openRegisterModal}
-                                    className="rounded-xl border border-blue-600 bg-blue-600 px-4 py-2 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                    className="rounded-xl border border-brand bg-brand px-4 py-2 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
                                 >
                                     Реєстрація
                                 </button>
@@ -872,7 +937,7 @@ const Navbar = () => {
                                 : "Відкрити меню"
                         }
                         aria-expanded={showMobileMenu}
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100 lg:hidden"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-slate-700 dark:text-primary transition hover:bg-slate-100 lg:hidden"
                     >
                         {showMobileMenu ? (
                             <svg
@@ -907,12 +972,19 @@ const Navbar = () => {
                 </div>
 
                 <div
-                    className={`overflow-hidden border-t border-slate-100 bg-white transition-all duration-300 lg:hidden ${showMobileMenu
+                    className={`overflow-hidden border-t border-slate-100 dark:border-border bg-surface transition-all duration-300 lg:hidden ${showMobileMenu
                         ? "max-h-[calc(100dvh-64px)] overflow-y-auto opacity-100"
                         : "max-h-0 border-t-transparent opacity-0"
                         }`}
                 >
                     <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+                        {showMobileMenu && (
+                            <div className="mb-3 border-b border-border pb-3">
+
+                                <ThemeSwitcher mobile />
+
+                            </div>
+                        )}
 
                         {userMode ? (
                             <>
@@ -965,7 +1037,7 @@ const Navbar = () => {
                                             </span>
 
                                             {unreadCount > 0 && (
-                                                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-blue-600 px-1.5 text-[11px] font-bold text-white">
+                                                <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-on-brand">
                                                     {unreadLabel}
                                                 </span>
                                             )}
@@ -1032,12 +1104,12 @@ const Navbar = () => {
 
                                 </nav>
 
-                                <div className="mt-4 border-t border-slate-100 pt-4">
+                                <div className="mt-4 border-t border-slate-100 dark:border-border pt-4">
 
                                     <button
                                         type="button"
                                         onClick={handleLogout}
-                                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-red-200 px-4 py-3 text-sm font-semibold text-red-600 transition hover:bg-red-50"
+                                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-danger-border px-4 py-3 text-sm font-semibold text-danger transition hover:bg-danger-soft"
                                     >
                                         <LogOut
                                             size={17}
@@ -1123,12 +1195,12 @@ const Navbar = () => {
 
                                 </nav>
 
-                                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 pt-4">
+                                <div className="mt-4 grid grid-cols-2 gap-3 border-t border-slate-100 dark:border-border pt-4">
 
                                     <button
                                         type="button"
                                         onClick={openLoginModal}
-                                        className="flex items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                        className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-slate-700 dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                     >
                                         <LogIn size={17} />
                                         Вхід
@@ -1137,7 +1209,7 @@ const Navbar = () => {
                                     <button
                                         type="button"
                                         onClick={openRegisterModal}
-                                        className="flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-blue-700"
+                                        className="flex items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover"
                                     >
                                         <UserPlus size={17} />
                                         Реєстрація

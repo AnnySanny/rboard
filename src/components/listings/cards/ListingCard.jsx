@@ -34,7 +34,7 @@ const ListingCard = ({
 
   return (
     <article
-      className={`group relative h-full cursor-pointer overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-blue-200 hover:shadow-lg ${compact
+      className={`group relative h-full cursor-pointer overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition duration-300 hover:-translate-y-1 hover:border-accent-border hover:shadow-elevated ${compact
         ? "min-h-[185px] p-3 sm:min-h-[195px] sm:p-4"
         : isList
           ? "min-h-[180px] p-5 sm:flex sm:items-center sm:justify-between sm:p-6"
@@ -43,7 +43,7 @@ const ListingCard = ({
     >
       {/* Декоративний фон */}
       <div
-        className={`pointer-events-none absolute right-0 top-0 rounded-bl-full bg-blue-50 transition duration-300 group-hover:bg-blue-100 ${compact
+        className={`pointer-events-none absolute right-0 top-0 rounded-bl-full bg-accent-soft dark:bg-accent-soft/60 transition duration-300 group-hover:bg-blue-100 dark:group-hover:bg-accent-soft ${compact
           ? "h-16 w-16 sm:h-20 sm:w-20"
           : "h-24 w-24"
           }`}
@@ -52,7 +52,7 @@ const ListingCard = ({
       <Link
         to={`/listing/${listing.id}`}
         aria-label={`Відкрити оголошення: ${listing.title}`}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-blue-500"
+        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent"
         onClick={(event) => {
           if (!onClick) return;
 
@@ -84,7 +84,7 @@ const ListingCard = ({
           {/* Категорія */}
 
           <span
-            className={`inline-flex max-w-full items-center rounded-full border border-blue-100 bg-blue-50 font-semibold text-blue-700 ${compact
+            className={`inline-flex max-w-full items-center rounded-full border border-blue-100 dark:border-accent-border bg-accent-soft font-semibold text-blue-700 dark:text-accent ${compact
               ? "px-1.5 py-0.5 text-[9px] sm:text-[10px]"
               : "px-2.5 py-1 text-[11px]"
               }`}
@@ -104,7 +104,7 @@ const ListingCard = ({
           >
             {/* Дата */}
             <span
-              className={`inline-flex items-center gap-1 font-medium text-slate-500 ${compact
+              className={`inline-flex items-center gap-1 font-medium text-tertiary ${compact
                 ? "text-[10px] sm:text-xs"
                 : "gap-1.5 text-xs"
                 }`}
@@ -132,7 +132,7 @@ const ListingCard = ({
 
             {/* Перегляди */}
             <span
-              className={`inline-flex items-center gap-1 font-semibold text-blue-600 ${compact
+              className={`inline-flex items-center gap-1 font-semibold text-accent ${compact
                 ? "text-[10px] sm:text-xs"
                 : "gap-1.5 text-xs"
                 }`}
@@ -163,7 +163,7 @@ const ListingCard = ({
 
         {/* Назва оголошення */}
         <h2
-          className={`max-w-full truncate font-black leading-snug text-slate-950 transition group-hover:text-blue-700 ${compact
+          className={`max-w-full truncate font-black leading-snug text-primary transition group-hover:text-blue-700 dark:group-hover:text-accent ${compact
             ? "mt-3 text-sm sm:text-base"
             : "mt-4 text-xl"
             }`}
@@ -174,7 +174,7 @@ const ListingCard = ({
 
         {/* Опис */}
         <p
-          className={`max-w-2xl overflow-hidden text-slate-600 line-clamp-2 ${compact
+          className={`max-w-2xl overflow-hidden text-secondary line-clamp-2 ${compact
             ? "mt-1 text-xs leading-5"
             : "mt-2 text-sm leading-6"
             }`}
@@ -185,7 +185,7 @@ const ListingCard = ({
 
         {/* Нижня частина */}
         <div
-          className={`mt-auto flex flex-col border-t border-slate-100 ${compact
+          className={`mt-auto flex flex-col border-t border-border ${compact
             ? "gap-2 pt-3"
             : "gap-3 pt-5"
             } ${isList
@@ -195,19 +195,19 @@ const ListingCard = ({
         >
           {/* Місто */}
           <div
-            className={`flex min-w-0 items-center font-medium text-slate-600 ${compact
+            className={`flex min-w-0 items-center font-medium text-secondary ${compact
               ? "gap-1.5 text-xs"
               : "gap-2 text-sm"
               }`}
           >
             <span
-              className={`flex shrink-0 items-center justify-center rounded-full bg-slate-100 ${compact
+              className={`flex shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-hover ${compact
                 ? "h-6 w-6"
                 : "h-8 w-8"
                 }`}
             >
               <svg
-                className={`text-blue-600 ${compact
+                className={`text-accent ${compact
                   ? "h-3.5 w-3.5"
                   : "h-4 w-4"
                   }`}
@@ -227,7 +227,7 @@ const ListingCard = ({
 
           {/* Детальніше */}
           <span
-            className={`inline-flex items-center self-start font-bold text-blue-600 transition group-hover:text-blue-700 ${compact
+            className={`inline-flex items-center self-start font-bold text-accent transition group-hover:text-blue-700 dark:group-hover:text-blue-300 ${compact
               ? "gap-1 text-xs group-hover:gap-2"
               : "gap-2 text-sm group-hover:gap-3"
               }`}

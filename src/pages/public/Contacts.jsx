@@ -11,6 +11,7 @@ import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import { auth, db } from "../../firebase";
 import { useContest } from "../../context/ContestContext";
+import { PencilLine, CircleAlert, CircleHelp } from "lucide-react";
 const MAX_FEEDBACK_PER_DAY = 3;
 const FEEDBACK_LIMIT_HOURS = 24;
 
@@ -301,7 +302,7 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
       <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-4 shadow-sm sm:p-8">
 
         <div className="text-center">
-          <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+          <h2 className="text-2xl font-black text-primary sm:text-4xl">
             Не розбуди сніговика!
           </h2>
 
@@ -403,10 +404,10 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
           <div
             aria-live="polite"
             className={`mt-2 rounded-full px-6 py-2 text-sm font-black transition-colors sm:text-base ${isGreen
-                ? "bg-emerald-100 text-emerald-700"
-                : isRed || phase === "failed"
-                  ? "bg-red-100 text-red-700"
-                  : "bg-blue-100 text-blue-700"
+              ? "bg-emerald-100 text-emerald-700"
+              : isRed || phase === "failed"
+                ? "bg-red-100 text-red-700"
+                : "bg-blue-100 text-blue-700"
               }`}
           >
             {isGreen ? "🟢 " : isRed ? "🔴 " : ""}
@@ -456,10 +457,10 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
             onKeyDown={handleKeyDown}
             aria-label="Ігрове поле. Рухайтеся вгору на зелене світло."
             className={`relative mx-auto mt-6 h-80 w-full max-w-2xl touch-none select-none overflow-hidden rounded-3xl border-2 outline-none transition-colors duration-300 focus-visible:ring-4 focus-visible:ring-blue-300 sm:h-96 ${isGreen
-                ? "cursor-crosshair border-emerald-300 bg-emerald-50"
-                : isRed || phase === "failed"
-                  ? "cursor-crosshair border-red-300 bg-red-50"
-                  : "border-blue-100 bg-slate-100"
+              ? "cursor-crosshair border-emerald-300 bg-emerald-50"
+              : isRed || phase === "failed"
+                ? "cursor-crosshair border-red-300 bg-red-50"
+                : "border-blue-100 bg-slate-100"
               }`}
             style={{
               backgroundImage: `
@@ -507,7 +508,7 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
 
             <div className="pointer-events-none absolute bottom-3 left-5 right-5 border-t-2 border-dashed border-slate-400" />
 
-            <span className="pointer-events-none absolute bottom-6 right-3 text-[10px] font-black uppercase text-slate-400 sm:text-xs">
+            <span className="pointer-events-none absolute bottom-6 right-3 text-[10px] font-black uppercase text-tertiary sm:text-xs">
               Старт
             </span>
 
@@ -537,10 +538,10 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
           <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-blue-100">
             <div
               className={`h-full rounded-full transition-all duration-150 ${isReady
-                  ? "bg-emerald-500"
-                  : isRed
-                    ? "bg-red-500"
-                    : "bg-blue-600"
+                ? "bg-emerald-500"
+                : isRed
+                  ? "bg-red-500"
+                  : "bg-blue-600"
                 }`}
               style={{
                 width: `${progress * 100}%`,
@@ -792,6 +793,8 @@ const Contacts = () => {
         showConfirmButton: false,
         timer: 2500,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } catch (error) {
       console.error(
@@ -815,6 +818,8 @@ const Contacts = () => {
             "Зрозуміло",
           confirmButtonColor:
             "#2563eb",
+          background: "rgb(var(--color-elevated))",
+          color: "rgb(var(--color-primary))",
         });
 
         return;
@@ -829,6 +834,8 @@ const Contacts = () => {
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } finally {
       setSubmitting(false);
@@ -836,22 +843,22 @@ const Contacts = () => {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-muted">
       <Navbar />
 
       <main className="flex-1">
         {/* Заголовок сторінки */}
-        <section className="border-b border-slate-200 bg-white">
+        <section className="border-b border-border bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-16 text-center sm:px-6 sm:py-20">
-            <span className="text-sm font-bold uppercase tracking-[0.2em] text-blue-600">
+            <span className="text-sm font-bold uppercase tracking-[0.2em] text-accent">
               Зворотний зв’язок
             </span>
 
-            <h1 className="mt-4 text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+            <h1 className="mt-4 text-4xl font-black tracking-tight text-primary sm:text-5xl">
               Контакти
             </h1>
 
-            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-slate-600">
+            <p className="mx-auto mt-5 max-w-2xl text-lg leading-8 text-secondary">
               Напишіть нам, якщо маєте пропозицію, помітили проблему в
               роботі сайту або хочете поставити запитання.
             </p>
@@ -862,8 +869,8 @@ const Contacts = () => {
           <div className="grid gap-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-12">
             {/* Контактна інформація */}
             <div className="space-y-6">
-              <div className="rounded-3xl border border-blue-100 bg-blue-50 p-7 sm:p-8">
-                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-600 text-white">
+              <div className="rounded-3xl border border-blue-100 dark:border-accent-border bg-accent-soft p-7 sm:p-8">
+                <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-brand text-on-brand">
                   <svg
                     className="h-7 w-7"
                     viewBox="0 0 24 24"
@@ -882,18 +889,18 @@ const Contacts = () => {
                   </svg>
                 </div>
 
-                <h2 className="mt-6 text-2xl font-black text-slate-950">
+                <h2 className="mt-6 text-2xl font-black text-primary">
                   Електронна пошта
                 </h2>
 
-                <p className="mt-3 text-base leading-7 text-slate-600">
+                <p className="mt-3 text-base leading-7 text-secondary">
                   Ви також можете зв’язатися з нами безпосередньо через
                   електронну пошту.
                 </p>
 
                 <a
                   href="mailto:rboard@example.com"
-                  className="mt-5 inline-flex items-center gap-2 text-lg font-bold text-blue-600 transition hover:text-blue-700"
+                  className="mt-5 inline-flex items-center gap-2 text-lg font-bold text-accent transition hover:text-brand-hover dark:hover:text-blue-300"
                 >
                   rakhivboardinfo@gmail.com
 
@@ -910,86 +917,57 @@ const Contacts = () => {
                 </a>
               </div>
 
-              <div className="rounded-3xl border border-slate-200 bg-white p-7 shadow-sm sm:p-8">
-                <h2 className="text-xl font-bold text-slate-950">
+              <div className="rounded-3xl border border-border bg-surface p-7 shadow-sm sm:p-8">
+                <h2 className="text-xl font-bold text-primary">
                   Коли варто написати?
                 </h2>
 
                 <div className="mt-6 space-y-5">
-                  <div className="flex gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                      <svg
-                        className="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <path d="M12 20h9" />
-                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                      </svg>
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-emerald-400">
+                      <PencilLine size={20} strokeWidth={2} className="shrink-0" />
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-slate-900">
+                      <h3 className="font-bold text-primary">
                         Маєте пропозицію
                       </h3>
 
-                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                      <p className="mt-1 text-sm leading-6 text-secondary">
                         Поділіться ідеєю щодо розвитку або покращення
                         сервісу.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600">
-                      <svg
-                        className="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 8v4" />
-                        <path d="M12 16h.01" />
-                      </svg>
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-orange-400">
+                      <CircleAlert size={20} strokeWidth={2} className="shrink-0" />
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-slate-900">
+                      <h3 className="font-bold text-primary">
                         Виникла проблема
                       </h3>
 
-                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                      <p className="mt-1 text-sm leading-6 text-secondary">
                         Повідомте про помилку або неправильну роботу
                         сайту.
                       </p>
                     </div>
                   </div>
 
-                  <div className="flex gap-4">
-                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-purple-600">
-                      <svg
-                        className="h-5 w-5"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                      >
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M9.1 9a3 3 0 1 1 5.83 1c0 2-3 2-3 4" />
-                        <path d="M12 18h.01" />
-                      </svg>
+                  <div className="flex items-start gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-100 text-purple-600 dark:bg-purple-500/15 dark:text-purple-400">
+                      <CircleHelp size={20} strokeWidth={2} className="shrink-0" />
                     </span>
 
                     <div>
-                      <h3 className="font-bold text-slate-900">
+                      <h3 className="font-bold text-primary">
                         Маєте запитання
                       </h3>
 
-                      <p className="mt-1 text-sm leading-6 text-slate-600">
+                      <p className="mt-1 text-sm leading-6 text-secondary">
                         Напишіть нам з будь-якого іншого питання щодо
                         роботи RBoard.
                       </p>
@@ -1000,13 +978,13 @@ const Contacts = () => {
             </div>
 
             {/* Форма */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
+            <div className="rounded-3xl border border-border bg-surface p-6 shadow-sm sm:p-8 lg:p-10">
               <div>
-                <h2 className="text-3xl font-black tracking-tight text-slate-950">
+                <h2 className="text-3xl font-black tracking-tight text-primary">
                   Напишіть нам
                 </h2>
 
-                <p className="mt-3 text-base leading-7 text-slate-600">
+                <p className="mt-3 text-base leading-7 text-secondary">
                   Заповніть форму, і ми зможемо зв’язатися з вами після
                   обробки повідомлення.
                 </p>
@@ -1016,10 +994,10 @@ const Contacts = () => {
                 <div>
                   <label
                     htmlFor="contact"
-                    className="mb-2 block text-sm font-bold text-slate-800"
+                    className="mb-2 block text-sm font-bold text-primary"
                   >
                     Номер телефону або електронна пошта
-                    <span className="ml-1 text-red-500">*</span>
+                    <span className="ml-1 text-danger">*</span>
                   </label>
 
                   <input
@@ -1030,17 +1008,17 @@ const Contacts = () => {
                     onChange={handleChange}
                     placeholder="+380... або example@email.com"
                     required
-                    className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                    className="h-14 w-full rounded-2xl border border-border bg-muted px-4 text-base text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="name"
-                    className="mb-2 block text-sm font-bold text-slate-800"
+                    className="mb-2 block text-sm font-bold text-primary"
                   >
                     Ваше ім’я
-                    <span className="ml-2 font-normal text-slate-400">
+                    <span className="ml-2 font-normal text-tertiary">
                       необов’язково
                     </span>
                   </label>
@@ -1052,17 +1030,17 @@ const Contacts = () => {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="Як до вас звертатися?"
-                    className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-4 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                    className="h-14 w-full rounded-2xl border border-border bg-muted px-4 text-base text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="type"
-                    className="mb-2 block text-sm font-bold text-slate-800"
+                    className="mb-2 block text-sm font-bold text-primary"
                   >
                     Тип звернення
-                    <span className="ml-1 text-red-500">*</span>
+                    <span className="ml-1 text-danger">*</span>
                   </label>
 
                   <div className="relative">
@@ -1072,7 +1050,7 @@ const Contacts = () => {
                       value={formData.type}
                       onChange={handleChange}
                       required
-                      className="h-14 w-full appearance-none rounded-2xl border border-slate-200 bg-slate-50 px-4 pr-12 text-base text-slate-900 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                      className="h-14 w-full appearance-none rounded-2xl border border-border bg-muted px-4 pr-12 text-base text-primary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15 dark:[color-scheme:dark]"
                     >
                       <option value="Пропозиція">Пропозиція</option>
                       <option value="Проблеми з сайтом">
@@ -1082,7 +1060,7 @@ const Contacts = () => {
                     </select>
 
                     <svg
-                      className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+                      className="pointer-events-none absolute right-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tertiary"
                       viewBox="0 0 24 24"
                       fill="none"
                       stroke="currentColor"
@@ -1096,10 +1074,10 @@ const Contacts = () => {
                 <div>
                   <label
                     htmlFor="comment"
-                    className="mb-2 block text-sm font-bold text-slate-800"
+                    className="mb-2 block text-sm font-bold text-primary"
                   >
                     Коментар
-                    <span className="ml-2 font-normal text-slate-400">
+                    <span className="ml-2 font-normal text-tertiary">
                       необов’язково
                     </span>
                   </label>
@@ -1112,7 +1090,7 @@ const Contacts = () => {
                       onChange={handleChange}
                       placeholder="Опишіть вашу пропозицію або проблему..."
                       rows={6}
-                      className="block w-full resize-none rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-base leading-7 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                      className="block w-full resize-none rounded-2xl border border-border bg-muted px-4 py-4 text-base leading-7 text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15"
                     />
 
                     {canCollectBoots && !hasFound("d6w2p8m5k3") && (
@@ -1121,7 +1099,7 @@ const Contacts = () => {
                         disabled={Boolean(claimingBootId)}
                         onClick={() => claimItem("d6w2p8m5k3")}
                         aria-label="Забрати чобіток"
-                        className="absolute left-1/2 top-1/2 z-10 h-20 w-20 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-24 sm:w-24"
+                        className="flex h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-6 text-base font-bold text-on-brand shadow-lg shadow-brand/20 transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                       >
                         <img
                           src="/images/contest-boot.png"

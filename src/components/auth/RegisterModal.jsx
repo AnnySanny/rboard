@@ -350,11 +350,11 @@ export default function RegisterModal() {
     return (
         <div className="w-full">
             <div className="mb-7">
-                <h2 className="text-3xl font-black tracking-[-0.03em] text-slate-950">
+                <h2 className="text-3xl font-black tracking-[-0.03em] text-primary">
                     Реєстрація
                 </h2>
 
-                <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                <p className="mt-2 max-w-md text-sm leading-6 text-tertiary">
                     Створіть обліковий запис, щоб публікувати
                     та керувати своїми оголошеннями.
                 </p>
@@ -367,12 +367,12 @@ export default function RegisterModal() {
                 <div>
                     <label
                         htmlFor="login"
-                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700"
+                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-secondary"
                     >
                         <User
                             size={17}
                             strokeWidth={2}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Ім’я
@@ -398,14 +398,14 @@ export default function RegisterModal() {
                         aria-describedby="register-login-help"
                         className={`
         w-full rounded-xl border
-        bg-slate-50 px-4 py-3.5
-        text-sm text-slate-900
+        bg-muted px-4 py-3.5
+        text-sm text-primary
         outline-none transition
-        placeholder:text-slate-400
-        focus:bg-white focus:ring-4
+        placeholder:text-placeholder
+        focus:bg-input focus:ring-4
         ${fieldErrors.login
-                                ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                                : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
+                                ? "border-danger focus:border-danger focus:ring-danger/15"
+                                : "border-border hover:border-border-strong focus:border-accent focus:ring-accent/15"
                             }
     `}
                     />
@@ -413,8 +413,8 @@ export default function RegisterModal() {
                     <p
                         id="register-login-help"
                         className={`mt-2 text-xs ${fieldErrors.login
-                            ? "font-medium text-red-600"
-                            : "text-slate-400"
+                            ? "font-medium text-danger"
+                            : "text-tertiary"
                             }`}
                     >
                         {fieldErrors.login ||
@@ -426,12 +426,12 @@ export default function RegisterModal() {
                 <div>
                     <label
                         htmlFor="phone"
-                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700"
+                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-secondary"
                     >
                         <Phone
                             size={17}
                             strokeWidth={2}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Номер телефону
@@ -461,14 +461,14 @@ export default function RegisterModal() {
                         aria-describedby="register-phone-help"
                         className={`
         w-full rounded-xl border
-        bg-slate-50 px-4 py-3.5
-        text-sm text-slate-900
+        bg-muted px-4 py-3.5
+        text-sm text-primary
         outline-none transition
-        placeholder:text-slate-400
-        focus:bg-white focus:ring-4
+        placeholder:text-placeholder
+        focus:bg-input focus:ring-4
         ${fieldErrors.phone
-                                ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                                : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
+                                ? "border-danger focus:border-danger focus:ring-danger/15"
+                                : "border-border hover:border-border-strong focus:border-accent focus:ring-accent/15"
                             }
     `}
                     />
@@ -476,8 +476,8 @@ export default function RegisterModal() {
                     <p
                         id="register-phone-help"
                         className={`mt-2 text-xs ${fieldErrors.phone
-                            ? "font-medium text-red-600"
-                            : "text-slate-400"
+                            ? "font-medium text-danger"
+                            : "text-tertiary"
                             }`}
                     >
                         {fieldErrors.phone ||
@@ -489,12 +489,12 @@ export default function RegisterModal() {
                 <div>
                     <label
                         htmlFor="password"
-                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700"
+                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-secondary"
                     >
                         <Lock
                             size={17}
                             strokeWidth={2}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Пароль
@@ -523,14 +523,14 @@ export default function RegisterModal() {
                             aria-describedby="register-password-help"
                             className={`
         w-full rounded-xl border
-        bg-slate-50 py-3.5 pl-4 pr-12
-        text-sm text-slate-900
+        bg-muted py-3.5 pl-4 pr-12
+        text-sm text-primary
         outline-none transition
-        placeholder:text-slate-400
-        focus:bg-white focus:ring-4
+        placeholder:text-placeholder
+        focus:bg-input focus:ring-4
         ${fieldErrors.password
-                                    ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                                    : "border-slate-200 hover:border-slate-300 focus:border-indigo-500 focus:ring-indigo-100"
+                                    ? "border-danger focus:border-danger focus:ring-danger/15"
+                                    : "border-border hover:border-border-strong focus:border-accent focus:ring-accent/15"
                                 }
     `}
                         />
@@ -544,16 +544,16 @@ export default function RegisterModal() {
                                 )
                             }
                             className="
-            absolute right-3 top-1/2
-            flex h-8 w-8
-            -translate-y-1/2
-            items-center justify-center
-            rounded-lg
-            text-slate-400
-            transition
-            hover:bg-blue-50
-            hover:text-blue-600
-        "
+    absolute right-3 top-1/2
+    flex h-8 w-8
+    -translate-y-1/2
+    items-center justify-center
+    rounded-lg
+    text-tertiary
+    transition
+    hover:bg-accent-soft
+    hover:text-accent
+"
                             aria-label={
                                 showPassword
                                     ? "Приховати пароль"
@@ -570,8 +570,8 @@ export default function RegisterModal() {
                     <p
                         id="register-password-help"
                         className={`mt-2 text-xs ${fieldErrors.password
-                                ? "font-medium text-red-600"
-                                : "text-slate-400"
+                            ? "font-medium text-danger"
+                            : "text-tertiary"
                             }`}
                     >
                         {fieldErrors.password ||
@@ -579,15 +579,15 @@ export default function RegisterModal() {
                     </p>
                 </div>
                 {/* Порада щодо збереження пароля */}
-                <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 dark:border-accent-border bg-accent-soft/60 px-3.5 py-3">
                     <ShieldCheck
                         size={16}
-                        className="mt-0.5 shrink-0 text-blue-500"
+                        className="mt-0.5 shrink-0 text-accent"
                     />
 
-                    <p className="text-xs leading-5 text-slate-600">
+                    <p className="text-xs leading-5 text-secondary">
                         Радимо зберігати пароль у{" "}
-                        <span className="font-semibold text-slate-700">
+                        <span className="font-semibold text-secondary">
                             менеджері паролів
                         </span>{" "}
                         або іншому надійному сховищі, щоб не втратити
@@ -595,13 +595,13 @@ export default function RegisterModal() {
                     </p>
                 </div>
                 {error && (
-                    <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                    <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
                         {error}
                     </div>
                 )}
 
                 {success && (
-                    <div className="rounded-xl border border-emerald-100 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-700">
+                    <div className="rounded-xl border border-success-border bg-success-soft px-4 py-3 text-sm font-medium text-success">
                         {success}
                     </div>
                 )}
@@ -610,20 +610,20 @@ export default function RegisterModal() {
                     type="submit"
                     disabled={loading}
                     className="
-                        mt-2 w-full
-                        rounded-xl
-                        bg-blue-600
-                        px-5 py-3.5
-                        text-sm font-bold
-                        text-white
-                        transition
-                        hover:bg-blue-700
-                        focus:outline-none
-                        focus:ring-4
-                        focus:ring-indigo-100
-                        disabled:cursor-not-allowed
-                        disabled:opacity-60
-                    "
+    mt-2 w-full
+    rounded-xl
+    bg-brand
+    px-5 py-3.5
+    text-sm font-bold
+    text-on-brand
+    transition
+    hover:bg-brand-hover
+    focus:outline-none
+    focus:ring-4
+    focus:ring-accent/15
+    disabled:cursor-not-allowed
+    disabled:opacity-60
+"
                 >
                     {loading
                         ? "Реєстрація..."
@@ -631,11 +631,11 @@ export default function RegisterModal() {
                 </button>
             </form>
 
-            <p className="mt-6 text-center text-xs leading-5 text-slate-400">
+            <p className="mt-6 text-center text-xs leading-5 text-tertiary">
                 Реєструючись, ви погоджуєтесь з{" "}
                 <Link
                     to="/rules"
-                    className="font-semibold text-slate-600 underline decoration-slate-300 underline-offset-2 transition hover:text-indigo-600"
+                    className="font-semibold text-secondary underline decoration-border-strong underline-offset-2 transition hover:text-accent"
                 >
                     правилами використання сервісу
                 </Link>

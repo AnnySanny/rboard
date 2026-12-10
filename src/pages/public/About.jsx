@@ -64,7 +64,7 @@ const handleMovingItem = async (color) => {
   await claimItem("w8k3n6v2r7");
 };
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-page">
       <Navbar />
 
       <main className="flex-1">
@@ -117,22 +117,22 @@ const handleMovingItem = async (color) => {
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
           <div className="grid items-center gap-8 sm:gap-10 lg:grid-cols-2 lg:gap-16">
             <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-blue-600 sm:text-sm">
+              <span className="text-xs font-bold uppercase tracking-widest text-accent sm:text-sm">
                 Про сервіс
               </span>
 
-              <h2 className="mt-3 text-2xl font-black tracking-tight text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-2xl font-black tracking-tight text-primary sm:text-4xl">
                 Усе необхідне — у вашому місті та поруч
               </h2>
 
-              <p className="mt-5 text-base leading-7 text-slate-600 sm:mt-6 sm:text-lg sm:leading-8">
+              <p className="mt-5 text-base leading-7 text-secondary sm:mt-6 sm:text-lg sm:leading-8">
                 RBoard — це локальна дошка оголошень, створена для
                 жителів Рахова та Рахівського району. Тут можна швидко
                 знайти актуальні пропозиції, товари, послуги, житло в
                 оренду та інші корисні оголошення.
               </p>
 
-              <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg sm:leading-8">
+              <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:text-lg sm:leading-8">
                 Сервіс допомагає знаходити потрібне неподалік, напряму
                 зв’язуватися з авторами оголошень і пропонувати власні
                 товари або послуги місцевим жителям.
@@ -141,8 +141,8 @@ const handleMovingItem = async (color) => {
 
 
             <div className="grid gap-3 sm:grid-cols-2 sm:gap-4">
-              <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5 shadow-sm sm:col-span-2 sm:rounded-3xl sm:p-7">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-600 text-white sm:h-12 sm:w-12 sm:rounded-2xl">
+              <div className="rounded-2xl border border-blue-100 dark:border-accent-border bg-accent-soft p-5 shadow-sm dark:shadow-card sm:col-span-2 sm:rounded-3xl sm:p-7">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand text-white sm:h-12 sm:w-12 sm:rounded-2xl">
                   <svg
                     className="h-5 w-5 sm:h-6 sm:w-6"
                     viewBox="0 0 24 24"
@@ -155,11 +155,11 @@ const handleMovingItem = async (color) => {
                   </svg>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-slate-950 sm:mt-5 sm:text-xl">
+                <h3 className="mt-4 text-lg font-bold text-primary sm:mt-5 sm:text-xl">
                   Знаходьте потрібні пропозиції
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-base sm:leading-7">
+                <p className="mt-2 text-sm leading-6 text-secondary sm:mt-3 sm:text-base sm:leading-7">
                   Використовуйте пошук і категорії, щоб швидко знаходити
                   актуальні оголошення в Рахові та населених пунктах
                   району.
@@ -167,8 +167,8 @@ const handleMovingItem = async (color) => {
               </div>
 
 
-              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-5 shadow-sm sm:rounded-3xl sm:p-7">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+              <div className="rounded-2xl border border-emerald-100 bg-emerald-50 dark:border-success-border dark:bg-success-soft p-5 shadow-sm dark:shadow-card sm:rounded-3xl sm:p-7">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600 dark:bg-emerald-500/15 dark:text-success sm:h-12 sm:w-12 sm:rounded-2xl">
                   <svg
                     className="h-5 w-5 sm:h-6 sm:w-6"
                     viewBox="0 0 24 24"
@@ -181,19 +181,19 @@ const handleMovingItem = async (color) => {
                   </svg>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-slate-950 sm:mt-5 sm:text-xl">
+                <h3 className="mt-4 text-lg font-bold text-primary sm:mt-5 sm:text-xl">
                   Додавайте оголошення
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-base sm:leading-7">
+                <p className="mt-2 text-sm leading-6 text-secondary sm:mt-3 sm:text-base sm:leading-7">
                   Розміщуйте власні товари, послуги та інші пропозиції
                   для жителів вашого району.
                 </p>
               </div>
 
 
-              <div className="rounded-2xl border border-orange-100 bg-orange-50 p-5 shadow-sm sm:rounded-3xl sm:p-7">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600 sm:h-12 sm:w-12 sm:rounded-2xl">
+              <div className="rounded-2xl border border-orange-100 bg-orange-50 dark:border-warning-border dark:bg-warning-soft p-5 shadow-sm dark:shadow-card sm:rounded-3xl sm:p-7">
+                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-orange-100 text-orange-600 dark:bg-orange-500/15 dark:text-warning  sm:h-12 sm:w-12 sm:rounded-2xl">
                   <svg
                     className="h-5 w-5 sm:h-6 sm:w-6"
                     viewBox="0 0 24 24"
@@ -206,11 +206,11 @@ const handleMovingItem = async (color) => {
                   </svg>
                 </div>
 
-                <h3 className="mt-4 text-lg font-bold text-slate-950 sm:mt-5 sm:text-xl">
+                <h3 className="mt-4 text-lg font-bold text-primary sm:mt-5 sm:text-xl">
                   Локальні пропозиції
                 </h3>
 
-                <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-base sm:leading-7">
+                <p className="mt-2 text-sm leading-6 text-secondary sm:mt-3 sm:text-base sm:leading-7">
                   Оголошення орієнтовані саме на Рахів і населені пункти
                   Рахівського району.
                 </p>
@@ -220,27 +220,30 @@ const handleMovingItem = async (color) => {
         </section>
 
 
-        <section className="border-y border-slate-200 bg-white">
+        <section className="border-y border-border bg-surface">
           <div className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
 
-            <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 shadow-sm sm:rounded-[32px]">
+            <div className="overflow-hidden rounded-3xl border border-blue-100 dark:border-accent-border
+bg-gradient-to-br from-blue-50 via-white to-indigo-50
+dark:from-accent-soft dark:via-surface dark:to-elevated
+shadow-sm dark:shadow-card sm:rounded-[32px]">
               <div className="grid items-center gap-6 px-5 py-7 sm:gap-10 sm:px-10 sm:py-10 lg:grid-cols-[1fr_0.7fr] lg:px-14 lg:py-14">
                 <div>
-                  <span className="inline-flex rounded-full bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700 sm:px-4 sm:py-2 sm:text-sm">
+                  <span className="inline-flex rounded-full bg-blue-100 dark:bg-accent-soft px-3 py-1.5 text-xs font-bold 	text-blue-700 dark:text-accent sm:px-4 sm:py-2 sm:text-sm">
                     Розміщення оголошень
                   </span>
 
-                  <h2 className="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:mt-5 sm:text-4xl">
+                  <h2 className="mt-4 text-2xl font-black tracking-tight text-primary sm:mt-5 sm:text-4xl">
                     До трьох оголошень без реєстрації
                   </h2>
 
-                  <p className="mt-4 text-base leading-7 text-slate-600 sm:mt-5 sm:max-w-2xl sm:text-lg sm:leading-8">
+                  <p className="mt-4 text-base leading-7 text-secondary sm:mt-5 sm:max-w-2xl sm:text-lg sm:leading-8">
                     Користувачі без облікового запису можуть
                     опублікувати до трьох оголошень протягом одного
                     тижня.
                   </p>
 
-                  <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:max-w-2xl sm:text-lg sm:leading-8">
+                  <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:max-w-2xl sm:text-lg sm:leading-8">
                     Після досягнення цього обмеження для розміщення нових
                     оголошень потрібно буде зареєструватися або
                     дочекатися початку нового тижневого періоду.
@@ -248,22 +251,22 @@ const handleMovingItem = async (color) => {
                 </div>
 
 
-                <div className="rounded-2xl border border-blue-100 bg-white p-5 shadow-lg shadow-blue-100/50 sm:rounded-3xl sm:p-8">
+                <div className="rounded-2xl border border-blue-100 dark:border-accent-border bg-elevated p-5 shadow-lg shadow-blue-100/50 dark:shadow-black/30 sm:rounded-3xl sm:p-8">
                   <div className="flex items-end gap-3">
-                    <span className="text-6xl font-black tracking-tight text-blue-600 sm:text-7xl">
+                    <span className="text-6xl font-black tracking-tight text-accent sm:text-7xl">
                       3
                     </span>
 
-                    <span className="pb-2 text-lg font-bold text-slate-800 sm:pb-3 sm:text-xl">
+                    <span className="pb-2 text-lg font-bold text-slate-800 dark:text-primary sm:pb-3 sm:text-xl">
                       оголошення
                     </span>
                   </div>
 
-                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-blue-100 sm:mt-6 sm:h-3">
-                    <div className="h-full w-full rounded-full bg-blue-600" />
+                  <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-blue-100 dark:bg-accent-soft sm:mt-6 sm:h-3">
+                    <div className="h-full w-full rounded-full bg-brand" />
                   </div>
 
-                  <p className="mt-4 text-sm leading-6 text-slate-600 sm:mt-5 sm:text-base sm:leading-7">
+                  <p className="mt-4 text-sm leading-6 text-secondary sm:mt-5 sm:text-base sm:leading-7">
                     Максимальна кількість публікацій без реєстрації
                     протягом одного тижня.
                   </p>
@@ -272,37 +275,40 @@ const handleMovingItem = async (color) => {
             </div>
 
 
-            <div className="mt-4 overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 shadow-sm sm:mt-6 sm:rounded-[32px]">
+            <div className="mt-4 overflow-hidden rounded-3xl border border-blue-100 dark:border-accent-border
+bg-gradient-to-br from-blue-50 via-white to-indigo-50
+dark:from-accent-soft dark:via-surface dark:to-elevated
+shadow-sm dark:shadow-card sm:mt-6 sm:rounded-[32px]">
               <div className="grid items-center gap-5 px-5 py-7 sm:gap-8 sm:px-10 sm:py-8 lg:grid-cols-[0.35fr_1fr] lg:px-14 lg:py-10">
 
-                <div className="flex items-end gap-3 border-b border-blue-100 pb-5 sm:border-0 sm:pb-0 lg:block">
-                  <span className="text-7xl font-black leading-none tracking-tight text-blue-600 sm:text-8xl lg:text-9xl">
+                <div className="flex items-end gap-3 border-b border-blue-100 dark:border-accent-border pb-5 sm:border-0 sm:pb-0 lg:block">
+                  <span className="text-7xl font-black leading-none tracking-tight text-accent sm:text-8xl lg:text-9xl">
                     7
                   </span>
 
-                  <span className="pb-1 text-2xl font-black text-slate-800 sm:pb-2 sm:text-3xl lg:pb-3 lg:text-4xl">
+                  <span className="pb-1 text-2xl font-black text-slate-800 dark:text-primary sm:pb-2 sm:text-3xl lg:pb-3 lg:text-4xl">
                     днів
                   </span>
                 </div>
 
 
                 <div>
-                  <span className="inline-flex rounded-full bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700 sm:px-4 sm:py-2 sm:text-sm">
+                  <span className="inline-flex rounded-full bg-blue-100 dark:bg-accent-soft px-3 py-1.5 text-xs font-bold 	text-blue-700 dark:text-accent sm:px-4 sm:py-2 sm:text-sm">
                     Термін публікації
                   </span>
 
-                  <h3 className="mt-4 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                  <h3 className="mt-4 text-2xl font-black tracking-tight text-primary sm:text-3xl">
                     Оголошення активне протягом 7 днів
                   </h3>
 
-                  <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg sm:leading-8">
+                  <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:text-lg sm:leading-8">
                     Після публікації оголошення буде доступне на
                     платформі протягом 7 днів. Після завершення цього
                     терміну воно буде автоматично видалене.
                   </p>
 
-                  <div className="mt-4 rounded-xl border border-blue-100 bg-white/80 px-4 py-3 sm:mt-5 sm:rounded-2xl sm:px-5 sm:py-4">
-                    <p className="text-sm font-medium leading-6 text-slate-600">
+                  <div className="mt-4 rounded-xl border border-blue-100 dark:border-accent-border bg-surface/80 px-4 py-3 sm:mt-5 sm:rounded-2xl sm:px-5 sm:py-4">
+                    <p className="text-sm font-medium leading-6 text-secondary">
                       Якщо потрібно продовжити термін розміщення
                       оголошення, зверніться до адміністрації RBoard.
                     </p>
@@ -343,11 +349,11 @@ const handleMovingItem = async (color) => {
     <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 py-6 shadow-sm sm:py-8">
 
       <div className="px-4 text-center">
-        <h2 className="text-xl font-black text-slate-950 sm:text-3xl">
+        <h2 className="text-xl font-black text-primary sm:text-3xl">
           Спіймай справжній чобіток!
         </h2>
 
-        <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">
+        <p className="mt-2 text-sm leading-6 text-tertiary sm:text-base">
           Встигни натиснути на чобіток в оригінальних
           кольорах RBoard!
         </p>
@@ -397,7 +403,7 @@ const handleMovingItem = async (color) => {
         </div>
       </div>
 
-      <p className="mt-4 px-4 text-center text-xs font-medium text-slate-400 sm:text-sm">
+      <p className="mt-4 px-4 text-center text-xs font-medium text-slate-400 dark:text-tertiary sm:text-sm">
         Перевір свою уважність та швидкість реакції!
       </p>
 
@@ -407,55 +413,55 @@ const handleMovingItem = async (color) => {
 
         <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
           <div className="text-center">
-            <h2 className="text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+            <h2 className="text-3xl font-black tracking-tight text-primary sm:text-5xl">
               Як це працює
             </h2>
           </div>
 
           <div className="mt-8 grid gap-4 sm:mt-12 sm:gap-6 md:grid-cols-3">
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-3xl sm:p-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm dark:shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-elevated sm:rounded-3xl sm:p-8">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                 1
               </span>
 
-              <h3 className="mt-4 text-xl font-bold text-slate-950 sm:mt-6 sm:text-2xl">
+              <h3 className="mt-4 text-xl font-bold text-primary sm:mt-6 sm:text-2xl">
                 Знайдіть оголошення
               </h3>
 
-              <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg sm:leading-8">
+              <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:text-lg sm:leading-8">
                 Введіть назву потрібного товару або послуги та оберіть
                 відповідну категорію.
               </p>
             </div>
 
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-3xl sm:p-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm dark:shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-elevated sm:rounded-3xl sm:p-8">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                 2
               </span>
 
-              <h3 className="mt-4 text-xl font-bold text-slate-950 sm:mt-6 sm:text-2xl">
+              <h3 className="mt-4 text-xl font-bold text-primary sm:mt-6 sm:text-2xl">
                 Перегляньте пропозицію
               </h3>
 
-              <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg sm:leading-8">
+              <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:text-lg sm:leading-8">
                 Ознайомтеся з описом, місцем розташування та контактною
                 інформацією автора.
               </p>
             </div>
 
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-300 hover:-translate-y-1 hover:shadow-lg sm:rounded-3xl sm:p-8">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-600 text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+            <div className="rounded-2xl border border-border bg-surface p-5 shadow-sm dark:shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lg dark:hover:shadow-elevated sm:rounded-3xl sm:p-8">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand text-lg font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                 3
               </span>
 
-              <h3 className="mt-4 text-xl font-bold text-slate-950 sm:mt-6 sm:text-2xl">
+              <h3 className="mt-4 text-xl font-bold text-primary sm:mt-6 sm:text-2xl">
                 Додайте своє
               </h3>
 
-              <p className="mt-3 text-base leading-7 text-slate-600 sm:mt-4 sm:text-lg sm:leading-8">
+              <p className="mt-3 text-base leading-7 text-secondary sm:mt-4 sm:text-lg sm:leading-8">
                 Створіть власне оголошення та запропонуйте товар або
                 послугу жителям Рахова та району.
               </p>

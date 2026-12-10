@@ -162,6 +162,8 @@ const FavoriteButton = ({
                         timer: 1800,
                         timerProgressBar:
                             true,
+                        background: "rgb(var(--color-elevated))",
+                        color: "rgb(var(--color-primary))",
                     });
 
                     return;
@@ -197,6 +199,8 @@ const FavoriteButton = ({
                     timer: 1800,
                     timerProgressBar:
                         true,
+                    background: "rgb(var(--color-elevated))",
+                    color: "rgb(var(--color-primary))",
                 });
             } catch (error) {
                 console.error(
@@ -216,6 +220,8 @@ const FavoriteButton = ({
                     timer: 2200,
                     timerProgressBar:
                         true,
+                    background: "rgb(var(--color-elevated))",
+                    color: "rgb(var(--color-primary))",
                 });
             } finally {
                 setUpdating(false);

@@ -292,7 +292,7 @@ code {
     border-radius: 9px;
 
     background: transparent;
-    color: #475569;
+    color: rgb(var(--color-secondary));
 
     font-size: 14px;
     font-weight: 600;
@@ -320,7 +320,7 @@ code {
     width: 100%;
     height: 2px;
 
-    background-color: #2563eb;
+    background-color: rgb(var(--color-brand));
 
     z-index: -1;
 
@@ -329,8 +329,8 @@ code {
 
 /* Наведення — заливка піднімається знизу */
 .fundraiser-link:hover {
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+color: rgb(var(--color-on-brand));
+box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 }
 
 .fundraiser-link:hover::before {
@@ -339,8 +339,8 @@ code {
 
 /* Активна сторінка */
 .fundraiser-link--active {
-    color: #ffffff;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+color: rgb(var(--color-on-brand));
+box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 }
 
 .fundraiser-link--active::before {
@@ -349,7 +349,7 @@ code {
 
 /* Доступність */
 .fundraiser-link:focus-visible {
-    outline: 2px solid #2563eb;
+    outline: 2px solid rgb(var(--color-accent));
     outline-offset: 3px;
 }
 
@@ -424,7 +424,25 @@ code {
     -webkit-text-fill-color: transparent;
     animation: partnerGradient 4s ease-in-out infinite;
 }
+/* Партнерство — темна тема */
 
+:root.dark .partner-gradient-text {
+    background-image: linear-gradient(
+        110deg,
+        rgb(var(--color-accent)) 0%,
+        #93c5fd 25%,
+        #38bdf8 45%,
+        #93c5fd 65%,
+        rgb(var(--color-accent)) 100%
+    );
+}
+
+:root.dark .partner-gradient-text:hover,
+:root.dark .group:focus-visible .partner-gradient-text {
+    background: none;
+    color: rgb(var(--color-accent));
+    -webkit-text-fill-color: rgb(var(--color-accent));
+}
 @keyframes partnerGradient {
     0%, 100% {
         background-position: 0% 50%;

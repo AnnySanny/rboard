@@ -1,0 +1,112 @@
+/* =========================================
+   RBOARD — LIGHT THEME
+   ========================================= */
+
+:root {
+    /* Поверхні */
+    --color-page: 241 245 249;
+    --color-surface: 255 255 255;
+    --color-elevated: 255 255 255;
+    --color-muted: 248 250 252;
+    --color-input: 255 255 255;
+    --color-hover: 226 232 240;
+
+    /* Текст */
+    --color-primary: 15 23 42;
+    --color-secondary: 71 85 105;
+    --color-tertiary: 100 116 139;
+    --color-placeholder: 100 116 139;
+
+    /* Межі */
+    --color-border: 226 232 240;
+    --color-border-strong: 203 213 225;
+
+    /* Фірмові кольори */
+    --color-brand: 37 99 235;
+    --color-brand-hover: 29 78 216;
+    --color-on-brand: 255 255 255;
+
+    /* Акценти */
+    --color-accent: 37 99 235;
+    --color-accent-soft: 239 246 255;
+    --color-accent-border: 191 219 254;
+
+    /* Успішна дія */
+    --color-success: 21 128 61;
+    --color-success-soft: 240 253 244;
+    --color-success-border: 187 247 208;
+
+    /* Попередження */
+    --color-warning: 180 83 9;
+    --color-warning-soft: 255 251 235;
+    --color-warning-border: 253 230 138;
+
+    /* Помилка */
+    --color-danger: 220 38 38;
+    --color-danger-soft: 254 242 242;
+    --color-danger-border: 254 202 202;
+
+    /* Затемнення модальних вікон */
+    --color-overlay: 0 0 0;
+
+    /* Тіні */
+    --shadow-card: 0 2px 8px rgb(15 23 42 / 0.05);
+    --shadow-elevated: 0 12px 32px rgb(15 23 42 / 0.12);
+}
+
+
+/* =========================================
+   RBOARD — DARK THEME
+   ========================================= */
+
+:root.dark {
+    /* Поверхні */
+    --color-page: 14 21 35;
+    --color-surface: 21 30 46;
+    --color-elevated: 28 39 57;
+    --color-muted: 28 40 59;
+    --color-input: 28 40 59;
+    --color-hover: 38 54 76;
+
+    /* Текст */
+    --color-primary: 203 213 225;
+    --color-secondary: 164 177 197;
+    --color-tertiary: 148 163 184;
+    --color-placeholder: 148 163 184;
+
+    /* Межі */
+    --color-border: 42 55 75;
+    --color-border-strong: 71 85 105;
+
+    /* Фірмові кольори */
+    --color-brand: 37 99 235;
+    --color-brand-hover: 29 78 216;
+    --color-on-brand: 255 255 255;
+
+    /* Акценти */
+    --color-accent: 114 154 255;
+    --color-accent-soft: 32 54 91;
+    --color-accent-border: 51 78 125;
+
+    /* Успішна дія */
+    --color-success: 74 222 128;
+    --color-success-soft: 20 48 38;
+    --color-success-border: 38 83 61;
+
+    /* Попередження */
+    --color-warning: 251 191 36;
+    --color-warning-soft: 56 43 23;
+    --color-warning-border: 92 68 32;
+
+    /* Помилка */
+    --color-danger: 248 113 113;
+    --color-danger-soft: 58 29 35;
+    --color-danger-border: 105 45 54;
+
+    /* Затемнення модальних вікон */
+    --color-overlay: 0 0 0;
+
+    /* Тіні */
+    --shadow-card: 0 2px 8px rgb(0 0 0 / 0.15);
+    --shadow-elevated: 0 12px 32px rgb(0 0 0 / 0.35);
+}

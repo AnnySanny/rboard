@@ -70,13 +70,15 @@ export default function PartnerCreateListingButton({
     }
 
     // Тимчасово, поки спеціальні форми не створені
-    Swal.fire({
-      icon: "info",
-      title: "Форма в розробці",
-      text: `Незабаром тут можна буде створити: ${config.label.toLowerCase()}.`,
-      confirmButtonText: "Зрозуміло",
-      confirmButtonColor: "#2563eb",
-    });
+Swal.fire({
+  icon: "info",
+  title: "Форма в розробці",
+  text: `Незабаром тут можна буде створити: ${config.label.toLowerCase()}.`,
+  background: "rgb(var(--color-elevated))",
+  color: "rgb(var(--color-primary))",
+  confirmButtonText: "Зрозуміло",
+  confirmButtonColor: "#2563eb",
+});
   };
 
   return (
@@ -84,39 +86,41 @@ export default function PartnerCreateListingButton({
       type="button"
       onClick={handleClick}
       className="
-        group flex min-h-[76px] w-full items-center
-        gap-3 rounded-2xl border border-blue-200
-        bg-blue-50 px-4 py-4 text-left
-        shadow-sm transition-all duration-200
-        hover:border-blue-300 hover:bg-blue-100
-        hover:shadow-md active:scale-[0.99]
-        sm:px-5
-      "
+  group flex min-h-[76px] w-full items-center
+  gap-3 rounded-2xl border border-accent-border
+  bg-accent-soft dark:bg-accent-soft/70
+  px-4 py-4 text-left
+  shadow-card transition-all duration-200
+  hover:border-blue-300 dark:hover:border-accent
+  hover:bg-blue-100 dark:hover:bg-accent-soft
+  hover:shadow-elevated active:scale-[0.99]
+  sm:px-5
+"
     >
       <div
         className="
-          flex h-12 w-12 shrink-0 items-center
-          justify-center rounded-xl bg-blue-600
-          text-white transition-transform
-          group-hover:scale-105
-        "
+  flex h-12 w-12 shrink-0 items-center
+  justify-center rounded-xl bg-brand
+  text-on-brand transition-transform
+  group-hover:scale-105
+"
       >
         <Icon size={23} strokeWidth={1.9} />
       </div>
 
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-bold leading-5 text-slate-900 sm:text-base">
+        <p className="text-sm font-bold leading-5 text-primary sm:text-base">
           {config.label}
         </p>
 
-        <p className="mt-1 text-xs text-blue-600">
+        <p className="mt-1 text-xs text-accent">
           Можливість для партнера RBoard
         </p>
       </div>
 
       <ArrowUpRight
         size={20}
-        className="shrink-0 text-blue-500 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+        className="shrink-0 text-accent transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
       />
     </button>
   );

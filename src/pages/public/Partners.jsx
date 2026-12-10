@@ -48,32 +48,32 @@ const benefits = [
         title: "Пріоритетний показ",
         description:
             "Ваші оголошення отримують пріоритет під час показу на RBoard та привертають більше уваги користувачів.",
-        color: "border-blue-100 bg-blue-50",
-        iconColor: "bg-blue-600 text-white",
+        color: "border-blue-100 dark:border-accent-border bg-accent-soft",
+        iconColor: "bg-brand text-on-brand",
     },
     {
         icon: Palette,
         title: "Унікальний дизайн",
         description:
             "Особливе оформлення карток та сторінок деталей оголошень, яке виділяє ваші пропозиції серед інших.",
-        color: "border-violet-100 bg-violet-50",
-        iconColor: "bg-violet-100 text-violet-600",
+        color: "border-violet-100 bg-violet-50 dark:border-violet-800/60 dark:bg-violet-950/60",
+        iconColor: "bg-violet-100 text-violet-600 dark:bg-violet-500/[0.15] dark:text-violet-300",
     },
     {
         icon: Store,
         title: "Власна сторінка",
         description:
             "Окремий розділ ваших оголошень у профілі зі зручним переглядом, пошуком та фільтрацією.",
-        color: "border-emerald-100 bg-emerald-50",
-        iconColor: "bg-emerald-100 text-emerald-600",
+        color: "border-emerald-100 bg-emerald-50 dark:border-success-border dark:bg-success-soft",
+        iconColor: "bg-emerald-100 text-emerald-600 dark:bg-emerald-500/[0.15] dark:text-success",
     },
     {
         icon: Megaphone,
         title: "Просування бізнесу",
         description:
             "Можливість поширення інформації про ваш бізнес, товари та послуги в соціальних мережах RBoard.",
-        color: "border-orange-100 bg-orange-50",
-        iconColor: "bg-orange-100 text-orange-600",
+        color: "border-orange-100 bg-orange-50 dark:border-warning-border dark:bg-warning-soft",
+        iconColor: "bg-orange-100 text-orange-600 dark:bg-orange-500/[0.15] dark:text-warning",
     },
 ];
 const SnowSearch = ({ onCollect, disabled }) => {
@@ -274,11 +274,11 @@ const SnowSearch = ({ onCollect, disabled }) => {
             <div className="rounded-3xl border border-blue-100 bg-white p-4 shadow-sm sm:p-8">
 
                 <div className="text-center">
-                    <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+                    <h2 className="text-2xl font-black text-primary sm:text-4xl">
                         Холодно чи гаряче?
                     </h2>
 
-                    <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-tertiary sm:text-base">
                         Десь під снігом захований святковий
                         чобіток. Води курсором або пальцем
                         по снігу та шукай найтепліше місце!
@@ -367,7 +367,7 @@ const SnowSearch = ({ onCollect, disabled }) => {
                                 ❄
                             </span>
 
-                            <span className="mt-3 rounded-xl bg-white/80 px-4 py-2 text-xs font-bold text-slate-500 shadow-sm sm:text-sm">
+                            <span className="mt-3 rounded-xl bg-white/80 px-4 py-2 text-xs font-bold text-tertiary shadow-sm sm:text-sm">
                                 Тут щось заховано...
                             </span>
                         </span>
@@ -375,7 +375,7 @@ const SnowSearch = ({ onCollect, disabled }) => {
 
                 </button>
 
-                <p className="mt-4 text-center text-xs leading-5 text-slate-400 sm:text-sm">
+                <p className="mt-4 text-center text-xs leading-5 text-slate-400 dark:text-tertiary sm:text-sm">
                     Синій — далеко. Червоний — близько.
                     Натисни, коли знайдеш найтепліше місце!
                 </p>
@@ -451,7 +451,7 @@ const Partners = () => {
     }, []);
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-slate-50 dark:bg-page">
             <Navbar />
 
             <main className="flex-1">
@@ -492,18 +492,18 @@ const Partners = () => {
                                     <div className="h-9 w-9 animate-spin rounded-full border-4 border-white/30 border-t-white" />
                                 </div>
                             ) : error ? (
-                                <div className="mx-auto max-w-md rounded-2xl bg-white p-6 text-center text-sm text-red-600">
+                                <div className="mx-auto max-w-md rounded-2xl bg-elevated p-6 text-center text-sm text-danger">
                                     {error}
                                 </div>
                             ) : partners.length === 0 && !showPartnerItem ? (
-                                <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl bg-white p-8 text-center">
+                                <div className="mx-auto flex max-w-md flex-col items-center rounded-2xl bg-elevated p-8 text-center">
                                     <Handshake
                                         size={36}
                                         strokeWidth={1.5}
-                                        className="text-slate-400"
+                                        className="text-slate-400 dark:text-tertiary"
                                     />
 
-                                    <p className="mt-3 text-sm font-medium text-slate-500">
+                                    <p className="mt-3 text-sm font-medium text-tertiary">
                                         Інформація про партнерів поки відсутня.
                                     </p>
                                 </div>
@@ -518,25 +518,25 @@ const Partners = () => {
                                         <Link
                                             key={partner.uid}
                                             to={`/user/${partner.uid}`}
-                                            className="group relative flex w-full max-w-[290px] flex-col overflow-hidden rounded-3xl border border-white/60 bg-white shadow-lg transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-visible:ring-4 focus-visible:ring-blue-400"
+                                            className="group relative flex w-full max-w-[290px] flex-col overflow-hidden rounded-3xl border border-white/60 dark:border-border bg-surface shadow-lg dark:shadow-black/40 transition-all duration-300 hover:-translate-y-1.5 hover:shadow-2xl focus-visible:ring-4 focus-visible:ring-blue-400 dark:focus-visible:ring-accent"
                                         >
 
                                             {/* Статус партнера */}
-                                            <div className="flex items-center justify-center gap-1.5 bg-slate-50 px-4 py-3">
+                                            <div className="flex items-center justify-center gap-1.5 bg-muted px-4 py-3">
                                                 <BadgeCheck
                                                     size={15}
                                                     strokeWidth={2}
-                                                    className="text-amber-600"
+                                                    className="text-amber-600 dark:text-warning"
                                                 />
 
-                                                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-700">
+                                                <span className="text-[10px] font-bold uppercase tracking-widest text-amber-700 dark:text-warning">
                                                     Партнер RBoard
                                                 </span>
                                             </div>
 
                                             {/* Логотип партнера */}
                                             <div className="flex items-center justify-center px-6 pb-2 pt-5">
-                                                <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-slate-200 bg-white shadow-sm transition-all duration-300 group-hover:border-blue-300 sm:h-36 sm:w-36">
+                                                <div className="flex h-28 w-28 items-center justify-center overflow-hidden rounded-full border-2 border-border bg-white shadow-sm transition-all duration-300 group-hover:border-blue-300 dark:group-hover:border-accent-border sm:h-36 sm:w-36">
                                                     {partner.avatarUrl ? (
                                                         <img
                                                             src={partner.avatarUrl}
@@ -558,12 +558,12 @@ const Partners = () => {
                                             {/* Назва та опис */}
                                             <div className="flex flex-1 flex-col items-center px-5 pb-5 pt-2 text-center">
 
-                                                <h2 className="break-words text-xl font-black leading-tight tracking-tight text-slate-950 transition-colors group-hover:text-blue-700 sm:text-2xl">
+                                                <h2 className="break-words text-xl font-black leading-tight tracking-tight text-primary transition-colors group-hover:text-blue-700 dark:group-hover:text-accent sm:text-2xl">
                                                     {partner.login || "Без імені"}
                                                 </h2>
 
                                                 {partner.bio?.trim() && (
-                                                    <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-slate-500">
+                                                    <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-tertiary">
                                                         {partner.bio}
                                                     </p>
                                                 )}
@@ -571,8 +571,8 @@ const Partners = () => {
                                             </div>
 
                                             {/* Перехід до профілю */}
-                                            <div className="mx-5 mt-auto border-t border-slate-100">
-                                                <div className="flex items-center justify-center gap-2 py-4 text-sm font-semibold text-slate-600 transition-colors group-hover:text-blue-600">
+                                            <div className="mx-5 mt-auto border-t border-slate-100 dark:border-border">
+                                                <div className="flex items-center justify-center gap-2 py-4 text-sm font-semibold text-secondary transition-colors group-hover:text-accent">
 
                                                     Переглянути профіль
 
@@ -612,15 +612,15 @@ const Partners = () => {
                 <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
 
                     <div className="text-center">
-                        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 sm:text-sm">
+                        <span className="text-xs font-bold uppercase tracking-widest text-accent sm:text-sm">
                             Можливості для бізнесу
                         </span>
 
-                        <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                        <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-5xl">
                             Що дає партнерство?
                         </h2>
 
-                        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-slate-600 sm:text-lg sm:leading-8">
+                        <p className="mx-auto mt-4 max-w-2xl text-sm leading-7 text-secondary sm:text-lg sm:leading-8">
                             Додаткові можливості для представлення,
                             просування та розвитку вашого бізнесу на RBoard.
                         </p>
@@ -634,7 +634,7 @@ const Partners = () => {
                             return (
                                 <div
                                     key={benefit.title}
-                                    className={`relative rounded-2xl border p-4 shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-md sm:rounded-3xl sm:p-7 ${benefit.color}`}
+                                    className={`relative rounded-2xl border p-4 shadow-sm dark:shadow-card transition-all duration-300 hover:-translate-y-1 hover:shadow-md dark:hover:shadow-elevated sm:rounded-3xl sm:p-7 ${benefit.color}`}
                                 >
                                     <div
                                         className={`flex h-10 w-10 items-center justify-center rounded-xl sm:h-12 sm:w-12 sm:rounded-2xl ${benefit.iconColor}`}
@@ -662,11 +662,11 @@ const Partners = () => {
                                                 />
                                             </button>
                                         )}
-                                    <h3 className="mt-4 text-base font-bold leading-tight text-slate-950 sm:mt-5 sm:text-xl">
+                                    <h3 className="mt-4 text-base font-bold leading-tight text-primary sm:mt-5 sm:text-xl">
                                         {benefit.title}
                                     </h3>
 
-                                    <p className="mt-2 text-xs leading-5 text-slate-600 sm:mt-3 sm:text-base sm:leading-7">
+                                    <p className="mt-2 text-xs leading-5 text-secondary sm:mt-3 sm:text-base sm:leading-7">
                                         {benefit.description}
                                     </p>
                                 </div>
@@ -682,16 +682,16 @@ const Partners = () => {
                     />
                 )}
                 {/* Блок співпраці */}
-                <section className="border-t border-slate-200 bg-white">
+                <section className="border-t border-border bg-surface">
                     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
 
-                        <div className="overflow-hidden rounded-2xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-5 shadow-sm sm:rounded-3xl sm:p-10">
+                        <div className="overflow-hidden rounded-2xl border border-blue-100 dark:border-accent-border bg-gradient-to-br from-blue-50 via-white to-indigo-50 dark:from-accent-soft dark:via-surface dark:to-elevated p-5 shadow-sm dark:shadow-card sm:rounded-3xl sm:p-10">
 
                             <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
 
                                 <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
 
-                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white sm:h-20 sm:w-20 sm:rounded-3xl">
+                                    <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-white sm:h-20 sm:w-20 sm:rounded-3xl">
                                         <Handshake
                                             size={32}
                                             strokeWidth={1.7}
@@ -699,15 +699,15 @@ const Partners = () => {
                                     </div>
 
                                     <div>
-                                        <span className="text-xs font-bold uppercase tracking-widest text-blue-600">
+                                        <span className="text-xs font-bold uppercase tracking-widest text-accent">
                                             Співпраця з RBoard
                                         </span>
 
-                                        <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                                        <h2 className="mt-2 text-2xl font-black tracking-tight text-primary sm:text-3xl">
                                             Станьте частиною RBoard
                                         </h2>
 
-                                        <p className="mt-2 max-w-xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                                        <p className="mt-2 max-w-xl text-sm leading-6 text-secondary sm:text-base sm:leading-7">
                                             Маєте власний бізнес або надаєте послуги?
                                             Зв'яжіться з нами, щоб обговорити
                                             можливості партнерства.
@@ -718,7 +718,7 @@ const Partners = () => {
 
                                 <Link
                                     to="/contacts"
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 sm:px-8 sm:py-4"
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-hover sm:px-8 sm:py-4"
                                 >
                                     Стати партнером
                                     <ArrowRight size={18} />

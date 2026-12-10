@@ -25,29 +25,33 @@ export default function AdminLogin() {
 
   const [isLoading, setIsLoading] = useState(false);
 
-  const showErrorToast = (message) => {
-    Swal.fire({
-      toast: true,
-      position: "top-end",
-      icon: "error",
-      title: message,
-      showConfirmButton: false,
-      timer: 3000,
-      timerProgressBar: true,
-    });
-  };
+const showErrorToast = (message) => {
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon: "error",
+    title: message,
+    background: "rgb(var(--color-elevated))",
+    color: "rgb(var(--color-primary))",
+    showConfirmButton: false,
+    timer: 3000,
+    timerProgressBar: true,
+  });
+};
 
-  const showSuccessToast = () => {
-    Swal.fire({
-      toast: true,
-      position: "top-end",
-      icon: "success",
-      title: "Вхід виконано успішно",
-      showConfirmButton: false,
-      timer: 1800,
-      timerProgressBar: true,
-    });
-  };
+const showSuccessToast = () => {
+  Swal.fire({
+    toast: true,
+    position: "top-end",
+    icon: "success",
+    title: "Вхід виконано успішно",
+    background: "rgb(var(--color-elevated))",
+    color: "rgb(var(--color-primary))",
+    showConfirmButton: false,
+    timer: 1800,
+    timerProgressBar: true,
+  });
+};
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -152,9 +156,9 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-10">
-      <div className="w-full max-w-sm rounded-3xl border border-slate-200 bg-white p-7 shadow-xl shadow-slate-200/70 sm:p-8">
-        <h1 className="text-center text-3xl font-black tracking-tight text-slate-950">
+    <div className="flex min-h-screen items-center justify-center bg-page px-4 py-10">
+      <div className="w-full max-w-sm rounded-3xl border border-border bg-surface p-7 shadow-elevated sm:p-8">
+        <h1 className="text-center text-3xl font-black tracking-tight text-primary">
           Вхід
         </h1>
 
@@ -171,7 +175,7 @@ export default function AdminLogin() {
             placeholder="Електронна пошта"
             autoComplete="email"
             disabled={isLoading}
-            className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-14 w-full rounded-2xl border border-border bg-muted px-5 text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           <input
@@ -183,17 +187,17 @@ export default function AdminLogin() {
             placeholder="Пароль"
             autoComplete="current-password"
             disabled={isLoading}
-            className="h-14 w-full rounded-2xl border border-slate-200 bg-slate-50 px-5 text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60"
+            className="h-14 w-full rounded-2xl border border-border bg-muted px-5 text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/15 disabled:cursor-not-allowed disabled:opacity-60"
           />
 
           <button
             type="submit"
             disabled={isLoading}
-            className="flex h-14 w-full items-center justify-center rounded-2xl bg-blue-600 font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-blue-300"
+            className="flex h-14 w-full items-center justify-center rounded-2xl bg-brand font-bold text-on-brand shadow-lg shadow-brand/20 transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-brand/50"
           >
             {isLoading ? (
               <span className="flex items-center gap-3">
-                <span className="h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-on-brand/40 border-t-on-brand" />
 
                 Перевірка...
               </span>

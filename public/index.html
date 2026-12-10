@@ -1,96 +1,99 @@
 <!DOCTYPE html>
 <html lang="uk">
-  <head>
-    
-    <meta charset="utf-8" />
 
-    <!-- Основні SEO-дані -->
-    <title>RBoard — оголошення Рахів | Купівля, продаж, робота та послуги</title>
+<head>
 
-    <meta
-      name="description"
-      content="RBoard — локальна дошка оголошень Рахова. Купівля та продаж товарів, робота, оренда, послуги, події та оголошення громади."
-    />
+  <meta charset="utf-8" />
+  <!-- RBoard Theme Initialization -->
 
-    <meta
-      name="keywords"
-      content="оголошення Рахів, дошка оголошень Рахів, RBoard, купити Рахів, продати Рахів, робота Рахів, оренда Рахів, послуги Рахів"
-    />
+  <script>
+    (function () {
+      var theme = "light";
 
-    <meta name="robots" content="index, follow" />
+      try {
+        var savedTheme =
+          localStorage.getItem("rboard-theme");
 
-    <!-- Канонічна адреса -->
-    <link rel="canonical" href="https://rboard.netlify.app/" />
+        if (
+          savedTheme === "light" ||
+          savedTheme === "dark" ||
+          savedTheme === "system"
+        ) {
+          theme = savedTheme;
+        }
+      } catch (error) {
+        // localStorage може бути недоступним
+      }
 
-    <!-- Мова та адаптивність -->
-    <meta name="language" content="uk" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+      if (theme === "system") {
+        theme = window.matchMedia(
+          "(prefers-color-scheme: dark)"
+        ).matches
+          ? "dark"
+          : "light";
+      }
 
-    <!-- Іконка -->
-    <link rel="icon" type="image/png" href="/logo.webp" />
+      document.documentElement.classList.toggle(
+        "dark",
+        theme === "dark"
+      );
 
-    <!-- Open Graph -->
-    <meta
-      property="og:title"
-      content="RBoard — оголошення Рахів"
-    />
+      document.documentElement.dataset.theme = theme;
+    })();
+  </script>
+  <!-- Основні SEO-дані -->
+  <title>RBoard — оголошення Рахів | Купівля, продаж, робота та послуги</title>
 
-    <meta
-      property="og:description"
-      content="Локальна дошка оголошень Рахова. Купуйте, продавайте, знаходьте роботу, житло та послуги поруч."
-    />
+  <meta name="description"
+    content="RBoard — локальна дошка оголошень Рахова. Купівля та продаж товарів, робота, оренда, послуги, події та оголошення громади." />
 
-    <meta
-      property="og:url"
-      content="https://rboard.netlify.app/"
-    />
+  <meta name="keywords"
+    content="оголошення Рахів, дошка оголошень Рахів, RBoard, купити Рахів, продати Рахів, робота Рахів, оренда Рахів, послуги Рахів" />
 
-    <meta
-      property="og:type"
-      content="website"
-    />
+  <meta name="robots" content="index, follow" />
 
-    <meta
-      property="og:locale"
-      content="uk_UA"
-    />
+  <!-- Канонічна адреса -->
+  <link rel="canonical" href="https://rboard.netlify.app/" />
 
-    <meta
-      property="og:site_name"
-      content="RBoard"
-    />
+  <!-- Мова та адаптивність -->
+  <meta name="language" content="uk" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <meta
-      property="og:image"
-      content="https://rboard.netlify.app/logo.webp"
-    />
+  <!-- Іконка -->
+  <link rel="icon" type="image/png" href="/logo.webp" />
 
-    <meta
-      name="twitter:card"
-      content="summary_large_image"
-    />
+  <!-- Open Graph -->
+  <meta property="og:title" content="RBoard — оголошення Рахів" />
 
-    <meta
-      name="twitter:title"
-      content="RBoard — оголошення Рахів"
-    />
+  <meta property="og:description"
+    content="Локальна дошка оголошень Рахова. Купуйте, продавайте, знаходьте роботу, житло та послуги поруч." />
 
-    <meta
-      name="twitter:description"
-      content="Локальна дошка оголошень Рахова. Купівля, продаж, робота, оренда та послуги."
-    />
+  <meta property="og:url" content="https://rboard.netlify.app/" />
 
-    <meta
-      name="twitter:image"
-      content="https://rboard.netlify.app/logo.webp"
-    />
-  </head>
+  <meta property="og:type" content="website" />
 
-  <body>
-    <noscript>
-      Для роботи RBoard необхідно увімкнути JavaScript.
-    </noscript>
+  <meta property="og:locale" content="uk_UA" />
 
-    <div id="root"></div>
-  </body>
+  <meta property="og:site_name" content="RBoard" />
+
+  <meta property="og:image" content="https://rboard.netlify.app/logo.webp" />
+
+  <meta name="twitter:card" content="summary_large_image" />
+
+  <meta name="twitter:title" content="RBoard — оголошення Рахів" />
+
+  <meta name="twitter:description"
+    content="Локальна дошка оголошень Рахова. Купівля, продаж, робота, оренда та послуги." />
+
+  <meta name="twitter:image" content="https://rboard.netlify.app/logo.webp" />
+</head>
+
+<body>
+  <noscript>
+    Для роботи RBoard необхідно увімкнути JavaScript.
+  </noscript>
+
+  <div id="root"></div>
+</body>
+
 </html>

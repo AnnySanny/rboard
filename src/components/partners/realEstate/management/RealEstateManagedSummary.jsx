@@ -128,7 +128,7 @@ const RealEstateManagedSummary = ({
 
             <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-1">
 
-                <span className={`break-words font-semibold text-[#2861ed] ${
+                <span className={`break-words font-semibold text-accent ${
                     isTable
                         ? "text-sm"
                         : "text-lg"

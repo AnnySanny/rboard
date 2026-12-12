@@ -132,7 +132,7 @@ function EditProductListingContent({
     }, [listingId, uid]);
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+        <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
 
             <Navbar />
 
@@ -158,7 +158,7 @@ function EditProductListingContent({
 
                     <div className="mb-8 flex items-center gap-4">
 
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
 
                             <Pencil
                                 size={25}
@@ -185,7 +185,7 @@ function EditProductListingContent({
                     {/* Завантаження */}
 
                     {loading && (
-                        <div className="flex items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+                        <div className="flex items-center justify-center gap-3 rounded-3xl border border-border bg-surface p-10 shadow-card">
 
                             <LoaderCircle
                                 size={22}
@@ -202,9 +202,9 @@ function EditProductListingContent({
                     {/* Помилка */}
 
                     {!loading && error && (
-                        <div className="rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm">
+                        <div className="rounded-3xl border border-danger-border bg-surface p-8 text-center shadow-card">
 
-                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-soft text-danger">
 
                                 <AlertCircle size={28} />
 
@@ -223,7 +223,7 @@ function EditProductListingContent({
                                 onClick={() =>
                                     navigate("/user/listings")
                                 }
-                                className="mt-5 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                className="mt-5 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover"
                             >
                                 Повернутися до оголошень
                             </button>

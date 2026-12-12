@@ -205,7 +205,7 @@ const FacebookPostModal = ({
     };
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-3 backdrop-blur-sm sm:p-6"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();
@@ -216,12 +216,12 @@ const FacebookPostModal = ({
                 role="dialog"
                 aria-modal="true"
                 aria-labelledby="facebook-post-title"
-                className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl"
+                className="flex max-h-[92dvh] w-full max-w-3xl flex-col overflow-hidden rounded-3xl bg-elevated shadow-elevated"
             >
                 {/* Заголовок */}
-                <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
+                <div className="flex shrink-0 items-center justify-between border-b border-border px-5 py-4 sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-accent">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                             <FaFacebookF size={19} />
                         </div>
 
@@ -243,14 +243,14 @@ const FacebookPostModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-hover hover:text-secondary"
                     >
                         <X size={20} />
                     </button>
                 </div>
 
                 {/* Прокручуваний вміст */}
-                <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-6">
+                <div className="min-h-0 flex-1 overflow-y-auto managed-listing-scroll px-5 py-5 sm:px-6">
 
                     {/* Фотографії */}
                     <div>
@@ -270,7 +270,7 @@ const FacebookPostModal = ({
                                 {images.map((src, index) => (
                                     <div
                                         key={`${src}-${index}`}
-                                        className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                                        className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted"
                                     >
                                         {/* Фотографія */}
                                         <a
@@ -303,12 +303,12 @@ const FacebookPostModal = ({
                                             className="
                         absolute bottom-2 right-2
                         inline-flex items-center gap-1.5
-                        rounded-lg border border-white/70
-                        bg-white/95 px-2.5 py-2
+                        rounded-lg border border-border/70
+                        bg-surface/95 px-2.5 py-2
                         text-xs font-semibold text-secondary
-                        shadow-sm backdrop-blur-sm
+                        shadow-card backdrop-blur-sm
                         transition
-                        hover:bg-blue-600 hover:text-white
+                        hover:bg-brand hover:text-on-brand
                         disabled:cursor-wait disabled:opacity-60
                     "
                                         >
@@ -331,7 +331,7 @@ const FacebookPostModal = ({
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-8 text-tertiary">
+                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted py-8 text-tertiary">
                                 <ImageIcon size={26} />
 
                                 <p className="mt-2 text-sm">
@@ -358,7 +358,7 @@ const FacebookPostModal = ({
                             <button
                                 type="button"
                                 onClick={resetText}
-                                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-tertiary transition hover:bg-slate-100 hover:text-accent"
+                                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-tertiary transition hover:bg-hover hover:text-accent"
                             >
                                 <RotateCcw size={14} />
                                 Відновити текст
@@ -373,7 +373,7 @@ const FacebookPostModal = ({
                             }}
                             rows={16}
                             spellCheck
-                            className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-primary outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
+                            className="w-full resize-y rounded-2xl border border-border bg-input px-4 py-4 text-sm leading-7 text-primary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
                             placeholder="Текст допису..."
                         />
 
@@ -393,7 +393,7 @@ const FacebookPostModal = ({
                         href={listingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent transition hover:text-blue-700"
+                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent transition hover:text-accent"
                     >
                         <ExternalLink size={16} />
                         Переглянути оголошення на RBoard
@@ -401,11 +401,11 @@ const FacebookPostModal = ({
                 </div>
 
                 {/* Нижня панель */}
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-slate-100 bg-white px-5 py-4 sm:px-6">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-3 border-t border-border bg-surface px-5 py-4 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-secondary transition hover:bg-slate-50"
+                        className="rounded-xl border border-border px-4 py-3 text-sm font-bold text-secondary transition hover:bg-hover"
                     >
                         Закрити
                     </button>
@@ -414,7 +414,7 @@ const FacebookPostModal = ({
                         type="button"
                         onClick={copyText}
                         disabled={!postText.trim()}
-                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
                         {copied ? (
                             <>
@@ -438,16 +438,16 @@ const FacebookPostModal = ({
             fixed bottom-6 left-1/2 z-[200]
             flex -translate-x-1/2 items-center gap-2
             whitespace-nowrap
-            rounded-xl border border-slate-200
-            bg-white px-4 py-3
+            rounded-xl border border-border
+            bg-surface px-4 py-3
             text-sm font-semibold text-secondary
-            shadow-xl
+            shadow-elevated
         "
                     >
                         {imageToast.type === "success" ? (
-                            <Check size={17} className="text-emerald-600" />
+                            <Check size={17} className="text-success" />
                         ) : (
-                            <X size={17} className="text-red-500" />
+                            <X size={17} className="text-danger" />
                         )}
 
                         {imageToast.message}

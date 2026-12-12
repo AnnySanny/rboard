@@ -194,7 +194,7 @@ const AdminContacts = () => {
     ]);
 
   const handleDelete = async (item) => {
-    const result = await Swal.fire({
+    const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
       icon: "warning",
       title: "Видалити звернення?",
       text:
@@ -241,7 +241,7 @@ const AdminContacts = () => {
         targetName:
           item.name || "Без імені",
       });
-      await Swal.fire({
+      await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         toast: true,
         position: "top-end",
         icon: "success",
@@ -256,7 +256,7 @@ const AdminContacts = () => {
         error
       );
 
-      await Swal.fire({
+      await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         toast: true,
         position: "top-end",
         icon: "error",
@@ -274,7 +274,7 @@ const AdminContacts = () => {
   return (
     <div className="space-y-6">
       {/* Заголовок */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <span className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
@@ -293,7 +293,7 @@ const AdminContacts = () => {
           </div>
 
           {!loading && !loadError && (
-            <div className="shrink-0 rounded-xl bg-blue-50 px-4 py-2 text-sm font-bold text-blue-700">
+            <div className="shrink-0 rounded-xl bg-accent-soft px-4 py-2 text-sm font-bold text-accent">
               Звернень:{" "}
               {filteredFeedback.length}
             </div>
@@ -302,7 +302,7 @@ const AdminContacts = () => {
       </section>
 
       {/* Пошук і фільтри */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+      <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-5">
         <div className="flex flex-col gap-3 lg:flex-row">
           {/* Пошук */}
           <div className="relative flex-1">
@@ -333,7 +333,7 @@ const AdminContacts = () => {
                 )
               }
               placeholder="Пошук за ім’ям, контактом або текстом..."
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full rounded-xl border border-border bg-input pl-12 pr-4 text-sm font-medium text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             />
           </div>
 
@@ -346,7 +346,7 @@ const AdminContacts = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-border bg-input px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             >
               {FEEDBACK_TYPES.map(
                 (type) => (
@@ -380,7 +380,7 @@ const AdminContacts = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-border bg-input px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             >
               <option value="newest">
                 Спочатку нові
@@ -406,8 +406,8 @@ const AdminContacts = () => {
 
       {/* Завантаження */}
       {loading && (
-        <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-border border-t-accent" />
 
           <p className="mt-4 text-sm font-semibold text-tertiary">
             Завантаження звернень...
@@ -417,8 +417,8 @@ const AdminContacts = () => {
 
       {/* Помилка */}
       {!loading && loadError && (
-        <section className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center">
-          <p className="font-semibold text-red-700">
+        <section className="rounded-3xl border border-danger-border bg-danger-soft px-6 py-10 text-center">
+          <p className="font-semibold text-danger">
             {loadError}
           </p>
         </section>
@@ -428,8 +428,8 @@ const AdminContacts = () => {
       {!loading &&
         !loadError &&
         filteredFeedback.length === 0 && (
-          <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-tertiary">
+          <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-tertiary">
               <svg
                 className="h-7 w-7"
                 viewBox="0 0 24 24"
@@ -461,13 +461,13 @@ const AdminContacts = () => {
               (item) => (
                 <article
                   key={item.id}
-                  className="relative rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-200 hover:shadow-md sm:p-6"
+                  className="relative rounded-2xl border border-border bg-surface p-5 shadow-card transition hover:border-accent-border hover:shadow-elevated sm:p-6"
                 >
                   <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
                     {/* Основна інформація */}
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="inline-flex rounded-full border border-blue-100 bg-blue-50 px-3 py-1 text-xs font-bold text-blue-700">
+                        <span className="inline-flex rounded-full border border-accent-border bg-accent-soft px-3 py-1 text-xs font-bold text-accent">
                           {item.type}
                         </span>
 
@@ -506,7 +506,7 @@ const AdminContacts = () => {
                           {item.userUid ? (
                             <div className="mt-1 flex flex-col items-start gap-1">
 
-                              <span className="text-xs font-semibold text-emerald-600">
+                              <span className="text-xs font-semibold text-success">
                                 Користувач
                               </span>
 
@@ -569,13 +569,13 @@ const AdminContacts = () => {
                       disabled={
                         deletingId === item.id
                       }
-                      className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-red-100 bg-red-50 text-red-500 transition hover:border-red-200 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 lg:self-start"
+                      className="flex h-10 w-10 shrink-0 items-center justify-center self-end rounded-xl border border-danger-border bg-danger-soft text-danger transition hover:border-danger-border hover:bg-danger/15 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50 lg:self-start"
                       aria-label="Видалити звернення"
                       title="Видалити звернення"
                     >
                       {deletingId ===
                         item.id ? (
-                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-red-200 border-t-red-600" />
+                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-danger-border border-t-danger" />
                       ) : (
                         <svg
                           className="h-5 w-5"

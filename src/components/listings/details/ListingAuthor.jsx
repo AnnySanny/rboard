@@ -12,8 +12,15 @@ import {
 
 
 
-export default function ListingAuthor({ listing }) {
-  const authorUid = listing?.author?.uid || null;
+export default function ListingAuthor({
+    listing,
+    preview = false,
+    previewProfile = null,
+}) {
+
+    const authorUid = preview
+        ? null
+        : listing?.author?.uid || null;
 
 
   const location = useLocation();
@@ -69,12 +76,17 @@ export default function ListingAuthor({ listing }) {
     };
   }, [authorUid]);
 
-  const authorName =
-    profile?.login ||
+const displayedProfile = preview
+    ? previewProfile
+    : profile;
+
+const authorName =
+    displayedProfile?.login ||
     listing?.authorName ||
     "Користувач RBoard";
 
-  const authorAvatar = profile?.avatarUrl || null;
+const authorAvatar =
+    displayedProfile?.avatarUrl || null;
 
   const content = (
     <>

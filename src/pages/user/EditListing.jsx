@@ -145,14 +145,14 @@ const EditListingContent = ({
 }, [listingId, uid, authStatus]);
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-100">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="flex-1 px-4 py-8 sm:px-6 sm:py-12">
                 <div className="mx-auto max-w-3xl">
                     {loading && (
-                        <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-                            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                        <div className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+                            <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-border border-t-accent" />
 
                             <p className="mt-4 text-sm font-semibold text-tertiary">
                                 Завантаження оголошення...
@@ -161,8 +161,8 @@ const EditListingContent = ({
                     )}
 
                     {!loading && error && (
-                        <div className="rounded-3xl border border-red-200 bg-red-50 p-6 text-center">
-                            <p className="font-semibold text-red-700">
+                        <div className="rounded-3xl border border-danger-border bg-danger-soft p-6 text-center">
+                            <p className="font-semibold text-danger">
                                 {error}
                             </p>
 
@@ -173,7 +173,7 @@ const EditListingContent = ({
                                         "/user/listings"
                                     )
                                 }
-                                className="mt-5 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+                                className="mt-5 rounded-xl bg-slate-900 dark:bg-muted px-5 py-3 text-sm font-bold text-white dark:text-primary transition hover:bg-slate-800 dark:hover:bg-hover"
                             >
                                 Повернутися
                             </button>
@@ -201,7 +201,7 @@ const EditListingContent = ({
                                     </p>
                                 </div>
 
-                                <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+                                <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                                     <EditListingForm
                                         listing={
                                             listing

@@ -158,7 +158,7 @@ const useProductCopy = ({
 
         if (result.remember && !savedSuccessfully) {
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
                 icon: "warning",
 
@@ -212,7 +212,7 @@ const useProductCopy = ({
 
         if (!savedSuccessfully) {
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
                 icon: "warning",
 
@@ -225,7 +225,7 @@ const useProductCopy = ({
             return;
         }
 
-        Swal.fire({
+        Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             toast: true,
 

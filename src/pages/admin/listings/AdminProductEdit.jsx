@@ -82,7 +82,7 @@ export default function AdminProductEdit() {
 
             <div className="mb-8 flex items-center gap-4">
 
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
 
                     <PencilLine
                         size={27}
@@ -106,9 +106,9 @@ export default function AdminProductEdit() {
             </div>
 
             {loading && (
-                <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10">
+                <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-10">
 
-                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
+                    <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
 
                     <span className="text-sm text-tertiary">
                         Завантаження товару...
@@ -118,9 +118,9 @@ export default function AdminProductEdit() {
             )}
 
             {!loading && error && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-6 text-center">
+                <div className="rounded-2xl border border-danger-border bg-danger-soft p-6 text-center">
 
-                    <p className="font-semibold text-red-700">
+                    <p className="font-semibold text-danger">
                         {error}
                     </p>
 

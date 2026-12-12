@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { signOut } from "firebase/auth";
-
+import ThemeSwitcher from "../../ui/ThemeSwitcher";
 import {
     LayoutDashboard,
     List,
@@ -22,6 +22,8 @@ import {
     Trophy,
     Wallet,
     Handshake,
+    Pin,
+    PinOff,
 } from "lucide-react";
 
 import Swal from "sweetalert2";
@@ -145,7 +147,7 @@ const menuGroups = [
         title: "Користувачі та комунікація",
         items: [
             "users",
-             "partners",
+            "partners",
             "contacts",
             "chats",
         ],
@@ -168,14 +170,25 @@ const menuGroups = [
             "logs",
         ],
     },
+    {
+        title: "Налаштування",
+        items: [],
+        showThemeSwitcher: true,
+    },
 ];
-const AdminNavbar = ({ onOpenTab }) => {
+const AdminNavbar = ({
+    onOpenTab,
+    sidebarPinned = false,
+    onToggleSidebarPin,
+}) => {
     const navigate = useNavigate();
     const location = useLocation();
 
     const [mobileMenuOpen, setMobileMenuOpen] =
         useState(false);
+    const [sidebarHovered, setSidebarHovered] = useState(false);
 
+    const sidebarExpanded = sidebarPinned || sidebarHovered;
     const handleNavigation = (pageKey) => {
         if (onOpenTab) {
             onOpenTab(pageKey);
@@ -198,6 +211,7 @@ const AdminNavbar = ({ onOpenTab }) => {
             );
 
             Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "error",
@@ -228,27 +242,34 @@ const AdminNavbar = ({ onOpenTab }) => {
 
         return location.pathname === item.to;
     };
-    const renderNavigation = () => (
+    const renderNavigation = (expanded = true, desktop = false) => (
         <div className="space-y-3">
+
             {menuGroups.map((group, index) => (
                 <div
                     key={group.title}
                     className={
                         index > 0
-                            ? "border-t border-slate-200/80 pt-3"
+                            ? "border-t border-border pt-3"
                             : ""
                     }
                 >
+
                     {/* Назва розділу */}
 
-                    <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-tertiary">
+                    <p
+                        className={`mb-1.5 h-4 truncate whitespace-nowrap px-3 text-[10px] font-semibold uppercase tracking-wider text-tertiary ${expanded ? "" : "invisible"
+                            }`}
+                    >
                         {group.title}
                     </p>
 
                     {/* Сторінки розділу */}
 
                     <div className="space-y-0.5">
+
                         {group.items.map((pageKey) => {
+
                             const item = menuItems.find(
                                 (menuItem) => menuItem.key === pageKey
                             );
@@ -265,76 +286,197 @@ const AdminNavbar = ({ onOpenTab }) => {
                                     onClick={() =>
                                         handleNavigation(item.key)
                                     }
+                                    title={item.title}
+                                    aria-label={item.title}
                                     aria-current={
                                         active ? "page" : undefined
                                     }
-                                    className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-all duration-200 ${active
-                                        ? "bg-[#2861ed] text-white shadow-sm"
-                                        : "text-secondary hover:bg-slate-50 hover:text-primary"
+                                    className={`group flex h-10 w-full items-center overflow-hidden rounded-xl text-left text-[13px] font-medium transition-colors duration-200 ${desktop
+                                            ? ""
+                                            : "gap-3 px-3"
+                                        } ${active
+                                            ? "bg-brand text-on-brand shadow-card"
+                                            : "text-secondary hover:bg-muted hover:text-primary"
                                         }`}
                                 >
-                                    <Icon
-                                        strokeWidth={1.8}
-                                        className={`h-[18px] w-[18px] shrink-0 transition-colors ${active
-                                            ? "text-white"
-                                            : "text-tertiary group-hover:text-[#2861ed]"
-                                            }`}
-                                    />
 
-                                    <span className="leading-snug">
+                                    <span
+                                        className={`flex shrink-0 items-center justify-center ${desktop
+                                                ? "w-[62px]"
+                                                : "w-[18px]"
+                                            }`}
+                                    >
+
+                                        <Icon
+                                            strokeWidth={1.8}
+                                            className={`h-[18px] w-[18px] shrink-0 transition-colors ${active
+                                                    ? "text-on-brand"
+                                                    : "text-tertiary group-hover:text-accent"
+                                                }`}
+                                        />
+
+                                    </span>
+
+                                    <span
+                                        aria-hidden={!expanded}
+                                        className={`min-w-0 flex-1 truncate whitespace-nowrap pr-3 transition-opacity duration-150 ${expanded
+                                                ? "opacity-100"
+                                                : "opacity-0"
+                                            }`}
+                                    >
                                         {item.title}
                                     </span>
+
                                 </button>
                             );
                         })}
+
                     </div>
+
                 </div>
             ))}
+
+            {/* Налаштування */}
+
+            <div className="border-t border-border pt-3">
+
+                <p
+                    className={`mb-1.5 h-4 truncate px-3 text-[10px] font-semibold uppercase tracking-wider text-tertiary ${expanded ? "" : "invisible"
+                        }`}
+                >
+                    Налаштування
+                </p>
+
+                <div className="flex w-full justify-center">
+
+                    <ThemeSwitcher mobile={expanded} />
+
+                </div>
+
+            </div>
+
         </div>
     );
     return (
         <>
 
 
-            <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-r border-slate-200 bg-white lg:flex lg:flex-col">
-                {/* Logo */}
-                <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-6">
-                    <div>
-                        <div className="text-xl font-black tracking-tight text-primary">
-                            RBoard
-                        </div>
+            <aside
+                onPointerEnter={(event) => {
+                    if (event.pointerType === "mouse") {
+                        setSidebarHovered(true);
+                    }
+                }}
+                onPointerLeave={() => setSidebarHovered(false)}
+                className={`fixed inset-y-0 left-0 z-40 hidden overflow-hidden border-r border-border bg-surface transition-[width,box-shadow] duration-200 ease-out motion-reduce:transition-none lg:flex lg:flex-col ${sidebarExpanded ? "w-64" : "w-20"
+                    } ${sidebarExpanded && !sidebarPinned
+                        ? "shadow-elevated"
+                        : ""
+                    }`}
+            >
 
-                        <div className="text-xs font-medium text-tertiary">
-                            Адміністративна панель
+                {/* Логотип та закріплення */}
+
+                <div
+                    className={`flex h-16 shrink-0 items-center border-b border-border ${sidebarExpanded
+                            ? "justify-between gap-3 px-4"
+                            : "justify-center"
+                        }`}
+                >
+
+                    {sidebarExpanded && (
+                        <div className="min-w-0 whitespace-nowrap">
+
+                            <div className="text-xl font-black tracking-tight text-primary">
+                                RBoard
+                            </div>
+
+                            <div className="text-xs font-medium text-tertiary">
+                                Адміністративна панель
+                            </div>
+
                         </div>
-                    </div>
+                    )}
+
+                    <button
+                        type="button"
+                        onClick={onToggleSidebarPin}
+                        aria-pressed={sidebarPinned}
+                        aria-label={
+                            sidebarPinned
+                                ? "Відкріпити меню"
+                                : "Закріпити меню"
+                        }
+                        title={
+                            sidebarPinned
+                                ? "Відкріпити меню"
+                                : "Закріпити меню"
+                        }
+                        className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${sidebarPinned
+                                ? "border-accent-border bg-accent-soft text-accent"
+                                : "border-border text-tertiary hover:bg-muted hover:text-accent"
+                            }`}
+                    >
+
+                        {sidebarPinned ? (
+                            <PinOff size={18} strokeWidth={1.8} />
+                        ) : (
+                            <Pin size={18} strokeWidth={1.8} />
+                        )}
+
+                    </button>
+
                 </div>
 
-                {/* Navigation */}
+                {/* Навігація */}
 
-                <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-                    {renderNavigation()}
+                <nav className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden overscroll-contain px-2 py-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+
+                    {renderNavigation(sidebarExpanded, true)}
+
                 </nav>
 
-                {/* Logout */}
-                <div className="shrink-0 border-t border-slate-200 p-4">
+                {/* Вихід */}
+
+                <div className="shrink-0 border-t border-border p-2">
+
                     <button
                         type="button"
                         onClick={handleLogout}
-                        className="flex w-full items-center gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-bold text-red-600 transition hover:border-red-300 hover:bg-red-100"
+                        title="Вийти"
+                        aria-label="Вийти"
+                        className="flex h-12 w-full items-center overflow-hidden rounded-xl border border-danger-border bg-danger-soft text-sm font-bold text-danger transition hover:bg-danger/15"
                     >
-                        <LogOut className="h-5 w-5 shrink-0" />
 
-                        Вийти
+                        <span className="flex w-[60px] shrink-0 items-center justify-center">
+
+                            <LogOut
+                                size={20}
+                                strokeWidth={1.8}
+                            />
+
+                        </span>
+
+                        <span
+                            className={`whitespace-nowrap transition-opacity duration-150 ${sidebarExpanded
+                                    ? "opacity-100"
+                                    : "opacity-0"
+                                }`}
+                        >
+                            Вийти
+                        </span>
+
                     </button>
+
                 </div>
+
             </aside>
 
             {/* ============================= */}
             {/* MOBILE HEADER */}
             {/* ============================= */}
 
-            <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
+            <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-border bg-surface px-4 lg:hidden">
                 <div>
                     <div className="text-lg font-black tracking-tight text-primary">
                         RBoard
@@ -352,7 +494,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                             (value) => !value
                         )
                     }
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-secondary transition hover:bg-slate-100"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-secondary transition hover:bg-hover"
                     aria-label={
                         mobileMenuOpen
                             ? "Закрити меню"
@@ -374,19 +516,19 @@ const AdminNavbar = ({ onOpenTab }) => {
 
             {mobileMenuOpen && (
                 <div
-                    className="fixed inset-x-0 top-16 z-40 flex max-h-[calc(100vh-4rem)] flex-col overflow-hidden border-b border-slate-200 bg-white p-4 shadow-lg lg:hidden"
+                    className="fixed inset-x-0 top-16 z-40 flex max-h-[calc(100vh-4rem)] flex-col overflow-hidden border-b border-border bg-surface p-4 shadow-elevated lg:hidden"
                     style={{ maxHeight: "calc(100dvh - 4rem)" }}
                 >
-                    <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+                    <nav className="min-h-0 flex-1 overflow-y-auto overscroll-contain managed-listing-scroll pr-1">
                         {renderNavigation()}
                     </nav>
 
                     {/* Mobile logout */}
-                    <div className="mt-3 shrink-0 border-t border-slate-100 bg-white pt-3 pb-[env(safe-area-inset-bottom)]">
+                    <div className="mt-3 shrink-0 border-t border-border bg-surface pt-3 pb-[env(safe-area-inset-bottom)]">
                         <button
                             type="button"
                             onClick={handleLogout}
-                            className="flex w-full items-center gap-3 rounded-xl border border-red-100 bg-red-50/70 px-3 py-2.5 text-left text-[13px] font-medium text-red-600 transition hover:border-red-200 hover:bg-red-100"
+                            className="flex w-full items-center gap-3 rounded-xl border border-danger-border bg-danger-soft/70 px-3 py-2.5 text-left text-[13px] font-medium text-danger transition hover:border-danger-border hover:bg-danger/15"
                         >
                             <LogOut
                                 className="h-[18px] w-[18px] shrink-0"

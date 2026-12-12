@@ -8,7 +8,7 @@ import RealEstateCreateForm from "../../../components/partners/realEstate/forms/
 
 export default function CreateRealEstateListing() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+    <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
       <Navbar />
 
       <main className="flex-1">
@@ -16,7 +16,7 @@ export default function CreateRealEstateListing() {
 
           {/* Заголовок */}
           <div className="mb-8 flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
               <HousePlus
                 size={27}
                 strokeWidth={1.8}

@@ -42,7 +42,7 @@ import ListingAdditionalLinksDisplay from "../../listings/details/ListingAdditio
 const SectionTitle = ({ icon: Icon, children }) => (
     <div className="mb-3 flex items-center gap-2">
 
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#2861ed]">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
             <Icon
                 className="h-4 w-4"
                 strokeWidth={1.8}
@@ -65,7 +65,7 @@ const DetailRow = ({ label, children, highlight = false }) => (
         </span>
 
         <div className={`break-words text-right text-xs font-medium sm:text-sm ${highlight
-            ? "text-[#2861ed]"
+            ? "text-accent"
             : "text-secondary"
             }`}>
             {children}
@@ -76,10 +76,10 @@ const DetailRow = ({ label, children, highlight = false }) => (
 
 
 const EmptySection = ({ icon: Icon, children }) => (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-10 text-center">
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border bg-muted px-4 py-10 text-center">
 
         <Icon
-            className="h-8 w-8 text-slate-300"
+            className="h-8 w-8 text-tertiary"
             strokeWidth={1.5}
         />
 
@@ -317,7 +317,7 @@ const hasRealEstateVideo =
 
             <div className="grid gap-3 sm:grid-cols-2">
 
-                <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
 
                     <SectionTitle icon={UserRound}>
                         Автор оголошення
@@ -336,7 +336,7 @@ const hasRealEstateVideo =
                                     )}`
                                 );
                             }}
-                            className="flex max-w-full items-center gap-1.5 break-words text-left text-sm font-medium text-[#2861ed] transition hover:underline"
+                            className="flex max-w-full items-center gap-1.5 break-words text-left text-sm font-medium text-accent transition hover:underline"
                         >
                             <span className="min-w-0 break-words">
                                 {listing.authorName || "Користувач"}
@@ -362,7 +362,7 @@ const hasRealEstateVideo =
                 </div>
 
 
-                <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
 
                     <SectionTitle icon={MapPin}>
                         Розташування
@@ -379,13 +379,13 @@ const hasRealEstateVideo =
 
             {/* Дати та термін дії */}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="rounded-2xl border border-border bg-surface p-4">
 
                 <SectionTitle icon={CalendarDays}>
                     Термін публікації
                 </SectionTitle>
 
-                <div className="divide-y divide-slate-100">
+                <div className="divide-y divide-border">
 
                     <DetailRow label="Дата створення">
                         {formatDate(listing.createdAt)}
@@ -443,13 +443,13 @@ const hasRealEstateVideo =
 
             {/* Опис */}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="rounded-2xl border border-border bg-surface p-4">
 
                 <SectionTitle icon={AlignLeft}>
                     Опис оголошення
                 </SectionTitle>
 
-                <div className="rounded-xl bg-slate-50 px-3.5 py-3">
+                <div className="rounded-xl bg-muted px-3.5 py-3">
 
                     <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-secondary">
                         {listing.comment ||
@@ -465,16 +465,16 @@ const hasRealEstateVideo =
 
             {listing.guestLimit && (
 
-                <div className="flex items-start gap-3 rounded-2xl border border-amber-100 bg-amber-50/70 p-4">
+                <div className="flex items-start gap-3 rounded-2xl border border-warning-border bg-warning-soft/70 p-4">
 
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
 
                     <div>
-                        <p className="text-sm font-medium text-amber-800">
+                        <p className="text-sm font-medium text-warning">
                             Гостьовий ліміт
                         </p>
 
-                        <p className="mt-1 text-xs leading-relaxed text-amber-700">
+                        <p className="mt-1 text-xs leading-relaxed text-warning">
                             Після цієї публікації залишилося{" "}
 
                             <span className="font-semibold">
@@ -538,7 +538,7 @@ const hasRealEstateVideo =
 
         <div className="space-y-4">
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-4">
+            <div className="rounded-2xl border border-border bg-surface p-4">
 
                 <SectionTitle icon={Phone}>
                     Контактна інформація
@@ -546,7 +546,7 @@ const hasRealEstateVideo =
 
                 {listingContacts.length > 0 ? (
 
-                    <div className="divide-y divide-slate-100">
+                    <div className="divide-y divide-border">
 
                         {listingContacts.map((contact, index) => (
 
@@ -571,7 +571,7 @@ const hasRealEstateVideo =
                                             }
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex max-w-full items-center gap-1.5 break-all text-[#2861ed] hover:underline"
+                                            className="inline-flex max-w-full items-center gap-1.5 break-all text-accent hover:underline"
                                         >
 
                                             <span className="min-w-0 break-all">
@@ -591,7 +591,7 @@ const hasRealEstateVideo =
                                             {index === 0 &&
                                                 listing.hidePhone === true && (
 
-                                                    <span className="ml-2 rounded-md bg-blue-50 px-1.5 py-1 text-[10px] font-medium text-accent">
+                                                    <span className="ml-2 rounded-md bg-accent-soft px-1.5 py-1 text-[10px] font-medium text-accent">
                                                         Приховано
                                                     </span>
 
@@ -624,7 +624,7 @@ const hasRealEstateVideo =
 
             {additionalLinks.length > 0 && (
 
-                <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4">
+                <div className="min-w-0 rounded-2xl border border-border bg-surface p-4">
 
                     <SectionTitle icon={Link2}>
                         Додаткові посилання
@@ -649,7 +649,7 @@ const hasRealEstateVideo =
 
     const renderImages = () => (
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4">
+        <div className="rounded-2xl border border-border bg-surface p-4">
 
             <SectionTitle icon={Images}>
                 Фотографії оголошення ({images.length})
@@ -677,7 +677,7 @@ const hasRealEstateVideo =
        ВІДЕООГЛЯД
     ========================================= */
 const renderVideo = () => (
-    <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
 
         <FacebookVideo
             video={listing.realEstate?.video}
@@ -694,7 +694,7 @@ const renderVideo = () => (
     return createPortal(
 
         <div
-            className="fixed inset-0 z-[80] flex items-center justify-center bg-slate-950/50 p-2 backdrop-blur-sm sm:p-6"
+            className="fixed inset-0 z-[80] flex items-center justify-center bg-overlay/60 p-2 backdrop-blur-sm sm:p-6"
             onClick={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();
@@ -708,20 +708,20 @@ const renderVideo = () => (
                 aria-modal="true"
                 aria-labelledby="admin-listing-details-title"
                 onKeyDown={handleKeyDown}
-                className="flex h-[94dvh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl sm:h-[88dvh] sm:rounded-3xl"
+                className="flex h-[94dvh] min-h-0 w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-elevated shadow-elevated sm:h-[88dvh] sm:rounded-3xl"
             >
 
                 {/* ============================= */}
                 {/* ШАПКА */}
                 {/* ============================= */}
 
-                <div className="shrink-0 bg-gradient-to-b from-slate-50 to-white px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
+                <div className="shrink-0 bg-gradient-to-b from-muted to-surface px-4 pb-4 pt-4 sm:px-6 sm:pt-5">
 
                     <div className="flex items-center justify-between gap-3">
 
                         <div className="flex min-w-0 items-center gap-3">
 
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed] sm:h-11 sm:w-11">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:h-11 sm:w-11">
 
                                 <ClipboardList
                                     className="h-5 w-5"
@@ -755,7 +755,7 @@ const renderVideo = () => (
                             type="button"
                             onClick={onClose}
                             aria-label="Закрити деталі"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:bg-slate-100 hover:text-primary"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-tertiary transition hover:bg-hover hover:text-primary"
                         >
                             <X
                                 className="h-4 w-4"
@@ -773,13 +773,13 @@ const renderVideo = () => (
                             {statusData.label}
                         </span>
 
-                        <span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700 sm:text-xs">
+                        <span className="rounded-md bg-accent-soft px-2 py-1 text-[10px] font-medium text-accent sm:text-xs">
                             {listing.type || "Тип не вказано"}
                         </span>
 
                         {isPartner && (
 
-                            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-1 text-[10px] font-medium text-violet-700 sm:text-xs">
+                            <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 dark:bg-violet-500/15 px-2 py-1 text-[10px] font-medium text-violet-700 dark:text-violet-300 sm:text-xs">
 
                                 <ShieldCheck className="h-3 w-3" />
 
@@ -810,7 +810,7 @@ const renderVideo = () => (
 
                 <nav
                     aria-label="Розділи оголошення"
-                    className="shrink-0 overflow-x-auto border-y border-slate-200 bg-white px-3 sm:px-6"
+                    className="shrink-0 overflow-x-auto managed-listing-scroll border-y border-border bg-surface px-3 sm:px-6"
                 >
 
                     <div className="flex min-w-max items-center gap-1 sm:gap-3">
@@ -832,7 +832,7 @@ const renderVideo = () => (
                                     }
                                     aria-pressed={active}
                                     className={`relative flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-3 text-xs font-medium transition sm:gap-2 sm:px-3 sm:py-3.5 sm:text-sm ${active
-                                        ? "border-[#2861ed] text-[#2861ed]"
+                                        ? "border-accent text-accent"
                                         : "border-transparent text-tertiary hover:text-primary"
                                         }`}
                                 >
@@ -847,8 +847,8 @@ const renderVideo = () => (
                                     {tab.count !== undefined && (
 
                                         <span className={`rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${active
-                                            ? "bg-blue-50 text-accent"
-                                            : "bg-slate-100 text-tertiary"
+                                            ? "bg-accent-soft text-accent"
+                                            : "bg-muted text-tertiary"
                                             }`}>
                                             {tab.count}
                                         </span>
@@ -871,7 +871,7 @@ const renderVideo = () => (
 
                 <div
                     ref={contentRef}
-                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-slate-50/80 p-3 sm:p-5"
+                    className="min-h-0 flex-1 overflow-y-auto overscroll-contain managed-listing-scroll bg-muted/80 p-3 sm:p-5"
                 >
 
                     {activeTab === "general" &&
@@ -896,7 +896,7 @@ const renderVideo = () => (
                 {/* АДМІНІСТРАТИВНІ ДІЇ */}
                 {/* ============================= */}
 
-                <div className="shrink-0 border-t border-slate-200 bg-white px-4 pb-4 pt-3 sm:px-6">
+                <div className="shrink-0 border-t border-border bg-surface px-4 pb-4 pt-3 sm:px-6">
 
                     <p className="mb-1 text-xs font-medium text-tertiary">
                         Керування оголошенням

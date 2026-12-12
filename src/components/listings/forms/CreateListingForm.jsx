@@ -21,7 +21,7 @@ import ListingImageUploader from "../media//ListingImageUploader";
 import ListingContacts from "../details/ListingContacts";
 import ListingAdditionalLinks from "../forms/ListingAdditionalLinks";
 import useFormValidation from "../../../hooks/useFormValidation";
-
+import ListingDraftPreview from "./ListingDraftPreview";
 import {
     validateListingForm,
 } from "../../../utils/validation/listingValidation";
@@ -1385,7 +1385,13 @@ export default function CreateListingForm({
                     id={errorId("comment")}
                 />
             </div>
-
+            <ListingDraftPreview
+                form={form}
+                images={images}
+                isAuthenticated={isAuthenticated}
+                hidePhone={hidePhone}
+                userProfile={userProfile}
+            />
             <div className="rounded-2xl border border-warning-border bg-warning-soft px-4 py-4">
                 <div className="flex items-start gap-3">
                     <svg

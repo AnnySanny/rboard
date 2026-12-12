@@ -401,7 +401,7 @@ const AdminCreateListingForm = ({
         }
 
         if (!validateForm()) {
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "warning",
                 title: "Перевірте форму",
                 text: "Заповніть обов’язкові поля правильно.",
@@ -626,7 +626,7 @@ const AdminCreateListingForm = ({
             setErrors({});
             setPublishImmediately(true);
             setNotifyTelegram(true);
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "success",
                 title: publishImmediately
                     ? "Оголошення опубліковано"
@@ -652,7 +652,7 @@ const AdminCreateListingForm = ({
                 error
             );
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title:
                     "Не вдалося створити оголошення",
@@ -672,9 +672,9 @@ const AdminCreateListingForm = ({
     const inputClass = (
         fieldName
     ) => {
-        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:ring-4 ${errors[fieldName]
-            ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-            : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
+        return `w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:ring-4 ${errors[fieldName]
+            ? "border-danger/60 focus:border-danger focus:ring-danger/15"
+            : "border-border focus:border-accent focus:ring-accent/20"
             }`;
     };
 
@@ -695,7 +695,7 @@ const AdminCreateListingForm = ({
                         className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Ім’я автора{" "}
-                        <span className="text-red-500">
+                        <span className="text-danger">
                             *
                         </span>
                     </label>
@@ -718,7 +718,7 @@ const AdminCreateListingForm = ({
                     />
 
                     {errors.authorName && (
-                        <p className="mt-1.5 text-sm text-red-600">
+                        <p className="mt-1.5 text-sm text-danger">
                             {
                                 errors.authorName
                             }
@@ -732,7 +732,7 @@ const AdminCreateListingForm = ({
                         className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Контакт{" "}
-                        <span className="text-red-500">
+                        <span className="text-danger">
                             *
                         </span>
                     </label>
@@ -753,7 +753,7 @@ const AdminCreateListingForm = ({
                     />
 
                     {errors.contact && (
-                        <p className="mt-1.5 text-sm text-red-600">
+                        <p className="mt-1.5 text-sm text-danger">
                             {
                                 errors.contact
                             }
@@ -772,7 +772,7 @@ const AdminCreateListingForm = ({
                     className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Назва оголошення{" "}
-                    <span className="text-red-500">
+                    <span className="text-danger">
                         *
                     </span>
                 </label>
@@ -793,7 +793,7 @@ const AdminCreateListingForm = ({
                 <div className="mt-1.5 flex items-start justify-between gap-4">
                     <div>
                         {errors.title && (
-                            <p className="text-sm text-red-600">
+                            <p className="text-sm text-danger">
                                 {
                                     errors.title
                                 }
@@ -818,7 +818,7 @@ const AdminCreateListingForm = ({
                     className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Тип оголошення{" "}
-                    <span className="text-red-500">
+                    <span className="text-danger">
                         *
                     </span>
                 </label>
@@ -849,7 +849,7 @@ const AdminCreateListingForm = ({
                 </select>
 
                 {errors.type && (
-                    <p className="mt-1.5 text-sm text-red-600">
+                    <p className="mt-1.5 text-sm text-danger">
                         {errors.type}
                     </p>
                 )}
@@ -896,7 +896,7 @@ const AdminCreateListingForm = ({
                 />
 
                 {errors.street && (
-                    <p className="mt-1.5 text-sm text-red-600">
+                    <p className="mt-1.5 text-sm text-danger">
                         {errors.street}
                     </p>
                 )}
@@ -966,7 +966,7 @@ const AdminCreateListingForm = ({
                 />
 
                 {errors.comment && (
-                    <p className="mt-1.5 text-sm text-red-600">
+                    <p className="mt-1.5 text-sm text-danger">
                         {
                             errors.comment
                         }
@@ -978,13 +978,13 @@ const AdminCreateListingForm = ({
             {/* ІНФОРМАЦІЯ */}
             {/* ========================= */}
 
-            <div className="rounded-2xl border border-blue-100 bg-blue-50 p-4 space-y-4">
+            <div className="rounded-2xl border border-accent-border bg-accent-soft p-4 space-y-4">
 
-                <h3 className="text-sm font-bold text-blue-900">
+                <h3 className="text-sm font-bold text-blue-900 dark:text-accent">
                     Налаштування публікації
                 </h3>
 
-                <label className="flex items-start gap-3 rounded-xl bg-white p-4">
+                <label className="flex items-start gap-3 rounded-xl bg-surface p-4">
                     <input
                         type="checkbox"
                         checked={publishImmediately}
@@ -998,11 +998,11 @@ const AdminCreateListingForm = ({
                                 setNotifyTelegram(false);
                             }
                         }}
-                        className="mt-1 h-4 w-4 accent-blue-600"
+                        className="mt-1 h-4 w-4 accent-brand"
                     />
 
                     <span>
-                        <span className="block text-sm font-bold">
+                        <span className="block text-sm font-bold text-primary">
                             Опублікувати одразу
                         </span>
                         <span className="text-xs text-tertiary">
@@ -1013,7 +1013,7 @@ const AdminCreateListingForm = ({
                 </label>
 
                 {publishImmediately && (
-                    <label className="flex items-start gap-3 rounded-xl bg-white p-4">
+                    <label className="flex items-start gap-3 rounded-xl bg-surface p-4">
                         <input
                             type="checkbox"
                             checked={notifyTelegram}
@@ -1021,11 +1021,11 @@ const AdminCreateListingForm = ({
                             onChange={(event) =>
                                 setNotifyTelegram(event.target.checked)
                             }
-                            className="mt-1 h-4 w-4 accent-blue-600"
+                            className="mt-1 h-4 w-4 accent-brand"
                         />
 
                         <span>
-                            <span className="block text-sm font-bold">
+                            <span className="block text-sm font-bold text-primary">
                                 Сповістити користувачів у Telegram
                             </span>
                             <span className="text-xs text-tertiary">
@@ -1035,7 +1035,7 @@ const AdminCreateListingForm = ({
                     </label>
                 )}
 
-                <p className="text-xs text-blue-800">
+                <p className="text-xs text-blue-800 dark:text-accent">
                     {publishImmediately
                         ? "Оголошення буде опубліковано на 7 днів."
                         : "Оголошення очікуватиме на модерацію."}
@@ -1046,11 +1046,11 @@ const AdminCreateListingForm = ({
             {/* SUBMIT */}
             {/* ========================= */}
 
-            <div className="flex justify-end border-t border-slate-100 pt-6">
+            <div className="flex justify-end border-t border-border pt-6">
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="inline-flex min-w-[190px] items-center justify-center rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex min-w-[190px] items-center justify-center rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting ? (
                         publishImmediately

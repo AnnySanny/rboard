@@ -375,7 +375,7 @@ export default function ProfileListings({
     }
     return (
         <>
-            <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
+            <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-7">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
 
                     <div className="flex items-center gap-2">
@@ -392,7 +392,7 @@ export default function ProfileListings({
 
 
                     {!loading && (
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-secondary">
+                        <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-secondary dark:ring-1 dark:ring-inset dark:ring-border">
                             {listings.length}
                             {hasMore ? "+" : ""}
                         </span>
@@ -417,10 +417,10 @@ export default function ProfileListings({
                                 onListingClick={setSelectedListing}
                             />
                         ) : !error ? (
-                            <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-10 text-center">
+                            <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-muted px-5 py-10 text-center">
                                 <Megaphone
                                     size={30}
-                                    className="text-blue-400"
+                                    className="text-blue-400 dark:text-accent"
                                 />
 
                                 <p className="mt-3 text-sm font-bold text-primary">
@@ -435,7 +435,7 @@ export default function ProfileListings({
                         ) : null}
 
                         {error && (
-                            <p className="mt-4 rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
+                            <p className="mt-4 rounded-xl border border-danger-border bg-danger-soft p-3 text-sm text-danger">
                                 {error}
                             </p>
                         )}
@@ -446,7 +446,7 @@ export default function ProfileListings({
                                     type="button"
                                     onClick={loadMore}
                                     disabled={loadingMore}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
                                 >
                                     {loadingMore && (
                                         <LoaderCircle

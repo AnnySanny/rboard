@@ -223,22 +223,22 @@ const GoogleAnalyticsStats = () => {
                 title: "Активні користувачі",
                 value: visibleData.activeUsers,
                 Icon: Users,
-                background: "bg-blue-50",
+                background: "bg-accent-soft",
                 color: "text-accent",
             },
             {
                 title: "Сеанси",
                 value: visibleData.sessions,
                 Icon: Activity,
-                background: "bg-emerald-50",
-                color: "text-emerald-600",
+                background: "bg-success-soft",
+                color: "text-success",
             },
             {
                 title: "Перегляди сторінок",
                 value: visibleData.views,
                 Icon: Eye,
-                background: "bg-violet-50",
-                color: "text-violet-600",
+                background: "bg-violet-50 dark:bg-violet-500/15",
+                color: "text-violet-600 dark:text-violet-300",
             },
         ]
         : [];
@@ -259,7 +259,7 @@ const GoogleAnalyticsStats = () => {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
-                    <div className="flex rounded-xl bg-slate-100 p-1">
+                    <div className="flex rounded-xl bg-muted p-1">
                         {[7, 30, 90].map((value) => (
                             <button
                                 key={value}
@@ -268,7 +268,7 @@ const GoogleAnalyticsStats = () => {
                                 aria-pressed={days === value}
                                 className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                                     days === value
-                                        ? "bg-white text-accent shadow-sm"
+                                        ? "bg-surface text-accent shadow-card"
                                         : "text-tertiary hover:text-primary"
                                 }`}
                             >
@@ -281,7 +281,7 @@ const GoogleAnalyticsStats = () => {
                         type="button"
                         onClick={() => loadData(true)}
                         disabled={loading}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-blue-50 hover:text-accent disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                     >
                         <RefreshCw
                             size={16}
@@ -295,7 +295,7 @@ const GoogleAnalyticsStats = () => {
             {/* ПОМИЛКА */}
 
             {error && (
-                <div className="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+                <div className="flex items-start gap-3 rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger">
                     <AlertCircle size={18} className="shrink-0" />
                     <span>{error}</span>
                 </div>
@@ -319,7 +319,7 @@ const GoogleAnalyticsStats = () => {
                         {cards.map((item) => (
                             <div
                                 key={item.title}
-                                className="rounded-2xl border border-slate-200 bg-white p-4"
+                                className="rounded-2xl border border-border bg-surface p-4"
                             >
                                 <div className="flex items-center justify-between gap-3">
                                     <span className="text-xs font-semibold text-tertiary">
@@ -342,7 +342,7 @@ const GoogleAnalyticsStats = () => {
 
                     {/* ГРАФІК ЗА ДНЯМИ */}
 
-                    <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                    <div className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
                         <h3 className="text-base font-black text-primary">
                             Динаміка відвідуваності
                         </h3>
@@ -366,7 +366,7 @@ const GoogleAnalyticsStats = () => {
                                         <CartesianGrid
                                             strokeDasharray="4 4"
                                             vertical={false}
-                                            stroke="#e2e8f0"
+                                            stroke="rgb(var(--color-border))"
                                         />
 
                                         <XAxis
@@ -375,7 +375,7 @@ const GoogleAnalyticsStats = () => {
                                             tickLine={false}
                                             axisLine={false}
                                             fontSize={11}
-                                            stroke="#94a3b8"
+                                            stroke="rgb(var(--color-tertiary))"
                                             minTickGap={20}
                                         />
 
@@ -384,11 +384,11 @@ const GoogleAnalyticsStats = () => {
                                             tickLine={false}
                                             axisLine={false}
                                             fontSize={11}
-                                            stroke="#94a3b8"
+                                            stroke="rgb(var(--color-tertiary))"
                                         />
 
                                         <Tooltip
-                                            labelFormatter={formatDay}
+                                            labelFormatter={formatDay} contentStyle={{ backgroundColor: "rgb(var(--color-elevated))", borderColor: "rgb(var(--color-border))", borderRadius: 12, color: "rgb(var(--color-primary))" }} labelStyle={{ color: "rgb(var(--color-primary))" }} itemStyle={{ color: "rgb(var(--color-primary))" }} cursor={{ stroke: "rgb(var(--color-border-strong))" }}
                                             formatter={(value, name) => [
                                                 formatNumber(value),
                                                 name,
@@ -401,7 +401,7 @@ const GoogleAnalyticsStats = () => {
                                             type="monotone"
                                             dataKey="activeUsers"
                                             name="Користувачі"
-                                            stroke="#2563eb"
+                                            stroke="rgb(var(--color-accent))"
                                             strokeWidth={2.5}
                                             dot={false}
                                             activeDot={{ r: 5 }}
@@ -411,7 +411,7 @@ const GoogleAnalyticsStats = () => {
                                             type="monotone"
                                             dataKey="sessions"
                                             name="Сеанси"
-                                            stroke="#16a34a"
+                                            stroke="rgb(var(--color-success))"
                                             strokeWidth={2}
                                             dot={false}
                                         />
@@ -420,7 +420,7 @@ const GoogleAnalyticsStats = () => {
                                             type="monotone"
                                             dataKey="views"
                                             name="Перегляди"
-                                            stroke="#9333ea"
+                                            stroke="#a855f7"
                                             strokeWidth={2}
                                             dot={false}
                                         />
@@ -439,7 +439,7 @@ const GoogleAnalyticsStats = () => {
                     <div className="grid gap-4 xl:grid-cols-2">
                         {/* ДЖЕРЕЛА ТРАФІКУ */}
 
-                        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                        <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
                             <h3 className="text-base font-black text-primary">
                                 Джерела трафіку
                             </h3>
@@ -448,10 +448,10 @@ const GoogleAnalyticsStats = () => {
                                 Звідки приходять відвідувачі
                             </p>
 
-                            <div className="mt-5 overflow-x-auto">
+                            <div className="mt-5 overflow-x-auto managed-listing-scroll">
                                 <table className="w-full min-w-[380px] text-left">
                                     <thead>
-                                        <tr className="border-b border-slate-200 text-xs text-tertiary">
+                                        <tr className="border-b border-border text-xs text-tertiary">
                                             <th className="pb-3 font-semibold">
                                                 Джерело
                                             </th>
@@ -469,7 +469,7 @@ const GoogleAnalyticsStats = () => {
                                             (item) => (
                                                 <tr
                                                     key={item.name}
-                                                    className="border-b border-slate-100 last:border-0"
+                                                    className="border-b border-border last:border-0"
                                                 >
                                                     <td className="py-3 pr-3 text-sm font-semibold text-secondary">
                                                         {item.name}
@@ -498,7 +498,7 @@ const GoogleAnalyticsStats = () => {
 
                         {/* ПОПУЛЯРНІ СТОРІНКИ */}
 
-                        <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+                        <div className="min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5">
                             <h3 className="text-base font-black text-primary">
                                 Популярні сторінки
                             </h3>
@@ -507,10 +507,10 @@ const GoogleAnalyticsStats = () => {
                                 10 сторінок із найбільшою кількістю переглядів
                             </p>
 
-                            <div className="mt-5 overflow-x-auto">
+                            <div className="mt-5 overflow-x-auto managed-listing-scroll">
                                 <table className="w-full min-w-[440px] text-left">
                                     <thead>
-                                        <tr className="border-b border-slate-200 text-xs text-tertiary">
+                                        <tr className="border-b border-border text-xs text-tertiary">
                                             <th className="pb-3 font-semibold">
                                                 Сторінка
                                             </th>
@@ -528,7 +528,7 @@ const GoogleAnalyticsStats = () => {
                                             (page, index) => (
                                                 <tr
                                                     key={`${page.path}-${index}`}
-                                                    className="border-b border-slate-100 last:border-0"
+                                                    className="border-b border-border last:border-0"
                                                 >
                                                     <td className="max-w-[220px] py-3 pr-3">
                                                         <p

@@ -779,6 +779,8 @@ const UserListingsContent = ({
             cancelButtonColor: "#64748b",
             reverseButtons: true,
             focusCancel: true,
+            background: "rgb(var(--color-elevated))",
+            color: "rgb(var(--color-primary))",
         });
 
         if (!result.isConfirmed) {
@@ -898,6 +900,8 @@ const UserListingsContent = ({
                 showConfirmButton: false,
                 timer: 2500,
                 timerProgressBar: true,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } catch (error) {
             console.error(
@@ -915,6 +919,8 @@ const UserListingsContent = ({
                 showConfirmButton: false,
                 timer: 3000,
                 timerProgressBar: true,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } finally {
             setDeletingId(null);
@@ -922,14 +928,14 @@ const UserListingsContent = ({
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-100">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="min-w-0 flex-1">
                 <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
                     <div className="min-w-0 space-y-6">
                         {/* Заголовок */}
-                        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <section className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
                                     <span className="text-sm font-bold uppercase tracking-widest text-accent">
@@ -953,7 +959,7 @@ const UserListingsContent = ({
 
                                             {/* Кількість оголошень */}
 
-                                            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                            <div className="rounded-xl border border-border bg-muted px-4 py-3">
 
                                                 <p className="text-center text-xs text-tertiary">
 
@@ -972,7 +978,7 @@ const UserListingsContent = ({
 
                                                 <div className="mt-1 flex items-center justify-center gap-2">
 
-                                                    <span className="text-xl font-semibold tabular-nums text-[#2861ed]">
+                                                    <span className="text-xl font-semibold tabular-nums text-accent">
 
                                                         {visibleListings.length}
 
@@ -1018,7 +1024,7 @@ const UserListingsContent = ({
 
                                                 {/* Статистика */}
 
-                                                <div className="inline-flex w-full rounded-xl border border-slate-200 bg-white p-1 sm:w-auto">
+                                                <div className="inline-flex w-full rounded-xl border border-border bg-surface p-1 sm:w-auto">
 
                                                     <button
                                                         type="button"
@@ -1033,10 +1039,12 @@ const UserListingsContent = ({
                                                                 ? "Сховати статистику"
                                                                 : "Показати статистику"
                                                         }
-                                                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm ${showStatistics
-                                                            ? "bg-blue-50 text-[#2861ed]"
-                                                            : "text-tertiary hover:bg-slate-50"
-                                                            }`}
+                                                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm 
+${showStatistics
+                                                                ? "bg-accent-soft text-accent"
+                                                                : "text-tertiary hover:bg-muted hover:text-accent"
+                                                            }
+                                                            `}
                                                     >
 
                                                         <svg
@@ -1070,9 +1078,9 @@ const UserListingsContent = ({
 
                             statisticsError ? (
 
-                                <section className="rounded-2xl border border-red-100 bg-white p-6 text-center">
+                                <section className="rounded-2xl border border-danger-border bg-surface p-6 text-center">
 
-                                    <p className="text-sm text-red-600">
+                                    <p className="text-sm text-danger">
                                         {statisticsError}
                                     </p>
 
@@ -1083,7 +1091,7 @@ const UserListingsContent = ({
                                                 (previous) => previous + 1
                                             )
                                         }
-                                        className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-secondary transition hover:bg-slate-200"
+                                        className="mt-3 rounded-lg bg-muted px-4 py-2 text-sm font-medium text-secondary transition hover:bg-hover"
                                     >
                                         Повторити
                                     </button>
@@ -1105,11 +1113,11 @@ const UserListingsContent = ({
 
                             ) : (
 
-                                <section className="rounded-2xl border border-slate-200 bg-white p-6">
+                                <section className="rounded-2xl border border-border bg-surface p-6">
 
                                     <div className="flex items-center justify-center gap-2 text-sm text-tertiary">
 
-                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" />
 
                                         Завантаження статистики...
 
@@ -1168,7 +1176,7 @@ const UserListingsContent = ({
                         {/* Пошук і фільтри */}
                         {/* Пошук і фільтри */}
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <section className="rounded-2xl border border-border bg-surface p-4 shadow-card">
 
                             <UserFilterBar
 
@@ -1256,7 +1264,7 @@ const UserListingsContent = ({
 
                                 <div className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
 
-                                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+                                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-border border-t-accent" />
 
                                     Підготовка пошуку...
 
@@ -1267,8 +1275,8 @@ const UserListingsContent = ({
 
                         {/* Завантаження */}
                         {loading && (
-                            <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-                                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                            <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+                                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-border border-t-accent" />
 
                                 <p className="mt-4 text-sm font-semibold text-tertiary">
                                     Завантаження
@@ -1280,7 +1288,7 @@ const UserListingsContent = ({
                         {/* Помилка */}
                         {!loading &&
                             loadError && (
-                                <section className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center">
+                                <section className="rounded-3xl border border-danger-border bg-danger-soft px-6 py-10 text-center">
                                     {!authError && (
 
                                         <button
@@ -1289,7 +1297,7 @@ const UserListingsContent = ({
 
                                             onClick={reload}
 
-                                            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                                            className="mt-3 rounded-lg border border-danger-border bg-surface px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger/10"
 
                                         >
                                             Повторити
@@ -1309,9 +1317,9 @@ const UserListingsContent = ({
                             !isSearchPending &&
                             filteredListings.length === 0 && (
 
-                                <section className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+                                <section className="rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center">
 
-                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-tertiary">
+                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-tertiary">
 
                                         <svg
                                             className="h-7 w-7"
@@ -1363,7 +1371,7 @@ const UserListingsContent = ({
 
                                             onClick={resetFilters}
 
-                                            className="mt-4 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-[#2861ed] transition hover:bg-blue-100"
+                                            className="mt-4 rounded-lg bg-accent-soft px-4 py-2 text-sm font-medium text-accent transition hover:bg-accent/20"
 
                                         >
                                             Скинути фільтри
@@ -1476,7 +1484,7 @@ const UserListingsContent = ({
                                             isSearchPending
                                         }
 
-                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-medium text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
 
                                     >
 
@@ -1525,14 +1533,14 @@ const UserListingsContent = ({
                         {loadMoreError && (
                             <div className="flex flex-col items-center gap-3 py-4">
 
-                                <p className="text-center text-sm text-red-600">
+                                <p className="text-center text-sm text-danger">
                                     {loadMoreError}
                                 </p>
 
                                 <button
                                     type="button"
                                     onClick={() => retry()}
-                                    className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-secondary transition hover:bg-slate-200"
+                                    className="rounded-xl bg-muted px-4 py-2 text-sm font-semibold text-secondary transition hover:bg-hover"
                                 >
                                     Повторити
                                 </button>

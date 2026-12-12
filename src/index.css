@@ -630,3 +630,31 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
     animation: none;
   }
 }
+/* Скролбар деталей власних оголошень — темна тема */
+
+.dark .managed-listing-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(var(--color-border-strong)) transparent;
+}
+
+.dark .managed-listing-scroll::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+.dark .managed-listing-scroll::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.dark .managed-listing-scroll::-webkit-scrollbar-thumb {
+    background: rgb(var(--color-border-strong));
+    border-radius: 9999px;
+}
+
+.dark .managed-listing-scroll::-webkit-scrollbar-thumb:hover {
+    background: rgb(var(--color-accent));
+}
+
+.dark .managed-listing-scroll::-webkit-scrollbar-button {
+    display: none;
+}

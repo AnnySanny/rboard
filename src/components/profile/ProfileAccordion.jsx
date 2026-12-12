@@ -11,9 +11,9 @@ export default function ProfileAccordion({
   return (
     <details
       open={undefined}
-      className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+      className="group overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
     >
-      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-slate-50 sm:p-5 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-muted sm:p-5 [&::-webkit-details-marker]:hidden">
         {Icon && (
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
             <Icon size={20} />
@@ -38,7 +38,7 @@ export default function ProfileAccordion({
         />
       </summary>
 
-      <div className="border-t border-slate-100 p-4 sm:p-5">
+      <div className="border-t border-border p-4 sm:p-5">
         {children}
       </div>
     </details>

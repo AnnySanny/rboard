@@ -443,6 +443,8 @@ const ListingDetailsModal = ({
   onClose,
   onSelectRelated,
   showPhotoItem = false,
+  preview = false,
+  previewProfile = null,
 }) => {
   const navigate = useNavigate();
 
@@ -505,6 +507,9 @@ const ListingDetailsModal = ({
   }, [listing?.id]);
 
   useEffect(() => {
+
+    if (preview) return;
+
     const interval = setInterval(
       () => {
         setCurrentTime(Date.now());
@@ -514,7 +519,7 @@ const ListingDetailsModal = ({
 
     return () =>
       clearInterval(interval);
-  }, []);
+  }, [preview]);
 
   const remainingTime =
     getRemainingTime(
@@ -566,28 +571,33 @@ const ListingDetailsModal = ({
     }
   };
   useEffect(() => {
-    if (!listing?.id) {
+
+    if (preview || !listing?.id) {
       return;
     }
 
     const registerView = async () => {
+
       try {
-        await registerListingView(
-          listing.id
-        );
+
+        await registerListingView(listing.id);
+
       } catch (error) {
+
         console.error(
           "Помилка реєстрації перегляду:",
           error
         );
       }
+
     };
 
     registerView();
-  }, [listing?.id]);
+
+  }, [listing?.id, preview]);
 
   useEffect(() => {
-    if (!listing) {
+    if (preview || !listing) {
       return undefined;
     }
 
@@ -616,7 +626,7 @@ const ListingDetailsModal = ({
         handleKeyDown
       );
     };
-  }, [listing, onClose]);
+  }, [listing, onClose, preview]);
 
   if (!listing) {
     return null;
@@ -686,41 +696,50 @@ const ListingDetailsModal = ({
   };
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-4 backdrop-blur-sm"
-      onMouseDown={onClose}
-      role="presentation"
+      className={
+        preview
+          ? "w-full"
+          : "fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-4 backdrop-blur-sm"
+      }
+      onMouseDown={preview ? undefined : onClose}
+      role={preview ? undefined : "presentation"}
     >
       <article
         ref={modalRef}
-        className="listing-modal-scroll relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-border bg-surface shadow-elevated"
+        className={
+          preview
+            ? "relative w-full overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
+            : "listing-modal-scroll relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-border bg-surface shadow-elevated"
+        }
         onMouseDown={(event) =>
           event.stopPropagation()
         }
-        role="dialog"
-        aria-modal="true"
+        role={preview ? undefined : "dialog"}
+        aria-modal={preview ? undefined : true}
         aria-labelledby="listing-modal-title"
       >
-        <button
-          type="button"
-          onClick={onClose}
-          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card backdrop-blur transition hover:bg-danger-soft hover:text-danger"
-          aria-label="Закрити вікно"
-        >
-          <svg
-            className="h-5 w-5"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
+        {!preview && (
+          <button
+            type="button"
+            onClick={onClose}
+            className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card backdrop-blur transition hover:bg-danger-soft hover:text-danger"
+            aria-label="Закрити вікно"
           >
-            <path d="M18 6 6 18" />
-            <path d="m6 6 12 12" />
-          </svg>
-        </button>
-
+            <svg
+              className="h-5 w-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        )}
         <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 p-6 pr-16 sm:p-8 sm:pr-20">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 dark:bg-accent/10 blur-3xl" />
 
@@ -859,7 +878,7 @@ const ListingDetailsModal = ({
 
             <ListingImageGallery
               images={listing.images}
-              showPhotoItem={showPhotoItem}
+              showPhotoItem={!preview && showPhotoItem}
             />
           </section>
 
@@ -869,7 +888,11 @@ const ListingDetailsModal = ({
             </h3>
 
             <div className="mt-5 space-y-5">
-              <ListingAuthor listing={listing} />
+              <ListingAuthor
+                listing={listing}
+                preview={preview}
+                previewProfile={previewProfile}
+              />
 
               <div>
                 {phoneRows.length === 0 &&
@@ -1109,10 +1132,14 @@ const ListingDetailsModal = ({
             </div>
           </aside>
         </div>
-        <RelatedListings
-          listing={listing}
-          onSelect={onSelectRelated}
-        />
+        {!preview && (
+
+          <RelatedListings
+            listing={listing}
+            onSelect={onSelectRelated}
+          />
+
+        )}
       </article>
     </div>
   );

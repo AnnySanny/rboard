@@ -120,7 +120,7 @@ const prizes = [
         rank: 2,
         title: "Торбина солодощів",
         description: "2 місце",
-        cardClass: "border-slate-300 bg-slate-100",
+        cardClass: "border-slate-300 bg-slate-100 dark:[.contest-admin_&]:bg-muted",
         iconClass: "bg-slate-200 text-secondary",
         textClass: "text-secondary",
     },
@@ -136,22 +136,22 @@ const prizes = [
         rank: 4,
         title: "500 грн",
         description: "4 місце",
-        cardClass: "border-blue-200 bg-blue-50",
+        cardClass: "border-blue-200 dark:[.contest-admin_&]:border-accent-border bg-blue-50",
         iconClass: "bg-blue-100 text-accent",
-        textClass: "text-blue-700",
+        textClass: "text-blue-700 dark:[.contest-admin_&]:text-accent",
     },
 ];
 
 const getRankClass = (isQualified) => {
     return isQualified
-        ? "bg-emerald-100 text-emerald-700"
-        : "bg-slate-100 text-tertiary";
+        ? "bg-emerald-100 dark:[.contest-admin_&]:bg-success-soft text-emerald-700"
+        : "bg-slate-100 dark:[.contest-admin_&]:bg-muted text-tertiary";
 };
 
 const getRankRowClass = (isQualified) => {
     return isQualified
-        ? "bg-emerald-50/70 hover:bg-emerald-100/70"
-        : "bg-white hover:bg-slate-50";
+        ? "bg-emerald-50/70 dark:[.contest-admin_&]:bg-success-soft/70 hover:bg-emerald-100/70 dark:[.contest-admin_&]:hover:bg-success-soft"
+        : "bg-white dark:[.contest-admin_&]:bg-surface hover:bg-slate-50 dark:[.contest-admin_&]:hover:bg-hover";
 };
 
 const getProgressClass = (isQualified) => {
@@ -616,7 +616,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
         setDeletingUid(participant.uid);
         try {
-            const result = await Swal.fire({
+            const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "warning",
 
                 title: "Видалити учасника?",
@@ -674,7 +674,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 loadLeaderboard();
             }
 
-            Swal.fire({
+            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -685,7 +685,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
             });
 
         } catch (error) {
-            Swal.fire({
+            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "error",
@@ -718,8 +718,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
     return (
         <section
             className={adminView
-                ? "min-w-0"
-                : "border-y border-slate-200 bg-white"}
+                ? "min-w-0 contest-admin"
+                : "border-y border-slate-200 dark:[.contest-admin_&]:border-border bg-white dark:[.contest-admin_&]:bg-surface"}
         >
 
             <div
@@ -734,7 +734,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="text-center">
 
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-accent sm:h-16 sm:w-16">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 dark:[.contest-admin_&]:bg-accent-soft text-accent sm:h-16 sm:w-16">
                                 <Trophy className="h-6 w-6 sm:h-8 sm:w-8" />
                             </div>
 
@@ -805,7 +805,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 {/* Таблиця */}
 
                 <div
-                    className={`overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm ${adminView
+                    className={`overflow-hidden rounded-2xl border border-slate-200 dark:[.contest-admin_&]:border-border bg-white dark:[.contest-admin_&]:bg-surface shadow-sm ${adminView
                         ? "w-full"
                         : "mx-auto mt-8 max-w-4xl sm:mt-12 sm:rounded-3xl"
                         }`}
@@ -813,13 +813,13 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                     {/* Шапка таблиці */}
 
-                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 bg-gradient-to-r from-slate-50 to-white px-4 py-4 sm:gap-5 sm:px-7 sm:py-5">
+                    <div className="flex items-center justify-between gap-3 border-b border-slate-200 dark:[.contest-admin_&]:border-border bg-gradient-to-r from-slate-50 dark:[.contest-admin_&]:from-muted to-white dark:[.contest-admin_&]:to-surface px-4 py-4 sm:gap-5 sm:px-7 sm:py-5">
 
                         {/* Заголовок рейтингу */}
 
                         <div className="flex min-w-0 items-center gap-2.5 sm:gap-3.5">
 
-                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed] sm:h-12 sm:w-12 sm:rounded-2xl">
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 dark:[.contest-admin_&]:bg-accent-soft text-[#2861ed] sm:h-12 sm:w-12 sm:rounded-2xl">
                                 <Trophy
                                     className="h-5 w-5 sm:h-6 sm:w-6"
                                     strokeWidth={1.8}
@@ -847,14 +847,14 @@ const ContestLeaderboard = ({ adminView = false }) => {
                         {/* Таймер автоматичного оновлення */}
 
                         {!adminView && autoRefreshRemaining !== null && (
-                            <div className="flex shrink-0 flex-col items-center gap-1 rounded-xl border border-blue-100 bg-blue-50/70 px-2.5 py-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
+                            <div className="flex shrink-0 flex-col items-center gap-1 rounded-xl border border-blue-100 dark:[.contest-admin_&]:border-accent-border bg-blue-50/70 px-2.5 py-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
 
                                 <span className="text-[9px] font-medium text-tertiary sm:text-[11px]">
                                     До оновлення
                                     <span className="hidden sm:inline"> рейтингу</span>
                                 </span>
 
-                                <div className="flex items-center justify-center gap-1.5 text-[#2861ed]">
+                                <div className="flex items-center justify-center gap-1.5 text-[#2861ed] dark:[.contest-admin_&]:text-accent">
 
                                     <Clock3
                                         className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4"
@@ -891,7 +891,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                         : "Оновити рейтинг"
                                 }
                                 aria-label="Оновити рейтинг"
-                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-[#2861ed] transition-all duration-200 hover:border-blue-200 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11"
+                                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 dark:[.contest-admin_&]:border-accent-border bg-blue-50 dark:[.contest-admin_&]:bg-accent-soft text-[#2861ed] transition-all duration-200 hover:border-blue-200 dark:[.contest-admin_&]:hover:border-accent hover:bg-blue-100 dark:[.contest-admin_&]:hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-40 sm:h-11 sm:w-11"
                             >
                                 <RefreshCw
                                     className={`h-4 w-4 ${loading ? "animate-spin" : ""
@@ -920,7 +920,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="px-4 py-14 text-center">
 
-                            <AlertCircle className="mx-auto h-9 w-9 text-red-400" />
+                            <AlertCircle className="mx-auto h-9 w-9 text-red-400 dark:[.contest-admin_&]:text-danger" />
 
                             <p className="mt-3 text-sm font-medium text-secondary">
                                 {error}
@@ -931,7 +931,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                     type="button"
                                     onClick={handleRefresh}
                                     disabled={loading || loadingMore || refreshBlocked}
-                                    className="mt-4 text-sm font-bold text-accent hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="mt-4 text-sm font-bold text-accent hover:text-blue-800 dark:[.contest-admin_&]:hover:text-accent disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {refreshBlocked
                                         ? "Повторіть спробу за хвилину"
@@ -949,7 +949,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="px-5 py-12 text-center sm:py-16">
 
-                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-tertiary sm:h-16 sm:w-16">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 dark:[.contest-admin_&]:bg-muted text-tertiary sm:h-16 sm:w-16">
                                 <Users className="h-7 w-7 sm:h-8 sm:w-8" />
                             </div>
 
@@ -966,7 +966,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                     ) : (
 
-                        <div className="divide-y divide-slate-200/70">
+                        <div className="divide-y divide-slate-200/70 dark:[.contest-admin_&]:divide-border">
 
                             {participants.map((participant, index) => {
                                 const rank = index + 1;
@@ -1006,7 +1006,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                 {/* Аватар */}
 
-                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-white sm:h-12 sm:w-12">
+                                                <div className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 dark:[.contest-admin_&]:border-border bg-white dark:[.contest-admin_&]:bg-surface sm:h-12 sm:w-12">
 
                                                     {participant.avatarUrl ? (
                                                         <img
@@ -1032,7 +1032,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                         </p>
 
                                                         {isQualified && (
-                                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 px-2 py-0.5 text-[9px] font-bold text-emerald-700 sm:text-xs">
+                                                            <span className="inline-flex shrink-0 items-center gap-1 rounded-md bg-emerald-100 dark:[.contest-admin_&]:bg-success-soft px-2 py-0.5 text-[9px] font-bold text-emerald-700 dark:[.contest-admin_&]:text-success sm:text-xs">
                                                                 <CheckCircle2 className="h-3 w-3 shrink-0" />
                                                                 Учасник розіграшу
                                                             </span>
@@ -1058,7 +1058,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     </div>
 
                                                     <div
-                                                        className="mt-2 h-1.5 max-w-[240px] overflow-hidden rounded-full bg-slate-200/70 sm:h-2"
+                                                        className="mt-2 h-1.5 max-w-[240px] overflow-hidden rounded-full bg-slate-200/70 dark:[.contest-admin_&]:bg-hover sm:h-2"
                                                         role="progressbar"
                                                         aria-label="Прогрес пошуку"
                                                         aria-valuenow={Math.round(progress)}
@@ -1085,7 +1085,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                         <span
                                                             className={`text-lg font-black tabular-nums sm:text-2xl ${isQualified
-                                                                ? "text-emerald-600"
+                                                                ? "text-emerald-600 dark:[.contest-admin_&]:text-success"
                                                                 : "text-accent"
                                                                 }`}
                                                         >
@@ -1099,7 +1099,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     </div>
 
                                                     <p className={`text-[10px] sm:text-xs ${isQualified
-                                                        ? "font-semibold text-emerald-600"
+                                                        ? "font-semibold text-emerald-600 dark:[.contest-admin_&]:text-success"
                                                         : "text-tertiary"
                                                         }`}>
                                                         {isQualified ? "Усі знайдено" : "знайдено"}
@@ -1129,7 +1129,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     }
                                                     className={`mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition disabled:opacity-50 sm:h-10 sm:w-10 ${missingBoots?.uid === participant.uid
                                                         ? "border-blue-600 bg-blue-600 text-white"
-                                                        : "border-blue-200 bg-blue-50 text-accent hover:bg-blue-100"
+                                                        : "border-blue-200 dark:[.contest-admin_&]:border-accent-border bg-blue-50 text-accent hover:bg-blue-100 dark:[.contest-admin_&]:hover:bg-accent/15"
                                                         }`}
                                                 >
                                                     {missingBoots?.uid === participant.uid &&
@@ -1149,7 +1149,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     disabled={Boolean(deletingUid) || loading || loadingMore}
                                                     title="Видалити учасника конкурсу"
                                                     aria-label={`Видалити учасника ${participant.login || ""}`}
-                                                    className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 bg-red-50 text-red-500 transition hover:border-red-300 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50 sm:mr-5 sm:h-10 sm:w-10"
+                                                    className="mr-3 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-red-200 dark:[.contest-admin_&]:border-danger-border bg-red-50 dark:[.contest-admin_&]:bg-danger-soft text-red-500 dark:[.contest-admin_&]:text-danger transition hover:border-red-300 dark:[.contest-admin_&]:hover:border-danger hover:bg-red-100 dark:[.contest-admin_&]:hover:bg-danger/15 hover:text-red-700 dark:[.contest-admin_&]:hover:text-danger disabled:cursor-not-allowed disabled:opacity-50 sm:mr-5 sm:h-10 sm:w-10"
                                                 >
 
                                                     {deletingUid === participant.uid ? (
@@ -1163,7 +1163,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                         </div>
 
                                         {adminView && missingBoots?.uid === participant.uid && (
-                                            <div className="border-t border-blue-100 bg-slate-50 px-3 py-4 sm:px-7 sm:py-5">
+                                            <div className="border-t border-blue-100 dark:[.contest-admin_&]:border-accent-border bg-slate-50 dark:[.contest-admin_&]:bg-muted px-3 py-4 sm:px-7 sm:py-5">
 
                                                 {missingBoots.loading ? (
                                                     <div className="flex items-center justify-center gap-2 py-5 text-sm text-tertiary">
@@ -1172,7 +1172,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     </div>
 
                                                 ) : missingBoots.error ? (
-                                                    <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-600">
+                                                    <div className="rounded-xl border border-red-200 dark:[.contest-admin_&]:border-danger-border bg-red-50 dark:[.contest-admin_&]:bg-danger-soft p-3 text-sm text-red-600 dark:[.contest-admin_&]:text-danger">
                                                         {missingBoots.error}
                                                     </div>
 
@@ -1191,14 +1191,14 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                                 </p>
                                                             </div>
 
-                                                            <span className="rounded-lg bg-blue-100 px-3 py-1.5 text-xs font-bold text-blue-700">
+                                                            <span className="rounded-lg bg-blue-100 dark:[.contest-admin_&]:bg-accent-soft px-3 py-1.5 text-xs font-bold text-blue-700 dark:[.contest-admin_&]:text-accent">
                                                                 Залишилося: {missingBoots.items.length}
                                                             </span>
 
                                                         </div>
 
                                                         {missingBoots.items.length === 0 ? (
-                                                            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center text-sm font-bold text-emerald-700">
+                                                            <div className="rounded-xl border border-emerald-200 dark:[.contest-admin_&]:border-success-border bg-emerald-50 dark:[.contest-admin_&]:bg-success-soft p-4 text-center text-sm font-bold text-emerald-700 dark:[.contest-admin_&]:text-success">
                                                                 Усі чобітки знайдено!
                                                             </div>
                                                         ) : (
@@ -1207,10 +1207,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                                 {missingBoots.items.map((boot) => (
                                                                     <div
                                                                         key={boot.number}
-                                                                        className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3"
+                                                                        className="flex items-start gap-3 rounded-xl border border-slate-200 dark:[.contest-admin_&]:border-border bg-white dark:[.contest-admin_&]:bg-surface p-3"
                                                                     >
 
-                                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-black text-accent">
+                                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 dark:[.contest-admin_&]:bg-accent-soft text-sm font-black text-accent">
                                                                             #{boot.number}
                                                                         </div>
 
@@ -1248,7 +1248,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                     {/* Помилка завантаження наступної сторінки */}
 
                     {error && participants.length > 0 && (
-                        <p className="border-t border-slate-100 px-4 py-3 text-center text-sm text-red-500">
+                        <p className="border-t border-slate-100 dark:[.contest-admin_&]:border-border px-4 py-3 text-center text-sm text-red-500 dark:[.contest-admin_&]:text-danger">
                             {error}
                         </p>
                     )}
@@ -1257,13 +1257,13 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                     {!loading && hasMore && (
 
-                        <div className="border-t border-slate-200 px-4 py-4 text-center sm:py-5">
+                        <div className="border-t border-slate-200 dark:[.contest-admin_&]:border-border px-4 py-4 text-center sm:py-5">
 
                             <button
                                 type="button"
                                 onClick={handleLoadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-5 py-2.5 text-sm font-bold text-accent transition hover:bg-blue-100 disabled:opacity-50"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 dark:[.contest-admin_&]:border-accent-border bg-blue-50 dark:[.contest-admin_&]:bg-accent-soft px-5 py-2.5 text-sm font-bold text-accent transition hover:bg-blue-100 dark:[.contest-admin_&]:hover:bg-accent/15 disabled:opacity-50"
                             >
 
                                 {loadingMore ? (

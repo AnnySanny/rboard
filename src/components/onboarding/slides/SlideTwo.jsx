@@ -11,44 +11,44 @@ const SlideTwo = () => {
             title: "Пошук",
             description: "Швидко знаходьте потрібні оголошення",
             icon: Search,
-            iconClass: "bg-blue-50 text-accent",
+            iconClass: "bg-accent-soft text-accent",
         },
         {
             title: "Фільтри",
             description:
                 "Звужуйте результати за категорією та іншими параметрами",
             icon: SlidersHorizontal,
-            iconClass: "bg-emerald-50 text-emerald-600",
+            iconClass: "bg-success-soft text-success",
         },
         {
             title: "Категорії",
             description: "Обирайте потрібний тип оголошень",
             icon: Tags,
-            iconClass: "bg-violet-50 text-violet-600",
+            iconClass: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
         },
         {
             title: "Детальна інформація",
             description:
                 "Переглядайте фото, опис, місцезнаходження та контакти",
             icon: FileText,
-            iconClass: "bg-amber-50 text-amber-600",
+            iconClass: "bg-warning-soft text-warning",
         },
     ];
 
     return (
-        <section className="relative h-full w-full overflow-hidden bg-white">
+        <section className="relative h-full w-full overflow-hidden bg-surface">
 
             <div className="relative h-full w-full md:hidden">
                 <img
                     src="/images/mobile/slide-2.webp"
                     alt="Пошук та фільтрація оголошень RBoard"
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.65] dark:saturate-[0.85] object-center"
                 />
 
-                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[31%] bg-gradient-to-b from-white via-white/95 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[31%] bg-gradient-to-b from-surface via-surface/95 to-transparent" />
 
                 <div className="absolute inset-x-0 top-[82px] z-20 px-5">
-                    <p className="text-[8px] font-black uppercase tracking-[0.24em] text-blue-500">
+                    <p className="text-[8px] font-black uppercase tracking-[0.24em] text-accent">
                         Зручний пошук
                     </p>
 
@@ -69,7 +69,7 @@ const SlideTwo = () => {
         h-[68%]
         w-[50%]
         rounded-[50%]
-        bg-blue-50/80
+        bg-accent-soft/80
     " />
 
     <div className="
@@ -101,7 +101,7 @@ const SlideTwo = () => {
                 font-black
                 uppercase
                 tracking-[0.24em]
-                text-blue-400
+                text-accent
 
                 lg:text-[12px]
                 lg:tracking-[0.26em]
@@ -319,7 +319,7 @@ const SlideTwo = () => {
                 className="
                     h-full
                     w-full
-                    object-cover
+                    object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                     object-[93%_center]
 
                     lg:object-[94%_center]

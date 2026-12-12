@@ -41,7 +41,7 @@ const AdminListingCard = ({
               "";
 
     return (
-        <article className="flex min-w-0 flex-col rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition-all duration-200 hover:border-blue-200 hover:shadow-md sm:p-4">
+        <article className="flex min-w-0 flex-col rounded-2xl border border-border bg-surface p-3.5 shadow-card transition-all duration-200 hover:border-accent-border hover:shadow-elevated sm:p-4">
 
             {/* Статус та розширення картки */}
 
@@ -55,12 +55,12 @@ const AdminListingCard = ({
                         {statusData.label}
                     </span>
 
-                    <span className="rounded-md bg-blue-50 px-2 py-1 text-[10px] font-medium text-blue-700">
+                    <span className="rounded-md bg-accent-soft px-2 py-1 text-[10px] font-medium text-accent">
                         {listing.type || "Не вказано"}
                     </span>
 
                     {listing.listingKind === "partner" && (
-                        <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 px-2 py-1 text-[10px] font-medium text-violet-700">
+                        <span className="inline-flex items-center gap-1 rounded-md bg-violet-50 dark:bg-violet-500/15 px-2 py-1 text-[10px] font-medium text-violet-700 dark:text-violet-300">
 
                             <ShieldCheck className="h-3 w-3" />
 
@@ -80,7 +80,7 @@ const AdminListingCard = ({
                     onClick={() => onOpenDetails(listing.id)}
                     title="Переглянути всі деталі"
                     aria-label="Переглянути всі деталі"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                 >
                     <Maximize2
                         className="h-3.5 w-3.5"
@@ -99,7 +99,7 @@ const AdminListingCard = ({
                     onClick={() => onOpenDetails(listing.id)}
                     title="Переглянути фотографії"
                     aria-label="Переглянути фотографії"
-                    className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-100 bg-slate-50 sm:h-28 sm:w-28"
+                    className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted sm:h-28 sm:w-28"
                 >
                     {imageUrl ? (
                         <img
@@ -110,7 +110,7 @@ const AdminListingCard = ({
                             className="h-full w-full object-cover"
                         />
                     ) : (
-                        <ImageOff className="h-6 w-6 text-slate-300" />
+                        <ImageOff className="h-6 w-6 text-tertiary" />
                     )}
 
                     {images.length > 0 && (
@@ -206,7 +206,7 @@ const AdminListingCard = ({
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] sm:text-xs">
 
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-tertiary">
+                <span className="inline-flex items-center gap-1 rounded-md bg-muted px-2 py-1 text-tertiary">
                     <Eye className="h-3.5 w-3.5" />
 
                     {Number(listing.views ?? 0)} переглядів
@@ -215,8 +215,8 @@ const AdminListingCard = ({
                 <span
                     className={`rounded-md px-2 py-1 ${
                         isAuthenticated
-                            ? "bg-violet-50 text-violet-600"
-                            : "bg-slate-100 text-tertiary"
+                            ? "bg-violet-50 dark:bg-violet-500/15 text-violet-600 dark:text-violet-300"
+                            : "bg-muted text-tertiary"
                     }`}
                 >
                     {isAuthenticated
@@ -228,7 +228,7 @@ const AdminListingCard = ({
 
             {/* Дати */}
 
-            <div className="mb-3 mt-3 space-y-2 rounded-xl bg-slate-50 px-3 py-2.5">
+            <div className="mb-3 mt-3 space-y-2 rounded-xl bg-muted px-3 py-2.5">
 
                 <div className="flex items-center justify-between gap-2 text-[11px]">
 
@@ -252,7 +252,7 @@ const AdminListingCard = ({
                         listing.status === "expired"
                     ) && (
 
-                        <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 text-[11px]">
+                        <div className="flex items-center justify-between gap-2 border-t border-border/70 pt-2 text-[11px]">
 
                             <span className="flex items-center gap-1.5 text-tertiary">
 
@@ -264,7 +264,7 @@ const AdminListingCard = ({
 
                             </span>
 
-                            <span className="text-right font-medium tabular-nums text-[#2861ed]">
+                            <span className="text-right font-medium tabular-nums text-accent">
 
                                 {!isExpired && remainingTime
                                     ? `${remainingTime.days}д ${remainingTime.hours}г ${remainingTime.minutes}хв`

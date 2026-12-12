@@ -2,7 +2,9 @@ import {
     useEffect,
     useState,
 } from "react";
-
+import RealEstateDetailsModal from "../../../components/partners/realEstate/details/RealEstateDetailsModal";
+import { mapListingDocument } from "../../../utils/listings/listingMapper";
+import ProductDetailsModal from "../../../components/partners/retail/details/ProductDetailsModal";
 import {
     collection,
     getDocs,
@@ -216,90 +218,7 @@ const AdminSite = () => {
             );
         };
     }, []);
-    const mapListingDocument = (document) => {
-        const data = document.data();
-
-        return {
-            id: document.id,
-
-            title:
-                data.title || "",
-
-            description:
-                data.comment || "",
-
-            category:
-                data.type || "Інше",
-
-            city:
-                data.city?.name || "",
-
-            region:
-                data.city?.region || "",
-
-            district:
-                data.city?.district || "",
-
-            street:
-                data.street || "",
-
-            location: [
-                data.city?.name,
-                data.street,
-            ]
-                .filter(Boolean)
-                .join(", "),
-
-            contact:
-                data.contactOriginal ||
-                data.contact ||
-                "",
-
-            hidePhone:
-                data.hidePhone === true,
-
-            additionalContacts:
-                data.additionalContacts &&
-                    typeof data.additionalContacts === "object"
-                    ? data.additionalContacts
-                    : {},
-
-            authorName:
-                data.authorName || "",
-
-            author:
-                data.author &&
-                    typeof data.author === "object"
-                    ? data.author
-                    : null,
-
-            views:
-                Number(data.views ?? 0),
-
-            createdAt:
-                data.createdAt
-                    ?.toDate?.() ||
-                null,
-
-            expiresAt:
-                data.expiresAt
-                    ?.toDate?.() ||
-                null,
-
-            images:
-                Array.isArray(data.images)
-                    ? data.images
-                    : [],
-
-            favoriteUserIds:
-                Array.isArray(
-                    data.favoriteUserIds
-                )
-                    ? data.favoriteUserIds
-                    : [],
-        };
-    };
-
+   
     const getSortConfig = () => {
         switch (sortOrder) {
             case "oldest":
@@ -658,7 +577,7 @@ const AdminSite = () => {
                             onClick={
                                 handleCreateListing
                             }
-                            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700"
+                            className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover"
                         >
                             <svg
                                 className="h-5 w-5"
@@ -720,7 +639,7 @@ const AdminSite = () => {
 
 
                 {loadError && (
-                    <div className="my-8 rounded-2xl border border-red-200 bg-red-50 p-4 text-center text-sm font-medium text-red-700">
+                    <div className="my-8 rounded-2xl border border-danger-border bg-danger-soft p-4 text-center text-sm font-medium text-danger">
                         {loadError}
                     </div>
                 )}
@@ -742,7 +661,7 @@ const AdminSite = () => {
                                         type="button"
                                         onClick={loadMoreListings}
                                         disabled={loadingMore}
-                                        className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="rounded-xl bg-brand px-6 py-3 text-sm font-semibold text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                                     >
                                         {loadingMore
                                             ? "Завантаження..."
@@ -759,14 +678,33 @@ const AdminSite = () => {
             {/* ДЕТАЛІ ОГОЛОШЕННЯ */}
             {/* ========================= */}
 
-            <ListingDetailsModal
-                listing={
-                    selectedListing
-                }
-                onClose={
-                    closeListing
-                }
-            />
+            {selectedListing?.listingKind === "partner" &&
+                selectedListing?.partnerType === "real_estate" ? (
+
+                <RealEstateDetailsModal
+                    listing={selectedListing}
+                    onClose={closeListing}
+                    onSelectRelated={openListing}
+                />
+
+            ) : selectedListing?.listingKind === "partner" &&
+                selectedListing?.partnerType === "retail" ? (
+
+                <ProductDetailsModal
+                    listing={selectedListing}
+                    onClose={closeListing}
+                    onSelectRelated={openListing}
+                />
+
+            ) : (
+
+                <ListingDetailsModal
+                    listing={selectedListing}
+                    onClose={closeListing}
+                    onSelectRelated={openListing}
+                />
+
+            )}
         </>
     );
 };

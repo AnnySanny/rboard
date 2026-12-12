@@ -390,23 +390,23 @@ const Dashboard = () => {
             key: "instagram",
             title: "Instagram",
             Icon: FaInstagram,
-            color: "text-pink-600",
-            background: "bg-pink-50",
+            color: "text-pink-600 dark:text-pink-300",
+            background: "bg-pink-50 dark:bg-pink-500/15",
         },
         {
             key: "facebook",
             title: "Facebook",
             Icon: FaFacebookF,
             color: "text-accent",
-            background: "bg-blue-50",
+            background: "bg-accent-soft",
         },
     ];
 
     const changeBadge = (value) => (
         <span
             className={`rounded-md px-1.5 py-0.5 text-xs font-bold ${value >= 0
-                ? "bg-emerald-50 text-emerald-600"
-                : "bg-red-50 text-red-600"
+                ? "bg-success-soft text-success"
+                : "bg-danger-soft text-danger"
                 }`}
         >
             {value > 0 ? "+" : ""}
@@ -416,7 +416,7 @@ const Dashboard = () => {
 
     return (
         <section className="space-y-8">
-            <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <div className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
                 <div className="flex flex-col gap-7 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
                     <div>
                         <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
@@ -434,9 +434,9 @@ const Dashboard = () => {
                         </p>
                     </div>
 
-                    <div className="shrink-0 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 sm:min-w-[285px]">
+                    <div className="shrink-0 rounded-2xl border border-accent-border bg-accent-soft/70 p-5 sm:min-w-[285px]">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-accent shadow-sm">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-surface text-accent shadow-card">
                                 <CalendarDays size={21} />
                             </div>
 
@@ -455,7 +455,7 @@ const Dashboard = () => {
                             </div>
                         </div>
 
-                        <div className="my-4 h-px bg-blue-100" />
+                        <div className="my-4 h-px bg-accent-border" />
 
                         <div className="flex items-center gap-3">
                             <Clock3
@@ -497,7 +497,7 @@ const Dashboard = () => {
 
                         {/* АКТИВНІСТЬ ПЛАТФОРМИ */}
 
-                        <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+                        <section className="min-w-0 rounded-2xl border border-border bg-muted/70 p-3 sm:p-4">
 
                             <div className="mb-3 flex items-center gap-2">
 
@@ -524,7 +524,7 @@ const Dashboard = () => {
                                         count: statistics.listings,
                                         Icon: FileText,
                                         color: "text-accent",
-                                        background: "bg-blue-50",
+                                        background: "bg-accent-soft",
                                         to: "/dashboard/listings",
                                         change: statistics.newListings,
                                     },
@@ -533,8 +533,8 @@ const Dashboard = () => {
                                         title: "На модерації",
                                         count: statistics.pendingListings,
                                         Icon: ShieldCheck,
-                                        color: "text-amber-600",
-                                        background: "bg-amber-50",
+                                        color: "text-warning",
+                                        background: "bg-warning-soft",
                                         to: "/dashboard/listings",
                                     },
                                     {
@@ -542,8 +542,8 @@ const Dashboard = () => {
                                         title: "Нові звернення",
                                         count: statistics.feedback,
                                         Icon: MessageSquare,
-                                        color: "text-violet-600",
-                                        background: "bg-violet-50",
+                                        color: "text-violet-600 dark:text-violet-300",
+                                        background: "bg-violet-50 dark:bg-violet-500/15",
                                         to: "/dashboard/contacts",
                                     },
                                 ].map((item) => (
@@ -551,7 +551,7 @@ const Dashboard = () => {
                                     <NavLink
                                         key={item.key}
                                         to={item.to}
-                                        className="group flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3 transition hover:border-blue-200 hover:shadow-sm"
+                                        className="group flex min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-3 transition hover:border-accent-border hover:shadow-card"
                                     >
                                         <div className="flex items-center justify-between gap-1.5">
 
@@ -602,7 +602,7 @@ const Dashboard = () => {
 
                                                 <ArrowRight
                                                     size={14}
-                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-accent"
+                                                    className="shrink-0 text-tertiary transition group-hover:translate-x-1 group-hover:text-accent"
                                                 />
 
                                             </div>
@@ -617,7 +617,7 @@ const Dashboard = () => {
 
                             {statisticsError && (
 
-                                <p className="mt-3 text-xs text-red-600">
+                                <p className="mt-3 text-xs text-danger">
 
                                     Не вдалося завантажити статистику.
 
@@ -638,7 +638,7 @@ const Dashboard = () => {
                     {!statisticsError && (
 
                         <div className="grid gap-4 lg:grid-cols-2">
-                            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                            <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5">
                                 <div className="mb-4 flex items-center gap-2">
                                     <Users size={18} className="text-accent" />
                                     <h3 className="text-sm font-bold text-primary">
@@ -655,7 +655,7 @@ const Dashboard = () => {
                                             change: statistics.newUsers,
                                             Icon: Users,
                                             color: "text-accent",
-                                            background: "bg-blue-50",
+                                            background: "bg-accent-soft",
                                         },
                                         {
                                             key: "telegram",
@@ -663,13 +663,13 @@ const Dashboard = () => {
                                             count: statistics.telegramUsers,
                                             change: statistics.newTelegramUsers,
                                             Icon: FaTelegramPlane,
-                                            color: "text-sky-500",
-                                            background: "bg-sky-50",
+                                            color: "text-sky-500 dark:text-sky-300",
+                                            background: "bg-sky-50 dark:bg-sky-500/15",
                                         },
                                     ].map((item) => (
                                         <div
                                             key={item.key}
-                                            className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4"
+                                            className="min-w-0 rounded-xl border border-border bg-muted/70 p-3 sm:p-4"
                                         >
                                             <div className="flex items-center gap-2">
                                                 <div
@@ -693,7 +693,7 @@ const Dashboard = () => {
                                             {item.key === "telegram" && !statisticsLoading && (
                                                 <div className="mt-3 space-y-2">
                                                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold">
-                                                        <span className="text-emerald-600">
+                                                        <span className="text-success">
                                                             {statistics.telegramActive} активних
                                                         </span>
 
@@ -702,9 +702,9 @@ const Dashboard = () => {
                                                         </span>
                                                     </div>
 
-                                                    <div className="h-1.5 overflow-hidden rounded-full bg-slate-200">
+                                                    <div className="h-1.5 overflow-hidden rounded-full bg-hover">
                                                         <div
-                                                            className="h-full rounded-full bg-emerald-500 transition-all duration-500"
+                                                            className="h-full rounded-full bg-success transition-all duration-500"
                                                             style={{
                                                                 width: `${statistics.telegramUsers > 0
                                                                     ? (
@@ -730,12 +730,12 @@ const Dashboard = () => {
                                 </div>
                             </div>
 
-                            <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
+                            <div className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5">
                                 <div className="mb-4 flex items-center justify-between gap-3">
                                     <div className="flex items-center gap-2">
                                         <FaInstagram
                                             size={17}
-                                            className="text-pink-600"
+                                            className="text-pink-600 dark:text-pink-300"
                                         />
                                         <h3 className="text-sm font-bold text-primary">
                                             Соціальні мережі
@@ -754,7 +754,7 @@ const Dashboard = () => {
                                         return (
                                             <div
                                                 key={item.key}
-                                                className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4"
+                                                className="min-w-0 rounded-xl border border-border bg-muted/70 p-3 sm:p-4"
                                             >
                                                 <div className="flex items-center justify-between gap-2">
                                                     <span className="min-w-0 truncate text-xs font-semibold text-tertiary">
@@ -803,10 +803,10 @@ const Dashboard = () => {
 
                     {/* GOOGLE ANALYTICS */}
 
-                    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+                    <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-6">
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                                     <BarChart3 size={23} />
                                 </div>
 
@@ -826,7 +826,7 @@ const Dashboard = () => {
                                 onClick={() =>
                                     setShowGoogleAnalytics((previous) => !previous)
                                 }
-                                className="rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                className="rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover"
                             >
                                 {showGoogleAnalytics
                                     ? "Приховати аналітику"
@@ -871,10 +871,10 @@ const Dashboard = () => {
                             <NavLink
                                 key={path}
                                 to={path}
-                                className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
+                                className="group relative overflow-hidden rounded-2xl border border-border bg-surface p-5 shadow-card transition duration-200 hover:-translate-y-0.5 hover:border-accent-border hover:shadow-elevated"
                             >
                                 <div className="flex items-start gap-4">
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent transition group-hover:bg-blue-600 group-hover:text-white">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-brand group-hover:text-on-brand">
                                         <Icon size={21} />
                                     </div>
 
@@ -886,7 +886,7 @@ const Dashboard = () => {
 
                                             <ArrowRight
                                                 size={17}
-                                                className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-accent"
+                                                className="shrink-0 text-tertiary transition group-hover:translate-x-1 group-hover:text-accent"
                                             />
                                         </div>
 
@@ -903,7 +903,7 @@ const Dashboard = () => {
 
             {socialModal && (
                 <div
-                    className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+                    className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-4 backdrop-blur-sm"
                     onMouseDown={(event) => {
                         if (event.target === event.currentTarget) {
                             closeSocialModal();
@@ -915,14 +915,14 @@ const Dashboard = () => {
                         role="dialog"
                         aria-modal="true"
                         aria-labelledby="social-modal-title"
-                        className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl"
+                        className="w-full max-w-md rounded-3xl bg-surface p-6 shadow-elevated"
                     >
                         <div className="flex items-start justify-between gap-3">
                             <div className="flex items-center gap-3">
                                 <div
                                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${socialModal === "instagram"
-                                        ? "bg-pink-50 text-pink-600"
-                                        : "bg-blue-50 text-accent"
+                                        ? "bg-pink-50 dark:bg-pink-500/15 text-pink-600 dark:text-pink-300"
+                                        : "bg-accent-soft text-accent"
                                         }`}
                                 >
                                     {socialModal === "instagram" ? (
@@ -953,13 +953,13 @@ const Dashboard = () => {
                                 onClick={closeSocialModal}
                                 disabled={socialSaving}
                                 aria-label="Закрити"
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-50"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-hover hover:text-secondary disabled:opacity-50"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
-                        <div className="mt-6 rounded-xl bg-slate-50 p-4">
+                        <div className="mt-6 rounded-xl bg-muted p-4">
                             <p className="text-xs font-semibold text-tertiary">
                                 Зараз підписників
                             </p>
@@ -988,12 +988,12 @@ const Dashboard = () => {
                                 onChange={(event) =>
                                     setSocialInput(event.target.value)
                                 }
-                                className="w-full rounded-xl border border-slate-200 px-4 py-3 text-lg font-bold outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-50"
+                                className="w-full rounded-xl border border-border bg-input px-4 py-3 text-lg text-primary font-bold outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/20"
                             />
                         </div>
 
                         {socialError && (
-                            <p className="mt-3 text-sm font-medium text-red-600">
+                            <p className="mt-3 text-sm font-medium text-danger">
                                 {socialError}
                             </p>
                         )}
@@ -1003,7 +1003,7 @@ const Dashboard = () => {
                                 type="button"
                                 disabled={socialSaving}
                                 onClick={closeSocialModal}
-                                className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
+                                className="rounded-xl border border-border px-4 py-3 text-sm font-semibold text-secondary transition hover:bg-hover disabled:opacity-50"
                             >
                                 Скасувати
                             </button>
@@ -1011,7 +1011,7 @@ const Dashboard = () => {
                             <button
                                 type="submit"
                                 disabled={socialSaving}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-wait disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:cursor-wait disabled:opacity-60"
                             >
                                 {socialSaving && (
                                     <Loader2

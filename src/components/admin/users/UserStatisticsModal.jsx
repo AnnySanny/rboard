@@ -371,7 +371,7 @@ const UserStatisticsModal = ({
     return (
 
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-5"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-3 backdrop-blur-sm sm:p-5"
             onMouseDown={(event) => {
                 if (event.target === event.currentTarget) {
                     onClose();
@@ -383,7 +383,7 @@ const UserStatisticsModal = ({
                 role="dialog"
                 aria-modal="true"
                 aria-label={`Статистика користувача ${user.login || ""}`}
-                className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
+                className="flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-2xl bg-elevated shadow-elevated"
                 style={{
                     maxHeight: "92dvh",
                 }}
@@ -391,11 +391,11 @@ const UserStatisticsModal = ({
 
                 {/* ЗАГОЛОВОК */}
 
-                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-200 px-4 py-3.5 sm:px-5">
+                <div className="flex shrink-0 items-center justify-between gap-3 border-b border-border px-4 py-3.5 sm:px-5">
 
                     <div className="flex min-w-0 items-center gap-3">
 
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
                             <ChartNoAxesCombined
                                 size={21}
@@ -425,7 +425,7 @@ const UserStatisticsModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-tertiary transition hover:bg-hover hover:text-secondary"
                     >
                         <X
                             size={19}
@@ -438,7 +438,7 @@ const UserStatisticsModal = ({
 
                 {/* ОСНОВНИЙ КОНТЕНТ */}
 
-                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-slate-50/70 p-3 sm:space-y-4 sm:p-5">
+                <div className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain managed-listing-scroll bg-muted/70 p-3 sm:space-y-4 sm:p-5">
 
 
                     {/* ГОЛОВНІ ПОКАЗНИКИ */}
@@ -451,7 +451,7 @@ const UserStatisticsModal = ({
                             description={`${statistics.pending} на перевірці`}
                             Icon={Files}
                             color="text-secondary"
-                            background="bg-slate-100"
+                            background="bg-muted"
                         />
 
                         <ModalStat
@@ -459,8 +459,8 @@ const UserStatisticsModal = ({
                             value={statistics.approved}
                             description={`${statistics.approvalRate}% від усіх`}
                             Icon={CheckCircle2}
-                            color="text-emerald-600"
-                            background="bg-emerald-50"
+                            color="text-success"
+                            background="bg-success-soft"
                         />
 
                         <ModalStat
@@ -468,8 +468,8 @@ const UserStatisticsModal = ({
                             value={statistics.totalViews}
                             description="Загальна кількість"
                             Icon={Eye}
-                            color="text-[#2861ed]"
-                            background="bg-blue-50"
+                            color="text-accent"
+                            background="bg-accent-soft"
                         />
 
                         <ModalStat
@@ -477,8 +477,8 @@ const UserStatisticsModal = ({
                             value={statistics.averageViews}
                             description="На одне оголошення"
                             Icon={ChartNoAxesColumn}
-                            color="text-violet-600"
-                            background="bg-violet-50"
+                            color="text-violet-600 dark:text-violet-300"
+                            background="bg-violet-50 dark:bg-violet-500/15"
                         />
 
                     </div>
@@ -568,13 +568,13 @@ const UserStatisticsModal = ({
 
                                                 <stop
                                                     offset="0%"
-                                                    stopColor="#2861ed"
+                                                    stopColor="rgb(var(--color-accent))"
                                                     stopOpacity={0.23}
                                                 />
 
                                                 <stop
                                                     offset="100%"
-                                                    stopColor="#2861ed"
+                                                    stopColor="rgb(var(--color-accent))"
                                                     stopOpacity={0.01}
                                                 />
 
@@ -584,7 +584,7 @@ const UserStatisticsModal = ({
 
                                         <CartesianGrid
                                             vertical={false}
-                                            stroke="#e2e8f0"
+                                            stroke="rgb(var(--color-border))"
                                             strokeDasharray="3 4"
                                         />
 
@@ -593,7 +593,7 @@ const UserStatisticsModal = ({
                                             axisLine={false}
                                             tickLine={false}
                                             tick={{
-                                                fill: "#94a3b8",
+                                                fill: "rgb(var(--color-tertiary))",
                                                 fontSize: 10,
                                             }}
                                             interval="preserveStartEnd"
@@ -607,7 +607,7 @@ const UserStatisticsModal = ({
                                             axisLine={false}
                                             tickLine={false}
                                             tick={{
-                                                fill: "#94a3b8",
+                                                fill: "rgb(var(--color-tertiary))",
                                                 fontSize: 10,
                                             }}
                                             domain={[0, "auto"]}
@@ -616,7 +616,7 @@ const UserStatisticsModal = ({
                                         <Tooltip
                                             content={<LineTooltip />}
                                             cursor={{
-                                                stroke: "#cbd5e1",
+                                                stroke: "rgb(var(--color-border-strong))",
                                                 strokeDasharray: "3 3",
                                             }}
                                         />
@@ -624,15 +624,15 @@ const UserStatisticsModal = ({
                                         <Area
                                             type="monotone"
                                             dataKey="count"
-                                            stroke="#2861ed"
+                                            stroke="rgb(var(--color-accent))"
                                             strokeWidth={2}
                                             fill={`url(#${gradientId})`}
                                             dot={false}
                                             isAnimationActive={false}
                                             activeDot={{
                                                 r: 4,
-                                                fill: "#2861ed",
-                                                stroke: "#ffffff",
+                                                fill: "rgb(var(--color-accent))",
+                                                stroke: "rgb(var(--color-surface))",
                                                 strokeWidth: 2,
                                             }}
                                         />
@@ -643,13 +643,13 @@ const UserStatisticsModal = ({
 
                             </div>
 
-                            <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
+                            <div className="mt-auto flex items-center justify-between gap-2 border-t border-border pt-2.5">
 
                                 <span className="text-xs text-tertiary">
                                     Створено за період
                                 </span>
 
-                                <span className="text-sm font-semibold tabular-nums text-[#2861ed]">
+                                <span className="text-sm font-semibold tabular-nums text-accent">
                                     {formatNumber(listingsLast30Days)}
                                 </span>
 
@@ -662,14 +662,14 @@ const UserStatisticsModal = ({
 
                     {/* КОРОТКА АНАЛІТИКА */}
 
-                    <section className="rounded-xl border border-slate-200 bg-white p-3 sm:p-4">
+                    <section className="rounded-xl border border-border bg-surface p-3 sm:p-4">
 
                         <div className="flex items-center gap-2">
 
                             <ChartNoAxesCombined
                                 size={17}
                                 strokeWidth={1.8}
-                                className="text-[#2861ed]"
+                                className="text-accent"
                             />
 
                             <h3 className="text-sm font-semibold text-primary">
@@ -723,9 +723,9 @@ const UserStatisticsModal = ({
 
                         {/* НАЙПОПУЛЯРНІШЕ ОГОЛОШЕННЯ */}
 
-                        <div className="mt-4 flex items-center gap-3 border-t border-slate-100 pt-3">
+                        <div className="mt-4 flex items-center gap-3 border-t border-border pt-3">
 
-                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-amber-50 text-amber-600">
+                            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-warning-soft text-warning">
 
                                 <Trophy
                                     size={17}
@@ -775,7 +775,7 @@ const UserStatisticsModal = ({
 
                                 <div
                                     title="Кількість переглядів"
-                                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-blue-50 px-2.5 py-2 text-sm font-medium text-[#2861ed]"
+                                    className="flex shrink-0 items-center gap-1.5 rounded-lg bg-accent-soft px-2.5 py-2 text-sm font-medium text-accent"
                                 >
 
                                     <Eye
@@ -816,10 +816,10 @@ const ModalStat = ({
     description,
     Icon,
     color = "text-primary",
-    background = "bg-slate-100",
+    background = "bg-muted",
 }) => (
 
-    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5">
+    <div className="min-w-0 rounded-xl border border-border bg-surface p-3 sm:p-3.5">
 
         <div className="flex items-center gap-2">
 
@@ -866,14 +866,14 @@ const ChartCard = ({
     className = "",
 }) => (
 
-    <section className={`flex min-w-0 flex-col rounded-xl border border-slate-200 bg-white p-3 sm:p-3.5 ${className}`}>
+    <section className={`flex min-w-0 flex-col rounded-xl border border-border bg-surface p-3 sm:p-3.5 ${className}`}>
 
         <div className="flex items-center gap-2">
 
             <Icon
                 size={16}
                 strokeWidth={1.8}
-                className="shrink-0 text-[#2861ed]"
+                className="shrink-0 text-accent"
             />
 
             <h3 className="text-sm font-medium text-primary">
@@ -911,7 +911,7 @@ const DonutChart = ({
             {
                 name: "Немає даних",
                 value: 1,
-                color: "#e2e8f0",
+                color: "rgb(var(--color-border))",
             },
         ];
 
@@ -1012,7 +1012,7 @@ const ChartLegend = ({
 
     return (
 
-        <div className="max-h-[112px] space-y-1 overflow-y-auto overscroll-contain">
+        <div className="max-h-[112px] space-y-1 overflow-y-auto overscroll-contain managed-listing-scroll">
 
             {data.map((item) => {
 
@@ -1074,7 +1074,7 @@ const AnalyticsItem = ({
     value,
 }) => (
 
-    <div className="min-w-0 rounded-lg bg-slate-50/80 px-3 py-2.5">
+    <div className="min-w-0 rounded-lg bg-muted/80 px-3 py-2.5">
 
         <p className="text-[11px] leading-4 text-tertiary">
 
@@ -1113,7 +1113,7 @@ const PieTooltip = ({
 
     return (
 
-        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
+        <div className="rounded-lg border border-border bg-elevated px-3 py-2 shadow-elevated">
 
             <p className="text-xs text-tertiary">
 
@@ -1151,7 +1151,7 @@ const LineTooltip = ({
 
     return (
 
-        <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
+        <div className="rounded-lg border border-border bg-elevated px-3 py-2 shadow-elevated">
 
             <p className="text-xs text-tertiary">
 
@@ -1159,7 +1159,7 @@ const LineTooltip = ({
 
             </p>
 
-            <p className="mt-1 text-sm font-semibold tabular-nums text-[#2861ed]">
+            <p className="mt-1 text-sm font-semibold tabular-nums text-accent">
 
                 {data?.count ?? 0} огол.
 

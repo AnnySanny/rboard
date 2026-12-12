@@ -81,7 +81,7 @@ const ParticipantAvatar = ({ participant, size = "md" }) => {
 
     return (
         <div
-            className={`flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 bg-blue-50`}
+            className={`flex ${sizeClass} shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent-border bg-accent-soft`}
         >
             {participant?.profile?.avatarUrl ? (
                 <img
@@ -92,7 +92,7 @@ const ParticipantAvatar = ({ participant, size = "md" }) => {
             ) : (
                 <UserRound
                     size={size === "sm" ? 17 : 21}
-                    className="text-blue-500"
+                    className="text-accent"
                 />
             )}
         </div>
@@ -108,8 +108,8 @@ const ChatListItem = ({ chat, active, onClick }) => {
             type="button"
             onClick={onClick}
             className={`w-full rounded-2xl border p-3 text-left transition ${active
-                ? "border-blue-200 bg-blue-50 shadow-sm"
-                : "border-transparent bg-white hover:border-slate-200 hover:bg-slate-50"
+                ? "border-accent-border bg-accent-soft shadow-card"
+                : "border-transparent bg-surface hover:border-border hover:bg-hover"
                 }`}
         >
             <div className="flex items-start gap-3">
@@ -121,7 +121,7 @@ const ChatListItem = ({ chat, active, onClick }) => {
                         />
                     </div>
 
-                    <div className="absolute bottom-0 right-0 rounded-full border-2 border-white">
+                    <div className="absolute bottom-0 right-0 rounded-full border-2 border-surface">
                         <ParticipantAvatar
                             participant={second}
                             size="sm"
@@ -132,7 +132,7 @@ const ChatListItem = ({ chat, active, onClick }) => {
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                         <p
-                            className={`min-w-0 truncate text-sm font-bold ${active ? "text-blue-700" : "text-primary"
+                            className={`min-w-0 truncate text-sm font-bold ${active ? "text-accent" : "text-primary"
                                 }`}
                         >
                             {getParticipantName(first)}
@@ -174,8 +174,8 @@ const MessageBubble = ({ message, chat }) => {
             <div className="max-w-[85%] sm:max-w-[75%]">
                 <div
                     className={`rounded-2xl px-4 py-3 ${isFirst
-                        ? "rounded-bl-md border border-slate-200 bg-white text-primary"
-                        : "rounded-br-md bg-blue-600 text-white"
+                        ? "rounded-bl-md border border-border bg-surface text-primary"
+                        : "rounded-br-md bg-brand text-on-brand"
                         }`}
                 >
                     <p
@@ -468,7 +468,7 @@ export default function AdminChats() {
                 console.error("Помилка повідомлень:", err);
 
                 if (requestId === messagesRequestId.current) {
-                    Swal.fire({
+                    Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                         icon: "error",
                         title: "Не вдалося завантажити повідомлення",
                         confirmButtonColor: "#2563eb",
@@ -537,14 +537,14 @@ export default function AdminChats() {
             selectedChat.users?.[1]
         );
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Видалити чат?",
             html: `
-        <div style="font-size:14px;line-height:1.7;color:#64748b">
+        <div style="font-size:14px;line-height:1.7;color:rgb(var(--color-tertiary))">
           Ви збираєтеся видалити розмову
-          <strong style="color:#0f172a">${first.replace(/</g, "&lt;").replace(/>/g, "&gt;")} — ${second.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</strong>.
-          <p style="margin-top:12px;color:#dc2626;font-weight:600">
+          <strong style="color:rgb(var(--color-primary))">${first.replace(/</g, "&lt;").replace(/>/g, "&gt;")} — ${second.replace(/</g, "&lt;").replace(/>/g, "&gt;")}</strong>.
+          <p style="margin-top:12px;color:rgb(var(--color-danger));font-weight:600">
             Усі повідомлення будуть видалені назавжди для обох користувачів.
           </p>
         </div>
@@ -607,7 +607,7 @@ export default function AdminChats() {
             setMessages([]);
             setMobileChatOpen(false);
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -618,7 +618,7 @@ export default function AdminChats() {
         } catch (err) {
             console.error("Помилка видалення чату:", err);
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Не вдалося видалити чат",
                 text: "Частину повідомлень уже могло бути видалено. Перевірте правила Firestore та повторіть операцію.",
@@ -671,7 +671,7 @@ export default function AdminChats() {
                     type="button"
                     onClick={() => loadChats(false)}
                     disabled={loadingChats || deletingChat}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                 >
                     <RefreshCw
                         size={16}
@@ -681,12 +681,12 @@ export default function AdminChats() {
                 </button>
             </div>
 
-            <div className="grid h-[min(780px,calc(100vh-210px))] min-h-[530px] overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm lg:grid-cols-[350px_minmax(0,1fr)]">
+            <div className="grid h-[min(780px,calc(100vh-210px))] min-h-[530px] overflow-hidden rounded-3xl border border-border bg-surface shadow-card lg:grid-cols-[350px_minmax(0,1fr)]">
                 <aside
-                    className={`flex min-h-0 flex-col border-r border-slate-200 ${mobileChatOpen ? "hidden lg:flex" : "flex"
+                    className={`flex min-h-0 flex-col border-r border-border ${mobileChatOpen ? "hidden lg:flex" : "flex"
                         }`}
                 >
-                    <div className="border-b border-slate-100 p-4 sm:p-5">
+                    <div className="border-b border-border p-4 sm:p-5">
                         <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
                                 <MessagesSquare
@@ -699,7 +699,7 @@ export default function AdminChats() {
                                 </h2>
                             </div>
 
-                            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-accent">
+                            <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
                                 {chats.length}
                             </span>
                         </div>
@@ -717,12 +717,12 @@ export default function AdminChats() {
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Пошук за учасниками..."
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-xl border border-border bg-input py-3 pl-10 pr-4 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-2 focus:ring-accent/20"
                             />
                         </div>
                     </div>
 
-                    <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
+                    <div className="min-h-0 flex-1 space-y-1 overflow-y-auto managed-listing-scroll p-2.5">
                         {loadingChats ? (
                             <div className="flex items-center justify-center gap-2 py-12 text-sm text-tertiary">
                                 <LoaderCircle
@@ -732,14 +732,14 @@ export default function AdminChats() {
                                 Завантаження чатів...
                             </div>
                         ) : error ? (
-                            <p className="px-3 py-8 text-center text-sm text-red-500">
+                            <p className="px-3 py-8 text-center text-sm text-danger">
                                 {error}
                             </p>
                         ) : filteredChats.length === 0 ? (
                             <div className="px-4 py-12 text-center">
                                 <MessageCircle
                                     size={30}
-                                    className="mx-auto text-slate-300"
+                                    className="mx-auto text-tertiary"
                                 />
 
                                 <p className="mt-3 text-sm font-medium text-tertiary">
@@ -764,7 +764,7 @@ export default function AdminChats() {
                                 type="button"
                                 onClick={() => loadChats(true)}
                                 disabled={loadingMoreChats}
-                                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-xs font-semibold text-accent transition hover:bg-blue-50 disabled:opacity-50"
+                                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-xs font-semibold text-accent transition hover:bg-accent-soft disabled:opacity-50"
                             >
                                 {loadingMoreChats ? (
                                     <LoaderCircle
@@ -780,7 +780,7 @@ export default function AdminChats() {
                         )}
                     </div>
 
-                    <div className="border-t border-slate-100 px-5 py-3">
+                    <div className="border-t border-border px-5 py-3">
                         <p className="text-[11px] text-tertiary">
                             Показано {chats.length} чатів
                             {hasMoreChats ? " · Є ще розмови" : ""}
@@ -794,13 +794,13 @@ export default function AdminChats() {
                 >
                     {selectedChat ? (
                         <>
-                            <div className="border-b border-slate-200 bg-white p-4 sm:px-6">
+                            <div className="border-b border-border bg-surface p-4 sm:px-6">
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="flex min-w-0 items-center gap-3">
                                         <button
                                             type="button"
                                             onClick={() => setMobileChatOpen(false)}
-                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary hover:bg-slate-100 lg:hidden"
+                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary hover:bg-hover lg:hidden"
                                             aria-label="Повернутися до списку чатів"
                                         >
                                             <ArrowLeft size={19} />
@@ -834,7 +834,7 @@ export default function AdminChats() {
                                                 loadMessages(selectedChat.id, false)
                                             }
                                             disabled={loadingMessages || deletingChat}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                                             title="Оновити повідомлення"
                                         >
                                             <RefreshCw
@@ -849,7 +849,7 @@ export default function AdminChats() {
                                             type="button"
                                             onClick={handleDeleteChat}
                                             disabled={deletingChat}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition hover:border-red-200 hover:bg-red-100 hover:text-red-600 disabled:opacity-50"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-danger-border bg-danger-soft text-danger transition hover:border-danger-border hover:bg-danger/15 hover:text-danger disabled:opacity-50"
                                             title="Видалити чат"
                                         >
                                             {deletingChat ? (
@@ -869,7 +869,7 @@ export default function AdminChats() {
                                         <Link
                                             key={user.uid}
                                             to={`/dashboard/users/${encodeURIComponent(user.uid)}`}
-                                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
+                                            className="inline-flex items-center gap-2 rounded-xl border border-border bg-muted px-3 py-2 text-xs font-semibold text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                         >
                                             <ParticipantAvatar
                                                 participant={user}
@@ -886,7 +886,7 @@ export default function AdminChats() {
 
                             <div
                                 ref={messagesContainerRef}
-                                className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50/70 p-4 sm:p-6"
+                                className="min-h-0 flex-1 space-y-4 overflow-y-auto managed-listing-scroll bg-page/70 p-4 sm:p-6"
                             >
                                 {loadingMessages ? (
                                     <div className="flex h-full items-center justify-center gap-2 text-sm text-tertiary">
@@ -906,7 +906,7 @@ export default function AdminChats() {
                                                         loadMessages(selectedChat.id, true)
                                                     }
                                                     disabled={loadingMoreMessages}
-                                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-accent shadow-sm transition hover:bg-blue-50 disabled:opacity-50"
+                                                    className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-accent shadow-card transition hover:bg-accent-soft disabled:opacity-50"
                                                 >
                                                     {loadingMoreMessages ? (
                                                         <LoaderCircle
@@ -926,7 +926,7 @@ export default function AdminChats() {
                                             <div className="flex h-full flex-col items-center justify-center text-center">
                                                 <MessageCircle
                                                     size={36}
-                                                    className="text-slate-300"
+                                                    className="text-tertiary"
                                                 />
 
                                                 <p className="mt-4 text-sm font-medium text-tertiary">
@@ -948,7 +948,7 @@ export default function AdminChats() {
                                 )}
                             </div>
 
-                            <div className="flex items-center justify-center gap-2 border-t border-slate-200 bg-white px-5 py-4">
+                            <div className="flex items-center justify-center gap-2 border-t border-border bg-surface px-5 py-4">
                                 <ShieldCheck
                                     size={17}
                                     className="text-accent"
@@ -961,7 +961,7 @@ export default function AdminChats() {
                         </>
                     ) : (
                         <div className="flex h-full flex-col items-center justify-center p-6 text-center">
-                            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
+                            <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft">
                                 <Eye
                                     size={28}
                                     className="text-accent"

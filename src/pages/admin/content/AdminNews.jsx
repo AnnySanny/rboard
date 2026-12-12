@@ -48,7 +48,7 @@ const initialForm = {
     buttonUrl: "https://rboard.netlify.app",
 };
 
-const toast = Swal.mixin({
+const toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -90,11 +90,11 @@ const statusLabels = {
 };
 
 const statusClasses = {
-    draft: "bg-slate-100 text-secondary",
-    sending: "bg-blue-50 text-blue-700",
-    sent: "bg-emerald-50 text-emerald-700",
-    partial: "bg-amber-50 text-amber-700",
-    failed: "bg-red-50 text-red-700",
+    draft: "bg-muted text-secondary",
+    sending: "bg-accent-soft text-accent",
+    sent: "bg-success-soft text-success",
+    partial: "bg-warning-soft text-warning",
+    failed: "bg-danger-soft text-danger",
 };
 
 // ==============================
@@ -190,7 +190,7 @@ const AdminNews = () => {
     // ==============================
 
     const inputClass =
-        "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60";
+        "w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-60";
 
     const labelClass =
         "mb-2 block text-sm font-semibold text-secondary";
@@ -457,7 +457,7 @@ const AdminNews = () => {
             return;
         }
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             title: testMode
                 ? "Надіслати тест?"
                 : "Надіслати всім?",
@@ -599,7 +599,7 @@ const AdminNews = () => {
             return;
         }
 
-        const result = await Swal.fire({
+        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             title: "Видалити новину?",
 
             text: `Новину «${item.title}» буде видалено з історії. Уже надіслані повідомлення залишаться в Telegram.`,
@@ -682,7 +682,7 @@ const AdminNews = () => {
                     ].map(([name, value]) => (
                         <div
                             key={name}
-                            className="rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-sm"
+                            className="rounded-2xl border border-border bg-input px-4 py-3 shadow-card"
                         >
                             <div className="text-xs text-tertiary">
                                 {name}
@@ -700,11 +700,11 @@ const AdminNews = () => {
 
             <section
                 ref={formRef}
-                className="scroll-mt-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                className="scroll-mt-20 overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
             >
-                <div className="flex items-center justify-between border-b border-slate-100 px-5 py-5 sm:px-7">
+                <div className="flex items-center justify-between border-b border-border px-5 py-5 sm:px-7">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-accent">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
                             {editingId ? (
                                 <Pencil className="h-5 w-5" />
                             ) : (
@@ -729,7 +729,7 @@ const AdminNews = () => {
                         <button
                             type="button"
                             onClick={resetForm}
-                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-tertiary transition hover:bg-slate-100"
+                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-tertiary transition hover:bg-hover"
                         >
                             <X className="h-4 w-4" />
                             Скасувати
@@ -849,7 +849,7 @@ const AdminNews = () => {
                         </label>
 
                         <div className="flex flex-wrap items-center gap-3">
-                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-700 transition hover:bg-blue-100">
+                            <label className="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-accent-border bg-accent-soft px-4 py-3 text-sm font-semibold text-accent transition hover:bg-accent/20">
                                 {uploading ? (
                                     <Loader2 className="h-4 w-4 animate-spin" />
                                 ) : (
@@ -884,7 +884,7 @@ const AdminNews = () => {
                                             ""
                                         )
                                     }
-                                    className="text-sm font-semibold text-red-600"
+                                    className="text-sm font-semibold text-danger"
                                 >
                                     Прибрати фото
                                 </button>
@@ -908,7 +908,7 @@ const AdminNews = () => {
 
                     {/* ТЕСТОВИЙ РЕЖИМ */}
 
-                    <div className="rounded-2xl border border-blue-100 bg-blue-50/60 p-4">
+                    <div className="rounded-2xl border border-accent-border bg-accent-soft/60 p-4">
                         <label className="flex cursor-pointer items-center gap-3">
                             <input
                                 type="checkbox"
@@ -918,7 +918,7 @@ const AdminNews = () => {
                                         event.target.checked
                                     )
                                 }
-                                className="h-4 w-4 accent-blue-600"
+                                className="h-4 w-4 accent-brand"
                             />
 
                             <span className="text-sm font-bold text-primary">
@@ -937,13 +937,13 @@ const AdminNews = () => {
 
                     {/* ПОПЕРЕДНІЙ ПЕРЕГЛЯД */}
 
-                    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+                    <div className="overflow-hidden rounded-2xl border border-border bg-muted p-4 sm:p-5">
                         <div className="mb-3 flex items-center gap-2 text-sm font-bold text-primary">
                             <Send className="h-4 w-4 text-accent" />
                             Попередній перегляд Telegram
                         </div>
 
-                        <div className="max-w-md overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+                        <div className="max-w-md overflow-hidden rounded-xl border border-border bg-surface shadow-card">
 
                             {form.imageUrl && (
                                 <img
@@ -963,7 +963,7 @@ const AdminNews = () => {
                                 </p>
                             </div>
 
-                            <div className="flex items-center justify-center gap-2 border-t border-slate-100 px-4 py-3 text-sm font-semibold text-accent">
+                            <div className="flex items-center justify-center gap-2 border-t border-border px-4 py-3 text-sm font-semibold text-accent">
                                 <ExternalLink className="h-4 w-4" />
 
                                 {form.buttonText || "Переглянути"}
@@ -973,7 +973,7 @@ const AdminNews = () => {
 
                     {/* КНОПКИ */}
 
-                    <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 pt-6">
+                    <div className="flex flex-wrap justify-end gap-3 border-t border-border pt-6">
                         <button
                             type="submit"
                             disabled={
@@ -982,7 +982,7 @@ const AdminNews = () => {
                                 uploading ||
                                 !canEdit
                             }
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-5 py-3 text-sm font-bold text-secondary transition hover:bg-hover disabled:opacity-50"
                         >
                             {saving ? (
                                 <Loader2 className="h-4 w-4 animate-spin" />
@@ -1005,10 +1005,10 @@ const AdminNews = () => {
                             className={`
                                 inline-flex min-h-12 items-center
                                 justify-center gap-2 rounded-xl
-                                px-6 py-3 text-sm font-bold text-white
+                                px-6 py-3 text-sm font-bold text-on-brand
                                 transition disabled:opacity-50
                                 ${testMode
-                                    ? "bg-blue-600 hover:bg-blue-700"
+                                    ? "bg-brand hover:bg-brand-hover"
                                     : "bg-red-600 hover:bg-red-700"
                                 }
                             `}
@@ -1041,19 +1041,19 @@ const AdminNews = () => {
                         </p>
                     </div>
 
-                    <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-secondary">
+                    <span className="rounded-full bg-hover px-3 py-1 text-xs font-bold text-secondary">
                         {news.length}
                     </span>
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-12 text-tertiary">
+                    <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-12 text-tertiary">
                         <Loader2 className="h-5 w-5 animate-spin text-accent" />
                         Завантаження новин...
                     </div>
                 ) : news.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-accent">
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-14 text-center">
+                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                             <Bell className="h-8 w-8" />
                         </div>
 
@@ -1070,7 +1070,7 @@ const AdminNews = () => {
                         {news.map((item) => (
                             <article
                                 key={item.id}
-                                className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-200 hover:border-slate-300 hover:shadow-md sm:p-5"
+                                className="rounded-2xl border border-border bg-surface p-4 shadow-card transition-all duration-200 hover:border-border-strong hover:shadow-elevated sm:p-5"
                             >
                                 <div className="flex items-start justify-between gap-3">
 
@@ -1102,7 +1102,7 @@ const AdminNews = () => {
                                                     handleEdit(item)
                                                 }
                                                 title="Редагувати новину"
-                                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-blue-200 bg-blue-50 text-accent transition hover:bg-blue-100"
+                                                className="flex h-9 w-9 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition hover:bg-accent/20"
                                             >
                                                 <Pencil className="h-4 w-4" />
                                             </button>
@@ -1117,7 +1117,7 @@ const AdminNews = () => {
                                                 handleDelete(item)
                                             }
                                             title="Видалити новину"
-                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-red-200 bg-red-50 text-red-600 transition hover:bg-red-100 disabled:opacity-40"
+                                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-danger-border bg-danger-soft text-danger transition hover:bg-danger/15 disabled:opacity-40"
                                         >
                                             <Trash2 className="h-4 w-4" />
                                         </button>
@@ -1150,7 +1150,7 @@ const AdminNews = () => {
                                     )}
                                 </div>
 
-                                <div className="mt-4 border-t border-slate-100 pt-3 text-xs text-tertiary">
+                                <div className="mt-4 border-t border-border pt-3 text-xs text-tertiary">
                                     {formatDate(item.createdAt)}
                                 </div>
                             </article>

@@ -59,7 +59,7 @@ export default function ProfileCityInput({
           placeholder="Наприклад: Рахів"
           autoComplete="off"
           maxLength={100}
-          className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-12 text-sm text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60"
+          className="h-12 w-full rounded-xl border border-border bg-input pl-12 pr-12 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 disabled:opacity-60"
         />
 
         {value && !disabled && (
@@ -67,7 +67,7 @@ export default function ProfileCityInput({
             type="button"
             onClick={() => onChange("")}
             aria-label="Очистити місто"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-tertiary hover:bg-slate-100"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-tertiary hover:bg-hover"
           >
             <X size={16} />
           </button>
@@ -75,7 +75,7 @@ export default function ProfileCityInput({
       </div>
 
       {focused && suggestions.length > 0 && !disabled && (
-        <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+        <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-border bg-elevated p-2 shadow-elevated">
           {suggestions.map((city) => (
             <button
               key={city.id}
@@ -87,7 +87,7 @@ export default function ProfileCityInput({
                 onChange(city.name);
                 setFocused(false);
               }}
-              className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
+              className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition hover:bg-accent-soft"
             >
               <span className="text-sm font-semibold text-primary">
                 {city.name}

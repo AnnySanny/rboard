@@ -72,7 +72,7 @@ function DetailItem({ label, value }) {
     }
 
     return (
-        <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
+        <div className="min-w-0 rounded-xl border border-border bg-surface p-3">
             <p className="text-[11px] font-bold uppercase tracking-wide text-tertiary">
                 {label}
             </p>
@@ -330,8 +330,8 @@ export default function RealEstateDetails({
     return (
         <div className={
             mode === "all"
-                ? "mt-5 min-w-0 rounded-2xl border border-violet-100 bg-violet-50/50 p-4"
-                : "min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5"
+                ? "mt-5 min-w-0 rounded-2xl border border-violet-100 bg-violet-50/50 dark:border-violet-500/30 dark:bg-violet-500/10 p-4"
+                : "min-w-0 rounded-2xl border border-border bg-surface p-4 sm:p-5"
         }>
             {mode === "all" && (
                 <button
@@ -350,7 +350,7 @@ export default function RealEstateDetails({
                     <div className="flex min-w-0 items-center gap-2">
                         <House
                             size={18}
-                            className="shrink-0 text-violet-600"
+                            className="shrink-0 text-violet-600 dark:text-violet-400"
                         />
 
                         <h3 className="text-sm font-bold text-primary">
@@ -359,13 +359,13 @@ export default function RealEstateDetails({
                     </div>
 
                     <div className="flex shrink-0 items-center gap-2">
-                        <span className="rounded-full border border-violet-200 bg-white px-2.5 py-1 text-xs font-semibold text-violet-700">
+                        <span className="rounded-full border border-violet-200 bg-surface dark:border-violet-500/30 px-2.5 py-1 text-xs font-semibold text-violet-700 dark:text-violet-300">
                             {propertyType}
                         </span>
 
                         <ChevronDown
                             size={19}
-                            className={`text-violet-600 transition-transform duration-200 ${showDetails ? "rotate-180" : ""
+                            className={`text-violet-600 dark:text-violet-400 transition-transform duration-200 ${showDetails ? "rotate-180" : ""
                                 }`}
                         />
                     </div>
@@ -374,7 +374,7 @@ export default function RealEstateDetails({
             {isSpecificationsOnly && (
                 <div className="mb-4 flex items-center gap-2.5">
 
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#2861ed]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
                         <House
                             className="h-4 w-4"
                             strokeWidth={1.8}
@@ -390,13 +390,13 @@ export default function RealEstateDetails({
             {!isVideoOnly && (isSpecificationsOnly || showDetails) && (
                 <>
                     {/* Ціна */}
-                    <div className="mt-4 rounded-xl border border-blue-100 bg-blue-50 p-3">
-                        <p className="text-[11px] font-bold uppercase tracking-wide text-blue-500">
+                    <div className="mt-4 rounded-xl border border-accent-border bg-accent-soft p-3">
+                        <p className="text-[11px] font-bold uppercase tracking-wide text-accent">
                             Вартість об'єкта
                         </p>
 
                         <div className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                            <span className="text-xl font-black text-blue-700">
+                            <span className="text-xl font-black text-accent">
                                 {realEstate.price != null
                                     ? `${formatNumber(realEstate.price)} ${currency}`
                                     : "Не вказано"}
@@ -458,7 +458,7 @@ export default function RealEstateDetails({
 
                     {/* Додатковий телефон */}
                     {realEstate.secondContact && (
-                        <div className="mt-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3">
+                        <div className="mt-3 flex items-start gap-3 rounded-xl border border-border bg-surface p-3">
                             <Phone size={17} className="mt-0.5 shrink-0 text-accent" />
 
                             <div className="min-w-0">
@@ -482,7 +482,7 @@ export default function RealEstateDetails({
                     <div className={
                         isVideoOnly
                             ? "min-w-0"
-                            : "mt-4 border-t border-violet-100 pt-4"
+                            : "mt-4 border-t border-violet-100 dark:border-violet-500/20 pt-4"
                     }>
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <h4 className="flex items-center gap-2 text-sm font-bold text-primary">
@@ -490,7 +490,7 @@ export default function RealEstateDetails({
                                 Відеоогляд
 
                                 {timecodes.length > 0 && (
-                                    <span className="hidden rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-tertiary md:inline-flex">
+                                    <span className="hidden rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold text-tertiary md:inline-flex">
                                         {timecodes.length} фрагментів
                                     </span>
                                 )}
@@ -501,7 +501,7 @@ export default function RealEstateDetails({
                                     href={videoUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-blue-700"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-accent"
                                 >
                                     Facebook
                                     <ExternalLink size={13} />
@@ -511,7 +511,7 @@ export default function RealEstateDetails({
                                     type="button"
                                     onClick={handleToggleVideo}
                                     aria-expanded={showVideo}
-                                    className="inline-flex items-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2 text-xs font-bold text-blue-700 transition hover:bg-blue-50"
+                                    className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-surface px-3 py-2 text-xs font-bold text-accent transition hover:bg-accent-soft"
                                 >
                                     {showVideo ? (
                                         <>
@@ -571,9 +571,9 @@ export default function RealEstateDetails({
                                         key={`${item.seconds}-${index}`}
                                         type="button"
                                         onClick={() => handleTimecodeClick(item)}
-                                        className="flex w-full items-start gap-3 rounded-xl border border-slate-200 bg-white p-3 text-left transition hover:border-blue-300 hover:bg-blue-50"
+                                        className="flex w-full items-start gap-3 rounded-xl border border-border bg-surface p-3 text-left transition hover:border-accent hover:bg-accent-soft"
                                     >
-                                        <span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1.5 text-xs font-bold tabular-nums text-blue-700">
+                                        <span className="shrink-0 rounded-lg bg-accent-soft px-2 py-1.5 text-xs font-bold tabular-nums text-accent">
                                             {formatTime(item.seconds)}
                                         </span>
 
@@ -594,7 +594,7 @@ export default function RealEstateDetails({
 
                                         <Play
                                             size={15}
-                                            className="mt-1 shrink-0 text-blue-500"
+                                            className="mt-1 shrink-0 text-accent"
                                         />
                                     </button>
                                 ))}

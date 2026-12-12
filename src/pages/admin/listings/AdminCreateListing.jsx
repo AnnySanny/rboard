@@ -24,7 +24,7 @@ const AdminCreateListing = () => {
                 </p>
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                 <AdminCreateListingForm
                     onSuccess={() =>
                         navigate(

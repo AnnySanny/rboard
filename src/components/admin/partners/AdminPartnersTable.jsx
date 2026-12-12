@@ -39,7 +39,7 @@ export const PartnerAvatar = ({ partner }) => {
 
     return (
 
-        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-100 text-sm font-bold text-blue-700">
+        <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-soft text-sm font-bold text-accent">
 
             {hasLogo ? (
 
@@ -78,7 +78,7 @@ export const PartnerIdentity = ({ partner }) => (
 
             <span
                 title={partner.specializationLabel}
-                className="inline-flex max-w-full items-center gap-1 rounded-full border border-amber-100 bg-amber-50 px-2 py-1 text-[10px] font-medium text-amber-700"
+                className="inline-flex max-w-full items-center gap-1 rounded-full border border-warning-border bg-warning-soft px-2 py-1 text-[10px] font-medium text-warning"
             >
                 <Handshake
                     size={12}
@@ -95,7 +95,7 @@ export const PartnerIdentity = ({ partner }) => (
                     partner.ownerUid
                 )}`}
                 title={partner.businessName}
-                className="block max-w-full truncate text-sm font-semibold text-primary transition hover:text-[#2861ed]"
+                className="block max-w-full truncate text-sm font-semibold text-primary transition hover:text-accent"
             >
                 {partner.businessName}
             </Link>
@@ -205,7 +205,7 @@ export const PartnerFeaturesSummary = ({
                             }`
                         }
                         className={`flex items-center gap-1.5 ${item.enabled
-                                ? "text-[#2861ed]"
+                                ? "text-accent"
                                 : "text-tertiary"
                             }`}
                     >
@@ -224,8 +224,8 @@ export const PartnerFeaturesSummary = ({
 
                         <span
                             className={`h-1.5 w-1.5 shrink-0 rounded-full ${item.enabled
-                                    ? "bg-emerald-500"
-                                    : "bg-slate-300"
+                                    ? "bg-success"
+                                    : "bg-border-strong"
                                 }`}
                         />
 
@@ -270,7 +270,7 @@ const AdminPartnersTable = ({
     onDeletePartner,
 }) => (
 
-    <div className="hidden overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm xl:block">
+    <div className="hidden overflow-x-auto managed-listing-scroll rounded-2xl border border-border bg-surface shadow-card xl:block">
 
         <table className="w-full min-w-[1120px] table-fixed">
 
@@ -282,7 +282,7 @@ const AdminPartnersTable = ({
                 <col style={{ width: "12%" }} />
                 <col style={{ width: "23%" }} />
             </colgroup>
-            <thead className="border-b border-slate-200 bg-slate-50">
+            <thead className="border-b border-border bg-muted">
 
                 <tr>
 
@@ -314,17 +314,17 @@ const AdminPartnersTable = ({
 
             </thead>
 
-            <tbody className="divide-y divide-slate-100">
+            <tbody className="divide-y divide-border">
 
                 {partners.map((partner) => (
 
                     <tr
                         key={partner.id}
                         className={`transition ${partner.statusKey === "terminated"
-                            ? "bg-red-50/50 hover:bg-red-50"
+                            ? "bg-danger-soft/50 hover:bg-danger-soft"
                             : partner.statusKey === "paused"
-                                ? "bg-amber-50/40 hover:bg-amber-50"
-                                : "hover:bg-slate-50/70"
+                                ? "bg-warning-soft/40 hover:bg-warning-soft"
+                                : "hover:bg-hover/70"
                             }`}
                     >
 

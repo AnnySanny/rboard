@@ -96,7 +96,7 @@ const getTime = (value) => {
 };
 
 const selectClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-secondary outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-border bg-input px-3 py-2.5 text-sm text-secondary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/20";
 
 const labelClass =
     "mb-1.5 block text-[11px] font-semibold text-tertiary";
@@ -682,7 +682,7 @@ export default function ProductProfileListings({
     };
 
     return (
-        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
+        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-7">
 
             {/* Заголовок */}
 
@@ -704,7 +704,7 @@ export default function ProductProfileListings({
                 </div>
 
                 {!loading && !error && (
-                    <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+                    <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 dark:bg-accent/10 dark:text-accent dark:ring-1 dark:ring-inset dark:ring-accent/30">
 
                         {hasMoreProducts
                             ? `Завантажено: ${listings.length}+`
@@ -719,7 +719,7 @@ export default function ProductProfileListings({
             {/* Пошук та фільтри */}
 
             {!loading && !error && listings.length > 0 && (
-                <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4">
+                <div className="mb-5 rounded-2xl border border-border bg-muted/70 p-3 sm:p-4">
 
                     {/* Пошук */}
 
@@ -741,7 +741,7 @@ export default function ProductProfileListings({
                             }
                             placeholder="Пошук товарів..."
                             aria-label="Пошук товарів"
-                            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+                            className="w-full min-w-0 rounded-xl border border-border bg-input py-3 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20"
                         />
 
                         {search && (
@@ -754,7 +754,7 @@ export default function ProductProfileListings({
                                     )
                                 }
                                 aria-label="Очистити пошук"
-                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-tertiary transition hover:bg-hover hover:text-secondary"
                             >
                                 <X size={16} />
                             </button>
@@ -775,7 +775,7 @@ export default function ProductProfileListings({
                             <button
                                 type="button"
                                 onClick={() => setShowAllFilters(true)}
-                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-accent transition hover:bg-blue-100"
+                                className="rounded-lg border border-accent-border bg-accent-soft px-3 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20"
                             >
                                 Усі фільтри каталогу
                             </button>
@@ -934,10 +934,12 @@ export default function ProductProfileListings({
                                                     : "discount"
                                             )
                                         }
-                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedDiscount === "discount"
-                                            ? "border-red-300 bg-red-100 text-red-700"
-                                            : "border-slate-200 bg-white text-secondary hover:border-red-200 hover:text-red-600"
-                                            }`}
+                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition 
+${selectedDiscount === "discount"
+                                                ? "border-red-300 bg-red-100 text-red-700 dark:border-danger/40 dark:bg-danger/10 dark:text-danger dark:shadow-[0_0_10px_rgba(248,113,113,0.12)]"
+                                                : "border-border bg-surface text-secondary hover:border-danger-border hover:text-danger"
+                                            }
+                                            `}
                                     >
 
                                         <Tag size={14} />
@@ -959,10 +961,12 @@ export default function ProductProfileListings({
                                                 !selectedWholesale
                                             )
                                         }
-                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedWholesale
-                                            ? "border-blue-300 bg-blue-100 text-blue-700"
-                                            : "border-slate-200 bg-white text-secondary hover:border-blue-200 hover:text-accent"
-                                            }`}
+                                        className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition
+${selectedWholesale
+                                                ? "border-blue-300 bg-blue-100 text-blue-700 dark:border-accent/40 dark:bg-accent/10 dark:text-accent dark:shadow-[0_0_10px_rgba(114,154,255,0.12)]"
+                                                : "border-border bg-surface text-secondary hover:border-accent-border hover:text-accent"
+                                            }
+                                            `}
                                     >
 
                                         <Package size={14} />
@@ -977,7 +981,7 @@ export default function ProductProfileListings({
                     {/* Скидання фільтрів */}
 
                     {hasActiveFilters && (
-                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
 
                             <span className="text-[11px] text-tertiary">
 
@@ -991,7 +995,7 @@ export default function ProductProfileListings({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-blue-800"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-blue-800 dark:hover:text-blue-300"
                             >
 
                                 <X size={14} />
@@ -1022,7 +1026,7 @@ export default function ProductProfileListings({
 
             ) : error ? (
 
-                <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
+                <p className="rounded-xl border border-danger-border bg-danger-soft p-3 text-sm text-danger">
 
                     {error}
 
@@ -1034,7 +1038,7 @@ export default function ProductProfileListings({
 
                     {loadMoreError ? (
                         <>
-                            <p className="text-red-600">
+                            <p className="text-danger">
                                 {loadMoreError}
                             </p>
 
@@ -1046,7 +1050,7 @@ export default function ProductProfileListings({
                                         true
                                     )
                                 }
-                                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                                className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand"
                             >
                                 Повторити
                             </button>
@@ -1084,11 +1088,11 @@ export default function ProductProfileListings({
 
                     ) : (
 
-                        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center">
+                        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-muted px-5 py-12 text-center">
 
                             <ShoppingBag
                                 size={34}
-                                className="text-blue-400"
+                                className="text-blue-400 dark:text-accent"
                             />
 
                             <p className="mt-3 text-sm font-bold text-primary">
@@ -1111,7 +1115,7 @@ export default function ProductProfileListings({
                                 <button
                                     type="button"
                                     onClick={resetFilters}
-                                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                                    className="mt-4 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover"
                                 >
 
                                     Скинути фільтри
@@ -1131,7 +1135,7 @@ export default function ProductProfileListings({
                                 type="button"
                                 onClick={loadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
                             >
                                 {loadingMore && (
                                     <LoaderCircle
@@ -1158,7 +1162,7 @@ export default function ProductProfileListings({
                             </p>
 
                             {loadMoreError && (
-                                <p className="text-xs text-red-600">
+                                <p className="text-xs text-danger">
                                     {loadMoreError}
                                 </p>
                             )}

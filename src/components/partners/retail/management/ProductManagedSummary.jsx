@@ -146,7 +146,7 @@ const ProductManagedSummary = ({
 
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
 
-                <span className={`break-words font-semibold text-[#2861ed] ${
+                <span className={`break-words font-semibold text-accent ${
                     isTable
                         ? "text-sm"
                         : "text-lg"
@@ -172,7 +172,7 @@ const ProductManagedSummary = ({
                         </span>
 
 
-                        <span className="rounded-md bg-red-50 px-1.5 py-0.5 text-[11px] font-medium text-red-600">
+                        <span className="rounded-md bg-danger-soft px-1.5 py-0.5 text-[11px] font-medium text-danger">
 
                             -{discountPercent}%
 

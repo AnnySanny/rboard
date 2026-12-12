@@ -64,7 +64,7 @@ const normalizeListing = (id, data) => {
 
 
 const showChatSafetyWarning = async () => {
-    const result = await Swal.fire({
+    const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         width: 480,
         padding: "28px 24px 24px",
         showClass: {
@@ -94,8 +94,8 @@ const showChatSafetyWarning = async () => {
             width:54px;
             height:54px;
             border-radius:17px;
-            background:#eff6ff;
-            color:#2563eb;
+            background:rgb(var(--color-accent-soft));
+            color:rgb(var(--color-accent));
           ">
             <svg
               width="27"
@@ -115,7 +115,7 @@ const showChatSafetyWarning = async () => {
 
         <h2 style="
           margin:0;
-          color:#0f172a;
+          color:rgb(var(--color-primary));
           font-size:21px;
           font-weight:750;
           letter-spacing:-0.5px;
@@ -130,7 +130,7 @@ const showChatSafetyWarning = async () => {
           text-align:center;
           font-size:13px;
           line-height:1.65;
-          color:#64748b;
+          color:rgb(var(--color-tertiary));
         ">
           Перед початком листування ознайомтеся
           з кількома простими правилами RBoard.
@@ -138,9 +138,9 @@ const showChatSafetyWarning = async () => {
 
         <div style="
           padding:5px 15px;
-          border:1px solid #e2e8f0;
+          border:1px solid rgb(var(--color-border));
           border-radius:16px;
-          background:#f8fafc;
+          background:rgb(var(--color-muted));
         ">
 
           <div style="
@@ -157,8 +157,8 @@ const showChatSafetyWarning = async () => {
               width:25px;
               height:25px;
               border-radius:9px;
-              background:#dbeafe;
-              color:#2563eb;
+              background:rgb(var(--color-accent) / 0.15);
+              color:rgb(var(--color-accent));
               font-size:12px;
               font-weight:700;
             ">1</span>
@@ -167,7 +167,7 @@ const showChatSafetyWarning = async () => {
               <div style="
                 font-size:13px;
                 font-weight:700;
-                color:#1e293b;
+                color:rgb(var(--color-primary));
               ">
                 Спілкуйтеся за темою
               </div>
@@ -176,7 +176,7 @@ const showChatSafetyWarning = async () => {
                 margin:4px 0 0;
                 font-size:12px;
                 line-height:1.6;
-                color:#64748b;
+                color:rgb(var(--color-tertiary));
               ">
                 Використовуйте чат для обговорення
                 оголошень та пов'язаних із ними питань.
@@ -186,7 +186,7 @@ const showChatSafetyWarning = async () => {
 
           <div style="
             height:1px;
-            background:#e2e8f0;
+            background:rgb(var(--color-border));
           "></div>
 
           <div style="
@@ -203,8 +203,8 @@ const showChatSafetyWarning = async () => {
               width:25px;
               height:25px;
               border-radius:9px;
-              background:#dbeafe;
-              color:#2563eb;
+              background:rgb(var(--color-accent) / 0.15);
+              color:rgb(var(--color-accent));
               font-size:12px;
               font-weight:700;
             ">2</span>
@@ -213,7 +213,7 @@ const showChatSafetyWarning = async () => {
               <div style="
                 font-size:13px;
                 font-weight:700;
-                color:#1e293b;
+                color:rgb(var(--color-primary));
               ">
                 Бережіть особисті дані
               </div>
@@ -222,7 +222,7 @@ const showChatSafetyWarning = async () => {
                 margin:4px 0 0;
                 font-size:12px;
                 line-height:1.6;
-                color:#64748b;
+                color:rgb(var(--color-tertiary));
               ">
                 Не передавайте паролі, коди підтвердження
                 та конфіденційні платіжні дані.
@@ -232,7 +232,7 @@ const showChatSafetyWarning = async () => {
 
           <div style="
             height:1px;
-            background:#e2e8f0;
+            background:rgb(var(--color-border));
           "></div>
 
           <div style="
@@ -249,8 +249,8 @@ const showChatSafetyWarning = async () => {
               width:25px;
               height:25px;
               border-radius:9px;
-              background:#dbeafe;
-              color:#2563eb;
+              background:rgb(var(--color-accent) / 0.15);
+              color:rgb(var(--color-accent));
               font-size:12px;
               font-weight:700;
             ">3</span>
@@ -259,7 +259,7 @@ const showChatSafetyWarning = async () => {
               <div style="
                 font-size:13px;
                 font-weight:700;
-                color:#1e293b;
+                color:rgb(var(--color-primary));
               ">
                 Поважайте співрозмовника
               </div>
@@ -268,7 +268,7 @@ const showChatSafetyWarning = async () => {
                 margin:4px 0 0;
                 font-size:12px;
                 line-height:1.6;
-                color:#64748b;
+                color:rgb(var(--color-tertiary));
               ">
                 Дотримуйтеся ввічливості та
                 <a
@@ -276,7 +276,7 @@ const showChatSafetyWarning = async () => {
                   target="_blank"
                   rel="noopener noreferrer"
                   style="
-                    color:#2563eb;
+                    color:rgb(var(--color-accent));
                     font-weight:600;
                     text-decoration:none;
                   "
@@ -294,9 +294,9 @@ const showChatSafetyWarning = async () => {
             gap:12px;
             min-height:46px;
             padding:11px 13px;
-            border:1px solid #bfdbfe;
+            border:1px solid rgb(var(--color-accent-border));
             border-radius:12px;
-            background:#eff6ff;
+            background:rgb(var(--color-accent-soft));
             cursor:pointer;
           ">
             <input
@@ -307,7 +307,7 @@ const showChatSafetyWarning = async () => {
                 height:17px;
                 flex-shrink:0;
                 margin:0;
-                accent-color:#2563eb;
+                accent-color:rgb(var(--color-brand));
                 cursor:pointer;
               "
             />
@@ -315,7 +315,7 @@ const showChatSafetyWarning = async () => {
             <span style="
               font-size:13px;
               font-weight:650;
-              color:#1e40af;
+              color:rgb(var(--color-accent));
             ">
               Я ознайомився з правилами
             </span>
@@ -339,14 +339,14 @@ const showChatSafetyWarning = async () => {
                 height:17px;
                 flex-shrink:0;
                 margin:0;
-                accent-color:#2563eb;
+                accent-color:rgb(var(--color-brand));
                 cursor:pointer;
               "
             />
 
             <span style="
               font-size:12px;
-              color:#64748b;
+              color:rgb(var(--color-tertiary));
             ">
               Більше не показувати це попередження
             </span>
@@ -359,7 +359,7 @@ const showChatSafetyWarning = async () => {
               margin:8px 0 0;
               padding-left:4px;
               font-size:12px;
-              color:#dc2626;
+              color:rgb(var(--color-danger));
             "
           >
             Спочатку підтвердьте ознайомлення з правилами.
@@ -371,7 +371,7 @@ const showChatSafetyWarning = async () => {
         confirmButtonText: "Продовжити",
         cancelButtonText: "Скасувати",
         confirmButtonColor: "#2563eb",
-        cancelButtonColor: "#f1f5f9",
+        cancelButtonColor: "rgb(var(--color-muted))",
         reverseButtons: true,
         focusConfirm: false,
         buttonsStyling: true,
@@ -400,7 +400,7 @@ const showChatSafetyWarning = async () => {
                     padding: "12px 24px",
                     fontSize: "13px",
                     fontWeight: "650",
-                    color: "#475569",
+                    color: "rgb(var(--color-secondary))",
                     boxShadow: "none",
                 });
             }
@@ -1189,7 +1189,7 @@ function UserChatsContent({
         );
 
         if (!chat) {
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "info",
                 title: "Розмову ще не створено",
                 text: "Видаляти поки нічого. Чат створюється після першого повідомлення.",
@@ -1200,7 +1200,7 @@ function UserChatsContent({
             return;
         }
 
-        const result = await Swal.fire({
+        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Видалити чат?",
             text: `Уся історія листування з користувачем «${chat.otherUser?.name || "Користувач RBoard"
@@ -1239,7 +1239,7 @@ function UserChatsContent({
 
             navigate("/user/chats", { replace: true });
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -1251,7 +1251,7 @@ function UserChatsContent({
         } catch (error) {
             console.error("Помилка видалення чату:", error);
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Не вдалося видалити чат",
                 text:
@@ -1375,7 +1375,7 @@ function UserChatsContent({
                 sendError
             );
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Повідомлення не надіслано",
                 text: getErrorText(sendError),
@@ -1448,7 +1448,7 @@ function UserChatsContent({
         } catch (error) {
             console.error("Помилка реакції:", error);
 
-            Swal.fire({
+            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "error",
@@ -1531,7 +1531,7 @@ function UserChatsContent({
         }));
     }, [messages, selectedChat, currentUser?.uid]);
     return (
-        <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+        <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
             <Navbar />
 
             <main className="flex w-full flex-1 flex-col px-3 py-5 text-primary sm:px-5 lg:px-8">
@@ -1546,12 +1546,12 @@ function UserChatsContent({
                             role="dialog"
                             aria-modal="true"
                             aria-labelledby="chat-auth-title"
-                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/60 px-4 backdrop-blur-md"
+                            className="fixed inset-0 z-[9999] flex items-center justify-center bg-overlay/60 px-4 backdrop-blur-md"
                         >
-                            <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl sm:p-9">
+                            <div className="w-full max-w-sm rounded-3xl bg-surface p-7 text-center shadow-elevated sm:p-9">
 
                                 {/* Іконка */}
-                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-accent">
+                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-accent-soft text-accent">
                                     <MessagesSquare
                                         size={38}
                                         strokeWidth={1.8}
@@ -1579,7 +1579,7 @@ function UserChatsContent({
                                 <button
                                     type="button"
                                     onClick={() => navigate("/")}
-                                    className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3.5 text-sm font-bold text-white transition hover:bg-blue-700"
+                                    className="mt-7 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3.5 text-sm font-bold text-on-brand transition hover:bg-brand-hover"
                                 >
                                     <House size={18} />
                                     На головну
@@ -1595,14 +1595,14 @@ function UserChatsContent({
                         </div>
                     )}
 
-                    <div className="flex h-[min(750px,calc(100dvh-150px))] min-h-[450px] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl">
+                    <div className="flex h-[min(750px,calc(100dvh-150px))] min-h-[450px] overflow-hidden rounded-2xl border border-border bg-surface shadow-card sm:rounded-3xl">
                         <ChatSidebar
                             chats={chats}
                             selectedChatId={selectedChatId}
                             onSelectChat={handleSelectChat}
                             search={search}
                             onSearchChange={setSearch}
-                            className={`w-full shrink-0 border-r border-slate-200 md:w-[340px] lg:w-[380px] ${mobileChatOpen
+                            className={`w-full shrink-0 border-r border-border md:w-[340px] lg:w-[380px] ${mobileChatOpen
                                 ? "hidden md:flex"
                                 : "flex"
                                 }`}
@@ -1672,14 +1672,14 @@ function UserChatsContent({
                 loadingChats ||
                 displayError
             ) && (
-                    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-slate-950/35 px-4 backdrop-blur-[3px]">
+                    <div className="fixed inset-0 z-[120] flex items-center justify-center bg-overlay/35 px-4 backdrop-blur-[3px]">
 
                         {displayError ? (
                             <div
                                 role="alert"
-                                className="w-full max-w-md rounded-3xl border border-red-100 bg-white p-7 text-center shadow-2xl"
+                                className="w-full max-w-md rounded-3xl border border-danger-border bg-surface p-7 text-center shadow-elevated"
                             >
-                                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                                <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-danger-soft text-danger">
                                     <AlertCircle size={32} />
                                 </div>
 
@@ -1701,7 +1701,7 @@ function UserChatsContent({
 
                                         setError("");
                                     }}
-                                    className="mt-6 w-full rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                    className="mt-6 w-full rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover"
                                 >
                                     Зрозуміло
                                 </button>
@@ -1709,7 +1709,7 @@ function UserChatsContent({
                         ) : (
                             <div
                                 role="status"
-                                className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-slate-200 bg-white px-8 py-10 text-center shadow-2xl"
+                                className="flex w-full max-w-sm flex-col items-center rounded-3xl border border-border bg-surface px-8 py-10 text-center shadow-elevated"
                             >
                                 <LoaderCircle
                                     size={42}
@@ -1737,9 +1737,9 @@ function UserChatsContent({
             {loadingListing && (
                 <div
                     role="status"
-                    className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/30"
+                    className="fixed inset-0 z-[110] flex items-center justify-center bg-overlay/30"
                 >
-                    <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-primary shadow-xl">
+                    <div className="flex items-center gap-3 rounded-2xl bg-surface px-5 py-4 text-sm font-semibold text-primary shadow-elevated">
                         <LoaderCircle
                             size={21}
                             className="animate-spin text-accent"

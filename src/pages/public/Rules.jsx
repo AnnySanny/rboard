@@ -360,12 +360,12 @@ const Rules = () => {
     ];
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="flex-1">
                 {/* Заголовок */}
-                <section className="border-b border-slate-200 bg-white">
+                <section className="border-b border-border bg-surface">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-primary sm:text-5xl">
                             Правила використання сервісу
@@ -384,8 +384,8 @@ const Rules = () => {
                 <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                     <div className="grid gap-6 lg:grid-cols-2">
                         {/* Дозволено */}
-                        <div className="rounded-3xl border border-emerald-100 bg-emerald-50 p-8 shadow-sm">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                        <div className="rounded-3xl border border-success-border bg-success-soft p-8 shadow-card">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-success/15 text-success">
                                 <svg
                                     className="h-6 w-6"
                                     viewBox="0 0 24 24"
@@ -414,7 +414,7 @@ const Rules = () => {
                                         key={item}
                                         className="flex gap-3 text-secondary"
                                     >
-                                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-xs font-bold text-emerald-700">
+                                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-success/15 text-xs font-bold text-success">
                                             ✓
                                         </span>
 
@@ -427,8 +427,8 @@ const Rules = () => {
                         </div>
 
                         {/* Заборонено */}
-                        <div className="rounded-3xl border border-red-100 bg-red-50 p-8 shadow-sm">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-red-100 text-red-600">
+                        <div className="rounded-3xl border border-danger-border bg-danger-soft p-8 shadow-card">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-danger/15 text-danger">
                                 <svg
                                     className="h-6 w-6"
                                     viewBox="0 0 24 24"
@@ -457,7 +457,7 @@ const Rules = () => {
                                         key={item}
                                         className="flex gap-3 text-secondary"
                                     >
-                                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-200 text-xs font-bold text-red-700">
+                                        <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-danger/15 text-xs font-bold text-danger">
                                             ×
                                         </span>
 
@@ -477,7 +477,7 @@ const Rules = () => {
                     />
                 )}
                 {/* Спілкування */}
-                <section className="border-y border-slate-200 bg-white">
+                <section className="border-y border-border bg-surface">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <div className="max-w-3xl">
                             <span className="text-sm font-bold uppercase tracking-widest text-accent">
@@ -506,9 +506,9 @@ const Rules = () => {
 
                 {/* Контент 18+ */}
                 <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                    <div className="overflow-hidden rounded-[32px] border border-orange-100 bg-gradient-to-br from-orange-50 via-white to-amber-50 shadow-sm">
+                    <div className="overflow-hidden rounded-[32px] border border-orange-100 bg-gradient-to-br from-orange-50 via-white to-amber-50 shadow-card dark:border-warning-border dark:from-warning-soft dark:via-surface dark:to-warning-soft">
                         <div className="p-8 sm:p-10 lg:p-12">
-                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 dark:bg-warning/15 dark:text-warning">
                                 <span className="text-base font-black">
                                     18+
                                 </span>
@@ -537,7 +537,7 @@ const Rules = () => {
                 </section>
 
                 {/* Чесність оголошень */}
-                <section className="border-y border-slate-200 bg-white">
+                <section className="border-y border-border bg-surface">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <div className="grid gap-8 lg:grid-cols-3">
                             <div>
@@ -573,7 +573,7 @@ const Rules = () => {
 
                 {/* Модерація */}
                 <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                    <div className="relative rounded-[32px] bg-slate-950 px-7 py-10 text-white sm:px-10 lg:px-14 lg:py-14">
+                    <div className="relative rounded-[32px] bg-slate-950 px-7 py-10 text-white dark:bg-elevated dark:text-primary dark:ring-1 dark:ring-inset dark:ring-border sm:px-10 lg:px-14 lg:py-14">
 
                         {canCollectBoots && !hasFound("j5v9r2m8q4") && (
                             <button
@@ -591,7 +591,7 @@ const Rules = () => {
                                 />
                             </button>
                         )}
-                        <span className="text-sm font-bold uppercase tracking-widest text-blue-400">
+                        <span className="text-sm font-bold uppercase tracking-widest text-blue-400 dark:text-accent">
                             Модерація
                         </span>
 
@@ -599,13 +599,13 @@ const Rules = () => {
                             Порушення правил
                         </h2>
 
-                        <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-300">
+                        <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-300 dark:text-secondary">
                             Оголошення, які порушують правила RBoard,
                             можуть бути відхилені під час модерації або
                             видалені після публікації.
                         </p>
 
-                        <p className="mt-4 max-w-4xl text-lg leading-8 text-slate-300">
+                        <p className="mt-4 max-w-4xl text-lg leading-8 text-slate-300 dark:text-secondary">
                             У разі систематичних або серйозних порушень
                             доступ користувача до окремих можливостей
                             сервісу або до облікового запису може бути
@@ -615,7 +615,7 @@ const Rules = () => {
                 </section>
 
                 {/* Відповідальність */}
-                <section className="border-t border-slate-200 bg-white">
+                <section className="border-t border-border bg-surface">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <h2 className="text-3xl font-black tracking-tight text-primary">
                             Відповідальність користувачів
@@ -637,8 +637,8 @@ const Rules = () => {
                             співрозмовника.
                         </p>
 
-                        <div className="mt-10 rounded-2xl border border-blue-100 bg-blue-50 p-6">
-                            <p className="font-semibold leading-7 text-blue-900">
+                        <div className="mt-10 rounded-2xl border border-accent-border bg-accent-soft p-6">
+                            <p className="font-semibold leading-7 text-blue-900 dark:text-accent">
                                 Користуючись RBoard, ви підтверджуєте, що
                                 ознайомилися з цими правилами та
                                 погоджуєтесь їх дотримуватися.

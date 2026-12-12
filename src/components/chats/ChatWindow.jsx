@@ -182,8 +182,8 @@ export default function ChatWindow({
 
     if (!chat) {
         return (
-            <div className="flex h-full flex-col items-center justify-center bg-[#f8faff] px-6 text-center">
-                <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-blue-100 text-accent">
+            <div className="flex h-full flex-col items-center justify-center bg-[#f8faff] dark:bg-page px-6 text-center">
+                <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-accent-soft text-accent">
                     <MessageCircle
                         size={43}
                         strokeWidth={1.5}
@@ -211,14 +211,14 @@ export default function ChatWindow({
     const hasListing = Boolean(chat.listing?.id);
 
     return (
-        <section className="flex h-full min-h-0 flex-col bg-white">
-            <header className="flex shrink-0 items-center gap-3 border-b border-slate-200 bg-white px-3 py-3 sm:px-5">
+        <section className="flex h-full min-h-0 flex-col bg-surface">
+            <header className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-3 py-3 sm:px-5">
                 {showBackButton && (
                     <button
                         type="button"
                         onClick={onBack}
                         aria-label="Повернутися до діалогів"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-secondary transition hover:bg-slate-100 md:hidden"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-secondary transition hover:bg-hover md:hidden"
                     >
                         <ArrowLeft size={21} />
                     </button>
@@ -228,7 +228,7 @@ export default function ChatWindow({
                     <Link
                         to={profileUrl}
                         title={`Переглянути профіль: ${otherUserName}`}
-                        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 bg-blue-50 transition hover:border-blue-400 hover:ring-2 hover:ring-blue-100"
+                        className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-accent-border bg-accent-soft transition hover:border-accent hover:ring-2 hover:ring-accent/20"
                     >
                         {chat.otherUser?.avatarUrl ? (
                             <img
@@ -239,15 +239,15 @@ export default function ChatWindow({
                         ) : (
                             <UserRound
                                 size={23}
-                                className="text-blue-500"
+                                className="text-accent"
                             />
                         )}
                     </Link>
                 ) : (
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-blue-100 bg-blue-50">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent-border bg-accent-soft">
                         <UserRound
                             size={23}
-                            className="text-blue-500"
+                            className="text-accent"
                         />
                     </div>
                 )}
@@ -268,14 +268,14 @@ export default function ChatWindow({
 
                     <p
                         className={`mt-0.5 flex items-center gap-1.5 text-xs font-medium ${presence.online
-                            ? "text-emerald-600"
-                            : "text-red-500"
+                            ? "text-success"
+                            : "text-danger"
                             }`}
                     >
                         <span
                             className={`h-2 w-2 shrink-0 rounded-full ${presence.online
-                                ? "bg-emerald-500"
-                                : "bg-red-400"
+                                ? "bg-success"
+                                : "bg-danger"
                                 }`}
                         />
 
@@ -290,7 +290,7 @@ export default function ChatWindow({
                             to={profileUrl}
                             title="Переглянути профіль"
                             aria-label="Переглянути профіль"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                         >
                             <ExternalLink size={17} />
                         </Link>
@@ -303,7 +303,7 @@ export default function ChatWindow({
                             disabled={deletingChat}
                             title="Поскаржитися на чат"
                             aria-label="Поскаржитися на чат"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-tertiary transition hover:border-warning-border hover:bg-warning-soft hover:text-warning disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <Flag size={17} strokeWidth={1.8} />
                         </button>
@@ -316,7 +316,7 @@ export default function ChatWindow({
                             disabled={deletingChat}
                             title="Видалити чат для обох учасників"
                             aria-label="Видалити чат"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-tertiary transition hover:border-danger-border hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {deletingChat ? (
                                 <LoaderCircle
@@ -334,7 +334,7 @@ export default function ChatWindow({
             </header>
             <div
                 ref={scrollRef}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f8faff] px-3 py-5 sm:px-6"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f8faff] dark:bg-page px-3 py-5 sm:px-6"
             >
                 <div className="mx-auto flex max-w-4xl flex-col gap-4">
                     {hasListing && (
@@ -343,7 +343,7 @@ export default function ChatWindow({
                             onClick={() =>
                                 onOpenListing?.(chat.listing.id)
                             }
-                            className="group mx-auto mb-4 w-full max-w-sm rounded-2xl border border-blue-100 bg-white p-4 text-left shadow-sm transition hover:border-blue-300 hover:shadow-md active:scale-[0.99]"
+                            className="group mx-auto mb-4 w-full max-w-sm rounded-2xl border border-accent-border bg-surface p-4 text-left shadow-card transition hover:border-accent hover:shadow-elevated active:scale-[0.99]"
                         >
                             <div className="mb-3 flex items-center gap-2">
                                 <FileText
@@ -370,7 +370,7 @@ export default function ChatWindow({
 
                                 <ChevronRight
                                     size={19}
-                                    className="shrink-0 text-blue-500 transition group-hover:translate-x-1"
+                                    className="shrink-0 text-accent transition group-hover:translate-x-1"
                                 />
                             </div>
                         </button>
@@ -382,7 +382,7 @@ export default function ChatWindow({
                                 type="button"
                                 onClick={handleLoadOlderMessages}
                                 disabled={loadingOlderMessages}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2.5 text-xs font-semibold text-accent shadow-sm transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent-border bg-surface px-4 py-2.5 text-xs font-semibold text-accent shadow-card transition hover:border-accent hover:bg-accent-soft disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                             >
                                 {loadingOlderMessages ? (
                                     <LoaderCircle
@@ -405,7 +405,7 @@ export default function ChatWindow({
                         <div className="py-10 text-center">
                             <MessageCircle
                                 size={32}
-                                className="mx-auto text-slate-300"
+                                className="mx-auto text-tertiary"
                             />
 
                             <p className="mt-3 text-sm font-semibold text-secondary">
@@ -441,7 +441,7 @@ export default function ChatWindow({
                                 key={message.id}
                                 data-message-id={message.id}
                                 className={`rounded-xl transition-colors duration-500 ${highlightedMessageId === message.id
-                                    ? "bg-blue-100/80"
+                                    ? "bg-accent/15"
                                     : "bg-transparent"
                                     }`}
                             >

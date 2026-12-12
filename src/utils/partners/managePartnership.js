@@ -1052,7 +1052,7 @@ export const managePartnershipWithProgress = async (
 
             <!-- ЗАГАЛЬНИЙ ПРОГРЕС -->
 
-            <div class="rounded-2xl border border-slate-200 bg-slate-50 p-4">
+            <div class="rounded-2xl border border-border bg-muted p-4">
 
                 <div class="mb-3 flex items-center justify-between gap-3">
 
@@ -1060,7 +1060,7 @@ export const managePartnershipWithProgress = async (
                         Загальний прогрес
                     </span>
 
-                    <span class="text-xl font-semibold tabular-nums text-[#2861ed]">
+                    <span class="text-xl font-semibold tabular-nums text-accent">
                         ${progress}%
                     </span>
 
@@ -1072,11 +1072,11 @@ export const managePartnershipWithProgress = async (
                     aria-valuemin="0"
                     aria-valuemax="100"
                     aria-valuenow="${progress}"
-                    class="h-2 overflow-hidden rounded-full bg-slate-200"
+                    class="h-2 overflow-hidden rounded-full bg-hover"
                 >
 
                     <div
-                        class="h-full rounded-full bg-[#2861ed]"
+                        class="h-full rounded-full bg-accent"
                         style="width: ${progress}%"
                     ></div>
 
@@ -1107,18 +1107,18 @@ export const managePartnershipWithProgress = async (
 
                         <div class="flex items-center gap-3 rounded-xl px-3 py-2.5
                             ${isCompleted
-                    ? "bg-slate-50"
+                    ? "bg-muted"
                     : isCurrent
-                        ? "border border-blue-100 bg-blue-50/70"
-                        : "bg-white"
+                        ? "border border-accent-border bg-accent-soft/70"
+                        : "bg-surface"
                 }">
 
                             <div class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full
                                 ${isCompleted
-                    ? "bg-emerald-100 text-emerald-600"
+                    ? "bg-success-soft text-success"
                     : isCurrent
-                        ? "bg-blue-100 text-[#2861ed]"
-                        : "bg-slate-100 text-tertiary"
+                        ? "bg-accent-soft text-accent"
+                        : "bg-muted text-tertiary"
                 }">
 
                                 ${isCompleted
@@ -1127,7 +1127,7 @@ export const managePartnershipWithProgress = async (
 
                     : isCurrent
 
-                        ? '<span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-blue-200 border-t-[#2861ed]"></span>'
+                        ? '<span class="h-3.5 w-3.5 animate-spin rounded-full border-2 border-accent-border border-t-accent"></span>'
 
                         : `<span class="text-xs">${index + 1}</span>`
 
@@ -1142,7 +1142,7 @@ export const managePartnershipWithProgress = async (
                                     ${isCompleted
                     ? "text-secondary"
                     : isCurrent
-                        ? "font-medium text-[#2861ed]"
+                        ? "font-medium text-accent"
                         : "text-tertiary"
                 }">
 
@@ -1152,7 +1152,7 @@ export const managePartnershipWithProgress = async (
 
                                 ${isCurrent ? `
 
-                                    <p class="mt-0.5 text-[10px] text-blue-400">
+                                    <p class="mt-0.5 text-[10px] text-accent">
 
                                         Виконується...
 
@@ -1175,7 +1175,7 @@ export const managePartnershipWithProgress = async (
 
             ${Number.isFinite(count) ? `
 
-                <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
+                <div class="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted px-4 py-3">
 
                     <span class="text-xs text-tertiary">
 
@@ -1199,7 +1199,7 @@ export const managePartnershipWithProgress = async (
 
             <!-- ПОПЕРЕДЖЕННЯ -->
 
-            <div class="border-t border-slate-100 pt-3">
+            <div class="border-t border-border pt-3">
 
                 <p class="text-center text-[11px] leading-5 text-tertiary">
 
@@ -1239,15 +1239,15 @@ export const managePartnershipWithProgress = async (
 
         padding: "20px",
 
-        background: "#ffffff",
+        background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
-        backdrop: "rgba(15, 23, 42, 0.5)",
+        backdrop: "rgb(var(--color-overlay) / 0.5)",
 
         heightAuto: false,
 
         customClass: {
 
-            popup: "!rounded-2xl !border !border-slate-200 !shadow-2xl",
+            popup: "!rounded-2xl !border !border-border !shadow-elevated",
 
             title: "!px-0 !pb-4 !pt-1 !text-lg !font-semibold !text-primary",
 

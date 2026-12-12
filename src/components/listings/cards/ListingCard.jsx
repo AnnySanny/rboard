@@ -27,6 +27,7 @@ const ListingCard = ({
   onClick,
   compact = false,
   canSeeFavorites = false,
+  preview = false,
 }) => {
   const isList = !compact && viewMode === "list";
 
@@ -49,27 +50,33 @@ const ListingCard = ({
           }`}
       />
       {/* SEO-посилання на оголошення */}
-      <Link
-        to={`/listing/${listing.id}`}
-        aria-label={`Відкрити оголошення: ${listing.title}`}
-        className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent"
-        onClick={(event) => {
-          if (!onClick) return;
+      {!preview && (
 
-          if (
-            event.button !== 0 ||
-            event.ctrlKey ||
-            event.metaKey ||
-            event.shiftKey ||
-            event.altKey
-          ) {
-            return;
-          }
+        <Link
+          to={`/listing/${listing.id}`}
+          aria-label={`Відкрити оголошення: ${listing.title}`}
+          className="absolute inset-0 z-10 rounded-2xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-accent"
+          onClick={(event) => {
 
-          event.preventDefault();
-          onClick();
-        }}
-      />
+            if (!onClick) return;
+
+            if (
+              event.button !== 0 ||
+              event.ctrlKey ||
+              event.metaKey ||
+              event.shiftKey ||
+              event.altKey
+            ) {
+              return;
+            }
+
+            event.preventDefault();
+
+            onClick();
+          }}
+        />
+
+      )}
       <div className="relative flex h-full min-w-0 flex-1 flex-col">
 
         {/* Категорія, дата, перегляди */}
@@ -255,7 +262,7 @@ const ListingCard = ({
         </div>
 
         {/* Обране — тільки для звичайних користувачів */}
-        {canSeeFavorites && (
+         {!preview && canSeeFavorites && (
           <div
             className={
               isList

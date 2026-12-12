@@ -93,7 +93,7 @@ export default function ListingCancellationModal({
 
     return createPortal(
 
-        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6">
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-3 backdrop-blur-sm sm:p-6">
 
             <form
                 role="dialog"
@@ -106,13 +106,13 @@ export default function ListingCancellationModal({
                         onConfirm(finalReason);
                     }
                 }}
-                className="flex max-h-[calc(100dvh-24px)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90dvh]"
+                className="flex max-h-[calc(100dvh-24px)] w-full max-w-3xl flex-col overflow-hidden rounded-3xl border border-border bg-elevated shadow-elevated sm:max-h-[90dvh]"
             >
 
                 {/* Заголовок */}
-                <div className="flex shrink-0 items-start gap-3 border-b border-slate-100 p-5">
+                <div className="flex shrink-0 items-start gap-3 border-b border-border p-5">
 
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-danger-soft text-danger">
                         <CircleX size={25} />
                     </div>
 
@@ -136,7 +136,7 @@ export default function ListingCancellationModal({
                         disabled={isSubmitting}
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="rounded-lg p-2 text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-50"
+                        className="rounded-lg p-2 text-tertiary transition hover:bg-hover hover:text-secondary disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -144,9 +144,9 @@ export default function ListingCancellationModal({
                 </div>
 
                 {/* Вміст */}
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-4 sm:p-5">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto managed-listing-scroll p-4 sm:p-5">
 
-                    <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                    <div className="rounded-xl border border-border bg-muted p-3">
 
                         <p className="text-xs text-tertiary">
                             Оголошення
@@ -181,8 +181,8 @@ export default function ListingCancellationModal({
                                         key={reason}
                                         className={`flex min-h-[44px] cursor-pointer items-center gap-2.5 rounded-xl border px-3 py-2 transition ${
                                             selected
-                                                ? "border-blue-300 bg-blue-50"
-                                                : "border-slate-200 hover:border-blue-200 hover:bg-slate-50"
+                                                ? "border-accent bg-accent-soft"
+                                                : "border-border hover:border-accent-border hover:bg-hover"
                                         }`}
                                     >
 
@@ -191,7 +191,7 @@ export default function ListingCancellationModal({
                                             checked={selected}
                                             disabled={isSubmitting}
                                             onChange={() => toggleReason(reason)}
-                                            className="h-4 w-4 shrink-0 accent-blue-600"
+                                            className="h-4 w-4 shrink-0 accent-brand"
                                         />
 
                                         <span className="text-sm font-medium text-secondary">
@@ -226,7 +226,7 @@ export default function ListingCancellationModal({
                             maxLength={MAX_CUSTOM_REASON_LENGTH}
                             rows={2}
                             placeholder="Вкажіть додаткову інформацію..."
-                            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-secondary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                            className="w-full resize-none rounded-xl border border-border bg-input p-3 text-sm leading-6 text-secondary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
                         />
 
                         <p className="mt-1 text-right text-xs text-tertiary">
@@ -238,14 +238,14 @@ export default function ListingCancellationModal({
                     </div>
 
                     {/* Пояснення */}
-                    <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-blue-50 p-3">
+                    <div className="flex items-start gap-2 rounded-xl border border-accent-border bg-accent-soft p-3">
 
                         <Info
                             size={17}
                             className="mt-0.5 shrink-0 text-accent"
                         />
 
-                        <p className="text-xs leading-5 text-blue-700">
+                        <p className="text-xs leading-5 text-accent">
                             Автор оголошення зможе переглянути
                             причину скасування в особистому кабінеті.
                         </p>
@@ -255,13 +255,13 @@ export default function ListingCancellationModal({
                 </div>
 
                 {/* Кнопки */}
-                <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-slate-100 p-4 sm:flex-row sm:justify-end">
+                <div className="flex shrink-0 flex-col-reverse gap-2 border-t border-border p-4 sm:flex-row sm:justify-end">
 
                     <button
                         type="button"
                         disabled={isSubmitting}
                         onClick={onClose}
-                        className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
+                        className="rounded-xl border border-border px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-hover disabled:opacity-50"
                     >
                         Назад
                     </button>

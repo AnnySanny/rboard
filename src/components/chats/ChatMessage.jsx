@@ -101,10 +101,10 @@ export default function ChatMessage({
         }`}
       >
         <div
-          className={`relative w-fit min-w-[85px] max-w-full rounded-2xl px-3.5 py-2.5 shadow-sm ${
+          className={`relative w-fit min-w-[85px] max-w-full rounded-2xl px-3.5 py-2.5 shadow-card ${
             isOwn
-              ? "rounded-br-md bg-blue-600 text-white"
-              : "rounded-bl-md border border-slate-200 bg-white text-primary"
+              ? "rounded-br-md bg-brand text-on-brand"
+              : "rounded-bl-md border border-border bg-surface text-primary"
           }`}
         >
           {message.replyTo && (
@@ -115,8 +115,8 @@ export default function ChatMessage({
               }
               className={`mb-2 block w-full min-w-0 rounded-lg border-l-[3px] px-2.5 py-2 text-left transition ${
                 isOwn
-                  ? "border-blue-200 bg-blue-500/70 hover:bg-blue-500"
-                  : "border-blue-500 bg-blue-50 hover:bg-blue-100"
+                  ? "border-on-brand/40 bg-on-brand/10 hover:bg-on-brand/20"
+                  : "border-accent bg-accent-soft hover:bg-accent/20"
               }`}
             >
               <div
@@ -179,10 +179,10 @@ export default function ChatMessage({
                 type="button"
                 onClick={() => handleReaction(emoji)}
                 title="Змінити реакцію"
-                className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-0.5 text-xs shadow-sm transition active:scale-95 ${
+                className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-0.5 text-xs shadow-card transition active:scale-95 ${
                   ownReaction === emoji
-                    ? "border-blue-300 bg-blue-100 text-blue-700"
-                    : "border-slate-200 bg-white text-secondary"
+                    ? "border-accent-border bg-accent-soft text-accent"
+                    : "border-border bg-surface text-secondary"
                 }`}
               >
                 <span className="text-sm">{emoji}</span>
@@ -205,7 +205,7 @@ export default function ChatMessage({
               onClick={() => setMenuOpen(true)}
               aria-label="Реагувати на повідомлення"
               title="Реагувати"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary shadow-sm transition hover:text-accent"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-tertiary shadow-card transition hover:text-accent"
             >
               <SmilePlus size={17} />
             </button>
@@ -215,7 +215,7 @@ export default function ChatMessage({
               onClick={() => onReply?.(message)}
               aria-label="Відповісти на повідомлення"
               title="Відповісти"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary shadow-sm transition hover:text-accent"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-border bg-surface text-tertiary shadow-card transition hover:text-accent"
             >
               <Reply size={17} />
             </button>
@@ -224,7 +224,7 @@ export default function ChatMessage({
 
         {menuOpen && (
           <div
-            className={`relative z-20 flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-slate-200 bg-white p-1.5 shadow-lg ${
+            className={`relative z-20 flex max-w-full flex-wrap items-center gap-1 rounded-2xl border border-border bg-surface p-1.5 shadow-elevated ${
               isOwn ? "self-end" : "self-start"
             }`}
           >
@@ -234,8 +234,8 @@ export default function ChatMessage({
                 type="button"
                 onClick={() => handleReaction(emoji)}
                 aria-label={`Поставити реакцію ${emoji}`}
-                className={`flex h-9 w-9 items-center justify-center rounded-xl text-xl transition hover:scale-110 hover:bg-blue-50 active:scale-95 ${
-                  ownReaction === emoji ? "bg-blue-100" : ""
+                className={`flex h-9 w-9 items-center justify-center rounded-xl text-xl transition hover:scale-110 hover:bg-accent-soft active:scale-95 ${
+                  ownReaction === emoji ? "bg-accent-soft" : ""
                 }`}
               >
                 {emoji}
@@ -250,7 +250,7 @@ export default function ChatMessage({
               }}
               aria-label="Відповісти"
               title="Відповісти"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border-l border-slate-100 text-accent transition hover:bg-blue-50"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border-l border-border text-accent transition hover:bg-accent-soft"
             >
               <Reply size={20} />
             </button>

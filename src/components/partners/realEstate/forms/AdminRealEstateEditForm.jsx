@@ -27,7 +27,7 @@ import FacebookVideoPreview from "../video/FacebookVideoPreview";
 import { timecodeToSeconds } from "../video/VideoTimecodes";
 import { normalizeContactValue } from "../../../../utils/listings/contactUtils";
 import { buildListingSearchTokens } from "../../../../utils/listings/listingSearch";
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -134,7 +134,7 @@ const secondsToTimecode = (value) => {
         : `${pad(minutes)}:${pad(remaining)}`;
 };
 const inputClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-border bg-input px-3.5 py-2.5 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20";
 
 function SectionTitle({ icon: Icon, children }) {
     return (
@@ -658,7 +658,7 @@ export default function AdminRealEstateEditForm({ listing }) {
     return (
         <form
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="space-y-6 rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-6"
             noValidate
         >
             {/* ТИП НЕРУХОМОСТІ */}
@@ -699,9 +699,9 @@ export default function AdminRealEstateEditForm({ listing }) {
                                 />
 
                                 <div
-                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 ${selected
-                                        ? "border-blue-500 bg-blue-50 text-blue-700"
-                                        : "border-slate-200 bg-white text-secondary hover:bg-slate-50"
+                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-accent/20 ${selected
+                                        ? "border-accent bg-accent-soft text-accent"
+                                        : "border-border bg-surface text-secondary hover:bg-hover"
                                         }`}
                                 >
                                     <Icon size={19} />
@@ -714,7 +714,7 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* НАЗВА ТА АДРЕСА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={MapPin}>
                     Основна інформація
                 </SectionTitle>
@@ -777,7 +777,7 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* ХАРАКТЕРИСТИКИ */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={House}>
                     Характеристики
                 </SectionTitle>
@@ -876,7 +876,7 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* ЦІНА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Wallet}>
                     Вартість об'єкта
                 </SectionTitle>
@@ -953,7 +953,7 @@ export default function AdminRealEstateEditForm({ listing }) {
                         name="negotiable"
                         checked={form.negotiable}
                         onChange={handleChange}
-                        className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                        className="h-4 w-4 rounded border-border-strong accent-brand"
                     />
 
                     <span className="text-sm font-medium text-secondary">
@@ -963,7 +963,7 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* КОНТАКТИ */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Phone}>
                     Контактні телефони
                 </SectionTitle>
@@ -1013,7 +1013,7 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* ФОТО */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Images}>
                     Фотографії
                 </SectionTitle>
@@ -1026,8 +1026,8 @@ export default function AdminRealEstateEditForm({ listing }) {
             </section>
 
             {/* ВІДЕООГЛЯД */}
-            <section className="border-t border-slate-100 pt-5">
-                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+            <section className="border-t border-border pt-5">
+                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-muted p-4 transition hover:border-accent-border">
                     <span className="flex items-center gap-3">
                         <Video
                             size={21}
@@ -1050,7 +1050,7 @@ export default function AdminRealEstateEditForm({ listing }) {
                         name="hasVideoReview"
                         checked={form.hasVideoReview}
                         onChange={handleChange}
-                        className="h-5 w-5 shrink-0 accent-blue-600"
+                        className="h-5 w-5 shrink-0 accent-brand"
                     />
                 </label>
 
@@ -1069,11 +1069,11 @@ export default function AdminRealEstateEditForm({ listing }) {
                     </div>
                 )}
             </section>
-            <div className="border-t border-slate-100 pt-5">
+            <div className="border-t border-border pt-5">
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting
                         ? "Збереження змін..."

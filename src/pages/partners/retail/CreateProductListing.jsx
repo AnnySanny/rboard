@@ -7,7 +7,7 @@ import ProductCreateForm from "../../../components/partners/retail/forms/Product
 
 export default function CreateProductListing() {
     return (
-        <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+        <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
             <Navbar />
 
             <main className="flex-1">
@@ -16,7 +16,7 @@ export default function CreateProductListing() {
                     {/* Заголовок */}
                     <div className="mb-8 flex items-center gap-4">
 
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
                             <PackagePlus
                                 size={27}
                                 strokeWidth={1.8}

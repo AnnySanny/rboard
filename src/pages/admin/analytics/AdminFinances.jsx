@@ -146,7 +146,7 @@ const parseAmount = (value) => {
 };
 
 const showToast = (icon, title) => {
-    Swal.fire({
+    Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         toast: true,
         position: "top-end",
         icon,
@@ -618,7 +618,7 @@ const AdminFinances = () => {
         setSaving(true);
 
         try {
-            const result = await Swal.fire({
+            const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "warning",
                 title: "Видалити операцію?",
                 text:
@@ -673,15 +673,15 @@ const AdminFinances = () => {
             title: "Доходи",
             value: totals.income,
             Icon: TrendingUp,
-            color: "text-emerald-600",
-            background: "bg-emerald-50",
+            color: "text-success",
+            background: "bg-success-soft",
         },
         {
             title: "Витрати",
             value: totals.expense,
             Icon: TrendingDown,
-            color: "text-red-600",
-            background: "bg-red-50",
+            color: "text-danger",
+            background: "bg-danger-soft",
         },
         {
             title: "Баланс",
@@ -690,8 +690,8 @@ const AdminFinances = () => {
             color:
                 totals.balance >= 0
                     ? "text-accent"
-                    : "text-red-600",
-            background: "bg-blue-50",
+                    : "text-danger",
+            background: "bg-accent-soft",
         },
     ];
 
@@ -702,11 +702,11 @@ const AdminFinances = () => {
         <section className="space-y-3 sm:space-y-6">
 
             {/* Заголовок */}
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-7">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                     <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-accent">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                             <Wallet size={25} />
                         </div>
 
@@ -726,7 +726,7 @@ const AdminFinances = () => {
                             type="button"
                             onClick={() => loadOperations(true)}
                             disabled={loading || saving}
-                            className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
+                            className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-border px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-hover disabled:opacity-50"
                         >
                             <RefreshCw
                                 size={17}
@@ -735,7 +735,7 @@ const AdminFinances = () => {
                             Оновити
                         </button>
 
-                        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 sm:flex-none">
+                        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-border bg-input px-3 sm:flex-none">
                             <CalendarDays
                                 size={17}
                                 className="shrink-0 text-tertiary"
@@ -767,8 +767,8 @@ const AdminFinances = () => {
                                 setShowAnalytics((previous) => !previous)
                             }
                             className={`flex w-full items-center justify-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition disabled:opacity-50 sm:w-auto sm:px-4 sm:text-sm ${showAnalytics
-                                ? "border-blue-200 bg-blue-50 text-[#2861ed] hover:bg-blue-100"
-                                : "border-[#2861ed] bg-[#2861ed] text-white hover:bg-blue-700"
+                                ? "border-accent-border bg-accent-soft text-accent hover:bg-accent/15"
+                                : "border-brand bg-brand text-on-brand hover:bg-brand-hover"
                                 }`}
                         >
                             <ChartNoAxesCombined
@@ -791,7 +791,7 @@ const AdminFinances = () => {
             </div>
 
             {error && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-medium text-red-700">
+                <div className="rounded-2xl border border-danger-border bg-danger-soft p-4 text-sm font-medium text-danger">
                     {error}
                 </div>
             )}
@@ -808,7 +808,7 @@ const AdminFinances = () => {
                     }) => (
                         <div
                             key={title}
-                            className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:block sm:p-5"
+                            className="flex min-w-0 items-center gap-3 rounded-2xl border border-border bg-surface p-3 shadow-card sm:block sm:p-5"
                         >
                             <div
                                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:mb-4 sm:h-11 sm:w-11 ${background} ${color}`}
@@ -835,10 +835,10 @@ const AdminFinances = () => {
             {showAnalytics && (
                 <div>
                     {historyLoading ? (
-                        <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+                        <div className="flex min-h-[220px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-5 shadow-card">
                             <Loader2
                                 size={26}
-                                className="animate-spin text-[#2861ed]"
+                                className="animate-spin text-accent"
                             />
 
                             <p className="text-sm font-medium text-secondary">
@@ -846,16 +846,16 @@ const AdminFinances = () => {
                             </p>
                         </div>
                     ) : error ? (
-                        <div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-600">
+                        <div className="rounded-2xl border border-danger-border bg-danger-soft p-4 text-sm text-danger">
                             Не вдалося завантажити дані для аналітики.
                         </div>
                     ) : (
                         <Suspense
                             fallback={
-                                <div className="flex min-h-[220px] items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-white p-5">
+                                <div className="flex min-h-[220px] items-center justify-center gap-2 rounded-2xl border border-border bg-surface p-5">
                                     <Loader2
                                         size={22}
-                                        className="animate-spin text-[#2861ed]"
+                                        className="animate-spin text-accent"
                                     />
 
                                     <span className="text-sm text-tertiary">
@@ -875,7 +875,7 @@ const AdminFinances = () => {
             {/* Форма */}
             <form
                 onSubmit={handleSubmit}
-                className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:space-y-5 sm:rounded-3xl sm:p-7"
+                className="space-y-3 rounded-2xl border border-border bg-surface p-3 shadow-card sm:space-y-5 sm:rounded-3xl sm:p-7"
             >
                 <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
                     <h2 className="flex items-center gap-2 text-lg font-bold text-primary">
@@ -922,8 +922,8 @@ const AdminFinances = () => {
                         disabled={saving}
                         onClick={() => setType("expense")}
                         className={`flex items-center justify-center gap-1.5 rounded-lg border p-2 text-sm font-bold transition sm:gap-2 sm:rounded-xl sm:p-3 sm:text-base ${type === "expense"
-                            ? "border-red-200 bg-red-50 text-red-600"
-                            : "border-slate-200 text-tertiary hover:bg-slate-50"
+                            ? "border-danger-border bg-danger-soft text-danger"
+                            : "border-border text-tertiary hover:bg-hover"
                             }`}
                     >
                         <TrendingDown className="h-4 w-4 sm:h-[19px] sm:w-[19px]" />
@@ -935,8 +935,8 @@ const AdminFinances = () => {
                         disabled={saving}
                         onClick={() => setType("income")}
                         className={`flex items-center justify-center gap-1.5 rounded-lg border p-2 text-sm font-bold transition sm:gap-2 sm:rounded-xl sm:p-3 sm:text-base ${type === "income"
-                            ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                            : "border-slate-200 text-tertiary hover:bg-slate-50"
+                            ? "border-success-border bg-success-soft text-success"
+                            : "border-border text-tertiary hover:bg-hover"
                             }`}
                     >
                         <TrendingUp className="h-4 w-4 sm:h-[19px] sm:w-[19px]" />
@@ -967,7 +967,7 @@ const AdminFinances = () => {
                                 setCategory(event.target.value)
                             }
                             placeholder="Наприклад, Firebase"
-                            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary placeholder:text-placeholder outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                         />
 
                         <datalist id="finance-categories">
@@ -1001,7 +1001,7 @@ const AdminFinances = () => {
                                 setAmount(event.target.value)
                             }
                             placeholder="0.00"
-                            className="w-full rounded-xl border border-slate-200 px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                            className="w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary placeholder:text-placeholder outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/15"
                         />
                     </div>
                 </div>
@@ -1009,7 +1009,7 @@ const AdminFinances = () => {
                 <button
                     type="submit"
                     disabled={disabled}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-5 py-3 font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto sm:w-auto"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 font-bold text-on-brand transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:ml-auto sm:w-auto"
                 >
                     {saving ? (
                         <Loader2
@@ -1030,10 +1030,10 @@ const AdminFinances = () => {
             </form>
 
             {/* Історія операцій */}
-            <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:rounded-3xl">
+            <div className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card sm:rounded-3xl">
 
 
-                <div className="flex flex-col gap-3 border-b border-slate-100 p-3 sm:gap-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
+                <div className="flex flex-col gap-3 border-b border-border p-3 sm:gap-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
 
                     <div className="shrink-0">
                         <h2 className="text-lg font-bold text-primary">
@@ -1067,7 +1067,7 @@ const AdminFinances = () => {
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Назва або сума..."
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-secondary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-xl border border-border bg-input py-2.5 pl-9 pr-8 text-sm text-secondary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/15"
                             />
 
                             {search && (
@@ -1077,7 +1077,7 @@ const AdminFinances = () => {
                                     onClick={() => setSearch("")}
                                     title="Очистити пошук"
                                     aria-label="Очистити пошук"
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-tertiary transition hover:bg-hover hover:text-secondary"
                                 >
                                     <X size={15} />
                                 </button>
@@ -1091,7 +1091,7 @@ const AdminFinances = () => {
                             onChange={(event) =>
                                 setPageSize(event.target.value)
                             }
-                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 sm:w-auto"
+                            className="w-full cursor-pointer rounded-xl border border-border bg-input px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-accent sm:w-auto"
                         >
                             <option value="10">
                                 Показати: 10
@@ -1121,7 +1121,7 @@ const AdminFinances = () => {
                             onChange={(event) =>
                                 setSelectedType(event.target.value)
                             }
-                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 sm:w-auto"
+                            className="w-full cursor-pointer rounded-xl border border-border bg-input px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-accent sm:w-auto"
                         >
                             <option value="all">
                                 Усі операції
@@ -1160,7 +1160,7 @@ const AdminFinances = () => {
                         <div className="flex flex-col items-center gap-3 p-12 text-center">
                             <Wallet
                                 size={36}
-                                className="text-slate-300"
+                                className="text-tertiary"
                             />
 
                             <p className="text-sm font-semibold text-tertiary">
@@ -1173,7 +1173,7 @@ const AdminFinances = () => {
                         </div>
                     ) : (
 
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-border">
                             {filteredOperations.map((operation, index) => {
                                 const isIncome =
                                     operation.type === "income";
@@ -1181,7 +1181,7 @@ const AdminFinances = () => {
                                 return (
                                     <div
                                         key={operation.id}
-                                        className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-3 transition hover:bg-slate-50 sm:flex sm:gap-3 sm:p-5"
+                                        className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-3 transition hover:bg-hover sm:flex sm:gap-3 sm:p-5"
                                     >
                                         {/* Номер операції */}
                                         <span className="row-span-2 w-4 shrink-0 self-center text-center text-xs font-bold tabular-nums text-tertiary sm:w-7 sm:text-sm">
@@ -1191,8 +1191,8 @@ const AdminFinances = () => {
                                         {/* Іконка операції */}
                                         <div
                                             className={`row-span-2 flex h-8 w-8 shrink-0 items-center justify-center self-center rounded-lg sm:h-10 sm:w-10 sm:rounded-xl ${isIncome
-                                                ? "bg-emerald-50 text-emerald-600"
-                                                : "bg-red-50 text-red-600"
+                                                ? "bg-success-soft text-success"
+                                                : "bg-danger-soft text-danger"
                                                 }`}
                                         >
                                             {isIncome ? (
@@ -1218,8 +1218,8 @@ const AdminFinances = () => {
                                         {/* Сума */}
                                         <p
                                             className={`max-w-[120px] break-words text-right text-xs font-black tabular-nums sm:max-w-none sm:text-base ${isIncome
-                                                ? "text-emerald-600"
-                                                : "text-red-600"
+                                                ? "text-success"
+                                                : "text-danger"
                                                 }`}
                                         >
                                             {isIncome ? "+" : "−"}
@@ -1245,7 +1245,7 @@ const AdminFinances = () => {
                                                 onClick={() =>
                                                     handleEdit(operation)
                                                 }
-                                                className="rounded-lg p-2 text-tertiary transition hover:bg-blue-50 hover:text-accent disabled:opacity-50"
+                                                className="rounded-lg p-2 text-tertiary transition hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                                             >
                                                 <Pencil className="h-3.5 w-3.5 sm:h-[17px] sm:w-[17px]" />
                                             </button>
@@ -1258,7 +1258,7 @@ const AdminFinances = () => {
                                                 onClick={() =>
                                                     handleDelete(operation)
                                                 }
-                                                className="rounded-lg p-2 text-tertiary transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                                className="rounded-lg p-2 text-tertiary transition hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5 sm:h-[17px] sm:w-[17px]" />
                                             </button>

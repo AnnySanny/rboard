@@ -50,24 +50,24 @@ const METRIC_ITEMS = [
         title: "Читання",
         Icon: BookOpen,
         color: "text-accent",
-        background: "bg-blue-50",
-        progress: "bg-blue-500",
+        background: "bg-accent-soft",
+        progress: "bg-accent",
     },
     {
         key: "writes",
         title: "Записи",
         Icon: Pencil,
-        color: "text-emerald-600",
-        background: "bg-emerald-50",
-        progress: "bg-emerald-500",
+        color: "text-success",
+        background: "bg-success-soft",
+        progress: "bg-success",
     },
     {
         key: "deletes",
         title: "Видалення",
         Icon: Trash2,
-        color: "text-amber-600",
-        background: "bg-amber-50",
-        progress: "bg-amber-500",
+        color: "text-warning",
+        background: "bg-warning-soft",
+        progress: "bg-warning",
     },
 ];
 
@@ -129,14 +129,14 @@ const UsageItem = ({
 
     const color =
         period === "day" && percent >= 90
-            ? "text-red-600"
+            ? "text-danger"
             : period === "day" && percent >= 70
-                ? "text-amber-600"
+                ? "text-warning"
                 : item.color;
 
     return (
 
-        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3">
+        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-3">
 
             <div className="flex items-center justify-between gap-1.5">
 
@@ -417,7 +417,7 @@ const AdminFirestoreUsage = () => {
     
 return (
 
-    <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+    <section className="min-w-0 rounded-2xl border border-border bg-muted/70 p-3 sm:p-4">
 
         {/* Заголовок */}
 
@@ -440,7 +440,7 @@ return (
 
                 {/* Перемикач періоду */}
 
-                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
 
                     {[
                         { value: "day", label: "Доба" },
@@ -454,8 +454,8 @@ return (
                             aria-pressed={period === item.value}
                             className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${
                                 period === item.value
-                                    ? "bg-blue-50 text-[#2861ed]"
-                                    : "text-tertiary hover:bg-slate-50"
+                                    ? "bg-accent-soft text-accent"
+                                    : "text-tertiary hover:bg-hover"
                             }`}
                         >
 
@@ -475,7 +475,7 @@ return (
                     disabled={loading}
                     title={`Оновлено: ${formatTime(usage?.updatedAt)}`}
                     aria-label="Оновити показники"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                 >
 
                     <RefreshCw
@@ -546,8 +546,8 @@ return (
                     estimatedCost === null
                         ? "text-tertiary"
                         : estimatedCost > 0
-                            ? "text-red-600"
-                            : "text-emerald-600"
+                            ? "text-danger"
+                            : "text-success"
                 }`}>
 
                     {estimatedCost === null
@@ -562,7 +562,7 @@ return (
 
                 {estimatedCost !== null && incompleteCost && (
 
-                    <span className="text-[10px] text-amber-600">
+                    <span className="text-[10px] text-warning">
                         Неповні дані
                     </span>
 
@@ -583,7 +583,7 @@ return (
 
         {error && (
 
-            <p className="mt-2 text-[11px] text-red-600">
+            <p className="mt-2 text-[11px] text-danger">
 
                 {error}
 

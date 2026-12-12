@@ -8,7 +8,7 @@ const SlideFive = ({
     onRegister,
 }) => {
     return (
-        <section className="relative h-full w-full overflow-hidden bg-white">
+        <section className="relative h-full w-full overflow-hidden bg-surface">
 
             {/* MOBILE */}
             <div className="relative h-full w-full md:hidden">
@@ -23,16 +23,16 @@ const SlideFive = ({
                             h-[100%]
                             w-full
                             -translate-x-1/2
-                            object-cover
+                            object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                             object-top
                         "
                     />
                 </div>
 
-                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[36%] bg-gradient-to-b from-white via-white/95 to-transparent" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[36%] bg-gradient-to-b from-surface via-surface/95 to-transparent" />
 
                 <div className="absolute inset-x-0 top-[88px] z-20 px-5">
-                    <p className="text-[8px] font-black uppercase tracking-[0.25em] text-blue-500">
+                    <p className="text-[8px] font-black uppercase tracking-[0.25em] text-accent">
                         Приєднуйтесь до RBoard
                     </p>
 
@@ -46,7 +46,7 @@ const SlideFive = ({
                         <CheckCircle2
                             size={17}
                             strokeWidth={2.6}
-                            className="shrink-0 text-emerald-500"
+                            className="shrink-0 text-success"
                         />
 
                         <p className="text-[10px] font-bold text-secondary">
@@ -66,14 +66,14 @@ const SlideFive = ({
                             justify-center
                             gap-2
                             rounded-2xl
-                            bg-blue-600
+                            bg-brand
                             px-5
                             py-3.5
                             text-[13px]
                             font-black
-                            text-white
+                            text-on-brand
                             shadow-lg
-                            shadow-blue-600/20
+                            shadow-brand/20
                             transition
                             active:scale-[0.98]
                         "
@@ -104,7 +104,7 @@ const SlideFive = ({
         h-[68%]
         w-[50%]
         rounded-[50%]
-        bg-blue-50/80
+        bg-accent-soft/80
     " />
 
     <div className="relative z-10 flex h-full">
@@ -137,7 +137,7 @@ const SlideFive = ({
                     font-black
                     uppercase
                     tracking-[0.24em]
-                    text-blue-400
+                    text-accent
 
                     lg:text-[11px]
                     lg:tracking-[0.26em]
@@ -212,7 +212,7 @@ const SlideFive = ({
                     items-center
                     gap-2.5
                     rounded-xl
-                    bg-emerald-50
+                    bg-success-soft
                     px-3.5
                     py-3
 
@@ -234,7 +234,7 @@ const SlideFive = ({
                             h-[19px]
                             w-[19px]
                             shrink-0
-                            text-emerald-500
+                            text-success
 
                             lg:h-[21px]
                             lg:w-[21px]
@@ -285,16 +285,16 @@ const SlideFive = ({
                             justify-center
                             gap-2
                             rounded-xl
-                            bg-blue-600
+                            bg-brand
                             px-5
                             py-3
                             text-[12px]
                             font-black
-                            text-white
+                            text-on-brand
                             shadow-lg
-                            shadow-blue-600/20
+                            shadow-brand/20
                             transition
-                            hover:bg-blue-700
+                            hover:bg-brand-hover
                             active:scale-[0.98]
 
                             lg:gap-2.5
@@ -382,7 +382,7 @@ const SlideFive = ({
                     className="
                         h-full
                         w-full
-                        object-cover
+                        object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                         object-[97%_center]
 
                         lg:object-[98%_center]

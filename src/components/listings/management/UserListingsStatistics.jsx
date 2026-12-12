@@ -117,7 +117,7 @@ const ExpandButton = ({ onClick, title }) => (
     onClick={onClick}
     title={`Розгорнути: ${title}`}
     aria-label={`Розгорнути: ${title}`}
-    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
   >
     <Maximize2
       size={15}
@@ -137,11 +137,11 @@ const StatisticCard = ({
   value,
   description,
   Icon,
-  color = "text-[#2861ed]",
-  background = "bg-blue-50",
+  color = "text-accent",
+  background = "bg-accent-soft",
 }) => (
 
-  <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+  <div className="min-w-0 rounded-xl border border-border bg-surface p-3 shadow-card sm:p-4">
 
     <div className="flex items-center gap-2">
 
@@ -191,13 +191,13 @@ const ChartCard = ({
   children,
 }) => (
 
-  <section className="min-w-0 rounded-xl border border-slate-200 bg-white p-3 shadow-sm">
+  <section className="min-w-0 rounded-xl border border-border bg-surface p-3 shadow-card">
 
     <div className="mb-3 flex items-start justify-between gap-3">
 
       <div className="flex min-w-0 items-start gap-2.5">
 
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-[#2861ed]">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
 
           <Icon
             size={17}
@@ -247,12 +247,12 @@ const EmptyChart = ({
   description,
 }) => (
 
-  <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl bg-slate-50 px-3 text-center">
+  <div className="flex h-full min-h-[140px] flex-col items-center justify-center gap-1.5 rounded-xl bg-muted px-3 text-center">
 
     <BarChart3
       size={25}
       strokeWidth={1.5}
-      className="text-slate-300"
+      className="text-tertiary/50"
     />
 
     <p className="text-sm text-tertiary">
@@ -299,7 +299,7 @@ const ChartTooltip = ({
 
   return (
 
-    <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-lg">
+    <div className="rounded-xl border border-border bg-elevated px-3 py-2.5 shadow-elevated">
 
       <p className="text-xs text-tertiary">
 
@@ -364,7 +364,7 @@ const ChartLegend = ({
 
       <div
         key={item.name}
-        className="flex min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition hover:bg-slate-50"
+        className="flex min-w-0 items-center justify-between gap-2 rounded-lg px-2 py-1.5 transition hover:bg-muted"
       >
 
         <div className="flex min-w-0 items-center gap-2">
@@ -489,7 +489,7 @@ const DonutChart = ({
           <div className="flex h-full items-center justify-center">
 
             <div
-              className={`rounded-full border-[15px] border-slate-100 ${expanded
+              className={`rounded-full border-[15px] border-hover ${expanded
                 ? "h-52 w-52"
                 : "h-28 w-28"
                 }`}
@@ -585,7 +585,7 @@ const PeriodSwitcher = ({
   onChange,
 }) => (
 
-  <div className="inline-flex items-center gap-0.5 rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+  <div className="inline-flex items-center gap-0.5 rounded-lg border border-border bg-muted p-0.5">
 
     {[7, 30, 90].map((days) => (
 
@@ -596,7 +596,7 @@ const PeriodSwitcher = ({
         aria-pressed={value === days}
         className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${value === days
 
-          ? "bg-white text-[#2861ed] shadow-sm"
+          ? "bg-surface text-accent shadow-card dark:bg-accent-soft"
 
           : "text-tertiary hover:text-primary"
           }`}
@@ -648,7 +648,7 @@ const PublicationChart = ({
 
           </p>
 
-          <p className="mt-1 text-xl font-medium tabular-nums text-[#2861ed]">
+          <p className="mt-1 text-xl font-medium tabular-nums text-accent">
 
             +{formatNumber(total)}
 
@@ -697,13 +697,13 @@ const PublicationChart = ({
 
                 <stop
                   offset="0%"
-                  stopColor="#2861ed"
+                  stopColor="rgb(var(--color-accent))"
                   stopOpacity={0.18}
                 />
 
                 <stop
                   offset="100%"
-                  stopColor="#2861ed"
+                  stopColor="rgb(var(--color-accent))"
                   stopOpacity={0.01}
                 />
 
@@ -712,7 +712,7 @@ const PublicationChart = ({
             </defs>
 
             <CartesianGrid
-              stroke="#e2e8f0"
+              stroke="rgb(var(--color-border))"
               strokeDasharray="3 4"
               vertical={false}
             />
@@ -723,7 +723,7 @@ const PublicationChart = ({
               tickLine={false}
               minTickGap={16}
               tick={{
-                fill: "#94a3b8",
+                fill: "rgb(var(--color-tertiary))",
                 fontSize: 10,
               }}
             />
@@ -735,7 +735,7 @@ const PublicationChart = ({
               tickLine={false}
               domain={[0, (max) => Math.max(1, max)]}
               tick={{
-                fill: "#94a3b8",
+                fill: "rgb(var(--color-tertiary))",
                 fontSize: 10,
               }}
             />
@@ -743,7 +743,7 @@ const PublicationChart = ({
             <Tooltip
               content={<ChartTooltip />}
               cursor={{
-                stroke: "#bfdbfe",
+                stroke: "rgb(var(--color-accent-border))",
                 strokeDasharray: "4 4",
               }}
             />
@@ -751,14 +751,14 @@ const PublicationChart = ({
             <Area
               type="monotone"
               dataKey="count"
-              stroke="#2861ed"
+              stroke="rgb(var(--color-accent))"
               strokeWidth={2}
               fill={`url(#${gradientId})`}
               dot={false}
               activeDot={{
                 r: 4,
-                fill: "#2861ed",
-                stroke: "#fff",
+                fill: "rgb(var(--color-accent))",
+                stroke: "rgb(var(--color-surface))",
                 strokeWidth: 2,
               }}
               isAnimationActive={false}
@@ -822,7 +822,7 @@ const PopularListings = ({
 
             <div className="mb-1.5 flex min-w-0 items-center gap-2">
 
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] tabular-nums text-tertiary">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-hover text-[10px] tabular-nums text-tertiary">
 
                 {index + 1}
 
@@ -854,7 +854,7 @@ const PopularListings = ({
 
               </div>
 
-              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-[#2861ed]">
+              <span className="inline-flex shrink-0 items-center gap-1 text-xs font-medium tabular-nums text-accent">
 
                 <Eye
                   size={13}
@@ -867,10 +867,10 @@ const PopularListings = ({
 
             </div>
 
-            <div className="ml-8 h-1.5 overflow-hidden rounded-full bg-slate-100">
+            <div className="ml-8 h-1.5 overflow-hidden rounded-full bg-hover">
 
               <div
-                className="h-full rounded-full bg-[#2861ed]/70 transition-all"
+                className="h-full rounded-full bg-accent/70 transition-all"
                 style={{
                   width: `${width}%`,
                 }}
@@ -896,11 +896,11 @@ const PopularListings = ({
 
 const BreakdownTable = ({ data }) => (
 
-  <div className="overflow-hidden rounded-xl border border-slate-200">
+  <div className="overflow-hidden rounded-xl border border-border">
 
     <table className="w-full table-fixed text-left text-xs">
 
-      <thead className="bg-slate-50 text-tertiary">
+      <thead className="bg-muted text-tertiary">
 
         <tr>
 
@@ -926,13 +926,13 @@ const BreakdownTable = ({ data }) => (
 
       </thead>
 
-      <tbody className="divide-y divide-slate-100">
+      <tbody className="divide-y divide-border">
 
         {data.map((item) => (
 
           <tr
             key={item.name}
-            className="transition hover:bg-slate-50"
+            className="transition hover:bg-muted"
           >
 
             <td className="px-3 py-3">
@@ -995,7 +995,7 @@ const PublicationDetails = ({ data }) => {
 
     return (
 
-      <div className="rounded-xl bg-slate-50 p-4 text-center text-xs text-tertiary">
+      <div className="rounded-xl bg-muted p-4 text-center text-xs text-tertiary">
 
         За вибраний період оголошень не створювали.
 
@@ -1006,9 +1006,9 @@ const PublicationDetails = ({ data }) => {
 
   return (
 
-    <div className="overflow-hidden rounded-xl border border-slate-200">
+    <div className="overflow-hidden rounded-xl border border-border">
 
-      <div className="flex justify-between bg-slate-50 px-3 py-3 text-xs text-tertiary">
+      <div className="flex justify-between bg-muted px-3 py-3 text-xs text-tertiary">
 
         <span>Дата</span>
 
@@ -1016,7 +1016,7 @@ const PublicationDetails = ({ data }) => {
 
       </div>
 
-      <div className="max-h-[240px] divide-y divide-slate-100 overflow-y-auto">
+      <div className="max-h-[240px] divide-y divide-border overflow-y-auto">
 
         {activeDays.map((item) => (
 
@@ -1031,7 +1031,7 @@ const PublicationDetails = ({ data }) => {
 
             </span>
 
-            <span className="text-xs font-medium tabular-nums text-[#2861ed]">
+            <span className="text-xs font-medium tabular-nums text-accent">
 
               {formatNumber(item.count)}
 
@@ -1173,7 +1173,7 @@ const ChartDetailsModal = ({
   return createPortal(
 
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/50 p-3 backdrop-blur-sm sm:p-6"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-overlay/50 p-3 backdrop-blur-sm sm:p-6"
       onMouseDown={(event) => {
 
         if (
@@ -1190,10 +1190,10 @@ const ChartDetailsModal = ({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+        className="flex max-h-[90vh] w-full max-w-4xl flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-elevated"
       >
 
-        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-slate-100 p-4 sm:px-6">
+        <header className="flex shrink-0 items-start justify-between gap-3 border-b border-border p-4 sm:px-6">
 
           <div>
 
@@ -1220,7 +1220,7 @@ const ChartDetailsModal = ({
             onClick={onClose}
             aria-label="Закрити графік"
             title="Закрити"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-primary"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-tertiary transition hover:bg-hover hover:text-primary"
           >
 
             <X
@@ -1240,12 +1240,12 @@ const ChartDetailsModal = ({
         </div>
 
 
-        <footer className="flex shrink-0 justify-end border-t border-slate-100 px-4 py-3 sm:px-6">
+        <footer className="flex shrink-0 justify-end border-t border-border px-4 py-3 sm:px-6">
 
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-secondary transition hover:bg-slate-100"
+            className="rounded-lg border border-border bg-muted px-4 py-2 text-xs font-medium text-secondary transition hover:bg-hover"
           >
 
             Закрити
@@ -1580,42 +1580,42 @@ const UserListingsStatistics = ({
   const summaryCards = [
 
     {
-      title: "Оголошень",
-      value: statistics.total,
-      description: "Усього наявних",
-      Icon: Files,
-      color: "text-[#2861ed]",
-      background: "bg-blue-50",
+        title: "Оголошень",
+        value: statistics.total,
+        description: "Усього наявних",
+        Icon: Files,
+        color: "text-accent",
+        background: "bg-accent-soft",
     },
 
     {
-      title: "Активні",
-      value: statistics.approved,
-      description: `На перевірці: ${formatNumber(statistics.pending)}`,
-      Icon: CheckCircle2,
-      color: "text-emerald-600",
-      background: "bg-emerald-50",
+        title: "Активні",
+        value: statistics.approved,
+        description: `На перевірці: ${formatNumber(statistics.pending)}`,
+        Icon: CheckCircle2,
+        color: "text-success",
+        background: "bg-success-soft",
     },
 
     {
-      title: "Переглядів",
-      value: statistics.totalViews,
-      description: `${formatNumber(statistics.viewedListings)} оголошень з переглядами`,
-      Icon: Eye,
-      color: "text-[#2861ed]",
-      background: "bg-blue-50",
+        title: "Переглядів",
+        value: statistics.totalViews,
+        description: `${formatNumber(statistics.viewedListings)} оголошень з переглядами`,
+        Icon: Eye,
+        color: "text-accent",
+        background: "bg-accent-soft",
     },
 
     {
-      title: "Середні перегляди",
-      value: statistics.averageViews,
-      description: "На одне оголошення",
-      Icon: BarChart3,
-      color: "text-violet-600",
-      background: "bg-violet-50",
+        title: "Середні перегляди",
+        value: statistics.averageViews,
+        description: "На одне оголошення",
+        Icon: BarChart3,
+        color: "text-violet-600 dark:text-violet-400",
+        background: "bg-violet-50 dark:bg-violet-400/10",
     },
 
-  ];
+];
 
 
   const showBoot =
@@ -1654,7 +1654,7 @@ const UserListingsStatistics = ({
 
   return (
 
-    <section className="min-w-0 space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:space-y-4 sm:p-5">
+    <section className="min-w-0 space-y-3 rounded-2xl border border-border bg-surface p-3 shadow-card sm:space-y-4 sm:p-5">
 
 
       {/* ============================== */}
@@ -1665,7 +1665,7 @@ const UserListingsStatistics = ({
 
         <div className="flex min-w-0 items-center gap-3">
 
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
             <ChartNoAxesCombined
               size={20}
@@ -1698,7 +1698,7 @@ const UserListingsStatistics = ({
           onClick={onClose}
           title="Закрити статистику"
           aria-label="Закрити статистику"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-primary"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-tertiary transition hover:bg-hover hover:text-primary"
         >
 
           <X
@@ -1826,12 +1826,12 @@ const UserListingsStatistics = ({
 
       {statistics.total > 0 && (
 
-        <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/40 p-3">
+        <div className="flex items-start gap-2.5 rounded-xl border border-accent-border bg-accent-soft/40 p-3">
 
           <TrendingUp
             size={17}
             strokeWidth={1.8}
-            className="mt-0.5 shrink-0 text-[#2861ed]"
+            className="mt-0.5 shrink-0 text-accent"
           />
 
           <div className="min-w-0">
@@ -1848,7 +1848,7 @@ const UserListingsStatistics = ({
 
                 Активних:{" "}
 
-                <span className="font-medium text-emerald-600">
+                <span className="font-medium text-success">
 
                   {getPercent(
                     statistics.approved,
@@ -1863,7 +1863,7 @@ const UserListingsStatistics = ({
 
                 З переглядами:{" "}
 
-                <span className="font-medium text-[#2861ed]">
+                <span className="font-medium text-accent">
 
                   {getPercent(
                     statistics.viewedListings,
@@ -1896,7 +1896,7 @@ const UserListingsStatistics = ({
 
                   Відхилених:{" "}
 
-                  <span className="font-medium text-red-600">
+                  <span className="font-medium text-danger">
 
                     {statistics.cancelled}
 

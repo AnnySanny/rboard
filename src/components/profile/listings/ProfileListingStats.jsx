@@ -159,6 +159,8 @@ export default function ProfileListingStats({
                 text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -235,7 +237,7 @@ export default function ProfileListingStats({
     if (!stats) return null;
 
     return (
-        <div className="mt-4 border-t border-slate-100 pt-4">
+        <div className="mt-4 border-t border-border pt-4">
 
 
 
@@ -250,16 +252,16 @@ export default function ProfileListingStats({
                     </span>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-accent">
+                        <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent dark:bg-accent/10 dark:ring-1 dark:ring-inset dark:ring-accent/30">
                             Всього: {stats.total}
                         </span>
 
-                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-600">
+                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-600 dark:bg-success/10 dark:text-success dark:ring-1 dark:ring-inset dark:ring-success/30">
                             Активні: {stats.active}
                         </span>
 
                         {isOwner && (
-                            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">
+                            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600 dark:bg-danger/10 dark:text-danger dark:ring-1 dark:ring-inset dark:ring-danger/30">
                                 Неактивні: {stats.rejected}
                             </span>
                         )}

@@ -601,10 +601,11 @@ export default function RealEstateProfileListings({
     };
 
     const selectClass =
-        "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-secondary outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-border bg-input px-3 py-2.5 text-sm text-secondary outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/20";
+       
 
     return (
-        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-7">
+        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-7">
 
             {/* Заголовок */}
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -636,7 +637,7 @@ export default function RealEstateProfileListings({
                 </div>
 
                 {!loading && !error && (
-                    <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700">
+                    <span className="rounded-full bg-blue-50 px-3 py-1.5 text-xs font-bold text-blue-700 dark:bg-accent/10 dark:text-accent dark:ring-1 dark:ring-inset dark:ring-accent/30">
                         {hasMoreProperties
                             ? `Завантажено: ${listings.length}+`
                             : `Знайдено: ${filteredListings.length}`
@@ -647,7 +648,7 @@ export default function RealEstateProfileListings({
 
             {/* Пошук і фільтри */}
             {!loading && !error && listings.length > 0 && (
-                <div className="mb-5 rounded-2xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4">
+                <div className="mb-5 rounded-2xl border border-border bg-muted/70 p-3 sm:p-4">
 
                     {/* Пошук */}
                     <div className="relative">
@@ -664,7 +665,7 @@ export default function RealEstateProfileListings({
                             }
                             placeholder="Пошук за назвою або містом..."
                             aria-label="Пошук нерухомості"
-                            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+                            className="w-full min-w-0 rounded-xl border border-border bg-input py-3 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20"
                         />
 
                         {search && (
@@ -672,7 +673,7 @@ export default function RealEstateProfileListings({
                                 type="button"
                                 onClick={() => handleSearchChange("")}
                                 aria-label="Очистити пошук"
-                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-tertiary transition hover:bg-hover hover:text-secondary"
                             >
                                 <X size={16} />
                             </button>
@@ -688,7 +689,7 @@ export default function RealEstateProfileListings({
                             <button
                                 type="button"
                                 onClick={() => setShowAllFilters(true)}
-                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-accent transition hover:bg-blue-100"
+                                className="rounded-lg border border-accent-border bg-accent-soft px-3 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20"
                             >
                                 Усі фільтри каталогу
                             </button>
@@ -810,7 +811,7 @@ export default function RealEstateProfileListings({
 
                     {/* Скидання фільтрів */}
                     {hasActiveFilters && (
-                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
+                        <div className="mt-3 flex items-center justify-between gap-3 border-t border-border/70 pt-3">
                             <span className="text-[11px] text-tertiary">
                                 {hasMoreProperties
                                     ? "Повний каталог ще не завантажено"
@@ -821,7 +822,7 @@ export default function RealEstateProfileListings({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-blue-800"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-blue-800 dark:hover:text-blue-300"
                             >
                                 <X size={14} />
                                 Скинути фільтри
@@ -842,7 +843,7 @@ export default function RealEstateProfileListings({
                     Завантаження нерухомості...
                 </div>
             ) : error ? (
-                <p className="rounded-xl border border-red-100 bg-red-50 p-3 text-sm text-red-600">
+                <p className="rounded-xl border border-danger-border bg-danger-soft p-3 text-sm text-danger">
                     {error}
                 </p>
 
@@ -852,7 +853,7 @@ export default function RealEstateProfileListings({
 
                     {loadMoreError ? (
                         <>
-                            <p className="text-red-600">
+                            <p className="text-danger">
                                 {loadMoreError}
                             </p>
 
@@ -864,7 +865,7 @@ export default function RealEstateProfileListings({
                                         true
                                     )
                                 }
-                                className="rounded-xl bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                                className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-on-brand"
                             >
                                 Повторити
                             </button>
@@ -895,10 +896,10 @@ export default function RealEstateProfileListings({
                             ))}
                         </div>
                     ) : (
-                        <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-5 py-12 text-center">
+                        <div className="flex flex-col items-center rounded-2xl border border-dashed border-border-strong bg-muted px-5 py-12 text-center">
                             <House
                                 size={34}
-                                className="text-blue-400"
+                                className="text-blue-400 dark:text-accent"
                             />
 
                             <p className="mt-3 text-sm font-bold text-primary">
@@ -917,7 +918,7 @@ export default function RealEstateProfileListings({
                                 <button
                                     type="button"
                                     onClick={resetFilters}
-                                    className="mt-4 rounded-lg bg-blue-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-blue-700"
+                                    className="mt-4 rounded-lg bg-brand px-4 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover"
                                 >
                                     Скинути фільтри
                                 </button>
@@ -935,7 +936,7 @@ export default function RealEstateProfileListings({
                                 type="button"
                                 onClick={loadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
                             >
                                 {loadingMore && (
                                     <LoaderCircle
@@ -959,7 +960,7 @@ export default function RealEstateProfileListings({
                             </p>
 
                             {loadMoreError && (
-                                <p className="text-xs text-red-600">
+                                <p className="text-xs text-danger">
                                     {loadMoreError}
                                 </p>
                             )}

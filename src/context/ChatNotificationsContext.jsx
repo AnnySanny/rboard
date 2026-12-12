@@ -175,13 +175,13 @@ export function ChatNotificationsProvider({ children }) {
 
       {toast && (
         <div className="pointer-events-none fixed right-4 top-20 z-[200] w-[calc(100%-2rem)] max-w-sm">
-          <div className="pointer-events-auto relative overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-2xl shadow-slate-900/15">
+          <div className="pointer-events-auto relative overflow-hidden rounded-2xl border border-accent-border bg-elevated shadow-elevated">
             <button
               type="button"
               onClick={openToast}
-              className="flex w-full items-start gap-3 p-4 pr-11 text-left transition hover:bg-blue-50/40"
+              className="flex w-full items-start gap-3 p-4 pr-11 text-left transition hover:bg-accent-soft/40"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-accent">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <MessageCircle size={21} />
               </div>
 
@@ -208,12 +208,12 @@ export function ChatNotificationsProvider({ children }) {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Закрити сповіщення"
-              className="absolute right-3 top-3 rounded-lg p-1.5 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
+              className="absolute right-3 top-3 rounded-lg p-1.5 text-tertiary transition hover:bg-hover hover:text-secondary"
             >
               <X size={16} />
             </button>
 
-            <div className="h-1 bg-blue-500" />
+            <div className="h-1 bg-accent" />
           </div>
         </div>
       )}

@@ -112,10 +112,10 @@ const getPercentage = (value, total) => {
 // Стилі інтерактивних підказок
 const TOOLTIP_STYLE = {
     borderRadius: "14px",
-    border: "1px solid #e2e8f0",
-    backgroundColor: "#ffffff",
+    border: "1px solid rgb(var(--color-border))",
+    backgroundColor: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     fontSize: "12px",
-    boxShadow: "0 8px 25px rgba(15,23,42,0.08)",
+    boxShadow: "var(--shadow-elevated)",
 };
 
 // Повідомлення про відсутність даних
@@ -127,11 +127,11 @@ const EmptyChart = ({ expanded = false }) => (
                 : "h-[130px] sm:h-[160px]"
         }`}
     >
-        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-50">
+        <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-muted">
             <PieChartIcon
                 size={24}
                 strokeWidth={1.5}
-                className="text-slate-300"
+                className="text-tertiary"
             />
         </div>
 
@@ -151,7 +151,7 @@ const ChartCard = ({
     className = "",
 }) => (
     <div
-        className={`min-w-0 rounded-2xl border border-slate-200/70 bg-white p-3 shadow-[0_2px_12px_rgba(15,23,42,0.025)] ${className}`}
+        className={`min-w-0 rounded-2xl border border-border/70 bg-surface p-3 shadow-card ${className}`}
     >
         <div className="flex items-start justify-between gap-2">
 
@@ -172,7 +172,7 @@ const ChartCard = ({
                     onClick={onExpand}
                     title={`Розширити: ${title}`}
                     aria-label={`Розширити: ${title}`}
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-tertiary transition hover:bg-blue-50 hover:text-[#2861ed] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted text-tertiary transition hover:bg-accent-soft hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                 >
                     <Maximize2
                         size={15}
@@ -244,16 +244,16 @@ const ChartModal = ({
                     onClose();
                 }
             }}
-            className="fixed left-1/2 top-1/2 right-auto bottom-auto m-0 -translate-x-1/2 -translate-y-1/2 max-h-[92dvh] w-[calc(100%_-_24px)] max-w-5xl overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-0 text-primary shadow-2xl outline-none backdrop:bg-slate-950/40 backdrop:backdrop-blur-[3px] sm:w-[calc(100%_-_48px)] sm:rounded-3xl"
+            className="fixed left-1/2 top-1/2 right-auto bottom-auto m-0 -translate-x-1/2 -translate-y-1/2 max-h-[92dvh] w-[calc(100%_-_24px)] max-w-5xl overflow-y-auto managed-listing-scroll overscroll-contain rounded-2xl border border-border bg-elevated p-0 text-primary shadow-elevated outline-none backdrop:bg-overlay/60 backdrop:backdrop-blur-[3px] sm:w-[calc(100%_-_48px)] sm:rounded-3xl"
         >
             <div>
 
                 {/* Заголовок модалки */}
-                <div className="sticky top-0 z-20 flex items-start justify-between gap-3 border-b border-slate-100 bg-white/95 p-4 backdrop-blur-md sm:p-6">
+                <div className="sticky top-0 z-20 flex items-start justify-between gap-3 border-b border-border bg-elevated/95 p-4 backdrop-blur-md sm:p-6">
 
                     <div className="flex min-w-0 items-start gap-3">
 
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                             <ChartNoAxesCombined
                                 size={21}
                                 strokeWidth={1.7}
@@ -279,7 +279,7 @@ const ChartModal = ({
                         onClick={onClose}
                         aria-label="Закрити графік"
                         title="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-200"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-tertiary transition hover:bg-hover hover:text-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-border"
                     >
                         <X
                             size={20}
@@ -294,11 +294,11 @@ const ChartModal = ({
                 </div>
 
                 {/* Нижня панель */}
-                <div className="flex items-center justify-end border-t border-slate-100 px-4 py-3 sm:px-6">
+                <div className="flex items-center justify-end border-t border-border px-4 py-3 sm:px-6">
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl bg-slate-100 px-5 py-2.5 text-sm font-medium text-secondary transition hover:bg-slate-200"
+                        className="rounded-xl bg-muted px-5 py-2.5 text-sm font-medium text-secondary transition hover:bg-hover"
                     >
                         Закрити
                     </button>
@@ -426,7 +426,7 @@ const FinancePieChart = ({
                             ]}
                             contentStyle={TOOLTIP_STYLE}
                             itemStyle={{
-                                fontWeight: 400,
+                                fontWeight: 400, color: "rgb(var(--color-primary))",
                             }}
                         />
                     </PieChart>
@@ -456,7 +456,7 @@ const FinancePieChart = ({
                         style={{
                             color:
                                 activeItem?.color ||
-                                "#334155",
+                                "rgb(var(--color-primary))",
                         }}
                     >
                         {formatAmount(
@@ -483,14 +483,14 @@ const FinancePieChart = ({
 
             {/* Інтерактивні підписи */}
             <div
-                className={`min-w-0 overflow-y-auto overscroll-contain ${
+                className={`min-w-0 overflow-y-auto managed-listing-scroll overscroll-contain ${
                     expanded
                         ? "max-h-[280px] space-y-1 sm:max-h-[420px]"
                         : "mt-1 max-h-[100px] space-y-0.5 sm:max-h-[120px]"
                 }`}
             >
                 {expanded && (
-                    <div className="mb-3 flex items-center justify-between border-b border-slate-100 px-2 pb-2 text-xs text-tertiary">
+                    <div className="mb-3 flex items-center justify-between border-b border-border px-2 pb-2 text-xs text-tertiary">
                         <span>Категорія</span>
                         <span>Сума, грн / Частка</span>
                     </div>
@@ -530,8 +530,8 @@ const FinancePieChart = ({
                                 : "gap-1.5 px-1.5 py-1"
                         } ${
                             activeItem?.name === item.name
-                                ? "bg-slate-100/80"
-                                : "hover:bg-slate-50"
+                                ? "bg-hover/80"
+                                : "hover:bg-hover"
                         }`}
                     >
                         <span
@@ -702,9 +702,9 @@ const TimelineTooltip = ({ active, payload }) => {
     const item = payload[0].payload;
 
     return (
-        <div className="min-w-[150px] space-y-2.5 rounded-2xl border border-slate-200 bg-white p-3 text-xs shadow-[0_8px_25px_rgba(15,23,42,0.08)]">
+        <div className="min-w-[150px] space-y-2.5 rounded-2xl border border-border bg-elevated p-3 text-xs shadow-elevated">
 
-            <p className="border-b border-slate-100 pb-2 font-medium text-secondary">
+            <p className="border-b border-border pb-2 font-medium text-secondary">
                 {formatFullDate(item.key)}
             </p>
 
@@ -717,7 +717,7 @@ const TimelineTooltip = ({ active, payload }) => {
                         Доходи
                     </span>
 
-                    <span className="font-medium text-emerald-600">
+                    <span className="font-medium text-success">
                         {item.income} оп.
                     </span>
                 </div>
@@ -736,7 +736,7 @@ const TimelineTooltip = ({ active, payload }) => {
                         Витрати
                     </span>
 
-                    <span className="font-medium text-red-600">
+                    <span className="font-medium text-danger">
                         {item.expense} оп.
                     </span>
                 </div>
@@ -746,7 +746,7 @@ const TimelineTooltip = ({ active, payload }) => {
                 </p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-slate-100 pt-2">
+            <div className="flex items-center justify-between gap-3 border-t border-border pt-2">
                 <span className="text-tertiary">
                     Усього операцій
                 </span>
@@ -791,7 +791,7 @@ const FinanceTimelineChart = ({
                     }}
                 >
                     <CartesianGrid
-                        stroke="#e8edf3"
+                        stroke="rgb(var(--color-border))"
                         strokeDasharray="3 5"
                         vertical={false}
                     />
@@ -800,7 +800,7 @@ const FinanceTimelineChart = ({
                         dataKey="label"
                         tick={{
                             fontSize: expanded ? 12 : 10,
-                            fill: "#94a3b8",
+                            fill: "rgb(var(--color-tertiary))",
                         }}
                         tickLine={false}
                         axisLine={false}
@@ -813,7 +813,7 @@ const FinanceTimelineChart = ({
                         allowDecimals={false}
                         tick={{
                             fontSize: expanded ? 12 : 10,
-                            fill: "#94a3b8",
+                            fill: "rgb(var(--color-tertiary))",
                         }}
                         tickLine={false}
                         axisLine={false}
@@ -823,7 +823,7 @@ const FinanceTimelineChart = ({
                     <Tooltip
                         content={<TimelineTooltip />}
                         cursor={{
-                            stroke: "#cbd5e1",
+                            stroke: "rgb(var(--color-border-strong))",
                             strokeDasharray: "4 4",
                         }}
                     />
@@ -856,12 +856,12 @@ const FinanceTimelineChart = ({
                         dot={{
                             r: expanded ? 3 : 2,
                             fill: INCOME_COLOR,
-                            stroke: "#ffffff",
+                            stroke: "rgb(var(--color-surface))",
                             strokeWidth: 1,
                         }}
                         activeDot={{
                             r: expanded ? 6 : 5,
-                            stroke: "#ffffff",
+                            stroke: "rgb(var(--color-surface))",
                             strokeWidth: 2,
                         }}
                         isAnimationActive={false}
@@ -877,12 +877,12 @@ const FinanceTimelineChart = ({
                         dot={{
                             r: expanded ? 3 : 2,
                             fill: EXPENSE_COLOR,
-                            stroke: "#ffffff",
+                            stroke: "rgb(var(--color-surface))",
                             strokeWidth: 1,
                         }}
                         activeDot={{
                             r: expanded ? 6 : 5,
-                            stroke: "#ffffff",
+                            stroke: "rgb(var(--color-surface))",
                             strokeWidth: 2,
                         }}
                         isAnimationActive={false}
@@ -904,7 +904,7 @@ const CategorySelect = ({
         onChange={(event) =>
             onChange(event.target.value)
         }
-        className="max-w-full cursor-pointer rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 text-xs font-normal text-tertiary outline-none transition hover:bg-white focus:border-blue-300"
+        className="max-w-full cursor-pointer rounded-lg border border-border/80 bg-muted px-2.5 py-1.5 text-xs font-normal text-tertiary outline-none transition hover:bg-surface focus:border-accent"
     >
         <option value="all">
             Усі категорії
@@ -1057,7 +1057,7 @@ const AdminFinancesAnalytics = ({
 
                 <div className="flex items-center gap-2.5">
 
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                         <ChartNoAxesCombined
                             size={17}
                             strokeWidth={1.7}
@@ -1077,7 +1077,7 @@ const AdminFinancesAnalytics = ({
                     </div>
                 </div>
 
-                <span className="hidden rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-normal text-tertiary sm:inline-flex">
+                <span className="hidden rounded-lg bg-muted px-2.5 py-1 text-xs font-normal text-tertiary sm:inline-flex">
                     {periodLabel}
                 </span>
             </div>

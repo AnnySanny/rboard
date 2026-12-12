@@ -113,15 +113,15 @@ const StarRating = ({
                     key={star}
                     type="button"
                     onClick={() => onChange(star)}
-                    className="rounded-md p-0.5 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="rounded-md p-0.5 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     aria-label={`Поставити ${star} з 5`}
                 >
                     <Star
                         size={25}
                         className={
                             active
-                                ? "fill-amber-400 text-amber-400"
-                                : "fill-transparent text-slate-300"
+                                ? "fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
+                                : "fill-transparent text-slate-300 dark:text-border-strong"
                         }
                     />
                 </button>
@@ -131,8 +131,8 @@ const StarRating = ({
                     size={14}
                     className={
                         active
-                            ? "fill-amber-400 text-amber-400"
-                            : "fill-transparent text-slate-300"
+                            ? "fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
+                            : "fill-transparent text-slate-300 dark:text-border-strong"
                     }
                 />
             );
@@ -301,55 +301,55 @@ export default function ProfileReviews({
         loadReviews();
     }, [loadReviews]);
 
-useEffect(() => {
-    let active = true;
+    useEffect(() => {
+        let active = true;
 
-    setOwnReviewExists(false);
-    setCheckingPermissions(Boolean(currentUser?.uid));
+        setOwnReviewExists(false);
+        setCheckingPermissions(Boolean(currentUser?.uid));
 
-    if (!currentUser?.uid || !profileUid) {
-        setCheckingPermissions(false);
-        return;
-    }
-
-    const checkPermissions = async () => {
-        try {
-            const reviewSnapshot = await getDoc(
-                doc(
-                    db,
-                    "publicProfiles",
-                    profileUid,
-                    "reviews",
-                    currentUser.uid
-                )
-            );
-
-            if (!active) return;
-
-            setOwnReviewExists(
-                reviewSnapshot.exists()
-            );
-
-        } catch (error) {
-            console.error(
-                "Помилка перевірки відгуку:",
-                error
-            );
-
-        } finally {
-            if (active) {
-                setCheckingPermissions(false);
-            }
+        if (!currentUser?.uid || !profileUid) {
+            setCheckingPermissions(false);
+            return;
         }
-    };
 
-    void checkPermissions();
+        const checkPermissions = async () => {
+            try {
+                const reviewSnapshot = await getDoc(
+                    doc(
+                        db,
+                        "publicProfiles",
+                        profileUid,
+                        "reviews",
+                        currentUser.uid
+                    )
+                );
 
-    return () => {
-        active = false;
-    };
+                if (!active) return;
 
-}, [profileUid, currentUser?.uid]);
+                setOwnReviewExists(
+                    reviewSnapshot.exists()
+                );
+
+            } catch (error) {
+                console.error(
+                    "Помилка перевірки відгуку:",
+                    error
+                );
+
+            } finally {
+                if (active) {
+                    setCheckingPermissions(false);
+                }
+            }
+        };
+
+        void checkPermissions();
+
+        return () => {
+            active = false;
+        };
+
+    }, [profileUid, currentUser?.uid]);
 
     const loadMore = async () => {
         if (!reviewsRef || !cursor || !hasMore || loadingMore) return;
@@ -398,6 +398,8 @@ useEffect(() => {
                 icon: "error",
                 title: "Не вдалося завантажити відгуки",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } finally {
             setLoadingMore(false);
@@ -457,6 +459,8 @@ useEffect(() => {
                 title: "Відгук опубліковано",
                 timer: 2200,
                 showConfirmButton: false,
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } catch (err) {
             console.error(
@@ -469,6 +473,8 @@ useEffect(() => {
                 title: "Не вдалося опублікувати відгук",
                 text: "Перевірте підключення та спробуйте ще раз.",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } finally {
             setSaving(false);
@@ -503,6 +509,8 @@ useEffect(() => {
             cancelButtonColor: "#64748b",
             reverseButtons: true,
             focusCancel: true,
+            background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
         });
 
 
@@ -535,6 +543,8 @@ useEffect(() => {
                 title: "Відгук видалено",
                 timer: 1800,
                 showConfirmButton: false,
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } catch (err) {
             console.error("Помилка видалення:", err);
@@ -543,6 +553,8 @@ useEffect(() => {
                 icon: "error",
                 title: "Не вдалося видалити відгук",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } finally {
             setDeletingId(null);
@@ -632,7 +644,7 @@ useEffect(() => {
     };
 
     return (
-        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
+        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-8">
             <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
                 <MessageSquareText
                     className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
@@ -647,7 +659,7 @@ useEffect(() => {
                 !isAdmin &&
                 !checkingPermissions &&
                 !ownReviewExists && (
-                    <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
+                    <div className="mt-5 rounded-2xl border border-border bg-muted p-3 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                             <p className="text-sm font-medium text-primary">
                                 Залишити відгук
@@ -678,7 +690,7 @@ useEffect(() => {
                                 maxLength={350}
                                 rows={3}
                                 placeholder="Ваші враження про користувача (необов'язково)..."
-                                className="block min-h-[105px] w-full resize-none rounded-xl border border-slate-200 bg-white pl-3 pr-12 pb-9 pt-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                className="block min-h-[105px] w-full resize-none rounded-xl border border-border bg-input pl-3 pr-12 pb-9 pt-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20"
                             />
 
                             <div
@@ -693,17 +705,19 @@ useEffect(() => {
                                     aria-label="Додати емоджі"
                                     title="Додати емоджі"
                                     aria-expanded={emojiOpen}
-                                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${emojiOpen
-                                        ? "bg-blue-100 text-accent"
-                                        : "text-tertiary hover:bg-slate-100 hover:text-accent"
-                                        }`}
+                                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition 
+${emojiOpen
+                                            ? "bg-accent-soft text-accent"
+                                            : "text-tertiary hover:bg-hover hover:text-accent"
+                                        }
+                                        `}
                                 >
                                     <Smile size={20} />
                                 </button>
 
                                 {emojiOpen && (
-                                    <div className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-65px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                                        <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
+                                    <div className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-65px))] overflow-hidden rounded-2xl border border-border bg-elevated shadow-elevated">
+                                        <div className="flex items-center justify-between border-b border-border px-3 py-2">
                                             <span className="text-xs font-semibold text-secondary">
                                                 Оберіть емоджі
                                             </span>
@@ -711,23 +725,25 @@ useEffect(() => {
                                             <button
                                                 type="button"
                                                 onClick={() => setEmojiOpen(false)}
-                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-tertiary hover:bg-slate-100 hover:text-secondary"
+                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-tertiary hover:bg-hover hover:text-secondary"
                                                 aria-label="Закрити емоджі"
                                             >
                                                 <X size={16} />
                                             </button>
                                         </div>
 
-                                        <div className="flex gap-1 border-b border-slate-100 p-2">
+                                        <div className="flex gap-1 border-b border-border p-2">
                                             {EMOJI_GROUPS.map((group, index) => (
                                                 <button
                                                     key={group.name}
                                                     type="button"
                                                     onClick={() => setEmojiGroup(index)}
-                                                    className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${emojiGroup === index
-                                                        ? "bg-blue-50 text-accent"
-                                                        : "text-tertiary hover:bg-slate-50"
-                                                        }`}
+                                                    className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition 
+${emojiGroup === index
+                                                            ? "bg-accent-soft text-accent"
+                                                            : "text-tertiary hover:bg-muted"
+                                                        }
+                                                        `}
                                                 >
                                                     {group.name}
                                                 </button>
@@ -741,7 +757,7 @@ useEffect(() => {
                                                         key={`${emoji}-${index}`}
                                                         type="button"
                                                         onClick={() => addEmoji(emoji)}
-                                                        className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition hover:scale-110 hover:bg-blue-50"
+                                                        className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition hover:scale-110 hover:bg-accent-soft"
                                                         title={emoji}
                                                         aria-label={`Додати ${emoji}`}
                                                     >
@@ -767,7 +783,7 @@ useEffect(() => {
                                     saving ||
                                     getLength(message.trim()) > MAX_LENGTH
                                 }
-                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
                             >
                                 {saving ? (
                                     <LoaderCircle
@@ -805,7 +821,7 @@ useEffect(() => {
                 !isOwner &&
                 !checkingPermissions &&
                 ownReviewExists && (
-                    <p className="mt-4 rounded-xl bg-blue-50 px-3 py-2.5 text-xs text-blue-700">
+                    <p className="mt-4 rounded-xl bg-accent-soft px-3 py-2.5 text-xs text-accent dark:ring-1 dark:ring-inset dark:ring-accent/25">
                         Ви вже залишили відгук цьому користувачу.
                     </p>
                 )}
@@ -820,12 +836,12 @@ useEffect(() => {
                         Завантаження відгуків...
                     </div>
                 ) : error ? (
-                    <p className="mt-4 text-sm text-red-600">
+                    <p className="mt-4 text-sm text-danger">
                         {error}
                     </p>
                 ) : reviews.length === 0 ? (
                     !currentUser ? (
-                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-tertiary">
+                        <div className="rounded-xl border border-dashed border-border-strong bg-muted px-4 py-8 text-center text-sm text-tertiary">
                             Поки немає відгуків. Станьте першим!
                         </div>
                     ) : null
@@ -833,14 +849,14 @@ useEffect(() => {
                     reviews.map((review) => (
                         <div
                             key={review.id}
-                            className="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0"
+                            className="border-b border-border pb-4 last:border-b-0 last:pb-0"
                         >
 
                             <div className="flex items-start gap-3">
                                 <Link
                                     to={getReviewerProfileUrl(review.id)}
                                     title="Переглянути профіль автора відгуку"
-                                    className="group/avatar flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 ring-2 ring-transparent transition hover:ring-blue-200"
+                                    className="group/avatar flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft ring-2 ring-transparent transition hover:ring-accent-border"
                                 >
                                     {review.reviewer?.avatarUrl ? (
                                         <img
@@ -851,7 +867,7 @@ useEffect(() => {
                                     ) : (
                                         <UserRound
                                             size={20}
-                                            className="text-blue-400"
+                                            className="text-blue-400 dark:text-accent"
                                         />
                                     )}
                                 </Link>
@@ -883,7 +899,7 @@ useEffect(() => {
                                                         onClick={() => handleReportReview(review)}
                                                         title="Поскаржитися на відгук"
                                                         aria-label="Поскаржитися на відгук"
-                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 active:scale-95"
+                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-tertiary transition hover:border-warning-border hover:bg-warning-soft hover:text-warning active:scale-95"
                                                     >
                                                         <Flag size={19} strokeWidth={1.8} />
                                                     </button>
@@ -896,7 +912,7 @@ useEffect(() => {
                                                     disabled={deletingId === review.id}
                                                     title="Видалити відгук"
                                                     aria-label="Видалити відгук"
-                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-tertiary transition hover:border-danger-border hover:bg-danger-soft hover:text-danger active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     {deletingId === review.id ? (
                                                         <LoaderCircle
@@ -956,7 +972,7 @@ useEffect(() => {
                         type="button"
                         onClick={loadMore}
                         disabled={loadingMore}
-                        className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2.5 text-sm font-medium text-accent transition hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-accent-border px-4 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent-soft disabled:opacity-50"
                     >
                         {loadingMore ? (
                             <LoaderCircle

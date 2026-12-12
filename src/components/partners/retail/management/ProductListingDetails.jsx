@@ -149,13 +149,13 @@ export default function ProductListingDetails({
         );
 
     return (
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
 
             {/* Заголовок випадаючого блоку */}
 
             <div className="flex items-center gap-3 p-3 sm:p-4">
 
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-accent">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
                     <ShoppingBag
                         size={21}
@@ -177,7 +177,7 @@ export default function ProductListingDetails({
                 </div>
 
                 {hasDiscount && (
-                    <span className="hidden items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-600 sm:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-bold text-danger sm:inline-flex">
 
                         <Tag size={13} />
 
@@ -190,7 +190,7 @@ export default function ProductListingDetails({
 
             {/* Вміст випадаючого блоку */}
 
-            <div className="space-y-4 border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4">
+            <div className="space-y-4 border-t border-border bg-muted/50 p-3 sm:p-4">
 
                 {/* Категорія та стан */}
 
@@ -224,9 +224,9 @@ export default function ProductListingDetails({
                     : "grid-cols-1 sm:max-w-sm"
                     }`}>
 
-                    <div className={`min-w-0 rounded-xl border bg-white p-3 sm:p-4 ${hasDiscount
-                        ? "border-red-200"
-                        : "border-slate-200"
+                    <div className={`min-w-0 rounded-xl border bg-surface p-3 sm:p-4 ${hasDiscount
+                        ? "border-danger-border"
+                        : "border-border"
                         }`}>
 
                         <p className="text-xs font-semibold text-tertiary">
@@ -234,7 +234,7 @@ export default function ProductListingDetails({
                         </p>
 
                         <p className={`mt-1 break-words text-lg font-black sm:text-2xl ${hasDiscount
-                            ? "text-red-600"
+                            ? "text-danger"
                             : "text-primary"
                             }`}>
 
@@ -253,7 +253,7 @@ export default function ProductListingDetails({
 
                                 </span>
 
-                                <span className="rounded-lg bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
+                                <span className="rounded-lg bg-danger-soft px-2 py-1 text-xs font-bold text-danger">
 
                                     -{discountPercent}%
 
@@ -265,7 +265,7 @@ export default function ProductListingDetails({
                     </div>
 
                     {hasWholesalePrice && (
-                        <div className="min-w-0 rounded-xl border border-blue-100 bg-white p-3 sm:p-4">
+                        <div className="min-w-0 rounded-xl border border-accent-border bg-surface p-3 sm:p-4">
 
                             <p className="text-xs font-semibold text-tertiary">
                                 Оптова ціна
@@ -304,7 +304,7 @@ export default function ProductListingDetails({
                             target="_blank"
                             rel="noopener noreferrer nofollow"
                             title={orderUrl}
-                            className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-accent transition hover:border-blue-300 hover:bg-blue-50 sm:text-sm"
+                            className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-medium text-accent transition hover:border-accent hover:bg-accent-soft sm:text-sm"
                         >
 
                             <span className="min-w-0 flex-1 break-all">
@@ -346,15 +346,15 @@ export default function ProductListingDetails({
 
                         </div>
 
-                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                        <div className="overflow-hidden rounded-xl border border-border bg-surface">
 
                             {attributes.map(
                                 (attribute, index) => (
                                     <div
                                         key={index}
                                         className={`grid grid-cols-2 gap-3 px-3 py-3 sm:px-4 ${index % 2 === 0
-                                            ? "bg-white"
-                                            : "bg-slate-50"
+                                            ? "bg-surface"
+                                            : "bg-muted"
                                             }`}
                                     >
 
@@ -401,7 +401,7 @@ export default function ProductListingDetails({
                                 ({ key, label, Icon }) => (
                                     <span
                                         key={key}
-                                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-blue-700"
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-surface px-3 py-2 text-xs font-semibold text-accent"
                                     >
 
                                         <Icon size={15} />

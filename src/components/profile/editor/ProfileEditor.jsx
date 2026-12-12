@@ -59,8 +59,8 @@ const CONTACT_OPTIONS = [
     label: "Instagram",
     Icon: Instagram,
     placeholder: "https://instagram.com/username",
-    iconActive: "bg-pink-50 text-pink-600 ring-1 ring-pink-200",
-    borderActive: "border-pink-200 shadow-sm",
+    iconActive: "bg-pink-50 text-pink-600 ring-1 ring-pink-200 dark:bg-pink-400/10 dark:text-pink-400 dark:ring-pink-400/30",
+    borderActive: "border-pink-200 shadow-card dark:border-pink-400/30",
     checkboxColor: "accent-pink-600",
   },
   {
@@ -68,8 +68,8 @@ const CONTACT_OPTIONS = [
     label: "Telegram",
     Icon: FaTelegramPlane,
     placeholder: "https://t.me/username або @username",
-    iconActive: "bg-sky-50 text-sky-500 ring-1 ring-sky-200",
-    borderActive: "border-sky-200 shadow-sm",
+    iconActive: "bg-sky-50 text-sky-500 ring-1 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/30",
+    borderActive: "border-sky-200 shadow-card dark:border-sky-400/30",
     checkboxColor: "accent-sky-500",
   },
   {
@@ -77,8 +77,8 @@ const CONTACT_OPTIONS = [
     label: "Viber",
     Icon: FaViber,
     placeholder: "+380...",
-    iconActive: "bg-violet-50 text-violet-600 ring-1 ring-violet-200",
-    borderActive: "border-violet-200 shadow-sm",
+    iconActive: "bg-violet-50 text-violet-600 ring-1 ring-violet-200 dark:bg-violet-400/10 dark:text-violet-400 dark:ring-violet-400/30",
+    borderActive: "border-violet-200 shadow-card dark:border-violet-400/30",
     checkboxColor: "accent-violet-600",
   },
   {
@@ -86,8 +86,8 @@ const CONTACT_OPTIONS = [
     label: "WhatsApp",
     Icon: FaWhatsapp,
     placeholder: "+380...",
-    iconActive: "bg-green-50 text-green-600 ring-1 ring-green-200",
-    borderActive: "border-green-200 shadow-sm",
+    iconActive: "bg-green-50 text-green-600 ring-1 ring-green-200 dark:bg-green-400/10 dark:text-green-400 dark:ring-green-400/30",
+    borderActive: "border-green-200 shadow-card dark:border-green-400/30",
     checkboxColor: "accent-green-600",
   },
   {
@@ -95,18 +95,18 @@ const CONTACT_OPTIONS = [
     label: "Facebook",
     Icon: Facebook,
     placeholder: "https://facebook.com/username",
-    iconActive: "bg-blue-50 text-accent ring-1 ring-blue-200",
-    borderActive: "border-blue-200 shadow-sm",
-    checkboxColor: "accent-blue-600",
+    iconActive: "bg-blue-50 text-accent ring-1 ring-blue-200 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/30",
+    borderActive: "border-blue-200 shadow-card dark:border-blue-400/30",
+    checkboxColor: "accent-brand",
   },
   {
     key: "tiktok",
     label: "TikTok",
     Icon: FaTiktok,
     placeholder: "https://tiktok.com/@username",
-    iconActive: "bg-slate-100 text-primary ring-1 ring-slate-300",
-    borderActive: "border-slate-300 shadow-sm",
-    checkboxColor: "accent-slate-900",
+    iconActive: "bg-muted text-primary ring-1 ring-border-strong",
+    borderActive: "border-border-strong shadow-card",
+    checkboxColor: "accent-slate-900 dark:accent-accent",
   },
 ];
 
@@ -236,7 +236,8 @@ const uploadToCloudinary = async (file) => {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-border bg-input px-4 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 disabled:opacity-60";
+
 
 const PrivacyToggle = ({
   checked,
@@ -246,7 +247,7 @@ const PrivacyToggle = ({
   disabled,
   className = "",
 }) => (
-  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-blue-200 ${className}`}>
+  <label className={`flex cursor-pointer items-start gap-3 rounded-xl border border-border bg-surface p-4 transition hover:border-accent-border hover:bg-muted ${className}`}>
     <input
       type="checkbox"
       checked={checked}
@@ -254,7 +255,7 @@ const PrivacyToggle = ({
         onChange(event.target.checked)
       }
       disabled={disabled}
-      className="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+      className="mt-0.5 h-4 w-4 shrink-0 accent-brand"
     />
 
     <span className="min-w-0">
@@ -448,6 +449,8 @@ export default function ProfileEditor({
         showConfirmButton: false,
         timer: 3000,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
 
       // Прокручуємо до першого поля з помилкою.
@@ -478,6 +481,8 @@ export default function ProfileEditor({
         title: "Помилка авторизації",
         text: "Увійдіть у свій акаунт повторно.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
       return;
     }
@@ -573,6 +578,8 @@ export default function ProfileEditor({
         showConfirmButton: false,
         timer: 1800,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
 
       onSaved?.();
@@ -598,6 +605,8 @@ export default function ProfileEditor({
             : error.message ||
             "Спробуйте ще раз.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } finally {
       setSaving(false);
@@ -626,7 +635,7 @@ export default function ProfileEditor({
           onClick={onCancel}
           disabled={saving}
           aria-label="Закрити редагування"
-          className="rounded-xl border border-slate-200 p-2 text-tertiary hover:bg-slate-50"
+          className="rounded-xl border border-border p-2 text-tertiary hover:bg-hover"
         >
           <X size={20} />
         </button>
@@ -643,7 +652,7 @@ export default function ProfileEditor({
         disabled={saving}
       />
 
-      <div className="border-t border-slate-100" />
+      <div className="border-t border-border" />
 
       {/* Особисті дані */}
       <div className="grid gap-5 md:grid-cols-2">
@@ -681,7 +690,7 @@ export default function ProfileEditor({
             id="profile-phone"
             value={form.phone}
             readOnly
-            className={`${inputClass} cursor-not-allowed bg-slate-100 text-tertiary`}
+            className={`${inputClass} cursor-not-allowed !bg-muted !text-tertiary`}
           />
 
           <p className="mt-2 text-xs text-tertiary">
@@ -724,7 +733,7 @@ export default function ProfileEditor({
             rows={5}
             disabled={saving}
             placeholder="Розкажіть трохи про себе..."
-            className="h-20 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:h-auto sm:min-h-[140px]"
+            className="h-20 w-full resize-y rounded-xl border border-border bg-input px-4 py-3 text-sm leading-6 text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 sm:h-auto sm:min-h-[140px]"
           />
         </div>
       </div>
@@ -753,9 +762,9 @@ export default function ProfileEditor({
               return (
                 <div
                   key={key}
-                  className={`self-start rounded-2xl border bg-white transition ${contact.enabled
+                  className={`self-start rounded-2xl border bg-surface transition ${contact.enabled
                     ? borderActive
-                    : "border-slate-200"
+                    : "border-border"
                     }`}
                 >
                   <label
@@ -773,13 +782,13 @@ export default function ProfileEditor({
                           enabled: event.target.checked,
                         })
                       }
-                      className={`h-4 w-4 shrink-0 cursor-pointer rounded border-slate-300 ${checkboxColor}`}
+                      className={`h-4 w-4 shrink-0 cursor-pointer rounded border-border-strong ${checkboxColor}`}
                     />
 
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${contact.enabled
                         ? iconActive
-                        : "bg-slate-100 text-tertiary"
+                        : "bg-muted text-tertiary"
                         }`}
                     >
                       <Icon size={18} strokeWidth={2} />
@@ -830,9 +839,9 @@ export default function ProfileEditor({
                             ? `profile-error-${key}`
                             : undefined
                         }
-                        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary disabled:bg-slate-50 ${fieldErrors[key]
-                          ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100"
-                          : "border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+                        className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder disabled:bg-muted ${fieldErrors[key]
+                          ? "border-danger/60 focus:border-danger focus:ring-4 focus:ring-danger/15"
+                          : "border-border focus:border-accent focus:ring-4 focus:ring-accent/20"
                           }`}
                       />
 
@@ -840,7 +849,7 @@ export default function ProfileEditor({
                         <div
                           id={`profile-error-${key}`}
                           role="alert"
-                          className="mt-2 flex items-start gap-2 text-xs leading-5 text-red-600"
+                          className="mt-2 flex items-start gap-2 text-xs leading-5 text-danger"
                         >
                           <span className="mt-0.5 shrink-0">
                             <CircleAlert size={15} />
@@ -925,7 +934,7 @@ export default function ProfileEditor({
             description="Одне налаштування приховає всі додані месенджери та соціальні мережі."
           />
 
-          <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-tertiary">
+          <div className="flex items-start gap-2 rounded-xl bg-muted p-3 text-xs leading-5 text-tertiary">
             <EyeOff size={16} className="mt-0.5 shrink-0" />
             <span>
               Налаштування приватності профілю
@@ -943,12 +952,12 @@ export default function ProfileEditor({
         <ProfileAccountSettings disabled={saving} />
       </ProfileAccordion>
       {/* Кнопки */}
-      <div className="flex flex-col-reverse gap-3 border-t border-slate-100 pt-6 sm:flex-row sm:justify-end">
+      <div className="flex flex-col-reverse gap-3 border-t border-border pt-6 sm:flex-row sm:justify-end">
         <button
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-border px-6 py-3 text-sm font-bold text-secondary transition hover:bg-hover disabled:opacity-50"
         >
           Скасувати
         </button>
@@ -956,7 +965,7 @@ export default function ProfileEditor({
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-7 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
         >
           {saving ? (
             <>

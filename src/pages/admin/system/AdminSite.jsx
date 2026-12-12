@@ -644,11 +644,11 @@ const AdminSite = () => {
                 <div className="mb-8">
                     <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                         <div>
-                            <h1 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                            <h1 className="text-2xl font-black tracking-tight text-primary sm:text-3xl">
                                 Головна сайту
                             </h1>
 
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-tertiary">
                                 Перегляд активних оголошень так, як вони відображаються на сайті.
                             </p>
                         </div>
@@ -713,7 +713,7 @@ const AdminSite = () => {
 
 
                 {loading && (
-                    <div className="py-16 text-center text-slate-500">
+                    <div className="py-16 text-center text-tertiary">
                         Завантаження оголошень...
                     </div>
                 )}

@@ -104,7 +104,7 @@ export default function ChatMessage({
           className={`relative w-fit min-w-[85px] max-w-full rounded-2xl px-3.5 py-2.5 shadow-sm ${
             isOwn
               ? "rounded-br-md bg-blue-600 text-white"
-              : "rounded-bl-md border border-slate-200 bg-white text-slate-800"
+              : "rounded-bl-md border border-slate-200 bg-white text-primary"
           }`}
         >
           {message.replyTo && (
@@ -121,7 +121,7 @@ export default function ChatMessage({
             >
               <div
                 className={`flex items-center gap-1.5 text-xs font-bold ${
-                  isOwn ? "text-blue-100" : "text-blue-600"
+                  isOwn ? "text-blue-100" : "text-accent"
                 }`}
               >
                 <Reply size={14} />
@@ -130,7 +130,7 @@ export default function ChatMessage({
 
               <p
                 className={`mt-1 line-clamp-2 break-words text-xs ${
-                  isOwn ? "text-blue-50" : "text-slate-600"
+                  isOwn ? "text-blue-50" : "text-secondary"
                 }`}
               >
                 {message.replyTo.text}
@@ -153,7 +153,7 @@ export default function ChatMessage({
 
           <div
             className={`pointer-events-none absolute bottom-2 right-3 flex items-center gap-1 whitespace-nowrap text-[10px] leading-none ${
-              isOwn ? "text-blue-100" : "text-slate-400"
+              isOwn ? "text-blue-100" : "text-tertiary"
             }`}
           >
             <span>{time}</span>
@@ -182,7 +182,7 @@ export default function ChatMessage({
                 className={`inline-flex min-h-7 items-center gap-1 rounded-full border px-2 py-0.5 text-xs shadow-sm transition active:scale-95 ${
                   ownReaction === emoji
                     ? "border-blue-300 bg-blue-100 text-blue-700"
-                    : "border-slate-200 bg-white text-slate-600"
+                    : "border-slate-200 bg-white text-secondary"
                 }`}
               >
                 <span className="text-sm">{emoji}</span>
@@ -205,7 +205,7 @@ export default function ChatMessage({
               onClick={() => setMenuOpen(true)}
               aria-label="Реагувати на повідомлення"
               title="Реагувати"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:text-blue-600"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary shadow-sm transition hover:text-accent"
             >
               <SmilePlus size={17} />
             </button>
@@ -215,7 +215,7 @@ export default function ChatMessage({
               onClick={() => onReply?.(message)}
               aria-label="Відповісти на повідомлення"
               title="Відповісти"
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-500 shadow-sm transition hover:text-blue-600"
+              className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary shadow-sm transition hover:text-accent"
             >
               <Reply size={17} />
             </button>
@@ -250,7 +250,7 @@ export default function ChatMessage({
               }}
               aria-label="Відповісти"
               title="Відповісти"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border-l border-slate-100 text-blue-600 transition hover:bg-blue-50"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border-l border-slate-100 text-accent transition hover:bg-blue-50"
             >
               <Reply size={20} />
             </button>

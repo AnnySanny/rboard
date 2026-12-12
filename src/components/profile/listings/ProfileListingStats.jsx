@@ -213,10 +213,10 @@ export default function ProfileListingStats({
 
     if (loading) {
         return (
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex items-center gap-2 text-xs text-tertiary">
                 <LoaderCircle
                     size={15}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                 />
                 Завантаження статистики...
             </div>
@@ -225,7 +225,7 @@ export default function ProfileListingStats({
 
     if (error) {
         return (
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex items-center gap-2 text-xs text-tertiary">
                 <AlertCircle size={15} />
                 Статистика тимчасово недоступна
             </div>
@@ -245,12 +245,12 @@ export default function ProfileListingStats({
                 {/* Кількість оголошень */}
 
                 <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-start">
-                    <span className="text-xs font-semibold text-slate-700 sm:text-sm">
+                    <span className="text-xs font-semibold text-secondary sm:text-sm">
                         Оголошення:
                     </span>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-accent">
                             Всього: {stats.total}
                         </span>
 
@@ -267,13 +267,13 @@ export default function ProfileListingStats({
                 </div>
                 {/* Перегляди */}
                 <div className="flex shrink-0 items-center gap-2">
-                    <Eye size={17} className="text-blue-600" />
+                    <Eye size={17} className="text-accent" />
 
-                    <span className="text-xs font-medium text-slate-600 sm:text-sm">
+                    <span className="text-xs font-medium text-secondary sm:text-sm">
                         Всього переглядів:
                     </span>
 
-                    <span className="text-sm font-medium text-blue-600">
+                    <span className="text-sm font-medium text-accent">
                         {stats.views.toLocaleString("uk-UA")}
                     </span>
                 </div>

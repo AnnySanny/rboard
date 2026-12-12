@@ -26,7 +26,7 @@ import Swal from "sweetalert2";
 import { db } from "../../../../firebase";
 
 const inputClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:ring-4 focus:ring-blue-100";
 
 export default function ProductCategoriesManager({
     partnerUid,
@@ -304,7 +304,7 @@ export default function ProductCategoriesManager({
 
             <label
                 htmlFor="productCategory"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-semibold text-secondary"
             >
                 Категорія товару *
             </label>
@@ -363,7 +363,7 @@ export default function ProductCategoriesManager({
                         title="Керування категоріями"
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border transition disabled:opacity-50 ${managerOpen
                             ? "border-blue-600 bg-blue-600 text-white"
-                            : "border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100"
+                            : "border-blue-100 bg-blue-50 text-accent hover:bg-blue-100"
                             }`}
                     >
                         <Settings size={20} />
@@ -387,7 +387,7 @@ export default function ProductCategoriesManager({
                         type="button"
                         disabled={disabled}
                         onClick={() => setManagerOpen(true)}
-                        className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:underline disabled:opacity-50"
+                        className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-accent hover:underline disabled:opacity-50"
                     >
                         <Plus size={15} />
                         Створити першу категорію
@@ -402,16 +402,16 @@ export default function ProductCategoriesManager({
                     <div className="mb-4 flex items-center justify-between">
 
                         <div>
-                            <h3 className="text-sm font-bold text-slate-900">
+                            <h3 className="text-sm font-bold text-primary">
                                 Мої категорії
                             </h3>
 
-                            <p className="mt-0.5 text-xs text-slate-400">
+                            <p className="mt-0.5 text-xs text-tertiary">
                                 Керуйте категоріями своїх товарів
                             </p>
                         </div>
 
-                        <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-blue-600">
+                        <span className="rounded-full bg-blue-100 px-2.5 py-1 text-xs font-bold text-accent">
                             {categories.length}
                         </span>
 
@@ -476,7 +476,7 @@ export default function ProductCategoriesManager({
                                 disabled={saving || disabled}
                                 onClick={resetEditor}
                                 aria-label="Скасувати редагування"
-                                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-slate-600 transition hover:bg-slate-300 disabled:opacity-50"
+                                className="flex h-11 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-200 text-secondary transition hover:bg-slate-300 disabled:opacity-50"
                             >
                                 <X size={18} />
                             </button>
@@ -504,7 +504,7 @@ export default function ProductCategoriesManager({
                                     className="mx-auto text-slate-300"
                                 />
 
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs text-tertiary">
                                     Ви ще не створили жодної категорії
                                 </p>
 
@@ -519,11 +519,11 @@ export default function ProductCategoriesManager({
                                         }`}
                                 >
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent">
                                         <Folder size={18} />
                                     </div>
 
-                                    <span className="min-w-0 flex-1 break-words text-sm font-semibold text-slate-700">
+                                    <span className="min-w-0 flex-1 break-words text-sm font-semibold text-secondary">
                                         {category.name}
                                     </span>
 
@@ -534,7 +534,7 @@ export default function ProductCategoriesManager({
                                             handleEditCategory(category)
                                         }
                                         aria-label={`Редагувати ${category.name}`}
-                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-blue-600 transition hover:bg-blue-100 disabled:opacity-50"
+                                        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-accent transition hover:bg-blue-100 disabled:opacity-50"
                                     >
                                         <Pencil size={16} />
                                     </button>

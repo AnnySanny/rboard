@@ -49,7 +49,7 @@ const SectionTitle = ({ icon: Icon, children }) => (
             />
         </div>
 
-        <h4 className="text-sm font-semibold text-slate-800">
+        <h4 className="text-sm font-semibold text-primary">
             {children}
         </h4>
 
@@ -60,13 +60,13 @@ const SectionTitle = ({ icon: Icon, children }) => (
 const DetailRow = ({ label, children, highlight = false }) => (
     <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 py-2.5">
 
-        <span className="text-xs text-slate-500">
+        <span className="text-xs text-tertiary">
             {label}
         </span>
 
         <div className={`break-words text-right text-xs font-medium sm:text-sm ${highlight
             ? "text-[#2861ed]"
-            : "text-slate-700"
+            : "text-secondary"
             }`}>
             {children}
         </div>
@@ -83,7 +83,7 @@ const EmptySection = ({ icon: Icon, children }) => (
             strokeWidth={1.5}
         />
 
-        <p className="mt-3 text-sm text-slate-500">
+        <p className="mt-3 text-sm text-tertiary">
             {children}
         </p>
 
@@ -347,13 +347,13 @@ const hasRealEstateVideo =
 
                     ) : (
 
-                        <p className="break-words text-sm text-slate-700">
+                        <p className="break-words text-sm text-secondary">
                             {listing.authorName || "Не вказано"}
                         </p>
 
                     )}
 
-                    <p className="mt-1.5 text-xs text-slate-400">
+                    <p className="mt-1.5 text-xs text-tertiary">
                         {isAuthenticated
                             ? "Авторизований користувач"
                             : "Гість сайту"}
@@ -368,7 +368,7 @@ const hasRealEstateVideo =
                         Розташування
                     </SectionTitle>
 
-                    <p className="break-words text-sm font-medium text-slate-700">
+                    <p className="break-words text-sm font-medium text-secondary">
                         {location || "Не вказано"}
                     </p>
 
@@ -451,7 +451,7 @@ const hasRealEstateVideo =
 
                 <div className="rounded-xl bg-slate-50 px-3.5 py-3">
 
-                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                    <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-secondary">
                         {listing.comment ||
                             "Коментар до оголошення не додано."}
                     </p>
@@ -555,7 +555,7 @@ const hasRealEstateVideo =
                                 className="flex min-w-0 flex-col gap-1.5 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                             >
 
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-tertiary">
                                     {contact.labels.join(", ")}
                                 </span>
 
@@ -584,14 +584,14 @@ const hasRealEstateVideo =
 
                                     ) : (
 
-                                        <span className="break-all text-slate-700">
+                                        <span className="break-all text-secondary">
 
                                             {contact.value}
 
                                             {index === 0 &&
                                                 listing.hidePhone === true && (
 
-                                                    <span className="ml-2 rounded-md bg-blue-50 px-1.5 py-1 text-[10px] font-medium text-blue-600">
+                                                    <span className="ml-2 rounded-md bg-blue-50 px-1.5 py-1 text-[10px] font-medium text-accent">
                                                         Приховано
                                                     </span>
 
@@ -734,14 +734,14 @@ const renderVideo = () => (
 
                                 <h3
                                     id="admin-listing-details-title"
-                                    className="text-xs font-medium text-slate-400 sm:text-sm"
+                                    className="text-xs font-medium text-tertiary sm:text-sm"
                                 >
                                     Деталі оголошення
                                 </h3>
 
                                 <h2
                                     title={listing.title || "Без назви"}
-                                    className="mt-1 line-clamp-2 break-words text-lg font-semibold leading-snug text-slate-900 sm:text-xl"
+                                    className="mt-1 line-clamp-2 break-words text-lg font-semibold leading-snug text-primary sm:text-xl"
                                 >
                                     {listing.title || "Без назви"}
                                 </h2>
@@ -755,7 +755,7 @@ const renderVideo = () => (
                             type="button"
                             onClick={onClose}
                             aria-label="Закрити деталі"
-                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:bg-slate-100 hover:text-primary"
                         >
                             <X
                                 className="h-4 w-4"
@@ -791,9 +791,9 @@ const renderVideo = () => (
 
                         )}
 
-                        <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-slate-500 sm:text-xs">
+                        <span className="ml-auto inline-flex items-center gap-1.5 text-[11px] text-tertiary sm:text-xs">
 
-                            <Eye className="h-3.5 w-3.5 text-slate-400" />
+                            <Eye className="h-3.5 w-3.5 text-tertiary" />
 
                             {Number(listing.views ?? 0)} переглядів
 
@@ -833,7 +833,7 @@ const renderVideo = () => (
                                     aria-pressed={active}
                                     className={`relative flex items-center gap-1.5 whitespace-nowrap border-b-2 px-2.5 py-3 text-xs font-medium transition sm:gap-2 sm:px-3 sm:py-3.5 sm:text-sm ${active
                                         ? "border-[#2861ed] text-[#2861ed]"
-                                        : "border-transparent text-slate-500 hover:text-slate-800"
+                                        : "border-transparent text-tertiary hover:text-primary"
                                         }`}
                                 >
 
@@ -847,8 +847,8 @@ const renderVideo = () => (
                                     {tab.count !== undefined && (
 
                                         <span className={`rounded-md px-1.5 py-0.5 text-[10px] tabular-nums ${active
-                                            ? "bg-blue-50 text-blue-600"
-                                            : "bg-slate-100 text-slate-500"
+                                            ? "bg-blue-50 text-accent"
+                                            : "bg-slate-100 text-tertiary"
                                             }`}>
                                             {tab.count}
                                         </span>
@@ -898,7 +898,7 @@ const renderVideo = () => (
 
                 <div className="shrink-0 border-t border-slate-200 bg-white px-4 pb-4 pt-3 sm:px-6">
 
-                    <p className="mb-1 text-xs font-medium text-slate-500">
+                    <p className="mb-1 text-xs font-medium text-tertiary">
                         Керування оголошенням
                     </p>
 

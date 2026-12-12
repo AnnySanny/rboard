@@ -341,13 +341,13 @@ export default function FacebookVideoPreview({
 
 
   return (
-    <div className="space-y-4 rounded-2xl border border-blue-100 bg-blue-50/40 p-4 sm:p-5">
+    <div className="space-y-4 rounded-2xl border border-accent-border bg-accent-soft/40 p-4 sm:p-5">
 
       {/* Заголовок */}
       <div className="flex items-center gap-2">
-        <Video size={19} className="text-blue-600" />
+        <Video size={19} className="text-accent" />
 
-        <h3 className="text-sm font-bold text-slate-900">
+        <h3 className="text-sm font-bold text-primary">
           Відеоогляд нерухомості
         </h3>
       </div>
@@ -356,7 +356,7 @@ export default function FacebookVideoPreview({
       <div>
         <label
           htmlFor="facebookVideoUrl"
-          className="mb-2 block text-sm font-semibold text-slate-700"
+          className="mb-2 block text-sm font-semibold text-secondary"
         >
           Посилання на Facebook-відео
         </label>
@@ -368,14 +368,14 @@ export default function FacebookVideoPreview({
             value={value}
             onChange={handleUrlChange}
             placeholder="https://www.facebook.com/..."
-            className="min-w-0 flex-1 rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
+            className="min-w-0 flex-1 rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/15"
           />
 
           <button
             type="button"
             onClick={() => setShowPreview(true)}
             disabled={!facebookUrl}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-50"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-50"
           >
             <Play size={17} />
             Переглянути
@@ -383,7 +383,7 @@ export default function FacebookVideoPreview({
         </div>
 
         {!facebookUrl && Boolean(value.trim()) && (
-          <p className="mt-2 flex items-center gap-2 text-xs text-red-600">
+          <p className="mt-2 flex items-center gap-2 text-xs text-danger">
             <AlertCircle size={15} />
             Потрібне коректне HTTPS-посилання Facebook.
           </p>
@@ -426,8 +426,8 @@ export default function FacebookVideoPreview({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <p
               className={`text-xs ${sdkFailed
-                ? "text-amber-600"
-                : "text-slate-500"
+                ? "text-warning"
+                : "text-tertiary"
                 }`}
             >
               {message}
@@ -447,7 +447,7 @@ export default function FacebookVideoPreview({
       )}
 
       {!showPreview && facebookUrl && (
-        <p className="text-xs text-slate-500">
+        <p className="text-xs text-tertiary">
           Натисніть «Переглянути», щоб відкрити
           відео й перевірити таймкоди.
         </p>

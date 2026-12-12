@@ -110,8 +110,8 @@ const createInitialForm = () => ({
 
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Icon size={18} className="text-blue-600" />
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-primary">
+            <Icon size={18} className="text-accent" />
             {children}
         </h2>
     );
@@ -650,7 +650,7 @@ function RealEstateCreateFormContent({
         return (
             <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10">
                 <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-                <span className="text-sm text-slate-500">
+                <span className="text-sm text-tertiary">
                     Завантаження даних...
                 </span>
             </div>
@@ -729,7 +729,7 @@ ${errors.propertyType
                                             ? "border-red-400 bg-red-50 text-red-600"
                                             : selected
                                                 ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                : "border-slate-200 bg-white text-secondary hover:bg-slate-50"
                                         }`}
                                 >
                                     <Icon size={19} />
@@ -755,7 +755,7 @@ ${errors.propertyType
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateTitle"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Назва оголошення *
                         </label>
@@ -797,10 +797,10 @@ ${errors.propertyType
                     <div className="min-w-0">
                         <label
                             htmlFor="realEstateStreet"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Вулиця та номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -821,10 +821,10 @@ ${errors.propertyType
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateDescription"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Опис об'єкта
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -856,7 +856,7 @@ ${errors.propertyType
                                 Розподілити дані
                             </button>
                         </div>
-                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-slate-400">
+                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-tertiary">
                             <span>
                                 Додайте інформацію, яка допоможе покупцю.
                             </span>
@@ -882,13 +882,13 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="buildingArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 {form.propertyType === "commercial"
                                     ? "Площа приміщення, м²"
                                     : "Площа будинку, м²"}
 
-                                <span className="ml-1 text-xs font-normal text-slate-400">
+                                <span className="ml-1 text-xs font-normal text-tertiary">
                                     необов'язково
                                 </span>
                             </label>
@@ -916,7 +916,7 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="floors"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Поверхів
                             </label>
@@ -943,7 +943,7 @@ ${errors.propertyType
                         <div className="col-span-2 sm:col-span-1">
                             <label
                                 htmlFor="houseLandArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Ділянка, сотки
                             </label>
@@ -971,7 +971,7 @@ ${errors.propertyType
                     <div className="max-w-sm">
                         <label
                             htmlFor="landArea"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Площа земельної ділянки, сотки *
                         </label>
@@ -994,7 +994,7 @@ ${errors.propertyType
                             id={errorId("landArea")}
                         />
 
-                        <p className="mt-1.5 text-xs text-slate-400">
+                        <p className="mt-1.5 text-xs text-tertiary">
                             1 сотка = 0,01 га
                         </p>
                     </div>
@@ -1011,7 +1011,7 @@ ${errors.propertyType
                     <div className="col-span-2 sm:col-span-1">
                         <label
                             htmlFor="realEstatePrice"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Ціна *
                         </label>
@@ -1038,7 +1038,7 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="currency"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Валюта
                         </label>
@@ -1066,7 +1066,7 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="priceMode"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Тип ціни
                             </label>
@@ -1100,7 +1100,7 @@ ${errors.propertyType
                         className="h-4 w-4 rounded border-slate-300 accent-blue-600"
                     />
 
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-medium text-secondary">
                         Можливий торг
                     </span>
                 </label>
@@ -1116,7 +1116,7 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="realEstateContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Основний номер *
                         </label>
@@ -1141,10 +1141,10 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="secondContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Другий номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -1200,15 +1200,15 @@ ${errors.propertyType
                     <span className="flex items-center gap-3">
                         <Video
                             size={21}
-                            className="shrink-0 text-blue-600"
+                            className="shrink-0 text-accent"
                         />
 
                         <span>
-                            <span className="block text-sm font-bold text-slate-900">
+                            <span className="block text-sm font-bold text-primary">
                                 Є відеоогляд
                             </span>
 
-                            <span className="mt-0.5 block text-xs text-slate-500">
+                            <span className="mt-0.5 block text-xs text-tertiary">
                                 Додати відео об'єкта
                             </span>
                         </span>

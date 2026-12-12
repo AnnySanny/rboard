@@ -16,7 +16,7 @@ export default function PartnerRecommendations({
             hasAccess={hasAccess}
         >
 
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-sm leading-6 text-secondary">
 
                 Тут відображатимуться персональні
                 рекомендації від команди RBoard щодо

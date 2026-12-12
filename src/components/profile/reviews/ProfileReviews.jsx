@@ -633,9 +633,9 @@ useEffect(() => {
 
     return (
         <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
-            <h2 className="flex items-center gap-2 text-base font-medium text-slate-900 sm:text-lg">
+            <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
                 <MessageSquareText
-                    className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+                    className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
                 />
                 Відгуки користувача
             </h2>
@@ -649,11 +649,11 @@ useEffect(() => {
                 !ownReviewExists && (
                     <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-sm font-medium text-slate-800">
+                            <p className="text-sm font-medium text-primary">
                                 Залишити відгук
                             </p>
 
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-tertiary">
                                 Оцініть користувача
                             </span>
                         </div>
@@ -678,7 +678,7 @@ useEffect(() => {
                                 maxLength={350}
                                 rows={3}
                                 placeholder="Ваші враження про користувача (необов'язково)..."
-                                className="block min-h-[105px] w-full resize-none rounded-xl border border-slate-200 bg-white pl-3 pr-12 pb-9 pt-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                className="block min-h-[105px] w-full resize-none rounded-xl border border-slate-200 bg-white pl-3 pr-12 pb-9 pt-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
                             />
 
                             <div
@@ -694,8 +694,8 @@ useEffect(() => {
                                     title="Додати емоджі"
                                     aria-expanded={emojiOpen}
                                     className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${emojiOpen
-                                        ? "bg-blue-100 text-blue-600"
-                                        : "text-slate-400 hover:bg-slate-100 hover:text-blue-600"
+                                        ? "bg-blue-100 text-accent"
+                                        : "text-tertiary hover:bg-slate-100 hover:text-accent"
                                         }`}
                                 >
                                     <Smile size={20} />
@@ -704,14 +704,14 @@ useEffect(() => {
                                 {emojiOpen && (
                                     <div className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-65px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
                                         <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
-                                            <span className="text-xs font-semibold text-slate-700">
+                                            <span className="text-xs font-semibold text-secondary">
                                                 Оберіть емоджі
                                             </span>
 
                                             <button
                                                 type="button"
                                                 onClick={() => setEmojiOpen(false)}
-                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-tertiary hover:bg-slate-100 hover:text-secondary"
                                                 aria-label="Закрити емоджі"
                                             >
                                                 <X size={16} />
@@ -725,8 +725,8 @@ useEffect(() => {
                                                     type="button"
                                                     onClick={() => setEmojiGroup(index)}
                                                     className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${emojiGroup === index
-                                                        ? "bg-blue-50 text-blue-600"
-                                                        : "text-slate-500 hover:bg-slate-50"
+                                                        ? "bg-blue-50 text-accent"
+                                                        : "text-tertiary hover:bg-slate-50"
                                                         }`}
                                                 >
                                                     {group.name}
@@ -754,7 +754,7 @@ useEffect(() => {
                                 )}
                             </div>
 
-                            <span className="absolute bottom-4 right-3 text-[11px] text-slate-400">
+                            <span className="absolute bottom-4 right-3 text-[11px] text-tertiary">
                                 {getLength(message)}/{MAX_LENGTH}
                             </span>
                         </div>
@@ -792,7 +792,7 @@ useEffect(() => {
             {currentUser &&
                 !isOwner &&
                 checkingPermissions && (
-                    <div className="mt-5 flex items-center gap-2 text-xs text-slate-400">
+                    <div className="mt-5 flex items-center gap-2 text-xs text-tertiary">
                         <LoaderCircle
                             size={15}
                             className="animate-spin"
@@ -812,10 +812,10 @@ useEffect(() => {
 
             <div className={reviews.length > 0 ? "mt-6 space-y-4" : ""}>
                 {loading ? (
-                    <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
+                    <div className="flex items-center justify-center gap-2 py-8 text-sm text-tertiary">
                         <LoaderCircle
                             size={18}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                         Завантаження відгуків...
                     </div>
@@ -825,7 +825,7 @@ useEffect(() => {
                     </p>
                 ) : reviews.length === 0 ? (
                     !currentUser ? (
-                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-tertiary">
                             Поки немає відгуків. Станьте першим!
                         </div>
                     ) : null
@@ -861,7 +861,7 @@ useEffect(() => {
                                         <Link
                                             to={getReviewerProfileUrl(review.id)}
                                             title="Переглянути профіль автора відгуку"
-                                            className="break-words text-sm font-semibold text-slate-900 transition hover:text-blue-600 hover:underline hover:underline-offset-4"
+                                            className="break-words text-sm font-semibold text-primary transition hover:text-accent hover:underline hover:underline-offset-4"
                                         >
                                             {review.reviewer?.login ||
                                                 "Користувач RBoard"}
@@ -871,7 +871,7 @@ useEffect(() => {
 
 
                                         <div className="flex shrink-0 items-center gap-2">
-                                            <span className="mr-1 whitespace-nowrap text-xs font-medium text-slate-500">
+                                            <span className="mr-1 whitespace-nowrap text-xs font-medium text-tertiary">
                                                 {formatDate(review.createdAt)}
                                             </span>
 
@@ -883,7 +883,7 @@ useEffect(() => {
                                                         onClick={() => handleReportReview(review)}
                                                         title="Поскаржитися на відгук"
                                                         aria-label="Поскаржитися на відгук"
-                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 active:scale-95"
+                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 active:scale-95"
                                                     >
                                                         <Flag size={19} strokeWidth={1.8} />
                                                     </button>
@@ -896,7 +896,7 @@ useEffect(() => {
                                                     disabled={deletingId === review.id}
                                                     title="Видалити відгук"
                                                     aria-label="Видалити відгук"
-                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-tertiary transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     {deletingId === review.id ? (
                                                         <LoaderCircle
@@ -939,7 +939,7 @@ useEffect(() => {
                                             )}
                                     </div>
                                     {review.text?.trim() && (
-                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
+                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-secondary">
                                             {review.text}
                                         </p>
                                     )}
@@ -956,7 +956,7 @@ useEffect(() => {
                         type="button"
                         onClick={loadMore}
                         disabled={loadingMore}
-                        className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2.5 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2.5 text-sm font-medium text-accent transition hover:bg-blue-50 disabled:opacity-50"
                     >
                         {loadingMore ? (
                             <LoaderCircle

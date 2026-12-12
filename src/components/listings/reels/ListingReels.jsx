@@ -52,7 +52,7 @@ const ReelCard = ({
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-white" : "bg-[#E8EBF0] text-slate-900"
+      className={`absolute inset-0 overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-white" : "bg-[#E8EBF0] text-primary"
         }`}
     >
       {!showPlaceholder ? (
@@ -79,7 +79,7 @@ const ReelCard = ({
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
               ? "bg-black/50 text-white"
-              : "border border-slate-200/70 bg-white/85 text-slate-800"
+              : "border border-slate-200/70 bg-white/85 text-primary"
               }`}
           >
             {photoIndex + 1} / {images.length}
@@ -125,7 +125,7 @@ const ReelCard = ({
               <span
                 className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
                     ? "bg-white/20 text-white"
-                    : "border border-slate-200 bg-white/95 text-slate-700"
+                    : "border border-slate-200 bg-white/95 text-secondary"
                   }`}
               >
                 <MapPin size={13} />
@@ -433,7 +433,7 @@ const ListingReels = ({
     <div
       className={`fixed inset-0 z-[100] overflow-hidden transition-colors duration-300 sm:hidden ${isDark
         ? "bg-black text-white"
-        : "bg-[#E8EBF0] text-slate-900"
+        : "bg-[#E8EBF0] text-primary"
         }`}
       style={{
         height: "100dvh",
@@ -509,13 +509,13 @@ const ListingReels = ({
         <div>
           <div className="text-lg font-bold tracking-tight">
             RBoard{" "}
-            <span className="text-blue-600">
+            <span className="text-accent">
               Reels
             </span>
           </div>
 
           <p
-            className={`mt-0.5 text-xs ${isDark ? "text-white/70" : "text-slate-600"
+            className={`mt-0.5 text-xs ${isDark ? "text-white/70" : "text-secondary"
               }`}
           >
             {currentIndex + 1} / {total}
@@ -553,7 +553,7 @@ const ListingReels = ({
             title={isDark ? "Світла тема" : "Темна тема"}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 ${isDark
               ? "border-white/15 bg-black/40 text-white"
-              : "border-slate-300/60 bg-slate-100/90 text-slate-800"
+              : "border-slate-300/60 bg-slate-100/90 text-primary"
               }`}
           >
             {isDark ? <Sun size={20} /> : <Moon size={20} />}
@@ -571,7 +571,7 @@ const ListingReels = ({
             aria-label={showDetails ? "Згорнути деталі" : "Закрити Reels"}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 ${isDark
               ? "border-white/15 bg-black/40 text-white"
-              : "border-slate-300/60 bg-slate-100/90 text-slate-800"
+              : "border-slate-300/60 bg-slate-100/90 text-primary"
               }`}
           >
             <X size={23} />
@@ -630,7 +630,7 @@ const ListingReels = ({
             aria-label="Попереднє оголошення"
             className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${isDark
               ? "border-white/10 bg-black/30 text-white"
-              : "border-slate-300/60 bg-white/80 text-slate-800"
+              : "border-slate-300/60 bg-white/80 text-primary"
               }`}
           >
             <ChevronUp size={22} />
@@ -646,7 +646,7 @@ const ListingReels = ({
             aria-label="Наступне оголошення"
             className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${isDark
               ? "border-white/10 bg-black/30 text-white"
-              : "border-slate-300/60 bg-white/80 text-slate-800"
+              : "border-slate-300/60 bg-white/80 text-primary"
               }`}
           >
             <ChevronDown size={22} />

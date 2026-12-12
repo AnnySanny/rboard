@@ -232,7 +232,7 @@ const ReelDetailsPanel = ({
       inner: "border-white/10 bg-[#252A34]",
       title: "text-slate-100",
       text: "text-slate-200",
-      muted: "text-slate-400",
+      muted: "text-tertiary",
       border: "border-white/10",
       button: "border-white/10 bg-white/5 text-slate-200",
       accent: "text-blue-300",
@@ -241,16 +241,16 @@ const ReelDetailsPanel = ({
         "border-blue-400/20 bg-blue-400/10 text-blue-300",
     }
     : {
-      panel: "bg-[#E8EBF0] text-slate-900",
+      panel: "bg-[#E8EBF0] text-primary",
       header: "border-slate-300/60 bg-[#E8EBF0]",
       card: "border-slate-200 bg-[#F8FAFC]",
       inner: "border-slate-200 bg-white",
-      title: "text-slate-900",
-      text: "text-slate-700",
-      muted: "text-slate-500",
+      title: "text-primary",
+      text: "text-secondary",
+      muted: "text-tertiary",
       border: "border-slate-200",
-      button: "border-slate-200 bg-white text-slate-600",
-      accent: "text-blue-600",
+      button: "border-slate-200 bg-white text-secondary",
+      accent: "text-accent",
       iconBg: "bg-slate-100",
       category:
         "border-blue-200 bg-blue-50 text-blue-700",
@@ -385,7 +385,7 @@ const ReelDetailsPanel = ({
               aria-expanded={isDescriptionExpanded}
               className={`mt-2 text-sm font-semibold transition hover:underline ${isDark
                 ? "text-blue-300 hover:text-blue-200"
-                : "text-blue-600 hover:text-blue-700"
+                : "text-accent hover:text-blue-700"
                 }`}
             >
               {isDescriptionExpanded
@@ -408,7 +408,7 @@ const ReelDetailsPanel = ({
               title={`Переглянути профіль: ${listing.authorName || "Користувач RBoard"}`}
               className={`group flex items-center gap-3 border-b py-3 transition-colors ${ui.border} ${isDark
                 ? "hover:text-blue-300"
-                : "hover:text-blue-600"
+                : "hover:text-accent"
                 }`}
             >
               <div
@@ -429,7 +429,7 @@ const ReelDetailsPanel = ({
 
               <ChevronRight
                 size={18}
-                className={`shrink-0 transition-transform group-hover:translate-x-1 ${isDark ? "text-slate-400" : "text-slate-400"
+                className={`shrink-0 transition-transform group-hover:translate-x-1 ${isDark ? "text-tertiary" : "text-tertiary"
                   }`}
               />
             </Link>
@@ -533,7 +533,7 @@ const ReelDetailsPanel = ({
                     rel={service === "email" ? undefined : "noopener noreferrer"}
                     className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2.5 text-xs font-semibold transition active:scale-[0.97] ${isDark
                       ? "border-white/15 bg-white/5 text-slate-200"
-                      : "border-slate-200 bg-white text-slate-700"
+                      : "border-slate-200 bg-white text-secondary"
                       }`}
                   >
                     <Icon

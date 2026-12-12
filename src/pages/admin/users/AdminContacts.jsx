@@ -277,15 +277,15 @@ const AdminContacts = () => {
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
               Адміністрування
             </span>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
               Зворотний зв’язок
             </h1>
 
-            <p className="mt-2 text-sm leading-6 text-slate-600">
+            <p className="mt-2 text-sm leading-6 text-secondary">
               Переглядайте та керуйте
               зверненнями користувачів
               RBoard.
@@ -307,7 +307,7 @@ const AdminContacts = () => {
           {/* Пошук */}
           <div className="relative flex-1">
             <svg
-              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tertiary"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -333,7 +333,7 @@ const AdminContacts = () => {
                 )
               }
               placeholder="Пошук за ім’ям, контактом або текстом..."
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
           </div>
 
@@ -346,7 +346,7 @@ const AdminContacts = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             >
               {FEEDBACK_TYPES.map(
                 (type) => (
@@ -361,7 +361,7 @@ const AdminContacts = () => {
             </select>
 
             <svg
-              className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -380,7 +380,7 @@ const AdminContacts = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             >
               <option value="newest">
                 Спочатку нові
@@ -392,7 +392,7 @@ const AdminContacts = () => {
             </select>
 
             <svg
-              className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+              className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -409,7 +409,7 @@ const AdminContacts = () => {
         <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
-          <p className="mt-4 text-sm font-semibold text-slate-500">
+          <p className="mt-4 text-sm font-semibold text-tertiary">
             Завантаження звернень...
           </p>
         </section>
@@ -429,7 +429,7 @@ const AdminContacts = () => {
         !loadError &&
         filteredFeedback.length === 0 && (
           <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-tertiary">
               <svg
                 className="h-7 w-7"
                 viewBox="0 0 24 24"
@@ -441,11 +441,11 @@ const AdminContacts = () => {
               </svg>
             </div>
 
-            <h2 className="mt-4 text-lg font-black text-slate-900">
+            <h2 className="mt-4 text-lg font-black text-primary">
               Звернень не знайдено
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-tertiary">
               Спробуйте змінити пошук
               або параметри фільтрації.
             </p>
@@ -473,7 +473,7 @@ const AdminContacts = () => {
 
 
 
-                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-400">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-tertiary">
                           <svg
                             className="h-3.5 w-3.5"
                             viewBox="0 0 24 24"
@@ -499,7 +499,7 @@ const AdminContacts = () => {
                         {/* Ім'я */}
                         {/* Відправник */}
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                             Відправник
                           </p>
 
@@ -512,7 +512,7 @@ const AdminContacts = () => {
 
                               <Link
                                 to={`/dashboard/users/${encodeURIComponent(item.userUid)}`}
-                                className="break-words text-sm font-bold text-slate-900 transition hover:text-blue-600 hover:underline hover:underline-offset-4"
+                                className="break-words text-sm font-bold text-primary transition hover:text-accent hover:underline hover:underline-offset-4"
                                 title="Переглянути профіль користувача"
                               >
                                 {item.name || "Користувач RBoard"}
@@ -522,11 +522,11 @@ const AdminContacts = () => {
                           ) : (
                             <div className="mt-1 flex flex-col items-start gap-1">
 
-                              <span className="text-xs font-semibold text-slate-400">
+                              <span className="text-xs font-semibold text-tertiary">
                                 Гість
                               </span>
 
-                              <p className="break-words text-sm font-bold text-slate-900">
+                              <p className="break-words text-sm font-bold text-primary">
                                 {item.name || "Без імені"}
                               </p>
 
@@ -536,11 +536,11 @@ const AdminContacts = () => {
 
                         {/* Контакт */}
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                             Контакт
                           </p>
 
-                          <p className="mt-1 break-all text-sm font-semibold text-blue-600">
+                          <p className="mt-1 break-all text-sm font-semibold text-accent">
                             {item.contact ||
                               "Не вказано"}
                           </p>
@@ -548,11 +548,11 @@ const AdminContacts = () => {
 
                         {/* Коментар */}
                         <div>
-                          <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                          <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                             Повідомлення
                           </p>
 
-                          <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-slate-700">
+                          <p className="mt-1 whitespace-pre-line break-words text-sm leading-6 text-secondary">
                             {item.comment ||
                               "Коментар не вказано"}
                           </p>

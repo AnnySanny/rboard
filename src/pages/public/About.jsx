@@ -257,7 +257,7 @@ shadow-sm dark:shadow-card sm:rounded-[32px]">
                       3
                     </span>
 
-                    <span className="pb-2 text-lg font-bold text-slate-800 dark:text-primary sm:pb-3 sm:text-xl">
+                    <span className="pb-2 text-lg font-bold text-primary dark:text-primary sm:pb-3 sm:text-xl">
                       оголошення
                     </span>
                   </div>
@@ -286,7 +286,7 @@ shadow-sm dark:shadow-card sm:mt-6 sm:rounded-[32px]">
                     7
                   </span>
 
-                  <span className="pb-1 text-2xl font-black text-slate-800 dark:text-primary sm:pb-2 sm:text-3xl lg:pb-3 lg:text-4xl">
+                  <span className="pb-1 text-2xl font-black text-primary dark:text-primary sm:pb-2 sm:text-3xl lg:pb-3 lg:text-4xl">
                     днів
                   </span>
                 </div>
@@ -403,7 +403,7 @@ shadow-sm dark:shadow-card sm:mt-6 sm:rounded-[32px]">
         </div>
       </div>
 
-      <p className="mt-4 px-4 text-center text-xs font-medium text-slate-400 dark:text-tertiary sm:text-sm">
+      <p className="mt-4 px-4 text-center text-xs font-medium text-tertiary dark:text-tertiary sm:text-sm">
         Перевір свою уважність та швидкість реакції!
       </p>
 

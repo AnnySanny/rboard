@@ -93,7 +93,7 @@ const { status } = useCurrentUser();
       </div>
 
       <div className="border-t border-slate-100 dark:border-border">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-slate-400 dark:text-tertiary sm:px-6">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-tertiary dark:text-tertiary sm:px-6">
           © {new Date().getFullYear()} RBoard.{" "}
 
 

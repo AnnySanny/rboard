@@ -446,9 +446,9 @@ const ListingDetailsModal = ({
 }) => {
   const navigate = useNavigate();
 
-const { currentUser, status } = useCurrentUser();
+  const { currentUser, status } = useCurrentUser();
 
-const authUnavailable =
+  const authUnavailable =
     status !== "ready" &&
     status !== "guest";
 
@@ -464,6 +464,8 @@ const authUnavailable =
         text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
         confirmButtonText: "Зрозуміло",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
       return;
     }
@@ -477,6 +479,8 @@ const authUnavailable =
         text: "Ви не можете написати повідомлення самому собі.",
         confirmButtonText: "Зрозуміло",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
       return;
     }
@@ -551,6 +555,8 @@ const authUnavailable =
         showConfirmButton: false,
         timer: 1600,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } catch (error) {
       console.error(
@@ -680,13 +686,13 @@ const authUnavailable =
   };
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-4 backdrop-blur-sm"
       onMouseDown={onClose}
       role="presentation"
     >
       <article
         ref={modalRef}
-        className="listing-modal-scroll relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-slate-200 bg-white shadow-2xl"
+        className="listing-modal-scroll relative max-h-[90vh] w-full max-w-4xl overflow-y-auto rounded-3xl border border-border bg-surface shadow-elevated"
         onMouseDown={(event) =>
           event.stopPropagation()
         }
@@ -697,7 +703,7 @@ const authUnavailable =
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-slate-200 bg-white/90 text-slate-500 shadow-sm backdrop-blur transition hover:bg-slate-100 hover:text-slate-900"
+          className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card backdrop-blur transition hover:bg-danger-soft hover:text-danger"
           aria-label="Закрити вікно"
         >
           <svg
@@ -715,16 +721,16 @@ const authUnavailable =
           </svg>
         </button>
 
-        <header className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6 pr-16 sm:p-8 sm:pr-20">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl" />
+        <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 p-6 pr-16 sm:p-8 sm:pr-20">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 dark:bg-accent/10 blur-3xl" />
 
           <div className="relative z-10">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm">
+              <span className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand shadow-card dark:bg-accent/10 dark:text-blue-300 dark:ring-1 dark:ring-inset dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                 {listing.category || "Інше"}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500">
+              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-tertiary">
                 <svg
                   className="h-4 w-4"
                   viewBox="0 0 24 24"
@@ -745,15 +751,15 @@ const authUnavailable =
 
             <h2
               id="listing-modal-title"
-              className="mt-5 max-w-full break-words text-2xl font-black leading-tight text-slate-950 sm:text-4xl"
+              className="mt-5 max-w-full break-words text-2xl font-black leading-tight text-primary sm:text-4xl"
             >
               {listing.title}
             </h2>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-slate-600">
+            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-secondary">
               <div className="flex items-start gap-2">
                 <svg
-                  className="mt-0.5 h-5 w-5 shrink-0 text-blue-600"
+                  className="mt-0.5 h-5 w-5 shrink-0 text-accent"
                   viewBox="0 0 24 24"
                   fill="currentColor"
                   aria-hidden="true"
@@ -769,7 +775,7 @@ const authUnavailable =
 
               <div className="flex items-center gap-2">
                 <svg
-                  className="h-5 w-5 shrink-0 text-blue-600"
+                  className="h-5 w-5 shrink-0 text-accent"
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
@@ -784,7 +790,7 @@ const authUnavailable =
 
                 <span>
                   Кількість переглядів:{" "}
-                  <span className="font-bold text-blue-600">
+                  <span className="font-bold text-accent">
                     {listing.views ?? 0}
                   </span>
                 </span>
@@ -792,7 +798,7 @@ const authUnavailable =
               {remainingTime && (
                 <div className="flex items-center gap-2">
                   <svg
-                    className="h-5 w-5 shrink-0 text-blue-600"
+                    className="h-5 w-5 shrink-0 text-accent"
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -817,17 +823,17 @@ const authUnavailable =
                     </span>
 
                     <span className="block whitespace-nowrap sm:inline">
-                      <span className="font-bold text-blue-600">
+                      <span className="font-bold text-accent">
                         {remainingTime.days}
                       </span>
                       {" "}д,{" "}
 
-                      <span className="font-bold text-blue-600">
+                      <span className="font-bold text-accent">
                         {remainingTime.hours}
                       </span>
                       {" "}г,{" "}
 
-                      <span className="font-bold text-blue-600">
+                      <span className="font-bold text-accent">
                         {remainingTime.minutes}
                       </span>
                       {" "}хв.
@@ -842,11 +848,11 @@ const authUnavailable =
 
         <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-[minmax(0,1fr)_280px]">
           <section>
-            <h3 className="text-lg font-black text-slate-950">
+            <h3 className="text-lg font-black text-primary">
               Опис оголошення
             </h3>
 
-            <p className="mt-4 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
+            <p className="mt-4 whitespace-pre-line break-words text-sm leading-7 text-secondary">
               {listing.description ||
                 "Детальний опис оголошення не вказано."}
             </p>
@@ -857,8 +863,8 @@ const authUnavailable =
             />
           </section>
 
-          <aside className="h-fit rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <h3 className="text-base font-black text-slate-950">
+          <aside className="h-fit rounded-2xl border border-border bg-muted p-5">
+            <h3 className="text-base font-black text-primary">
               Контактна інформація
             </h3>
 
@@ -868,14 +874,14 @@ const authUnavailable =
               <div>
                 {phoneRows.length === 0 &&
                   socialLinks.length === 0 ? (
-                  <p className="mt-1.5 text-xs font-semibold text-slate-800">
+                  <p className="mt-1.5 text-xs font-semibold text-primary">
                     Не вказано
                   </p>
                 ) : (
                   <div className="mt-2 space-y-3">
                     {phoneRows.length > 0 && (
                       <div>
-                        <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-slate-400">
+                        <p className="mb-1.5 text-[12px] font-bold uppercase tracking-wide text-tertiary">
                           Телефон та месенджери
                         </p>
 
@@ -883,7 +889,7 @@ const authUnavailable =
                           {phoneRows.map((row) => (
                             <div
                               key={row.normalized}
-                              className="rounded-xl border border-slate-200 bg-white p-2.5"
+                              className="rounded-xl border border-border bg-surface p-2.5"
                             >
                               <div className="flex flex-wrap items-center gap-1.5">
                                 {row.services.map((service) => {
@@ -899,9 +905,9 @@ const authUnavailable =
                                   return (
                                     <span
                                       key={service}
-                                      className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2 py-1.5 text-xs font-bold text-slate-700"
+                                      className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface dark:bg-muted px-2 py-1.5 text-xs font-bold text-secondary"
                                     >
-                                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-blue-50 text-blue-600">
+                                      <span className="flex h-6 w-6 items-center justify-center rounded-md bg-accent-soft text-accent">
                                         {getServiceIcon(
                                           service,
                                           15
@@ -916,8 +922,8 @@ const authUnavailable =
                                 })}
                               </div>
 
-                              <div className="mt-2 flex min-w-0 items-center gap-2 border-t border-slate-100 pt-2">
-                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
+                              <div className="mt-2 flex min-w-0 items-center gap-2 border-t border-border pt-2">
+                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-primary">
                                   {row.value}
                                 </span>
 
@@ -928,7 +934,7 @@ const authUnavailable =
                                       row.value
                                     )
                                   }
-                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:border-blue-300 hover:bg-blue-50"
+                                  className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-accent transition hover:border-accent-border hover:bg-accent-soft"
                                   title="Скопіювати номер"
                                   aria-label="Скопіювати номер"
                                 >
@@ -942,8 +948,8 @@ const authUnavailable =
                     )}
 
                     {socialLinks.length > 0 && (
-                      <div className="border-t border-slate-200 pt-2.5">
-                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-slate-400">
+                      <div className="border-t border-border pt-2.5">
+                        <p className="mb-1.5 text-[10px] font-bold uppercase tracking-wide text-tertiary">
                           Інші способи зв’язку
                         </p>
 
@@ -955,63 +961,63 @@ const authUnavailable =
                                   label: "Email",
                                   title: "Написати на Email",
                                   badgeClass:
-                                    "border-slate-200 bg-slate-50 text-slate-700 hover:border-slate-300 hover:bg-slate-100",
+                                    "border-border bg-muted text-secondary hover:border-border-strong hover:bg-hover",
                                   iconClass:
-                                    "bg-slate-100 text-slate-600",
+                                    "bg-slate-100 dark:bg-hover text-secondary",
                                 },
 
                                 telegram: {
                                   label: "Telegram",
                                   title: "Відкрити Telegram",
                                   badgeClass:
-                                    "border-[#229ED9]/30 bg-[#229ED9]/10 text-[#168AC0] hover:border-[#229ED9]/50 hover:bg-[#229ED9]/15",
+                                    "border-[#229ED9]/30 bg-[#229ED9]/10 text-[#168AC0] hover:border-[#229ED9]/50 hover:bg-[#229ED9]/15 dark:text-sky-300",
                                   iconClass:
-                                    "bg-[#229ED9]/10 text-[#229ED9]",
+                                    "bg-[#229ED9]/10 text-[#229ED9] dark:text-sky-300",
                                 },
 
                                 instagram: {
                                   label: "Instagram",
                                   title: "Відкрити Instagram",
                                   badgeClass:
-                                    "border-[#E4405F]/30 bg-[#E4405F]/10 text-[#E4405F] hover:border-[#E4405F]/50 hover:bg-[#E4405F]/15",
+                                    "border-[#E4405F]/30 bg-[#E4405F]/10 text-[#E4405F] hover:border-[#E4405F]/50 hover:bg-[#E4405F]/15 dark:text-rose-400",
                                   iconClass:
-                                    "bg-[#E4405F]/10 text-[#E4405F]",
+                                    "bg-[#E4405F]/10 text-[#E4405F] dark:text-rose-400",
                                 },
 
                                 tiktok: {
                                   label: "TikTok",
                                   title: "Відкрити TikTok",
                                   badgeClass:
-                                    "border-slate-300 bg-slate-100 text-slate-950 hover:border-slate-400 hover:bg-slate-200",
+                                    "border-border-strong bg-slate-100 dark:bg-muted text-primary hover:border-border-strong hover:bg-hover",
                                   iconClass:
-                                    "bg-white text-slate-950",
+                                    "bg-surface text-primary",
                                 },
 
                                 facebook: {
                                   label: "Facebook",
                                   title: "Відкрити Facebook",
                                   badgeClass:
-                                    "border-[#1877F2]/30 bg-[#1877F2]/10 text-[#1877F2] hover:border-[#1877F2]/50 hover:bg-[#1877F2]/15",
+                                    "border-[#1877F2]/30 bg-[#1877F2]/10 text-[#1877F2] hover:border-[#1877F2]/50 hover:bg-[#1877F2]/15 dark:text-blue-400 ",
                                   iconClass:
-                                    "bg-[#1877F2]/10 text-[#1877F2]",
+                                    "bg-[#1877F2]/10 text-[#1877F2] dark:text-blue-400",
                                 },
 
                                 whatsapp: {
                                   label: "WhatsApp",
                                   title: "Відкрити WhatsApp",
                                   badgeClass:
-                                    "border-[#25D366]/30 bg-[#25D366]/10 text-[#169C46] hover:border-[#25D366]/50 hover:bg-[#25D366]/15",
+                                    "border-[#25D366]/30 bg-[#25D366]/10 text-[#169C46] hover:border-[#25D366]/50 hover:bg-[#25D366]/15 dark:text-green-400",
                                   iconClass:
-                                    "bg-[#25D366]/10 text-[#25D366]",
+                                    "bg-[#25D366]/10 text-[#25D366] dark:text-green-400",
                                 },
 
                                 viber: {
                                   label: "Viber",
                                   title: "Відкрити Viber",
                                   badgeClass:
-                                    "border-[#7360F2]/30 bg-[#7360F2]/10 text-[#6552E8] hover:border-[#7360F2]/50 hover:bg-[#7360F2]/15",
+                                    "border-[#7360F2]/30 bg-[#7360F2]/10 text-[#6552E8] hover:border-[#7360F2]/50 hover:bg-[#7360F2]/15 dark:text-violet-400",
                                   iconClass:
-                                    "bg-[#7360F2]/10 text-[#7360F2]",
+                                    "bg-[#7360F2]/10 text-[#7360F2] dark:text-violet-400",
                                 },
                               };
 
@@ -1082,7 +1088,7 @@ const authUnavailable =
               {/* Додаткові посилання */}
               {Array.isArray(listing.additionalLinks) &&
                 listing.additionalLinks.length > 0 && (
-                  <div className="border-t border-slate-200 pt-4">
+                  <div className="border-t border-border pt-4">
                     <ListingAdditionalLinksDisplay
                       links={listing.additionalLinks}
                     />
@@ -1094,7 +1100,7 @@ const authUnavailable =
                   type="button"
                   onClick={handleOpenChat}
                   disabled={authUnavailable}
-                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
+                  className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-[0.98] disabled:cursor-wait disabled:opacity-60"
                 >
                   <MessageCircle size={18} />
                   Написати автору

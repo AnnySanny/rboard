@@ -32,10 +32,10 @@ import {
 // =====================================
 
 const headerClass =
-    "px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-slate-500";
+    "px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-tertiary";
 
 const cellClass =
-    "px-3 py-3 align-middle text-sm text-slate-700";
+    "px-3 py-3 align-middle text-sm text-secondary";
 
 
 // =====================================
@@ -150,7 +150,7 @@ const ListingTableRow = ({
                                 onOpenDetails?.(listing.id)
                             }
                             title={listing.title || "Без назви"}
-                            className="line-clamp-2 text-left text-sm font-medium leading-5 text-slate-900 transition hover:text-[#2861ed] disabled:cursor-default"
+                            className="line-clamp-2 text-left text-sm font-medium leading-5 text-primary transition hover:text-[#2861ed] disabled:cursor-default"
                         >
 
                             {listing.title || "Без назви"}
@@ -160,7 +160,7 @@ const ListingTableRow = ({
 
                         {location && (
 
-                            <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-slate-500">
+                            <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-tertiary">
 
                                 <MapPin
                                     className="h-3.5 w-3.5 shrink-0"
@@ -247,7 +247,7 @@ const ListingTableRow = ({
 
                 ) : (
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         —
                     </span>
 
@@ -267,7 +267,7 @@ const ListingTableRow = ({
                         listing.createdAt,
                         false
                     )}
-                    className="whitespace-nowrap text-xs tabular-nums text-slate-600"
+                    className="whitespace-nowrap text-xs tabular-nums text-secondary"
                 >
 
                     {formatListingDate(
@@ -292,7 +292,7 @@ const ListingTableRow = ({
 
 
                         <div className={`whitespace-nowrap text-xs font-medium tabular-nums ${isExpired
-                            ? "text-slate-500"
+                            ? "text-tertiary"
                             : "text-emerald-700"
                             }`}>
 
@@ -305,7 +305,7 @@ const ListingTableRow = ({
 
                         {remainingTime && (
 
-                            <div className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-slate-500">
+                            <div className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-tertiary">
 
                                 <Clock3
                                     className="h-3 w-3"
@@ -321,7 +321,7 @@ const ListingTableRow = ({
 
                         {isExpired && (
 
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-tertiary">
 
                                 Термін закінчено
 
@@ -333,7 +333,7 @@ const ListingTableRow = ({
 
                 ) : (
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         —
                     </span>
 
@@ -350,7 +350,7 @@ const ListingTableRow = ({
 
                 <div className={`flex items-center gap-1.5 whitespace-nowrap text-xs ${Number(listing.views) > 0
                     ? "text-[#2861ed]"
-                    : "text-slate-400"
+                    : "text-tertiary"
                     }`}>
 
                     <Eye

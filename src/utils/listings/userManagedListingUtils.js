@@ -79,7 +79,7 @@ export const getListingStatusData = (
         return {
             label: "Термін закінчено",
             className:
-                "border-slate-200 bg-slate-100 text-slate-600",
+                "border-slate-200 bg-slate-100 text-secondary",
         };
     }
 

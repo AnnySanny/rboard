@@ -304,13 +304,19 @@ const serviceLabels = {
 };
 
 const serviceStyles = {
-    telegram: "border-sky-200 bg-sky-50 text-sky-700",
-    viber: "border-violet-200 bg-violet-50 text-violet-700",
-    whatsapp: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    instagram: "border-pink-200 bg-pink-50 text-pink-700",
-    facebook: "border-blue-200 bg-blue-50 text-blue-700",
-    tiktok: "border-slate-300 bg-slate-100 text-slate-900",
-    email: "border-slate-200 bg-white text-slate-700",
+    telegram: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300",
+
+    viber: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/10 dark:text-violet-400",
+
+    whatsapp: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-400",
+
+    instagram: "border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400",
+
+    facebook: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-400",
+
+    tiktok: "border-border-strong bg-muted text-primary",
+
+    email: "border-border bg-surface text-secondary",
 };
 
 
@@ -320,19 +326,19 @@ function InfoItem({ icon: Icon, label, value }) {
     }
 
     return (
-        <div className="flex min-w-0 items-start gap-2.5 border-b border-slate-100 py-2.5">
+        <div className="flex min-w-0 items-start gap-2.5 border-b border-border py-2.5">
             <Icon
                 size={17}
                 strokeWidth={1.7}
-                className="mt-0.5 shrink-0 text-blue-500"
+                className="mt-0.5 shrink-0 text-accent"
             />
 
             <div className="min-w-0">
-                <p className="text-[11px] font-normal text-slate-500">
+                <p className="text-[11px] font-normal text-tertiary">
                     {label}
                 </p>
 
-                <p className="mt-0.5 break-words text-sm font-medium text-slate-700">
+                <p className="mt-0.5 break-words text-sm font-medium text-secondary">
                     {value}
                 </p>
             </div>
@@ -416,14 +422,14 @@ function PartnerRelatedListings({
     }
 
     return (
-        <section className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-7">
-            <h3 className="mb-4 flex items-center gap-2 text-base font-black text-slate-950">
-                <House size={19} className="text-blue-600" />
+        <section className="border-t border-border bg-muted/70 p-4 sm:p-7">
+            <h3 className="mb-4 flex items-center gap-2 text-base font-black text-primary">
+                <House size={19} className="text-accent" />
                 Інші об'єкти цього партнера
             </h3>
 
             {loading ? (
-                <div className="flex items-center gap-2 py-5 text-sm text-slate-500">
+                <div className="flex items-center gap-2 py-5 text-sm text-tertiary">
                     <LoaderCircle
                         size={18}
                         className="animate-spin"
@@ -509,6 +515,8 @@ const EstateRadar = ({
                 showConfirmButton: false,
                 timer: 3500,
                 timerProgressBar: true,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         }
     };
@@ -636,11 +644,11 @@ const EstateRadar = ({
                             </div>
 
                             <div>
-                                <h3 className="text-sm font-black text-slate-900 sm:text-base">
+                                <h3 className="text-sm font-black text-primary sm:text-base">
                                     Святковий рентген
                                 </h3>
 
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-tertiary">
                                     Тут щось заховано...
                                 </p>
                             </div>
@@ -670,7 +678,7 @@ const EstateRadar = ({
                     {active && (
                         <div className="mt-3">
 
-                            <p className="text-xs leading-5 text-slate-500">
+                            <p className="text-xs leading-5 text-tertiary">
                                 Води курсором або пальцем по деталях
                                 оголошення. Що сильніший сигнал,
                                 то ближче чобіток!
@@ -712,7 +720,7 @@ const EstateRadar = ({
                                 <button
                                     type="button"
                                     onClick={() => movePage(-1)}
-                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600"
+                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-accent"
                                 >
                                     ↑ Вище
                                 </button>
@@ -720,7 +728,7 @@ const EstateRadar = ({
                                 <button
                                     type="button"
                                     onClick={() => movePage(1)}
-                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600"
+                                    className="rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-accent"
                                 >
                                     ↓ Нижче
                                 </button>
@@ -999,6 +1007,8 @@ export default function RealEstateDetailsModal({
                 title: "Контакт скопійовано",
                 showConfirmButton: false,
                 timer: 1600,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } catch (error) {
             console.error(
@@ -1018,6 +1028,8 @@ export default function RealEstateDetailsModal({
                 text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
             return;
         }
@@ -1031,6 +1043,8 @@ export default function RealEstateDetailsModal({
                 text: "Ви не можете написати самому собі.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
             return;
         }
@@ -1045,13 +1059,13 @@ export default function RealEstateDetailsModal({
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-2 backdrop-blur-sm sm:p-4"
             onMouseDown={onClose}
             role="presentation"
         >
             <article
                 ref={modalRef}
-                className="listing-modal-scroll relative max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl sm:max-h-[90vh] sm:rounded-3xl"
+                className="listing-modal-scroll relative max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-elevated sm:max-h-[90vh] sm:rounded-3xl"
                 onMouseDown={(event) =>
                     event.stopPropagation()
                 }
@@ -1064,29 +1078,29 @@ export default function RealEstateDetailsModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Закрити вікно"
-                    className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 shadow-sm transition hover:bg-slate-100 sm:right-4 sm:top-4 sm:h-10 sm:w-10"
+                    className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card transition hover:bg-danger-soft hover:text-danger sm:right-4 sm:top-4 sm:h-10 sm:w-10"
                 >
                     <X size={19} />
                 </button>
 
                 {/* Шапка */}
-                <header className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-blue-50 via-white to-purple-50 p-5 pr-14 sm:p-8 sm:pr-20">
-                    <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl" />
+                <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 p-5 pr-14 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 sm:p-8 sm:pr-20">
+                    <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl dark:bg-accent/10" />
 
                     <div className="relative z-10">
                         <div className="flex flex-wrap items-center gap-2">
-                            <span className="rounded-full bg-blue-600 px-3 py-1.5 text-xs font-bold text-white">
+                            <span className="rounded-full bg-brand px-3 py-1.5 text-xs font-bold text-on-brand shadow-card dark:bg-accent/10 dark:text-blue-300 dark:ring-1 dark:ring-inset dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                                 {listing.type ||
                                     listing.category ||
                                     "Продаж"}
                             </span>
 
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-bold text-amber-700 dark:border-warning/40 dark:bg-warning/10 dark:text-warning dark:shadow-[0_0_10px_rgba(251,191,36,0.15)]">
                                 <Handshake size={14} />
                                 Партнер
                             </span>
 
-                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-medium text-tertiary">
                                 <Clock3 size={15} />
                                 {formatDate(listing.createdAt)}
                             </span>
@@ -1094,16 +1108,16 @@ export default function RealEstateDetailsModal({
 
                         <h2
                             id="real-estate-modal-title"
-                            className="mt-4 break-words text-2xl font-black leading-tight text-slate-950 sm:mt-5 sm:text-3xl"
+                            className="mt-4 break-words text-2xl font-black leading-tight text-primary sm:mt-5 sm:text-3xl"
                         >
                             {listing.title || "Об'єкт нерухомості"}
                         </h2>
 
-                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-slate-600 sm:text-sm">
+                        <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-secondary sm:text-sm">
                             <span className="inline-flex items-start gap-1.5">
                                 <MapPin
                                     size={17}
-                                    className="shrink-0 text-blue-600"
+                                    className="shrink-0 text-accent"
                                 />
                                 {location}
                             </span>
@@ -1111,10 +1125,10 @@ export default function RealEstateDetailsModal({
                             <span className="inline-flex items-center gap-1.5">
                                 <Eye
                                     size={17}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
                                 Перегляди:{" "}
-                                <b className="text-blue-600">
+                                <b className="text-accent">
                                     {listing.views ?? 0}
                                 </b>
                             </span>
@@ -1123,10 +1137,10 @@ export default function RealEstateDetailsModal({
                                 <span className="inline-flex items-center gap-1.5">
                                     <Clock3
                                         size={17}
-                                        className="text-blue-600"
+                                        className="text-accent"
                                     />
                                     Активне ще:{" "}
-                                    <b className="text-blue-600">
+                                    <b className="text-accent">
                                         {remainingTime}
                                     </b>
                                 </span>
@@ -1152,26 +1166,26 @@ export default function RealEstateDetailsModal({
                         <section className="min-w-0">
                             {/* Ціна */}
 
-                            <div className="border-b border-slate-100 pb-4">
-                                <p className="text-xs font-medium text-slate-500">
+                            <div className="border-b border-border pb-4">
+                                <p className="text-xs font-medium text-tertiary">
                                     Вартість об'єкта
                                 </p>
 
                                 <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
                                     <div className="flex flex-wrap items-baseline gap-1.5">
-                                        <span className="break-words text-2xl font-extrabold tracking-tight text-slate-900 sm:text-[28px]">
+                                        <span className="break-words text-2xl font-extrabold tracking-tight text-primary sm:text-[28px]">
                                             {price}
                                         </span>
 
                                         {priceSuffix && (
-                                            <span className="text-xs font-medium text-slate-500">
+                                            <span className="text-xs font-medium text-tertiary">
                                                 {priceSuffix}
                                             </span>
                                         )}
                                     </div>
 
                                     {realEstate.negotiable === true && (
-                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700">
+                                        <span className="inline-flex items-center gap-1.5 rounded-full border border-success-border bg-success-soft px-2.5 py-1 text-[11px] font-semibold text-success">
                                             <CheckCircle2 size={13} />
                                             Можливий торг
                                         </span>
@@ -1184,7 +1198,7 @@ export default function RealEstateDetailsModal({
 
                             {/* Характеристики нерухомості */}
                             <div className="mt-5">
-                                <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                                <h3 className="mb-2 text-sm font-semibold text-primary">
                                     Характеристики нерухомості
                                 </h3>
 
@@ -1241,11 +1255,11 @@ export default function RealEstateDetailsModal({
                             {/* Опис, якщо є */}
                             {(listing.comment || listing.description) && (
                                 <div className="mt-6">
-                                    <h3 className="text-base font-black text-slate-950">
+                                    <h3 className="text-base font-black text-primary">
                                         Опис об'єкта
                                     </h3>
 
-                                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-slate-700">
+                                    <p className="mt-3 whitespace-pre-line break-words text-sm leading-7 text-secondary">
                                         {listing.comment || listing.description}
                                     </p>
                                 </div>
@@ -1264,8 +1278,8 @@ export default function RealEstateDetailsModal({
                         </section>
 
                         {/* Права колонка: контакти та чат */}
-                        <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                            <h3 className="text-base font-black text-slate-950">
+                        <aside className="h-fit min-w-0 rounded-2xl border border-border bg-muted p-4 sm:p-5">
+                            <h3 className="text-base font-black text-primary">
                                 Контактна інформація
                             </h3>
 
@@ -1274,14 +1288,14 @@ export default function RealEstateDetailsModal({
 
                                 {phoneRows.length === 0 &&
                                     socialLinks.length === 0 ? (
-                                    <p className="text-xs font-semibold text-slate-600">
+                                    <p className="text-xs font-semibold text-secondary">
                                         Контакти не вказано
                                     </p>
                                 ) : (
                                     <div className="space-y-4">
                                         {phoneRows.length > 0 && (
                                             <div>
-                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-tertiary">
                                                     Телефон та месенджери
                                                 </p>
 
@@ -1289,16 +1303,16 @@ export default function RealEstateDetailsModal({
                                                     {phoneRows.map((row) => (
                                                         <div
                                                             key={row.normalized}
-                                                            className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                                            className="rounded-xl border border-border bg-surface p-2.5"
                                                         >
                                                             <div className="flex flex-wrap gap-1.5">
                                                                 {row.services.map(
                                                                     (service) => (
                                                                         <span
                                                                             key={service}
-                                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
+                                                                            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] font-bold text-secondary dark:bg-muted"
                                                                         >
-                                                                            <span className="text-blue-600">
+                                                                            <span className="text-accent">
                                                                                 {getServiceIcon(service)}
                                                                             </span>
 
@@ -1308,8 +1322,8 @@ export default function RealEstateDetailsModal({
                                                                 )}
                                                             </div>
 
-                                                            <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
-                                                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
+                                                            <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
+                                                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-primary">
                                                                     {row.value}
                                                                 </span>
 
@@ -1321,7 +1335,7 @@ export default function RealEstateDetailsModal({
                                                                         )
                                                                     }
                                                                     aria-label="Скопіювати номер"
-                                                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
+                                                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-accent transition hover:bg-accent-soft"
                                                                 >
                                                                     <Copy size={15} />
                                                                 </button>
@@ -1333,8 +1347,8 @@ export default function RealEstateDetailsModal({
                                         )}
 
                                         {socialLinks.length > 0 && (
-                                            <div className="border-t border-slate-200 pt-3">
-                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                            <div className="border-t border-border pt-3">
+                                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-tertiary">
                                                     Інші способи зв'язку
                                                 </p>
 
@@ -1366,7 +1380,7 @@ export default function RealEstateDetailsModal({
                                                                             : "noopener noreferrer"
                                                                     }
                                                                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
-                                                                        "border-slate-200 bg-white text-slate-700"
+                                                                        "border-border bg-surface text-secondary"
                                                                         }`}
                                                                 >
                                                                     {getServiceIcon(
@@ -1388,7 +1402,7 @@ export default function RealEstateDetailsModal({
 
                                 {Array.isArray(listing.additionalLinks) &&
                                     listing.additionalLinks.length > 0 && (
-                                        <div className="border-t border-slate-200 pt-4">
+                                        <div className="border-t border-border pt-4">
                                             <ListingAdditionalLinksDisplay
                                                 links={listing.additionalLinks}
                                             />
@@ -1401,7 +1415,7 @@ export default function RealEstateDetailsModal({
                                             type="button"
                                             onClick={handleOpenChat}
                                             disabled={authUnavailable}
-                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                                            className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover disabled:opacity-60"
                                         >
                                             <MessageCircle size={18} />
                                             Написати автору

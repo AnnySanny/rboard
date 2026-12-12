@@ -78,7 +78,7 @@ export default function ListingAuthor({ listing }) {
 
   const content = (
     <>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 bg-blue-50 sm:h-12 sm:w-12">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 dark:border-accent-border bg-accent-soft sm:h-12 sm:w-12">
         {authorAvatar ? (
           <img
             src={authorAvatar}
@@ -87,17 +87,17 @@ export default function ListingAuthor({ listing }) {
           />
         ) : (
           <UserRound
-            className="h-5 w-5 text-blue-500 sm:h-6 sm:w-6"
+            className="h-5 w-5 text-accent sm:h-6 sm:w-6"
           />
         )}
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-medium text-slate-400">
+        <span className="block text-[11px] font-medium text-tertiary">
           Автор оголошення
         </span>
 
-        <span className="mt-0.5 block truncate text-sm font-semibold text-slate-800">
+        <span className="mt-0.5 block truncate text-sm font-semibold text-primary">
           {authorName}
         </span>
       </span>
@@ -105,12 +105,12 @@ export default function ListingAuthor({ listing }) {
       {loading ? (
         <LoaderCircle
           size={17}
-          className="shrink-0 animate-spin text-blue-400"
+          className="shrink-0 animate-spin text-accent"
         />
       ) : authorUid ? (
         <ChevronRight
           size={18}
-          className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+          className="shrink-0 text-tertiary transition group-hover:translate-x-0.5 group-hover:text-accent"
         />
       ) : null}
     </>
@@ -118,7 +118,7 @@ export default function ListingAuthor({ listing }) {
 
   if (!authorUid) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
         {content}
       </div>
     );
@@ -128,7 +128,7 @@ export default function ListingAuthor({ listing }) {
     <Link
       to={profileUrl}
       title={`Переглянути профіль: ${authorName}`}
-      className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition duration-200 hover:border-blue-300 hover:bg-blue-50/50 hover:shadow-sm"
+      className="group flex items-center gap-3 rounded-xl border border-border bg-surface p-3 transition duration-200 hover:border-accent-border hover:bg-accent-soft/50 hover:shadow-card"
     >
       {content}
     </Link>

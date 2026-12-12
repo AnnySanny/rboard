@@ -662,15 +662,18 @@ export default function FacebookVideo({
                 }
                 className={`inline-flex max-w-full items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition ${inViewer ? "w-full" : ""
                     } ${active
-                        ? "border-blue-300 bg-blue-50 text-blue-700"
-                        : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:bg-blue-50"
-                    }`}
+                        ? "border-accent/50 bg-accent-soft text-accent dark:shadow-[0_0_10px_rgba(114,154,255,0.12)]"
+                        : "border-border bg-surface text-secondary hover:border-accent-border hover:bg-accent-soft"
+                    }
+                    `}
             >
                 <span
-                    className={`shrink-0 rounded-md px-1.5 py-1 text-[11px] font-semibold tabular-nums ${active
-                        ? "bg-blue-100 text-blue-700"
-                        : "bg-slate-100 text-slate-600"
-                        }`}
+                    className={`shrink-0 rounded-md px-1.5 py-1 text-[11px] font-semibold tabular-nums 
+${active
+                            ? "bg-blue-100 text-blue-700 dark:bg-accent/20 dark:text-accent"
+                            : "bg-hover text-secondary"
+                        }
+                        `}
                 >
                     {formatTimecode(seconds)}
                 </span>
@@ -686,24 +689,24 @@ export default function FacebookVideo({
 
     return (
         <section
-    className={
-        standalone
-            ? "min-w-0"
-            : "mt-5 border-t border-slate-100 pt-5"
-    }
->
+            className={
+                standalone
+                    ? "min-w-0"
+                    : "mt-5 border-t border-border pt-5"
+            }
+        >
             {/* Звичайний вигляд у модалці оголошення */}
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                <h3 className="flex items-center gap-2 text-sm font-semibold text-primary">
                     <PlayCircle
                         size={18}
                         strokeWidth={1.7}
-                        className="text-blue-600"
+                        className="text-accent"
                     />
                     Відеоогляд об'єкта
                 </h3>
 
-                <span className="rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[10px] font-medium text-slate-500">
+                <span className="rounded-full border border-border bg-muted px-2.5 py-1 text-[10px] font-medium text-tertiary">
                     Facebook
                 </span>
             </div>
@@ -712,19 +715,19 @@ export default function FacebookVideo({
             <button
                 type="button"
                 onClick={openViewer}
-                className="group mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 text-left transition hover:border-blue-200 hover:bg-blue-50/60"
+                className="group mt-3 flex w-full items-center justify-between gap-3 rounded-xl border border-border bg-muted px-4 py-4 text-left transition hover:border-accent-border hover:bg-accent-soft/60"
             >
                 <span className="flex min-w-0 items-center gap-3">
-                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition group-hover:bg-blue-200">
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-accent transition group-hover:bg-blue-200 dark:bg-accent/15 dark:group-hover:bg-accent/25">
                         <PlayCircle size={24} />
                     </span>
 
                     <span className="min-w-0">
-                        <span className="block text-sm font-semibold text-slate-800">
+                        <span className="block text-sm font-semibold text-primary">
                             Переглянути відеоогляд
                         </span>
 
-                        <span className="mt-1 block text-[11px] text-slate-500">
+                        <span className="mt-1 block text-[11px] text-tertiary">
                             Відкрити окремий переглядач
                         </span>
                     </span>
@@ -732,7 +735,7 @@ export default function FacebookVideo({
 
                 <Maximize2
                     size={18}
-                    className="shrink-0 text-slate-400 transition group-hover:text-blue-600"
+                    className="shrink-0 text-tertiary transition group-hover:text-accent"
                 />
             </button>
 
@@ -742,10 +745,10 @@ export default function FacebookVideo({
                     <div className="mb-2 flex items-center gap-2">
                         <Clock3
                             size={15}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
-                        <span className="text-xs font-medium text-slate-600">
+                        <span className="text-xs font-medium text-secondary">
                             Швидкий перехід
                         </span>
                     </div>
@@ -783,7 +786,7 @@ export default function FacebookVideo({
                                         Відеоогляд нерухомості
                                     </h3>
 
-                                    <p className="text-[11px] text-slate-400">
+                                    <p className="text-[11px] text-tertiary">
                                         Facebook Video
                                     </p>
                                 </div>
@@ -836,14 +839,14 @@ export default function FacebookVideo({
                                     <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-slate-950 px-5 text-center">
                                         <PlayCircle
                                             size={32}
-                                            className="text-slate-400"
+                                            className="text-tertiary"
                                         />
 
                                         <p className="text-sm font-medium text-white">
                                             Не вдалося відкрити відео
                                         </p>
 
-                                        <p className="max-w-xs text-xs leading-5 text-slate-400">
+                                        <p className="max-w-xs text-xs leading-5 text-tertiary">
                                             Facebook може обмежувати
                                             відтворення на інших сайтах.
                                         </p>
@@ -852,7 +855,7 @@ export default function FacebookVideo({
                                             href={videoUrl}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-slate-900"
+                                            className="inline-flex items-center gap-2 rounded-lg bg-white px-4 py-2.5 text-xs font-semibold text-primary"
                                         >
                                             Відкрити у Facebook
                                             <ExternalLink size={14} />
@@ -865,7 +868,7 @@ export default function FacebookVideo({
                                             className="animate-spin text-blue-400"
                                         />
 
-                                        <span className="text-xs text-slate-400">
+                                        <span className="text-xs text-tertiary">
                                             Завантаження відео...
                                         </span>
                                     </div>
@@ -873,20 +876,20 @@ export default function FacebookVideo({
                             </div>
 
                             {/* Панель таймкодів */}
-                            <aside className="flex max-h-[34vh] min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-slate-200 bg-white text-slate-900 lg:max-h-none">
-                                <div className="shrink-0 border-b border-slate-100 px-4 py-3">
+                            <aside className="flex max-h-[34vh] min-h-0 min-w-0 flex-col overflow-hidden rounded-xl border border-border bg-surface text-primary lg:max-h-none">
+                                <div className="shrink-0 border-b border-border px-4 py-3">
                                     <div className="flex items-center gap-2">
                                         <Clock3
                                             size={17}
-                                            className="text-blue-600"
+                                            className="text-accent"
                                         />
 
-                                        <h4 className="text-sm font-semibold text-slate-800">
+                                        <h4 className="text-sm font-semibold text-primary">
                                             Таймкоди відео
                                         </h4>
                                     </div>
 
-                                    <p className="mt-1 text-[11px] text-slate-500">
+                                    <p className="mt-1 text-[11px] text-tertiary">
                                         Натисніть, щоб перейти до фрагмента
                                     </p>
                                 </div>
@@ -901,18 +904,18 @@ export default function FacebookVideo({
                                             )
                                         )
                                     ) : (
-                                        <p className="py-4 text-center text-xs text-slate-500">
+                                        <p className="py-4 text-center text-xs text-tertiary">
                                             Таймкоди не додані
                                         </p>
                                     )}
                                 </div>
 
-                                <div className="shrink-0 border-t border-slate-100 p-3">
+                                <div className="shrink-0 border-t border-border p-3">
                                     <a
                                         href={videoUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2.5 text-xs font-medium text-blue-600 transition hover:bg-blue-50"
+                                        className="flex items-center justify-center gap-1.5 rounded-lg border border-border px-3 py-2.5 text-xs font-medium text-accent transition hover:border-accent-border hover:bg-accent-soft"
                                     >
                                         Відкрити у Facebook
                                         <ExternalLink size={14} />

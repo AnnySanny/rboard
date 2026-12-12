@@ -147,7 +147,7 @@ function EditProductListingContent({
                         onClick={() =>
                             navigate("/user/listings")
                         }
-                        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
+                        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-tertiary transition hover:text-accent"
                     >
                         <ArrowLeft size={18} />
 
@@ -169,11 +169,11 @@ function EditProductListingContent({
 
                         <div className="min-w-0">
 
-                            <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+                            <h1 className="text-2xl font-black text-primary sm:text-3xl">
                                 Редагувати товар
                             </h1>
 
-                            <p className="mt-1 break-words text-sm text-slate-500">
+                            <p className="mt-1 break-words text-sm text-tertiary">
                                 {listing?.title ||
                                     "Редагування партнерського оголошення RBoard"}
                             </p>
@@ -189,10 +189,10 @@ function EditProductListingContent({
 
                             <LoaderCircle
                                 size={22}
-                                className="animate-spin text-blue-600"
+                                className="animate-spin text-accent"
                             />
 
-                            <span className="text-sm font-medium text-slate-500">
+                            <span className="text-sm font-medium text-tertiary">
                                 Завантаження товару...
                             </span>
 
@@ -210,11 +210,11 @@ function EditProductListingContent({
 
                             </div>
 
-                            <h2 className="mt-4 text-lg font-black text-slate-900">
+                            <h2 className="mt-4 text-lg font-black text-primary">
                                 Не вдалося відкрити товар
                             </h2>
 
-                            <p className="mt-2 text-sm leading-6 text-slate-500">
+                            <p className="mt-2 text-sm leading-6 text-tertiary">
                                 {error}
                             </p>
 

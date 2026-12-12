@@ -105,15 +105,15 @@ export default function ChatComposer({
           <div className="mb-3 flex min-w-0 items-center gap-3 rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5">
             <Reply
               size={20}
-              className="shrink-0 text-blue-600"
+              className="shrink-0 text-accent"
             />
 
             <div className="min-w-0 flex-1 border-l-2 border-blue-500 pl-3">
-              <p className="text-xs font-bold text-blue-600">
+              <p className="text-xs font-bold text-accent">
                 У відповідь на повідомлення
               </p>
 
-              <p className="mt-1 truncate text-xs text-slate-600">
+              <p className="mt-1 truncate text-xs text-secondary">
                 {replyTo.text}
               </p>
             </div>
@@ -124,7 +124,7 @@ export default function ChatComposer({
               disabled={sending || deleting}
               aria-label="Скасувати відповідь"
               title="Скасувати відповідь"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-500 transition hover:bg-blue-100 hover:text-blue-700 disabled:opacity-50"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-tertiary transition hover:bg-blue-100 hover:text-blue-700 disabled:opacity-50"
             >
               <X size={18} />
             </button>
@@ -154,7 +154,7 @@ export default function ChatComposer({
                 minHeight: MIN_INPUT_HEIGHT,
                 maxHeight: MAX_INPUT_HEIGHT,
               }}
-              className="block w-full min-w-0 resize-none overflow-y-hidden break-words rounded-xl bg-transparent px-3.5 py-[12px] text-sm leading-5 text-slate-800 outline-none placeholder:text-slate-400 disabled:cursor-not-allowed"
+              className="block w-full min-w-0 resize-none overflow-y-hidden break-words rounded-xl bg-transparent px-3.5 py-[12px] text-sm leading-5 text-primary outline-none placeholder:text-tertiary disabled:cursor-not-allowed"
             />
           </div>
 
@@ -164,7 +164,7 @@ export default function ChatComposer({
             disabled={!canSend}
             title="Надіслати повідомлення"
             aria-label="Надіслати повідомлення"
-            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400 sm:px-4"
+            className="flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 text-sm font-semibold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-tertiary sm:px-4"
           >
             {sending ? (
               <LoaderCircle

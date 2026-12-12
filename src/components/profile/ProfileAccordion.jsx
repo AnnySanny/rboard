@@ -15,18 +15,18 @@ export default function ProfileAccordion({
     >
       <summary className="flex cursor-pointer list-none items-center gap-3 p-4 transition hover:bg-slate-50 sm:p-5 [&::-webkit-details-marker]:hidden">
         {Icon && (
-          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
             <Icon size={20} />
           </span>
         )}
 
         <div className="min-w-0 flex-1">
-          <h3 className="text-sm font-bold text-slate-900 sm:text-base">
+          <h3 className="text-sm font-bold text-primary sm:text-base">
             {title}
           </h3>
 
           {description && (
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-5 text-tertiary">
               {description}
             </p>
           )}
@@ -34,7 +34,7 @@ export default function ProfileAccordion({
 
         <ChevronDown
           size={20}
-          className="shrink-0 text-slate-400 transition-transform duration-200 group-open:rotate-180"
+          className="shrink-0 text-tertiary transition-transform duration-200 group-open:rotate-180"
         />
       </summary>
 

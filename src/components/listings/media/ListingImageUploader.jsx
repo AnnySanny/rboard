@@ -37,6 +37,8 @@ export default function ListingImageUploader({
                 text: "До одного оголошення можна додати максимум 10 фотографій.",
                 confirmButtonText: "Добре",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -52,6 +54,8 @@ export default function ListingImageUploader({
                 text: `Можна додати ще максимум ${availableSlots}.`,
                 confirmButtonText: "Добре",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -72,6 +76,8 @@ export default function ListingImageUploader({
                 text: "Можна додавати лише зображення.",
                 confirmButtonText: "Добре",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -90,6 +96,8 @@ export default function ListingImageUploader({
                 text: "Розмір однієї фотографії не повинен перевищувати 10 МБ.",
                 confirmButtonText: "Добре",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -195,14 +203,14 @@ export default function ListingImageUploader({
     return (
         <div>
             <div className="mb-2 flex items-center justify-between gap-4">
-                <label className="text-sm font-semibold text-slate-700">
+                <label className="text-sm font-semibold text-secondary">
                     Фотографії{" "}
-                    <span className="font-normal text-slate-400">
+                    <span className="font-normal text-tertiary">
                         — необов’язково
                     </span>
                 </label>
 
-                <span className="text-xs font-medium text-slate-400">
+                <span className="text-xs font-medium text-tertiary">
                     {images.length}/{MAX_IMAGES}
                 </span>
             </div>
@@ -251,9 +259,11 @@ export default function ListingImageUploader({
                         }
                     }
                 }}
-                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-7 text-sm font-semibold transition ${isDragging
-                        ? "scale-[1.01] border-blue-500 bg-blue-100 text-blue-700"
-                        : "border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-600"
+                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-7 text-sm font-semibold transition 
+              ${isDragging
+                        ? "scale-[1.01] border-accent bg-accent-soft text-accent"
+                        : "border-border-strong bg-muted text-secondary hover:border-accent hover:bg-accent-soft hover:text-accent"
+                    }
                     } ${disabled ||
                         images.length >= MAX_IMAGES
                         ? "cursor-not-allowed opacity-60"
@@ -261,10 +271,12 @@ export default function ListingImageUploader({
                     }`}
             >
                 <svg
-                    className={`h-7 w-7 transition ${isDragging
-                            ? "text-blue-700"
-                            : "text-blue-600"
-                        }`}
+                    className={`h-7 w-7 transition 
+ ${isDragging
+                            ? "text-accent"
+                            : "text-accent/80"
+                        }
+                        `}
                     viewBox="0 0 24 24"
                     fill="none"
                     stroke="currentColor"
@@ -300,14 +312,14 @@ export default function ListingImageUploader({
 
                 {images.length < MAX_IMAGES &&
                     !disabled && (
-                        <span className="text-xs font-normal text-slate-400">
+                        <span className="text-xs font-normal text-tertiary">
                             Натисніть або перетягніть
                             файли в цю область
                         </span>
                     )}
             </div>
 
-            <p className="mt-2 text-xs leading-5 text-slate-400">
+            <p className="mt-2 text-xs leading-5 text-tertiary">
                 До 10 фотографій. JPG, PNG
                 або WebP. Максимальний розмір
                 одного файлу — 10 МБ.
@@ -319,7 +331,7 @@ export default function ListingImageUploader({
                         (image, index) => (
                             <div
                                 key={image.id}
-                                className="group relative aspect-square overflow-hidden rounded-xl border border-slate-200 bg-slate-100"
+                                className="group relative aspect-square overflow-hidden rounded-xl border border-border bg-muted"
                             >
                                 <img
                                     src={
@@ -364,7 +376,7 @@ export default function ListingImageUploader({
                                         )
                                     }
                                     disabled={disabled}
-                                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-white/90 text-red-500 shadow-sm transition hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                                    className="absolute right-2 top-2 flex h-7 w-7 items-center justify-center rounded-lg bg-surface/90 text-danger shadow-card transition hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-60"
                                     aria-label="Видалити фото"
                                 >
                                     <svg

@@ -53,12 +53,12 @@ const InfoItem = ({
     label,
     value,
     Icon,
-    valueClassName = "text-slate-800",
+    valueClassName = "text-primary",
 }) => (
 
     <div className="min-w-0 rounded-xl border border-slate-200 bg-slate-50/70 p-3">
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+        <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
             {Icon && (
                 <Icon
@@ -170,7 +170,7 @@ const ContactItem = ({
 
             <div className="min-w-0">
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-tertiary">
                     {contact.label}
                 </p>
 
@@ -187,7 +187,7 @@ const ContactItem = ({
 
                 ) : (
 
-                    <p className="mt-1 break-all text-sm font-medium text-slate-800">
+                    <p className="mt-1 break-all text-sm font-medium text-primary">
 
                         {contact.value}
 
@@ -203,7 +203,7 @@ const ContactItem = ({
                 onClick={handleCopy}
                 title="Копіювати контакт"
                 aria-label="Копіювати контакт"
-                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-blue-600 transition hover:bg-blue-100"
+                className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-accent transition hover:bg-blue-100"
             >
 
                 {copied ? (
@@ -629,7 +629,7 @@ const UserManagedListingDetailsModal = ({
 
                             <h2
                                 id={titleId}
-                                className="mt-2 break-words text-xl font-semibold leading-snug text-slate-950 sm:text-2xl"
+                                className="mt-2 break-words text-xl font-semibold leading-snug text-primary sm:text-2xl"
                             >
 
                                 {listing.title || "Без назви"}
@@ -637,7 +637,7 @@ const UserManagedListingDetailsModal = ({
                             </h2>
 
 
-                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500 sm:text-sm">
+                            <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-tertiary sm:text-sm">
 
                                 {location && (
 
@@ -679,7 +679,7 @@ const UserManagedListingDetailsModal = ({
                             disabled={deleting}
                             onClick={handleClose}
                             aria-label="Закрити модальне вікно"
-                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+                            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-primary disabled:opacity-50"
                         >
 
                             <X
@@ -717,7 +717,7 @@ const UserManagedListingDetailsModal = ({
 
                                     ? "bg-blue-50 text-[#2861ed]"
 
-                                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                                    : "text-tertiary hover:bg-slate-50 hover:text-secondary"
                                     }`}
                             >
 
@@ -811,7 +811,7 @@ const UserManagedListingDetailsModal = ({
                                     valueClassName={
                                         remainingTime
                                             ? "text-emerald-700"
-                                            : "text-slate-800"
+                                            : "text-primary"
                                     }
                                 />
 
@@ -830,7 +830,7 @@ const UserManagedListingDetailsModal = ({
                                     valueClassName={
                                         remainingTime
                                             ? "text-emerald-700"
-                                            : "text-slate-800"
+                                            : "text-primary"
                                     }
                                 />
 
@@ -868,7 +868,7 @@ const UserManagedListingDetailsModal = ({
 
                             <section>
 
-                                <h3 className="mb-2.5 text-sm font-medium text-slate-900">
+                                <h3 className="mb-2.5 text-sm font-medium text-primary">
 
                                     Опис оголошення
 
@@ -876,7 +876,7 @@ const UserManagedListingDetailsModal = ({
 
                                 <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4">
 
-                                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-slate-700">
+                                    <p className="whitespace-pre-wrap break-words text-sm leading-6 text-secondary">
 
                                         {description ||
                                             "Опис відсутній."}
@@ -935,7 +935,7 @@ const UserManagedListingDetailsModal = ({
 
                             <div>
 
-                                <h3 className="mb-2.5 text-sm font-medium text-slate-900">
+                                <h3 className="mb-2.5 text-sm font-medium text-primary">
 
                                     Контактні дані
 
@@ -959,7 +959,7 @@ const UserManagedListingDetailsModal = ({
 
                                 ) : (
 
-                                    <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-500">
+                                    <p className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm text-tertiary">
 
                                         Контакти не вказано.
 
@@ -995,13 +995,13 @@ const UserManagedListingDetailsModal = ({
 
                             <div className="mb-4 flex items-center justify-between gap-2">
 
-                                <h3 className="text-sm font-medium text-slate-900">
+                                <h3 className="text-sm font-medium text-primary">
 
                                     Фотографії оголошення
 
                                 </h3>
 
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-tertiary">
 
                                     {images.length} фото
 
@@ -1025,7 +1025,7 @@ const UserManagedListingDetailsModal = ({
                                         strokeWidth={1.5}
                                     />
 
-                                    <p className="mt-3 text-sm text-slate-500">
+                                    <p className="mt-3 text-sm text-tertiary">
 
                                         Фотографії відсутні
 
@@ -1067,7 +1067,7 @@ const UserManagedListingDetailsModal = ({
                         type="button"
                         onClick={handleClose}
                         disabled={deleting}
-                        className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                        className="inline-flex h-11 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 px-4 text-sm font-medium text-secondary transition hover:bg-slate-100 disabled:opacity-50"
                     >
 
                         Закрити

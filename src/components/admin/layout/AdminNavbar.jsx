@@ -241,7 +241,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                 >
                     {/* Назва розділу */}
 
-                    <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                    <p className="mb-1.5 px-3 text-[10px] font-semibold uppercase tracking-wider text-tertiary">
                         {group.title}
                     </p>
 
@@ -270,14 +270,14 @@ const AdminNavbar = ({ onOpenTab }) => {
                                     }
                                     className={`group flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[13px] font-medium transition-all duration-200 ${active
                                         ? "bg-[#2861ed] text-white shadow-sm"
-                                        : "text-slate-600 hover:bg-slate-50 hover:text-slate-950"
+                                        : "text-secondary hover:bg-slate-50 hover:text-primary"
                                         }`}
                                 >
                                     <Icon
                                         strokeWidth={1.8}
                                         className={`h-[18px] w-[18px] shrink-0 transition-colors ${active
                                             ? "text-white"
-                                            : "text-slate-400 group-hover:text-[#2861ed]"
+                                            : "text-tertiary group-hover:text-[#2861ed]"
                                             }`}
                                     />
 
@@ -300,11 +300,11 @@ const AdminNavbar = ({ onOpenTab }) => {
                 {/* Logo */}
                 <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-6">
                     <div>
-                        <div className="text-xl font-black tracking-tight text-slate-950">
+                        <div className="text-xl font-black tracking-tight text-primary">
                             RBoard
                         </div>
 
-                        <div className="text-xs font-medium text-slate-400">
+                        <div className="text-xs font-medium text-tertiary">
                             Адміністративна панель
                         </div>
                     </div>
@@ -336,11 +336,11 @@ const AdminNavbar = ({ onOpenTab }) => {
 
             <header className="sticky top-0 z-50 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 lg:hidden">
                 <div>
-                    <div className="text-lg font-black tracking-tight text-slate-950">
+                    <div className="text-lg font-black tracking-tight text-primary">
                         RBoard
                     </div>
 
-                    <div className="text-[10px] font-medium text-slate-400">
+                    <div className="text-[10px] font-medium text-tertiary">
                         Адмін-панель
                     </div>
                 </div>
@@ -352,7 +352,7 @@ const AdminNavbar = ({ onOpenTab }) => {
                             (value) => !value
                         )
                     }
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-700 transition hover:bg-slate-100"
+                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-secondary transition hover:bg-slate-100"
                     aria-label={
                         mobileMenuOpen
                             ? "Закрити меню"

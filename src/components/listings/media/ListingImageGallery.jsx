@@ -143,11 +143,11 @@ export default function ListingImageGallery({
             {/* Галерея в оголошенні */}
             <div className="mt-5">
                 <div className="mb-3 flex items-center justify-between gap-4">
-                    <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+                    <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                         Фотографії
                     </p>
 
-                    <span className="text-xs font-semibold text-slate-400">
+                    <span className="text-xs font-semibold text-tertiary">
                         {validImages.length}{" "}
                         {validImages.length === 1
                             ? "фото"
@@ -203,7 +203,7 @@ export default function ListingImageGallery({
                                             index
                                         )
                                     }
-                                    className="group relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100 sm:h-28 sm:w-28"
+                                    className="group relative h-24 w-24 overflow-hidden rounded-xl bg-slate-100 dark:bg-muted sm:h-28 sm:w-28"
                                 >
                                     <img
                                         src={

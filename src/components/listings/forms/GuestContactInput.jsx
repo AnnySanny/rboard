@@ -75,28 +75,26 @@ export default function GuestContactInput({
             <div className="mb-2 flex items-center justify-between gap-3">
                 <label
                     htmlFor="guestContact"
-                    className="block text-sm font-semibold text-slate-700"
+                    className="block text-sm font-semibold text-secondary"
                 >
                     Зв’язок із вами{" "}
-                    <span className="text-red-500">
+                    <span className="text-danger">
                         *
                     </span>
                 </label>
 
                 {hasValue && ContactIcon && (
                     <div
-                        className={`flex items-center gap-1.5 text-xs font-semibold ${
-                            recognized
-                                ? "text-blue-600"
-                                : "text-slate-400"
-                        }`}
+                        className={`flex items-center gap-1.5 text-xs font-semibold ${recognized
+                            ? "text-accent"
+                            : "text-tertiary"
+                            }`}
                     >
                         <span
-                            className={`flex h-6 w-6 items-center justify-center rounded-lg ${
-                                recognized
-                                    ? "bg-blue-50 text-blue-600"
-                                    : "bg-slate-100 text-slate-400"
-                            }`}
+                            className={`flex h-6 w-6 items-center justify-center rounded-lg ${recognized
+                                ? "bg-accent-soft text-accent"
+                                : "bg-muted text-tertiary"
+                                }`}
                         >
                             <ContactIcon size={14} />
                         </span>
@@ -120,15 +118,14 @@ export default function GuestContactInput({
                 autoComplete="off"
                 inputMode="text"
                 maxLength={250}
-                className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                    error
-                        ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                        : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
-                } disabled:cursor-not-allowed disabled:bg-slate-50`}
+                className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:ring-4 ${error
+                    ? "border-danger/60 focus:border-danger focus:ring-danger/15"
+                    : "border-border focus:border-accent focus:ring-accent/20"
+                    } disabled:cursor-not-allowed disabled:bg-muted`}
             />
 
             {error && (
-                <p className="mt-1.5 text-sm text-red-600">
+                <p className="mt-1.5 text-sm text-danger">
                     {error}
                 </p>
             )}

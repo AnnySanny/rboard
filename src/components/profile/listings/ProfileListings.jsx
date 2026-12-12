@@ -380,10 +380,10 @@ export default function ProfileListings({
 
                     <div className="flex items-center gap-2">
                         <LayoutGrid
-                            className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+                            className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
                         />
 
-                        <h2 className="text-base font-medium text-slate-900 sm:text-lg">
+                        <h2 className="text-base font-medium text-primary sm:text-lg">
                             {excludePartnerListings
                                 ? "Звичайні оголошення"
                                 : "Оголошення користувача"}
@@ -392,7 +392,7 @@ export default function ProfileListings({
 
 
                     {!loading && (
-                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600">
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-secondary">
                             {listings.length}
                             {hasMore ? "+" : ""}
                         </span>
@@ -400,10 +400,10 @@ export default function ProfileListings({
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-2 py-14 text-sm text-slate-500">
+                    <div className="flex items-center justify-center gap-2 py-14 text-sm text-tertiary">
                         <LoaderCircle
                             size={19}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                         Завантаження оголошень...
                     </div>
@@ -423,11 +423,11 @@ export default function ProfileListings({
                                     className="text-blue-400"
                                 />
 
-                                <p className="mt-3 text-sm font-bold text-slate-800">
+                                <p className="mt-3 text-sm font-bold text-primary">
                                     Поки немає активних оголошень
                                 </p>
 
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-tertiary">
                                     Нові оголошення користувача
                                     з'являться тут.
                                 </p>

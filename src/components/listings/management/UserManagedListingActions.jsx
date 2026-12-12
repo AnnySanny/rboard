@@ -95,7 +95,7 @@ const UserManagedListingActions = ({
                         }
                         title="Деталі оголошення"
                         aria-label="Деталі оголошення"
-                        className={`inline-flex items-center justify-center gap-1.5 border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed] disabled:cursor-not-allowed disabled:opacity-50 ${compact
+                        className={`inline-flex items-center justify-center gap-1.5 border border-slate-200 bg-slate-50 text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed] disabled:cursor-not-allowed disabled:opacity-50 ${compact
                             ? "h-8 rounded-lg text-xs"
                             : "h-11 rounded-xl text-sm"
                             } ${isTable
@@ -159,7 +159,7 @@ const UserManagedListingActions = ({
                                 : "Редагування недоступне"
                     }
                     aria-label="Редагувати оголошення"
-                    className={`${buttonClass} border-blue-200 bg-blue-50 text-blue-600 hover:border-blue-300 hover:bg-blue-100`}
+                    className={`${buttonClass} border-blue-200 bg-blue-50 text-accent hover:border-blue-300 hover:bg-blue-100`}
                 >
 
                     <Pencil

@@ -7,21 +7,21 @@ import {
 
 const SERVICE_STYLES = {
     blue: {
-        icon: "bg-blue-50 text-[#2861ed]",
-        hover: "hover:bg-blue-50/40",
-        content: "border-blue-100 bg-blue-50/40",
+        icon: "bg-blue-50 text-[#2861ed] dark:bg-accent/15 dark:text-accent",
+        hover: "hover:bg-blue-50/40 dark:hover:bg-accent/5",
+        content: "border-blue-100 bg-blue-50/40 dark:border-accent/25 dark:bg-accent/5",
     },
 
     amber: {
-        icon: "bg-amber-50 text-amber-600",
-        hover: "hover:bg-amber-50/40",
-        content: "border-amber-100 bg-amber-50/40",
+        icon: "bg-amber-50 text-amber-600 dark:bg-warning/15 dark:text-warning",
+        hover: "hover:bg-amber-50/40 dark:hover:bg-warning/5",
+        content: "border-amber-100 bg-amber-50/40 dark:border-warning/25 dark:bg-warning/5",
     },
 
     emerald: {
-        icon: "bg-emerald-50 text-emerald-600",
-        hover: "hover:bg-emerald-50/40",
-        content: "border-emerald-100 bg-emerald-50/40",
+        icon: "bg-emerald-50 text-emerald-600 dark:bg-success/15 dark:text-success",
+        hover: "hover:bg-emerald-50/40 dark:hover:bg-success/5",
+        content: "border-emerald-100 bg-emerald-50/40 dark:border-success/25 dark:bg-success/5",
     },
 };
 
@@ -45,7 +45,7 @@ export default function PartnerServiceSection({
 
     return (
 
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
 
             <button
                 type="button"
@@ -76,13 +76,13 @@ export default function PartnerServiceSection({
 
                 <div className="min-w-0 flex-1">
 
-                    <h2 className="text-sm font-semibold text-slate-900 sm:text-base">
+                    <h2 className="text-sm font-semibold text-primary sm:text-base">
 
                         {title}
 
                     </h2>
 
-                    <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+                    <p className="mt-1 text-xs leading-5 text-tertiary sm:text-sm">
 
                         {description}
 
@@ -90,7 +90,7 @@ export default function PartnerServiceSection({
 
                     {!hasAccess && (
 
-                        <p className="mt-1.5 text-xs font-medium text-slate-400">
+                        <p className="mt-1.5 text-xs font-medium text-tertiary">
 
                             Послуга не підключена
 
@@ -108,7 +108,7 @@ export default function PartnerServiceSection({
                     <LockKeyhole
                         size={18}
                         strokeWidth={1.8}
-                        className="shrink-0 text-slate-400"
+                        className="shrink-0 text-tertiary"
                     />
 
                 ) : (
@@ -116,7 +116,7 @@ export default function PartnerServiceSection({
                     <ChevronDown
                         size={21}
                         strokeWidth={1.8}
-                        className={`shrink-0 text-slate-400 transition-transform duration-200 ${
+                        className={`shrink-0 text-tertiary transition-transform duration-200 ${
                             expanded ? "rotate-180" : ""
                         }`}
                     />
@@ -132,7 +132,7 @@ export default function PartnerServiceSection({
 
                 <div
                     id={contentId}
-                    className="border-t border-slate-100 p-4 sm:p-5"
+                    className="border-t border-border p-4 sm:p-5"
                 >
 
                     <div className={`rounded-xl border p-4 sm:p-5 ${styles.content}`}>

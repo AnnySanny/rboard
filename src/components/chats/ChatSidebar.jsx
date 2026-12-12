@@ -268,16 +268,16 @@ export default function ChatSidebar({
             <div className="shrink-0 border-b border-slate-100 px-4 pb-4 pt-5 sm:px-5">
                 <div className="mb-5 flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-black tracking-tight text-slate-900">
+                        <h1 className="text-xl font-black tracking-tight text-primary">
                             Повідомлення
                         </h1>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-tertiary">
                             Ваші розмови на RBoard
                         </p>
                     </div>
 
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-accent">
                         <MessageCircle size={21} />
                     </div>
                 </div>
@@ -285,7 +285,7 @@ export default function ChatSidebar({
                 <div className="relative">
                     <Search
                         size={17}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
                     />
 
                     <input
@@ -296,7 +296,7 @@ export default function ChatSidebar({
                         }
                         placeholder="Знайти розмову..."
                         aria-label="Пошук діалогів"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
                     />
 
                     {search && (
@@ -304,7 +304,7 @@ export default function ChatSidebar({
                             type="button"
                             onClick={() => onSearchChange("")}
                             aria-label="Очистити пошук"
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-tertiary hover:text-secondary"
                         >
                             <X size={16} />
                         </button>
@@ -319,10 +319,10 @@ export default function ChatSidebar({
                     <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3">
                         <LoaderCircle
                             size={19}
-                            className="animate-spin text-slate-400"
+                            className="animate-spin text-tertiary"
                         />
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-tertiary">
                             Перевіряємо Telegram...
                         </p>
                     </div>
@@ -383,7 +383,7 @@ export default function ChatSidebar({
                                 type="button"
                                 onClick={handleDisconnectTelegram}
                                 disabled={telegramDisconnecting}
-                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-tertiary transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {telegramDisconnecting ? (
                                     <LoaderCircle
@@ -416,7 +416,7 @@ export default function ChatSidebar({
                     >
 
                         {/* Іконка */}
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition group-hover:bg-blue-200">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-accent transition group-hover:bg-blue-200">
                             {telegramConnecting ? (
                                 <LoaderCircle
                                     size={19}
@@ -429,13 +429,13 @@ export default function ChatSidebar({
 
                         {/* Текст */}
                         <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-900">
+                            <p className="text-xs font-bold text-primary">
                                 {telegramConnecting
                                     ? "Підключаємо Telegram..."
                                     : "Сповіщення в Telegram"}
                             </p>
 
-                            <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                            <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
                                 Отримуйте повідомлення прямо в боті
                             </p>
                         </div>
@@ -465,20 +465,20 @@ export default function ChatSidebar({
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {filteredChats.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-tertiary">
                             <MessageCircle
                                 size={30}
                                 strokeWidth={1.5}
                             />
                         </div>
 
-                        <h3 className="text-sm font-bold text-slate-800">
+                        <h3 className="text-sm font-bold text-primary">
                             {search
                                 ? "Нічого не знайдено"
                                 : "Поки немає розмов"}
                         </h3>
 
-                        <p className="mt-2 max-w-[240px] text-xs leading-6 text-slate-500">
+                        <p className="mt-2 max-w-[240px] text-xs leading-6 text-tertiary">
                             {search
                                 ? "Спробуйте інший пошуковий запит."
                                 : "Коли ви почнете листування з автором оголошення, розмова з'явиться тут."}
@@ -525,22 +525,22 @@ export default function ChatSidebar({
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="truncate text-sm font-bold text-slate-900">
+                                            <span className="truncate text-sm font-bold text-primary">
                                                 {chat.otherUser?.name ||
                                                     "Користувач RBoard"}
                                             </span>
 
                                             <span
                                                 className={`shrink-0 text-[10px] ${unread > 0
-                                                    ? "font-semibold text-blue-600"
-                                                    : "text-slate-400"
+                                                    ? "font-semibold text-accent"
+                                                    : "text-tertiary"
                                                     }`}
                                             >
                                                 {formatTime(chat.lastMessageAt)}
                                             </span>
                                         </div>
 
-                                        <p className="mt-0.5 truncate text-[11px] font-medium text-blue-600">
+                                        <p className="mt-0.5 truncate text-[11px] font-medium text-accent">
                                             {chat.listing?.title ||
                                                 "Оголошення"}
                                         </p>
@@ -548,8 +548,8 @@ export default function ChatSidebar({
                                         <div className="mt-1 flex items-center justify-between gap-2">
                                             <p
                                                 className={`min-w-0 flex-1 truncate text-xs ${unread > 0
-                                                    ? "font-semibold text-slate-800"
-                                                    : "text-slate-500"
+                                                    ? "font-semibold text-primary"
+                                                    : "text-tertiary"
                                                     }`}
                                             >
                                                 {chat.lastMessage || "Нова розмова"}

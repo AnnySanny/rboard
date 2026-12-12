@@ -31,7 +31,7 @@ const FilterSelect = ({ filter }) => {
                 }
                 className={`h-9 w-full cursor-pointer appearance-none rounded-lg border pl-3 pr-8 text-xs font-medium outline-none transition focus:ring-2 focus:ring-blue-100 ${isActive(filter)
                     ? "border-blue-200 bg-blue-50 text-[#2861ed]"
-                    : "border-slate-200 bg-white text-slate-600 hover:border-slate-300"
+                    : "border-slate-200 bg-white text-secondary hover:border-slate-300"
                     }`}
             >
                 {filter.options.map((option) => (
@@ -48,7 +48,7 @@ const FilterSelect = ({ filter }) => {
                 size={14}
                 className={`pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 ${isActive(filter)
                     ? "text-[#2861ed]"
-                    : "text-slate-400"
+                    : "text-tertiary"
                     }`}
             />
 
@@ -193,7 +193,7 @@ const AdminFilterBar = ({
     const iconButtonClass = (active) =>
         `relative flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border outline-none transition focus-visible:ring-2 focus-visible:ring-blue-200 ${active
             ? "border-blue-200 bg-blue-50 text-[#2861ed]"
-            : "border-slate-200 bg-white text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+            : "border-slate-200 bg-white text-tertiary hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
         }`;
 
     return (
@@ -216,7 +216,7 @@ const AdminFilterBar = ({
                             size={16}
                             className={`pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 ${search
                                 ? "text-[#2861ed]"
-                                : "text-slate-400"
+                                : "text-tertiary"
                                 }`}
                         />
 
@@ -229,7 +229,7 @@ const AdminFilterBar = ({
                                 onSearchChange(event.target.value)
                             }
                             placeholder={searchPlaceholder}
-                            className={`h-9 w-full rounded-lg border bg-white pl-9 pr-9 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-300 focus:ring-2 focus:ring-blue-100 ${search
+                            className={`h-9 w-full rounded-lg border bg-white pl-9 pr-9 text-sm text-secondary outline-none transition placeholder:text-tertiary focus:border-blue-300 focus:ring-2 focus:ring-blue-100 ${search
                                 ? "border-blue-200"
                                 : "border-slate-200"
                                 }`}
@@ -241,7 +241,7 @@ const AdminFilterBar = ({
                                 onClick={() => onSearchChange("")}
                                 title="Очистити пошук"
                                 aria-label="Очистити пошук"
-                                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                                className="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-md text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                             >
                                 <X size={14} />
                             </button>
@@ -346,7 +346,7 @@ const AdminFilterBar = ({
                         className="absolute right-0 top-full z-30 mt-2 w-full max-w-[250px] rounded-xl border border-slate-200 bg-white p-1.5 shadow-xl shadow-slate-200/60"
                     >
 
-                        <p className="px-2.5 py-2 text-xs text-slate-400">
+                        <p className="px-2.5 py-2 text-xs text-tertiary">
                             {sort.label}
                         </p>
 
@@ -363,7 +363,7 @@ const AdminFilterBar = ({
                                 }}
                                 className={`flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2.5 text-left text-xs transition ${sort.value === option.value
                                     ? "bg-blue-50 font-medium text-[#2861ed]"
-                                    : "text-slate-600 hover:bg-slate-50"
+                                    : "text-secondary hover:bg-slate-50"
                                     }`}
                             >
                                 {option.label}
@@ -394,7 +394,7 @@ const AdminFilterBar = ({
 
                         <div className="mb-3 flex items-center justify-between gap-2">
 
-                            <p className="text-sm font-medium text-slate-700">
+                            <p className="text-sm font-medium text-secondary">
                                 Додаткові фільтри
                             </p>
 
@@ -402,7 +402,7 @@ const AdminFilterBar = ({
                                 type="button"
                                 onClick={() => closePanel(true)}
                                 aria-label="Закрити фільтри"
-                                className="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 transition hover:bg-slate-100 hover:text-slate-600"
+                                className="flex h-6 w-6 items-center justify-center rounded-md text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                             >
                                 <X size={15} />
                             </button>
@@ -432,7 +432,7 @@ const AdminFilterBar = ({
 
                                             <p className={`mb-1.5 text-xs ${isActive(currentFilter)
                                                 ? "text-[#2861ed]"
-                                                : "text-slate-500"
+                                                : "text-tertiary"
                                                 }`}>
 
                                                 {filter.label}
@@ -502,7 +502,7 @@ const AdminFilterBar = ({
                 active:scale-[0.98]
                 disabled:cursor-not-allowed
                 disabled:bg-slate-100
-                disabled:text-slate-400
+                disabled:text-tertiary
                 disabled:active:scale-100
             "
 
@@ -577,7 +577,7 @@ const AdminFilterBar = ({
                                 setDraftFilters({});
                                 setOpenPanel(null);
                             }}
-                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                            className="inline-flex items-center gap-1.5 rounded-lg px-2 py-1.5 text-[11px] text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                         >
                             <RotateCcw size={12} />
 

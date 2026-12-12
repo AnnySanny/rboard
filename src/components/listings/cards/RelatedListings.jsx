@@ -110,22 +110,22 @@ const RelatedListings = ({
     if (!listing) return null;
 
     return (
-        <section className="border-t border-slate-200 bg-slate-50/60 px-6 py-7 sm:px-8 sm:py-8">
+        <section className="border-t border-border bg-muted/60 px-6 py-7 sm:px-8 sm:py-8">
             {/* Заголовок */}
             <div className="mb-5 flex items-start justify-between gap-4">
                 <div>
                     <div className="flex items-center gap-2">
                         <Layers3
                             size={19}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
-                        <h3 className="text-lg font-black text-slate-950 sm:text-xl">
+                        <h3 className="text-lg font-black text-primary sm:text-xl">
                             Схожі оголошення
                         </h3>
                     </div>
 
-                    <p className="mt-1.5 text-xs text-slate-500 sm:text-sm">
+                    <p className="mt-1.5 text-xs text-tertiary sm:text-sm">
                         Можливо, вас також зацікавить
                     </p>
                 </div>
@@ -136,10 +136,10 @@ const RelatedListings = ({
                 <div className="flex min-h-[150px] flex-col items-center justify-center gap-3">
                     <Loader2
                         size={23}
-                        className="animate-spin text-blue-600"
+                        className="animate-spin text-accent"
                     />
 
-                    <p className="text-xs font-medium text-slate-500">
+                    <p className="text-xs font-medium text-tertiary">
                         Шукаємо схожі оголошення...
                     </p>
                 </div>
@@ -147,8 +147,8 @@ const RelatedListings = ({
 
             {/* Помилка */}
             {!loading && error && (
-                <div className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center">
-                    <p className="text-sm text-slate-500">
+                <div className="rounded-xl border border-border bg-surface px-4 py-6 text-center">
+                    <p className="text-sm text-tertiary">
                         Не вдалося завантажити рекомендації.
                     </p>
                 </div>
@@ -156,8 +156,8 @@ const RelatedListings = ({
 
             {/* Немає рекомендацій */}
             {!loading && !error && related.length === 0 && (
-                <div className="rounded-xl border border-dashed border-slate-200 bg-white px-4 py-7 text-center">
-                    <p className="text-sm font-medium text-slate-500">
+                <div className="rounded-xl border border-dashed border-border-strong bg-surface px-4 py-7 text-center">
+                    <p className="text-sm font-medium text-tertiary">
                         Поки що немає інших актуальних оголошень.
                     </p>
                 </div>
@@ -176,22 +176,21 @@ const RelatedListings = ({
                                 type="button"
                                 onClick={() => onSelect?.(item)}
                                 className="
-                                    group flex min-w-0 flex-col
-                                    overflow-hidden rounded-2xl
-                                    border border-slate-200 bg-white
-                                    text-left shadow-sm
-                                    transition-all duration-200
-                                    hover:-translate-y-1
-                                    hover:border-blue-300
-                                    hover:shadow-lg
-                                    hover:shadow-blue-500/10
-                                    focus-visible:outline-none
-                                    focus-visible:ring-2
-                                    focus-visible:ring-blue-500
-                                "
+    group flex min-w-0 flex-col
+    overflow-hidden rounded-2xl
+    border border-border bg-surface
+    text-left shadow-card
+    transition-all duration-200
+    hover:-translate-y-1
+    hover:border-accent-border
+    hover:shadow-elevated
+    focus-visible:outline-none
+    focus-visible:ring-2
+    focus-visible:ring-accent
+"
                             >
                                 {/* Фото */}
-                                <div className="relative h-32 w-full overflow-hidden bg-slate-100 sm:h-36">
+                                <div className="relative h-32 w-full overflow-hidden bg-slate-100 dark:bg-muted sm:h-36">
                                     {imageUrl ? (
                                         <img
                                             src={imageUrl}
@@ -210,27 +209,27 @@ const RelatedListings = ({
                                         <div className="flex h-full items-center justify-center">
                                             <ImageOff
                                                 size={27}
-                                                className="text-slate-300"
+                                                className="text-slate-300 dark:text-tertiary"
                                             />
                                         </div>
                                     )}
 
-                                    <span className="absolute bottom-2 left-2 max-w-[90%] truncate rounded-md bg-white/95 px-2 py-1 text-[10px] font-bold text-blue-700 shadow-sm">
+                                    <span className="absolute bottom-2 left-2 max-w-[90%] truncate rounded-md bg-surface/95 px-2 py-1 text-[10px] font-bold text-blue-700 shadow-card dark:text-blue-300 dark:ring-1 dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                                         {item.category}
                                     </span>
                                 </div>
 
                                 {/* Інформація */}
                                 <div className="flex min-h-[105px] w-full flex-1 flex-col p-3">
-                                    <h4 className="line-clamp-2 text-sm font-bold leading-5 text-slate-900 transition-colors group-hover:text-blue-600">
+                                    <h4 className="line-clamp-2 text-sm font-bold leading-5 text-primary transition-colors group-hover:text-accent">
                                         {item.title}
                                     </h4>
 
                                     <div className="mt-auto flex items-end justify-between gap-2 pt-3">
-                                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-tertiary">
                                             <MapPin
                                                 size={13}
-                                                className="shrink-0 text-blue-500"
+                                                className="shrink-0 text-accent"
                                             />
 
                                             <span className="truncate">
@@ -242,7 +241,7 @@ const RelatedListings = ({
 
                                         <ArrowUpRight
                                             size={17}
-                                            className="shrink-0 text-slate-300 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-blue-600"
+                                            className="shrink-0 text-slate-300 dark:text-tertiary transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent"
                                         />
                                     </div>
                                 </div>

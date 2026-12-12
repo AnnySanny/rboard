@@ -195,16 +195,16 @@ export default function ProfilePasswordSettings({
 
       {/* Заголовок */}
       <div className="flex items-start gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-accent">
           <LockKeyhole size={19} />
         </span>
 
         <div className="min-w-0">
-          <h4 className="text-sm font-bold text-slate-800">
+          <h4 className="text-sm font-bold text-primary">
             Зміна пароля
           </h4>
 
-          <p className="mt-1 text-xs leading-5 text-slate-600">
+          <p className="mt-1 text-xs leading-5 text-secondary">
             Введіть поточний пароль і новий,
             щоб оновити дані для входу в RBoard.
           </p>
@@ -217,7 +217,7 @@ export default function ProfilePasswordSettings({
         <div>
           <label
             htmlFor="profile-current-password"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-secondary"
           >
             Поточний пароль
           </label>
@@ -245,7 +245,7 @@ export default function ProfilePasswordSettings({
               autoComplete="current-password"
               placeholder="Введіть поточний пароль"
               aria-invalid={Boolean(errors.currentPassword)}
-              className={`w-full rounded-xl border bg-white py-3.5 pl-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white py-3.5 pl-4 pr-12 text-sm text-primary outline-none transition placeholder:text-tertiary disabled:opacity-60 ${
                 errors.currentPassword
                   ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100"
                   : "border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
@@ -263,7 +263,7 @@ export default function ProfilePasswordSettings({
                   ? "Приховати поточний пароль"
                   : "Показати поточний пароль"
               }
-              className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+              className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-tertiary transition hover:bg-blue-50 hover:text-accent"
             >
               {showCurrentPassword ? (
                 <EyeOff size={19} />
@@ -284,7 +284,7 @@ export default function ProfilePasswordSettings({
         <div>
           <label
             htmlFor="profile-new-password"
-            className="mb-2 block text-sm font-semibold text-slate-700"
+            className="mb-2 block text-sm font-semibold text-secondary"
           >
             Новий пароль
           </label>
@@ -312,7 +312,7 @@ export default function ProfilePasswordSettings({
               autoComplete="new-password"
               placeholder="Введіть новий пароль"
               aria-invalid={Boolean(errors.newPassword)}
-              className={`w-full rounded-xl border bg-white py-3.5 pl-4 pr-12 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 disabled:opacity-60 ${
+              className={`w-full rounded-xl border bg-white py-3.5 pl-4 pr-12 text-sm text-primary outline-none transition placeholder:text-tertiary disabled:opacity-60 ${
                 errors.newPassword
                   ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100"
                   : "border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
@@ -330,7 +330,7 @@ export default function ProfilePasswordSettings({
                   ? "Приховати новий пароль"
                   : "Показати новий пароль"
               }
-              className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-slate-400 transition hover:bg-blue-50 hover:text-blue-600"
+              className="absolute right-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-lg text-tertiary transition hover:bg-blue-50 hover:text-accent"
             >
               {showNewPassword ? (
                 <EyeOff size={19} />
@@ -351,10 +351,10 @@ export default function ProfilePasswordSettings({
         <div className="flex items-start gap-2 rounded-xl border border-blue-100 bg-white/70 px-3 py-3">
           <CheckCircle2
             size={17}
-            className="mt-0.5 shrink-0 text-blue-600"
+            className="mt-0.5 shrink-0 text-accent"
           />
 
-          <p className="text-xs leading-5 text-slate-500">
+          <p className="text-xs leading-5 text-tertiary">
             Новий пароль повинен містити
             щонайменше 8 символів.
             Після зміни використовуйте його

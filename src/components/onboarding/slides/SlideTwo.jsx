@@ -11,7 +11,7 @@ const SlideTwo = () => {
             title: "Пошук",
             description: "Швидко знаходьте потрібні оголошення",
             icon: Search,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-blue-50 text-accent",
         },
         {
             title: "Фільтри",
@@ -52,7 +52,7 @@ const SlideTwo = () => {
                         Зручний пошук
                     </p>
 
-                    <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[0.98] tracking-[-0.04em] text-slate-950 min-[390px]:text-[27px]">
+                    <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[0.98] tracking-[-0.04em] text-primary min-[390px]:text-[27px]">
                         Знайди потрібне
                         <br />
                         за кілька секунд
@@ -121,7 +121,7 @@ const SlideTwo = () => {
                 font-black
                 leading-[0.98]
                 tracking-[-0.045em]
-                text-slate-950
+                text-primary
 
                 lg:mt-4
                 lg:text-[42px]
@@ -145,7 +145,7 @@ const SlideTwo = () => {
                 text-[13px]
                 font-medium
                 leading-[1.5]
-                text-slate-500
+                text-tertiary
 
                 lg:mt-5
                 lg:text-[15px]
@@ -252,7 +252,7 @@ const SlideTwo = () => {
                                     text-[13px]
                                     font-black
                                     leading-tight
-                                    text-slate-950
+                                    text-primary
 
                                     lg:text-[14px]
                                     xl:text-[16px]
@@ -270,7 +270,7 @@ const SlideTwo = () => {
                                     text-[11px]
                                     font-medium
                                     leading-[1.3]
-                                    text-slate-500
+                                    text-tertiary
 
                                     lg:text-[12px]
                                     xl:mt-1

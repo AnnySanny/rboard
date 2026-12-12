@@ -121,8 +121,8 @@ const prizes = [
         title: "Торбина солодощів",
         description: "2 місце",
         cardClass: "border-slate-300 bg-slate-100",
-        iconClass: "bg-slate-200 text-slate-600",
-        textClass: "text-slate-700",
+        iconClass: "bg-slate-200 text-secondary",
+        textClass: "text-secondary",
     },
     {
         rank: 3,
@@ -137,7 +137,7 @@ const prizes = [
         title: "500 грн",
         description: "4 місце",
         cardClass: "border-blue-200 bg-blue-50",
-        iconClass: "bg-blue-100 text-blue-600",
+        iconClass: "bg-blue-100 text-accent",
         textClass: "text-blue-700",
     },
 ];
@@ -145,7 +145,7 @@ const prizes = [
 const getRankClass = (isQualified) => {
     return isQualified
         ? "bg-emerald-100 text-emerald-700"
-        : "bg-slate-100 text-slate-500";
+        : "bg-slate-100 text-tertiary";
 };
 
 const getRankRowClass = (isQualified) => {
@@ -734,19 +734,19 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="text-center">
 
-                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 sm:h-16 sm:w-16">
+                            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-accent sm:h-16 sm:w-16">
                                 <Trophy className="h-6 w-6 sm:h-8 sm:w-8" />
                             </div>
 
-                            <span className="mt-4 block text-xs font-bold uppercase tracking-widest text-blue-600 sm:mt-5 sm:text-sm">
+                            <span className="mt-4 block text-xs font-bold uppercase tracking-widest text-accent sm:mt-5 sm:text-sm">
                                 Результати конкурсу
                             </span>
 
-                            <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                            <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-5xl">
                                 Таблиця лідерів
                             </h2>
 
-                            <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:mt-4 sm:text-lg sm:leading-7">
+                            <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-tertiary sm:mt-4 sm:text-lg sm:leading-7">
                                 Після завершення конкурсу чотирьох переможців
                                 буде обрано випадковим чином серед усіх учасників,
                                 які знайдуть усі 40 святкових чобітків та виконають
@@ -759,7 +759,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="mx-auto mt-5 max-w-4xl sm:mt-8">
 
-                            <h3 className="mb-3 text-center text-lg font-black tracking-tight text-slate-950 sm:mb-4 sm:text-2xl">
+                            <h3 className="mb-3 text-center text-lg font-black tracking-tight text-primary sm:mb-4 sm:text-2xl">
                                 Призи конкурсу
                             </h3>
 
@@ -788,7 +788,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                 {prize.title}
                                             </h4>
 
-                                            <p className="mt-0.5 break-words text-xs font-medium leading-5 text-slate-600 sm:text-sm">
+                                            <p className="mt-0.5 break-words text-xs font-medium leading-5 text-secondary sm:text-sm">
                                                 {prize.description}
                                             </p>
 
@@ -827,13 +827,13 @@ const ContestLeaderboard = ({ adminView = false }) => {
                             </div>
 
                             <div className="min-w-0">
-                                <h3 className="text-sm font-semibold leading-tight text-slate-900 sm:text-lg">
+                                <h3 className="text-sm font-semibold leading-tight text-primary sm:text-lg">
                                     {adminView
                                         ? "Учасники конкурсу"
                                         : "Рейтинг учасників"}
                                 </h3>
 
-                                <p className="mt-1 text-[10px] text-slate-400 sm:text-xs">
+                                <p className="mt-1 text-[10px] text-tertiary sm:text-xs">
                                     {updatedAt
                                         ? `Оновлено: ${formatLastFound(
                                             Timestamp.fromMillis(updatedAt)
@@ -849,7 +849,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                         {!adminView && autoRefreshRemaining !== null && (
                             <div className="flex shrink-0 flex-col items-center gap-1 rounded-xl border border-blue-100 bg-blue-50/70 px-2.5 py-2 sm:rounded-2xl sm:px-4 sm:py-2.5">
 
-                                <span className="text-[9px] font-medium text-slate-500 sm:text-[11px]">
+                                <span className="text-[9px] font-medium text-tertiary sm:text-[11px]">
                                     До оновлення
                                     <span className="hidden sm:inline"> рейтингу</span>
                                 </span>
@@ -908,9 +908,9 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="flex flex-col items-center justify-center gap-3 px-4 py-14">
 
-                            <LoaderCircle className="h-8 w-8 animate-spin text-blue-600" />
+                            <LoaderCircle className="h-8 w-8 animate-spin text-accent" />
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-tertiary">
                                 Завантаження рейтингу...
                             </p>
 
@@ -922,7 +922,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                             <AlertCircle className="mx-auto h-9 w-9 text-red-400" />
 
-                            <p className="mt-3 text-sm font-medium text-slate-600">
+                            <p className="mt-3 text-sm font-medium text-secondary">
                                 {error}
                             </p>
 
@@ -931,14 +931,14 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                     type="button"
                                     onClick={handleRefresh}
                                     disabled={loading || loadingMore || refreshBlocked}
-                                    className="mt-4 text-sm font-bold text-blue-600 hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
+                                    className="mt-4 text-sm font-bold text-accent hover:text-blue-800 disabled:cursor-not-allowed disabled:opacity-40"
                                 >
                                     {refreshBlocked
                                         ? "Повторіть спробу за хвилину"
                                         : "Спробувати ще раз"}
                                 </button>
                             ) : (
-                                <p className="mt-3 text-xs text-slate-400">
+                                <p className="mt-3 text-xs text-tertiary">
                                     Рейтинг буде оновлено автоматично.
                                 </p>
                             )}
@@ -949,15 +949,15 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                         <div className="px-5 py-12 text-center sm:py-16">
 
-                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400 sm:h-16 sm:w-16">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-tertiary sm:h-16 sm:w-16">
                                 <Users className="h-7 w-7 sm:h-8 sm:w-8" />
                             </div>
 
-                            <h3 className="mt-4 text-base font-bold text-slate-900 sm:text-lg">
+                            <h3 className="mt-4 text-base font-bold text-primary sm:text-lg">
                                 Поки немає учасників
                             </h3>
 
-                            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">
+                            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-tertiary">
                                 Знайдіть свій перший чобіток
                                 та станьте учасником рейтингу!
                             </p>
@@ -1016,7 +1016,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                             className="h-full w-full object-cover"
                                                         />
                                                     ) : (
-                                                        <UserRound className="h-5 w-5 text-slate-400 sm:h-6 sm:w-6" />
+                                                        <UserRound className="h-5 w-5 text-tertiary sm:h-6 sm:w-6" />
                                                     )}
 
                                                 </div>
@@ -1027,7 +1027,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
 
-                                                        <p className="min-w-0 truncate text-sm font-bold text-slate-900 transition group-hover:text-blue-600 sm:text-base">
+                                                        <p className="min-w-0 truncate text-sm font-bold text-primary transition group-hover:text-accent sm:text-base">
                                                             {participant.login || "Учасник RBoard"}
                                                         </p>
 
@@ -1042,7 +1042,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                     <div
                                                         title="Дата і час останньої знахідки за Києвом"
-                                                        className="mt-1 flex items-center gap-1 text-[10px] font-medium text-slate-500 sm:gap-1.5 sm:text-xs"
+                                                        className="mt-1 flex items-center gap-1 text-[10px] font-medium text-tertiary sm:gap-1.5 sm:text-xs"
                                                     >
 
                                                         <Clock3 className="h-3 w-3 shrink-0 sm:h-3.5 sm:w-3.5" />
@@ -1086,13 +1086,13 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                         <span
                                                             className={`text-lg font-black tabular-nums sm:text-2xl ${isQualified
                                                                 ? "text-emerald-600"
-                                                                : "text-blue-600"
+                                                                : "text-accent"
                                                                 }`}
                                                         >
                                                             {foundCount}
                                                         </span>
 
-                                                        <span className="text-[10px] font-semibold text-slate-400 sm:text-sm">
+                                                        <span className="text-[10px] font-semibold text-tertiary sm:text-sm">
                                                             /{totalBoots}
                                                         </span>
 
@@ -1100,7 +1100,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                     <p className={`text-[10px] sm:text-xs ${isQualified
                                                         ? "font-semibold text-emerald-600"
-                                                        : "text-slate-500"
+                                                        : "text-tertiary"
                                                         }`}>
                                                         {isQualified ? "Усі знайдено" : "знайдено"}
                                                     </p>
@@ -1109,7 +1109,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                                                 {/* Перехід до профілю */}
                                                 {!adminView && (
-                                                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-blue-600 sm:h-5 sm:w-5" />
+                                                    <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-accent sm:h-5 sm:w-5" />
                                                 )}
 
                                             </Link>
@@ -1129,7 +1129,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                     }
                                                     className={`mr-2 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition disabled:opacity-50 sm:h-10 sm:w-10 ${missingBoots?.uid === participant.uid
                                                         ? "border-blue-600 bg-blue-600 text-white"
-                                                        : "border-blue-200 bg-blue-50 text-blue-600 hover:bg-blue-100"
+                                                        : "border-blue-200 bg-blue-50 text-accent hover:bg-blue-100"
                                                         }`}
                                                 >
                                                     {missingBoots?.uid === participant.uid &&
@@ -1166,8 +1166,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                             <div className="border-t border-blue-100 bg-slate-50 px-3 py-4 sm:px-7 sm:py-5">
 
                                                 {missingBoots.loading ? (
-                                                    <div className="flex items-center justify-center gap-2 py-5 text-sm text-slate-500">
-                                                        <LoaderCircle className="h-5 w-5 animate-spin text-blue-600" />
+                                                    <div className="flex items-center justify-center gap-2 py-5 text-sm text-tertiary">
+                                                        <LoaderCircle className="h-5 w-5 animate-spin text-accent" />
                                                         Завантаження...
                                                     </div>
 
@@ -1181,11 +1181,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
 
                                                             <div>
-                                                                <h4 className="text-sm font-black text-slate-900">
+                                                                <h4 className="text-sm font-black text-primary">
                                                                     Незнайдені чобітки
                                                                 </h4>
 
-                                                                <p className="mt-1 text-xs text-slate-500">
+                                                                <p className="mt-1 text-xs text-tertiary">
                                                                     Знайдено {missingBoots.foundCount}
                                                                     /{missingBoots.totalBoots}
                                                                 </p>
@@ -1210,17 +1210,17 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                                                         className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3"
                                                                     >
 
-                                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-black text-blue-600">
+                                                                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-sm font-black text-accent">
                                                                             #{boot.number}
                                                                         </div>
 
                                                                         <div className="min-w-0 flex-1">
 
-                                                                            <p className="text-sm font-bold text-slate-900">
+                                                                            <p className="text-sm font-bold text-primary">
                                                                                 {boot.page}
                                                                             </p>
 
-                                                                            <p className="mt-1 break-words text-xs leading-5 text-slate-500">
+                                                                            <p className="mt-1 break-words text-xs leading-5 text-tertiary">
                                                                                 {boot.location}
                                                                             </p>
 
@@ -1263,7 +1263,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
                                 type="button"
                                 onClick={handleLoadMore}
                                 disabled={loadingMore}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-5 py-2.5 text-sm font-bold text-blue-600 transition hover:bg-blue-100 disabled:opacity-50"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-blue-50 px-5 py-2.5 text-sm font-bold text-accent transition hover:bg-blue-100 disabled:opacity-50"
                             >
 
                                 {loadingMore ? (
@@ -1284,7 +1284,7 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                 </div>
 
-                <p className="mt-4 text-center text-xs leading-5 text-slate-400 sm:text-sm">
+                <p className="mt-4 text-center text-xs leading-5 text-tertiary sm:text-sm">
                     Рейтинг відображає прогрес пошуку чобітків
                     та не визначає призові місця.
                     Усі учасники, які знайдуть 40 чобітків

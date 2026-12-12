@@ -152,7 +152,7 @@ const getActionStyle = (
     ) {
         return {
             icon:
-                "bg-blue-50 text-blue-600",
+                "bg-blue-50 text-accent",
 
             dot:
                 "bg-blue-500",
@@ -173,7 +173,7 @@ const getActionStyle = (
 
     return {
         icon:
-            "bg-slate-100 text-slate-600",
+            "bg-slate-100 text-secondary",
 
         dot:
             "bg-slate-400",
@@ -492,7 +492,7 @@ const AdminLogs = () => {
                             font-bold
                             uppercase
                             tracking-wider
-                            text-blue-600
+                            text-accent
                         ">
                             <ShieldCheck
                                 size={18}
@@ -506,7 +506,7 @@ const AdminLogs = () => {
                             text-3xl
                             font-black
                             tracking-tight
-                            text-slate-950
+                            text-primary
                         ">
                             Логи системи
                         </h1>
@@ -516,7 +516,7 @@ const AdminLogs = () => {
                             max-w-2xl
                             text-base
                             leading-7
-                            text-slate-600
+                            text-secondary
                         ">
                             Історія адміністративних
                             дій та змін у сервісі
@@ -536,7 +536,7 @@ const AdminLogs = () => {
                         <Activity
                             size={22}
                             className="
-                                text-blue-600
+                                text-accent
                             "
                         />
 
@@ -546,7 +546,7 @@ const AdminLogs = () => {
                                 font-bold
                                 uppercase
                                 tracking-wider
-                                text-slate-400
+                                text-tertiary
                             ">
                                 Всього записів
                             </p>
@@ -554,7 +554,7 @@ const AdminLogs = () => {
                             <p className="
                                 text-2xl
                                 font-black
-                                text-slate-950
+                                text-primary
                             ">
                                 {logs.length}
                             </p>
@@ -603,7 +603,7 @@ const AdminLogs = () => {
                                     left-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
 
@@ -655,7 +655,7 @@ const AdminLogs = () => {
                                     left-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
 
@@ -684,7 +684,7 @@ const AdminLogs = () => {
                                     pr-10
                                     text-sm
                                     font-semibold
-                                    text-slate-700
+                                    text-secondary
                                     outline-none
                                     transition
                                     focus:border-blue-500
@@ -721,7 +721,7 @@ const AdminLogs = () => {
                                     right-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
                         </div>
@@ -742,7 +742,7 @@ const AdminLogs = () => {
                             font-bold
                             uppercase
                             tracking-wider
-                            text-slate-400
+                            text-tertiary
                         ">
                             Очистити старші:
                         </span>
@@ -769,7 +769,7 @@ const AdminLogs = () => {
                                         py-2
                                         text-xs
                                         font-bold
-                                        text-slate-600
+                                        text-secondary
                                         transition
                                         hover:border-red-200
                                         hover:bg-red-50
@@ -808,7 +808,7 @@ const AdminLogs = () => {
                     <div>
                         <h2 className="
                             font-black
-                            text-slate-950
+                            text-primary
                         ">
                             Журнал активності
                         </h2>
@@ -816,7 +816,7 @@ const AdminLogs = () => {
                         <p className="
                             mt-1
                             text-xs
-                            text-slate-400
+                            text-tertiary
                         ">
                             Показано:{" "}
                             {
@@ -845,7 +845,7 @@ const AdminLogs = () => {
                             size={28}
                             className="
                                 animate-spin
-                                text-blue-600
+                                text-accent
                             "
                         />
                     </div>
@@ -867,7 +867,7 @@ const AdminLogs = () => {
                             justify-center
                             rounded-2xl
                             bg-slate-100
-                            text-slate-400
+                            text-tertiary
                         ">
                             <FileText
                                 size={25}
@@ -877,7 +877,7 @@ const AdminLogs = () => {
                         <h3 className="
                             mt-4
                             font-bold
-                            text-slate-900
+                            text-primary
                         ">
                             Записів не знайдено
                         </h3>
@@ -885,7 +885,7 @@ const AdminLogs = () => {
                         <p className="
                             mt-1
                             text-sm
-                            text-slate-500
+                            text-tertiary
                         ">
                             Журнал поки порожній
                             або записи не
@@ -1019,7 +1019,7 @@ const AdminLogs = () => {
                                                             justify-center
                                                             rounded-full
                                                             bg-blue-100
-                                                            text-blue-600
+                                                            text-accent
                                                         ">
                                                             <User
                                                                 size={
@@ -1031,7 +1031,7 @@ const AdminLogs = () => {
                                                         <span className="
                                                             text-sm
                                                             font-bold
-                                                            text-slate-900
+                                                            text-primary
                                                         ">
                                                             {log.adminName ||
                                                                 "Адміністратор"}
@@ -1050,7 +1050,7 @@ const AdminLogs = () => {
                                                     <h3 className="
                                                         mt-3
                                                         font-bold
-                                                        text-slate-950
+                                                        text-primary
                                                     ">
                                                         {log.title}
                                                     </h3>
@@ -1060,7 +1060,7 @@ const AdminLogs = () => {
                                                             mt-1
                                                             text-sm
                                                             leading-6
-                                                            text-slate-600
+                                                            text-secondary
                                                         ">
                                                             {
                                                                 log.description
@@ -1080,7 +1080,7 @@ const AdminLogs = () => {
                                                     <p className="
                                                         text-sm
                                                         font-bold
-                                                        text-slate-700
+                                                        text-secondary
                                                     ">
                                                         {time}
                                                     </p>
@@ -1088,7 +1088,7 @@ const AdminLogs = () => {
                                                     <p className="
                                                         mt-0.5
                                                         text-xs
-                                                        text-slate-400
+                                                        text-tertiary
                                                     ">
                                                         {date}
                                                     </p>

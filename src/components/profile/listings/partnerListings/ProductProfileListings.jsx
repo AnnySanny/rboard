@@ -96,10 +96,10 @@ const getTime = (value) => {
 };
 
 const selectClass =
-    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-700 outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
+    "w-full min-w-0 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-secondary outline-none transition focus:border-blue-400 focus:ring-4 focus:ring-blue-100";
 
 const labelClass =
-    "mb-1.5 block text-[11px] font-semibold text-slate-500";
+    "mb-1.5 block text-[11px] font-semibold text-tertiary";
 
 export default function ProductProfileListings({
     profileUid,
@@ -692,10 +692,10 @@ export default function ProductProfileListings({
 
                     <ShoppingBag
                         size={21}
-                        className="shrink-0 text-blue-600"
+                        className="shrink-0 text-accent"
                     />
 
-                    <h2 className="text-base font-semibold text-slate-900 sm:text-lg">
+                    <h2 className="text-base font-semibold text-primary sm:text-lg">
 
                         Товари магазину
 
@@ -727,7 +727,7 @@ export default function ProductProfileListings({
 
                         <Search
                             size={18}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
                         />
 
                         <input
@@ -741,7 +741,7 @@ export default function ProductProfileListings({
                             }
                             placeholder="Пошук товарів..."
                             aria-label="Пошук товарів"
-                            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
+                            className="w-full min-w-0 rounded-xl border border-slate-200 bg-white py-3 pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:ring-4 focus:ring-blue-100"
                         />
 
                         {search && (
@@ -754,7 +754,7 @@ export default function ProductProfileListings({
                                     )
                                 }
                                 aria-label="Очистити пошук"
-                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                className="absolute right-3 top-1/2 flex -translate-y-1/2 items-center justify-center rounded-md p-1 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                             >
                                 <X size={16} />
                             </button>
@@ -768,14 +768,14 @@ export default function ProductProfileListings({
                     {hasMoreProducts && !needsAllListings && (
                         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
 
-                            <p className="text-[11px] text-slate-500">
+                            <p className="text-[11px] text-tertiary">
                                 Доступні фільтри завантажених товарів
                             </p>
 
                             <button
                                 type="button"
                                 onClick={() => setShowAllFilters(true)}
-                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-600 transition hover:bg-blue-100"
+                                className="rounded-lg border border-blue-100 bg-blue-50 px-3 py-2 text-xs font-semibold text-accent transition hover:bg-blue-100"
                             >
                                 Усі фільтри каталогу
                             </button>
@@ -936,7 +936,7 @@ export default function ProductProfileListings({
                                         }
                                         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedDiscount === "discount"
                                             ? "border-red-300 bg-red-100 text-red-700"
-                                            : "border-slate-200 bg-white text-slate-600 hover:border-red-200 hover:text-red-600"
+                                            : "border-slate-200 bg-white text-secondary hover:border-red-200 hover:text-red-600"
                                             }`}
                                     >
 
@@ -961,7 +961,7 @@ export default function ProductProfileListings({
                                         }
                                         className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition ${selectedWholesale
                                             ? "border-blue-300 bg-blue-100 text-blue-700"
-                                            : "border-slate-200 bg-white text-slate-600 hover:border-blue-200 hover:text-blue-600"
+                                            : "border-slate-200 bg-white text-secondary hover:border-blue-200 hover:text-accent"
                                             }`}
                                     >
 
@@ -979,7 +979,7 @@ export default function ProductProfileListings({
                     {hasActiveFilters && (
                         <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-200/70 pt-3">
 
-                            <span className="text-[11px] text-slate-500">
+                            <span className="text-[11px] text-tertiary">
 
                                 {hasMoreProducts
                                     ? "Повний каталог ще не завантажено"
@@ -991,7 +991,7 @@ export default function ProductProfileListings({
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-blue-600 transition hover:text-blue-800"
+                                className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold text-accent transition hover:text-blue-800"
                             >
 
                                 <X size={14} />
@@ -1009,11 +1009,11 @@ export default function ProductProfileListings({
             {/* Завантаження */}
 
             {loading ? (
-                <div className="flex items-center justify-center gap-2 py-16 text-sm text-slate-500">
+                <div className="flex items-center justify-center gap-2 py-16 text-sm text-tertiary">
 
                     <LoaderCircle
                         size={20}
-                        className="animate-spin text-blue-600"
+                        className="animate-spin text-accent"
                     />
 
                     Завантаження товарів...
@@ -1030,7 +1030,7 @@ export default function ProductProfileListings({
 
             ) : needsAllListings && hasMoreProducts ? (
 
-                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center text-sm text-slate-500">
+                <div className="flex flex-col items-center justify-center gap-3 py-12 text-center text-sm text-tertiary">
 
                     {loadMoreError ? (
                         <>
@@ -1055,7 +1055,7 @@ export default function ProductProfileListings({
                         <>
                             <LoaderCircle
                                 size={22}
-                                className="animate-spin text-blue-600"
+                                className="animate-spin text-accent"
                             />
 
                             Завантаження даних каталогу...
@@ -1091,7 +1091,7 @@ export default function ProductProfileListings({
                                 className="text-blue-400"
                             />
 
-                            <p className="mt-3 text-sm font-bold text-slate-800">
+                            <p className="mt-3 text-sm font-bold text-primary">
 
                                 {hasActiveFilters
                                     ? "За вашим запитом нічого не знайдено"
@@ -1099,7 +1099,7 @@ export default function ProductProfileListings({
 
                             </p>
 
-                            <p className="mt-1 max-w-sm text-xs leading-5 text-slate-500">
+                            <p className="mt-1 max-w-sm text-xs leading-5 text-tertiary">
 
                                 {hasActiveFilters
                                     ? "Спробуйте змінити пошуковий запит або фільтри."
@@ -1147,7 +1147,7 @@ export default function ProductProfileListings({
 
                             </button>
 
-                            <p className="text-[11px] text-slate-400">
+                            <p className="text-[11px] text-tertiary">
 
                                 Показано {visibleListings.length}
 

@@ -272,7 +272,7 @@ export default function ProfileAvatar({
               <div className="flex h-full w-full items-center justify-center">
                 <UserRound
                   size={42}
-                  className="text-slate-400 sm:h-14 sm:w-14"
+                  className="text-tertiary sm:h-14 sm:w-14"
                 />
               </div>
             )}
@@ -327,7 +327,7 @@ export default function ProfileAvatar({
           </div>
         </div>
 
-        <p className="text-center text-xs leading-5 text-slate-500 sm:hidden">
+        <p className="text-center text-xs leading-5 text-tertiary sm:hidden">
           Натисніть на аватар або камеру, щоб змінити фото
         </p>
 
@@ -351,11 +351,11 @@ export default function ProfileAvatar({
           <div className="flex w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
             <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
               <div className="min-w-0 flex-1">
-                <h3 className="text-base font-black text-slate-900">
+                <h3 className="text-base font-black text-primary">
                   Налаштування фото
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-tertiary">
                   Оберіть потрібну частину фотографії
                 </p>
               </div>
@@ -390,7 +390,7 @@ export default function ProfileAvatar({
                   onClick={closeCrop}
                   disabled={processing}
                   aria-label="Закрити"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-tertiary transition hover:bg-slate-200 disabled:opacity-50"
                 >
                   <X size={19} />
                 </button>
@@ -416,7 +416,7 @@ export default function ProfileAvatar({
             </div>
 
             <div className="space-y-4 p-5">
-              <p className="text-center text-xs text-slate-500">
+              <p className="text-center text-xs text-tertiary">
                 Перетягуйте фото пальцем або мишкою.
                 Для масштабування використайте повзунок.
               </p>
@@ -424,7 +424,7 @@ export default function ProfileAvatar({
               <div className="flex items-center gap-3">
                 <ZoomOut
                   size={19}
-                  className="shrink-0 text-slate-400"
+                  className="shrink-0 text-tertiary"
                 />
 
                 <input
@@ -442,11 +442,11 @@ export default function ProfileAvatar({
 
                 <ZoomIn
                   size={19}
-                  className="shrink-0 text-slate-400"
+                  className="shrink-0 text-tertiary"
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-tertiary">
                 <span>Зменшити</span>
                 <button
                   type="button"
@@ -455,7 +455,7 @@ export default function ProfileAvatar({
                     setZoom(1);
                     setCrop({ x: 0, y: 0 });
                   }}
-                  className="font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                  className="font-semibold text-accent hover:text-blue-700 disabled:opacity-50"
                 >
                   Скинути
                 </button>
@@ -467,7 +467,7 @@ export default function ProfileAvatar({
                   type="button"
                   onClick={closeCrop}
                   disabled={processing}
-                  className="flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
                 >
                   Скасувати
                 </button>

@@ -19,7 +19,7 @@ const SlideOne = () => {
             label: "Оренда",
             icon: House,
             className:
-                "border-blue-100 bg-blue-50/95 text-blue-600",
+                "border-blue-100 bg-blue-50/95 text-accent",
         },
         {
             label: "Робота",
@@ -43,7 +43,7 @@ const SlideOne = () => {
             label: "Події",
             icon: CalendarDays,
             className:
-                "border-blue-100 bg-blue-50/95 text-blue-600",
+                "border-blue-100 bg-blue-50/95 text-accent",
         },
     ];
 
@@ -63,7 +63,7 @@ const SlideOne = () => {
                         Локальна дошка оголошень
                     </p>
 
-                    <h2 className="mt-2 text-[25px] font-black leading-[0.95] tracking-[-0.04em] text-slate-950 min-[390px]:text-[27px]">
+                    <h2 className="mt-2 text-[25px] font-black leading-[0.95] tracking-[-0.04em] text-primary min-[390px]:text-[27px]">
                         Все потрібне поруч
                     </h2>
 
@@ -84,7 +84,7 @@ const SlideOne = () => {
                                         className="shrink-0"
                                     />
 
-                                    <span className="text-[10px] font-black text-slate-900">
+                                    <span className="text-[10px] font-black text-primary">
                                         {label}
                                     </span>
                                 </div>
@@ -155,7 +155,7 @@ const SlideOne = () => {
                     font-black
                     leading-[0.98]
                     tracking-[-0.045em]
-                    text-slate-950
+                    text-primary
 
                     lg:mt-4
                     lg:text-[44px]
@@ -176,7 +176,7 @@ const SlideOne = () => {
                     text-[13px]
                     font-medium
                     leading-[1.5]
-                    text-slate-500
+                    text-tertiary
 
                     lg:mt-5
                     lg:text-[15px]
@@ -259,7 +259,7 @@ const SlideOne = () => {
                                             <span className="
                                     text-[12px]
                                     font-black
-                                    text-slate-900
+                                    text-primary
 
                                     lg:text-[13px]
                                     xl:text-[14px]

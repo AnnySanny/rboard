@@ -103,7 +103,7 @@ export default function PartnerListingProgressModal({
 
             {/* Заголовок */}
 
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-primary">
                 {success ? successTitle : title}
             </h2>
 
@@ -111,7 +111,7 @@ export default function PartnerListingProgressModal({
 
             <p
                 aria-live="polite"
-                className="mt-2 min-h-10 text-sm leading-5 text-slate-500"
+                className="mt-2 min-h-10 text-sm leading-5 text-tertiary"
             >
                 {success
                     ? successDescription
@@ -124,7 +124,7 @@ export default function PartnerListingProgressModal({
 
                 <div className="mb-3 flex items-center justify-between">
 
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-tertiary">
                         Орієнтовний прогрес
                     </span>
 
@@ -164,7 +164,7 @@ export default function PartnerListingProgressModal({
 
             </div>
 
-            <p className="mt-4 text-xs leading-5 text-slate-400">
+            <p className="mt-4 text-xs leading-5 text-tertiary">
                 {success
                     ? "Готово!"
                     : "Будь ласка, не закривайте сторінку."}

@@ -250,12 +250,12 @@ const OnboardingModal = ({
                         rounded-full
                         border border-slate-200
                         bg-white/95
-                        text-slate-600
+                        text-secondary
                         shadow-md
                         backdrop-blur
                         transition
                         hover:bg-slate-50
-                        hover:text-slate-950
+                        hover:text-primary
                         sm:right-5 sm:top-5
                         sm:h-12 sm:w-12
                     "
@@ -344,10 +344,10 @@ className="
     px-1 py-2
     text-[12px]
     font-bold
-    text-slate-500
+    text-tertiary
     transition
     hover:bg-slate-100
-    hover:text-slate-900
+    hover:text-primary
 
     md:px-5
     md:text-sm
@@ -392,7 +392,7 @@ className="
                     </div>
 
                     {/* МОБІЛЬНА ПІДКАЗКА */}
-                    <div className="flex items-center gap-1.5 text-[12px] font-bold text-slate-400 md:hidden">
+                    <div className="flex items-center gap-1.5 text-[12px] font-bold text-tertiary md:hidden">
                         <ArrowLeft
                             size={14}
                             strokeWidth={2}
@@ -421,7 +421,7 @@ className="
                 px-4 py-2.5
                 text-sm
                 font-bold
-                text-slate-600
+                text-secondary
                 transition
                 hover:bg-slate-50
             "

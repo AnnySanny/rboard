@@ -13,7 +13,7 @@ export default function ProtectedPartnerRoute({
                 <div className="flex flex-col items-center gap-4">
                     <div className="h-10 w-10 animate-spin rounded-full border-4 border-blue-100 border-t-blue-600" />
 
-                    <p className="text-sm font-medium text-slate-500">
+                    <p className="text-sm font-medium text-tertiary">
                         Перевірка доступу...
                     </p>
                 </div>

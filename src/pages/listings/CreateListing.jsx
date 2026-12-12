@@ -54,18 +54,18 @@ const CreateListing = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-100">
+        <div className="min-h-screen bg-page">
             <Navbar />
 
             <main className="px-4 py-8 sm:px-6 sm:py-12">
                 <div className="mx-auto max-w-3xl">
                     <div className="mb-7">
-                        <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+                        <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
                             Нове оголошення
                         </p>
 
                         <div className="mt-2 flex items-center justify-between gap-3">
-                            <h1 className="min-w-0 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                            <h1 className="min-w-0 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                 Додати оголошення
                             </h1>
 
@@ -87,12 +87,12 @@ const CreateListing = () => {
                             )}
                         </div>
 
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                        <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary sm:text-base">
                             Заповніть інформацію про оголошення. Після надсилання воно
                             потрапить на перевірку адміністратору. Якщо виникли проблеми,{" "}
                             <Link
                                 to="/help"
-                                className="font-semibold text-blue-600 transition hover:text-blue-700 hover:underline"
+                                className="font-semibold text-accent transition hover:text-brand-hover dark:hover:text-blue-300 hover:underline"
                             >
                                 перегляньте розділ допомоги
                             </Link>
@@ -100,7 +100,7 @@ const CreateListing = () => {
                         </p>
                     </div>
 
-                    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+                    <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                         <CreateListingForm
                             onSuccess={handleSuccess}
                         />
@@ -112,7 +112,7 @@ const CreateListing = () => {
                             <div
                                 key={tapStep}
                                 aria-live="polite"
-                                className="rounded-2xl border border-blue-100 bg-white px-5 py-2.5 text-center text-sm font-bold text-blue-600 shadow-md sm:text-base"
+                                className="rounded-2xl border border-blue-100 bg-white px-5 py-2.5 text-center text-sm font-bold text-accent shadow-md sm:text-base"
                             >
 
                                 {claimingBootId === "h9v4n7r2p8"

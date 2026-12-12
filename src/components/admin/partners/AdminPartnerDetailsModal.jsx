@@ -38,11 +38,11 @@ const DetailItem = ({
 
     <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 p-3">
 
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-tertiary">
             {label}
         </p>
 
-        <p className="mt-1 break-words text-sm font-medium text-slate-700">
+        <p className="mt-1 break-words text-sm font-medium text-secondary">
 
             {value ?? "Не вказано"}
 
@@ -140,12 +140,12 @@ const AdminPartnerDetailsModal = ({
 
                         <h2
                             id={titleId}
-                            className="text-base font-semibold text-slate-900"
+                            className="text-base font-semibold text-primary"
                         >
                             Деталі партнерства
                         </h2>
 
-                        <p className="truncate text-xs text-slate-500">
+                        <p className="truncate text-xs text-tertiary">
                             {partner.businessName}
                         </p>
 
@@ -156,7 +156,7 @@ const AdminPartnerDetailsModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                     >
                         <X size={19} />
                     </button>
@@ -273,7 +273,7 @@ const AdminPartnerDetailsModal = ({
 
                     <section className="rounded-xl border border-slate-200 p-3">
 
-                        <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                        <h3 className="mb-2 text-sm font-semibold text-primary">
                             Можливості партнерства
                         </h3>
 
@@ -304,12 +304,12 @@ const AdminPartnerDetailsModal = ({
 
                                         <CircleHelp
                                             size={17}
-                                            className="shrink-0 text-slate-400"
+                                            className="shrink-0 text-tertiary"
                                         />
 
                                     )}
 
-                                    <span className="min-w-0 flex-1 text-xs text-slate-600">
+                                    <span className="min-w-0 flex-1 text-xs text-secondary">
 
                                         {item.label}
 
@@ -318,7 +318,7 @@ const AdminPartnerDetailsModal = ({
                                     <span className={`shrink-0 text-[11px] ${
                                         item.enabled === true
                                             ? "text-emerald-600"
-                                            : "text-slate-400"
+                                            : "text-tertiary"
                                     }`}>
 
                                         {item.enabled === true
@@ -344,11 +344,11 @@ const AdminPartnerDetailsModal = ({
 
                         <section>
 
-                            <h3 className="text-sm font-medium text-slate-800">
+                            <h3 className="text-sm font-medium text-primary">
                                 Опис бізнесу
                             </h3>
 
-                            <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-500">
+                            <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-tertiary">
 
                                 {partner.description}
 
@@ -384,7 +384,7 @@ const AdminPartnerDetailsModal = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-secondary transition hover:bg-slate-100"
                     >
                         Закрити
                     </button>

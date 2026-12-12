@@ -219,7 +219,7 @@ const Navbar = () => {
     const mobileNavLinkClass = ({ isActive }) =>
         `block rounded-xl px-4 py-3 text-sm font-semibold transition ${isActive
             ? "bg-accent-soft text-accent"
-            : "text-slate-700 dark:text-primary dark:text-primary hover:bg-slate-100 dark:hover:bg-hover hover:text-accent"
+            : "text-secondary dark:text-primary dark:text-primary hover:bg-slate-100 dark:hover:bg-hover hover:text-accent"
         }`;
 
     // Збори — десктопне меню
@@ -906,7 +906,7 @@ const Navbar = () => {
                                 <button
                                     type="button"
                                     onClick={openLoginModal}
-                                    className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-slate-700 dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
+                                    className="rounded-xl border border-border px-4 py-2 text-sm font-semibold text-secondary dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                 >
                                     Вхід
                                 </button>
@@ -937,7 +937,7 @@ const Navbar = () => {
                                 : "Відкрити меню"
                         }
                         aria-expanded={showMobileMenu}
-                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-slate-700 dark:text-primary transition hover:bg-slate-100 lg:hidden"
+                        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-secondary dark:text-primary transition hover:bg-slate-100 lg:hidden"
                     >
                         {showMobileMenu ? (
                             <svg
@@ -1200,7 +1200,7 @@ const Navbar = () => {
                                     <button
                                         type="button"
                                         onClick={openLoginModal}
-                                        className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-slate-700 dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
+                                        className="flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-secondary dark:text-primary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
                                     >
                                         <LogIn size={17} />
                                         Вхід

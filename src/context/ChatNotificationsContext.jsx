@@ -181,24 +181,24 @@ export function ChatNotificationsProvider({ children }) {
               onClick={openToast}
               className="flex w-full items-start gap-3 p-4 pr-11 text-left transition hover:bg-blue-50/40"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-accent">
                 <MessageCircle size={21} />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-primary">
                   Нове повідомлення
                 </p>
 
-                <p className="mt-0.5 truncate text-xs text-slate-400">
+                <p className="mt-0.5 truncate text-xs text-tertiary">
                   {toast.listingTitle}
                 </p>
 
-                <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600">
+                <p className="mt-2 line-clamp-2 break-words text-sm text-secondary">
                   {toast.text}
                 </p>
 
-                <p className="mt-2 text-xs font-semibold text-blue-600">
+                <p className="mt-2 text-xs font-semibold text-accent">
                   Відкрити розмову
                 </p>
               </div>
@@ -208,7 +208,7 @@ export function ChatNotificationsProvider({ children }) {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Закрити сповіщення"
-              className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-3 top-3 rounded-lg p-1.5 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
             >
               <X size={16} />
             </button>

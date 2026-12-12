@@ -33,11 +33,11 @@ const Contest = () => {
                 <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
                     <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
 
-                    <h1 className="mt-4 text-xl font-black text-slate-950">
+                    <h1 className="mt-4 text-xl font-black text-primary">
                         Не вдалося завантажити конкурс
                     </h1>
 
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-tertiary">
                         {error}
                     </p>
 
@@ -55,9 +55,9 @@ const Contest = () => {
     if (loading || !isSynced) {
         return (
             <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#f5f8ff]">
-                <LoaderCircle className="h-9 w-9 animate-spin text-blue-600" />
+                <LoaderCircle className="h-9 w-9 animate-spin text-accent" />
 
-                <p className="text-sm font-medium text-slate-500">
+                <p className="text-sm font-medium text-tertiary">
                     Завантаження конкурсу...
                 </p>
             </div>
@@ -106,15 +106,15 @@ const Contest = () => {
                 <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-20">
 
                     <div className="text-center">
-                        <span className="text-xs font-bold uppercase tracking-widest text-blue-600 sm:text-sm">
+                        <span className="text-xs font-bold uppercase tracking-widest text-accent sm:text-sm">
                             Умови участі
                         </span>
 
-                        <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                        <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-5xl">
                             Правила конкурсу
                         </h2>
 
-                        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-slate-500 sm:text-lg">
+                        <p className="mx-auto mt-4 max-w-2xl text-base leading-7 text-tertiary sm:text-lg">
                             Ознайомтеся з правилами перед початком пошуків.
                         </p>
                     </div>
@@ -133,11 +133,11 @@ const Contest = () => {
                                 {/* Текст правила */}
                                 <div className="min-w-0 flex-1">
 
-                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                    <h3 className="text-base font-bold text-primary sm:text-xl">
                                         Підпишіться на нас та наших партнерів
                                     </h3>
 
-                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                    <p className="mt-1.5 text-sm leading-6 text-secondary sm:mt-2 sm:text-lg sm:leading-7">
                                         Підпишіться на офіційну сторінку RBoard
                                         в Instagram та на сторінки наших партнерів
                                         у соціальних мережах. Це обов’язкова умова
@@ -188,17 +188,17 @@ const Contest = () => {
 
                                         <span className="min-w-0 flex-1">
 
-                                            <span className="block text-sm font-bold text-slate-900">
+                                            <span className="block text-sm font-bold text-primary">
                                                 ALPA Cosmetics
                                             </span>
 
-                                            <span className="block truncate text-xs text-slate-500">
+                                            <span className="block truncate text-xs text-tertiary">
                                                 Instagram · @alpacosmetics
                                             </span>
 
                                         </span>
 
-                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-pink-600" />
+                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-tertiary transition group-hover:text-pink-600" />
                                     </a>
 
                                     {/* TikTok партнерів */}
@@ -231,17 +231,17 @@ const Contest = () => {
 
                                             <span className="min-w-0 flex-1">
 
-                                                <span className="block text-sm font-bold text-slate-900">
+                                                <span className="block text-sm font-bold text-primary">
                                                     {partner.name}
                                                 </span>
 
-                                                <span className="block truncate text-xs text-slate-500">
+                                                <span className="block truncate text-xs text-tertiary">
                                                     TikTok · {partner.username}
                                                 </span>
 
                                             </span>
 
-                                            <ArrowUpRight className="h-4 w-4 shrink-0 text-slate-400 transition group-hover:text-slate-950" />
+                                            <ArrowUpRight className="h-4 w-4 shrink-0 text-tertiary transition group-hover:text-primary" />
 
                                         </a>
                                     ))}
@@ -264,11 +264,11 @@ const Contest = () => {
                                 {/* Текст правила */}
                                 <div className="min-w-0 flex-1">
 
-                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                    <h3 className="text-base font-bold text-primary sm:text-xl">
                                         Поширте конкурс та позначте друга
                                     </h3>
 
-                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                    <p className="mt-1.5 text-sm leading-6 text-secondary sm:mt-2 sm:text-lg sm:leading-7">
                                         Поширте конкурсний допис з офіційної
                                         сторінки RBoard в Instagram у своїх сторіс
                                         та позначте щонайменше одного друга
@@ -319,11 +319,11 @@ const Contest = () => {
 
                                 <div className="min-w-0 flex-1">
 
-                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                    <h3 className="text-base font-bold text-primary sm:text-xl">
                                         Додайте свій Instagram до профілю
                                     </h3>
 
-                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                    <p className="mt-1.5 text-sm leading-6 text-secondary sm:mt-2 sm:text-lg sm:leading-7">
                                         Вкажіть свій нікнейм в Instagram у профілі RBoard.
                                         Це необхідно для перевірки виконання умов конкурсу
                                         та підтвердження вашої участі.
@@ -367,21 +367,21 @@ const Contest = () => {
                                         className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4"
                                     >
 
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-blue-600">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-accent">
                                             <step.icon className="h-5 w-5" />
                                         </span>
 
                                         <div className="min-w-0 flex-1">
 
-                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-blue-600">
+                                            <span className="text-[10px] font-semibold uppercase tracking-wider text-accent">
                                                 Крок {index + 1}
                                             </span>
 
-                                            <h4 className="mt-0.5 text-sm font-semibold text-slate-900 sm:text-base">
+                                            <h4 className="mt-0.5 text-sm font-semibold text-primary sm:text-base">
                                                 {step.title}
                                             </h4>
 
-                                            <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm sm:leading-6">
+                                            <p className="mt-1 text-xs leading-5 text-tertiary sm:text-sm sm:leading-6">
                                                 {step.description}
                                             </p>
 
@@ -438,18 +438,18 @@ const Contest = () => {
 
                                 <div className="min-w-0 flex-1">
 
-                                    <h3 className="text-base font-bold text-slate-950 sm:text-xl">
+                                    <h3 className="text-base font-bold text-primary sm:text-xl">
                                         Знаходьте святкові чобітки
                                     </h3>
 
-                                    <p className="mt-1.5 text-sm leading-6 text-slate-600 sm:mt-2 sm:text-lg sm:leading-7">
+                                    <p className="mt-1.5 text-sm leading-6 text-secondary sm:mt-2 sm:text-lg sm:leading-7">
                                         Авторизуйтеся або зареєструйтеся на RBoard
                                         та користуйтеся платформою. На сайті приховано
                                         {" "}{contest.totalBoots} святкових чобітків,
                                         які можуть бути будь-де!
                                     </p>
 
-                                    <p className="mt-2 text-sm leading-6 text-slate-600 sm:mt-3 sm:text-lg sm:leading-7">
+                                    <p className="mt-2 text-sm leading-6 text-secondary sm:mt-3 sm:text-lg sm:leading-7">
                                         Ось так виглядає святковий чобіток:
                                     </p>
 
@@ -496,7 +496,7 @@ const Contest = () => {
 
                                 <div className="border-t border-red-200 pt-4 sm:pt-5">
 
-                                    <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-slate-700 marker:text-red-500 sm:space-y-3 sm:pl-5 sm:text-base sm:leading-7">
+                                    <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-secondary marker:text-red-500 sm:space-y-3 sm:pl-5 sm:text-base sm:leading-7">
 
                                         <li>
                                             Використовувати ботів, скрипти, сторонні програми

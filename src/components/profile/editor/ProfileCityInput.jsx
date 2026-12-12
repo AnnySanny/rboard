@@ -33,7 +33,7 @@ export default function ProfileCityInput({
     <div className="relative">
       <label
         htmlFor="profile-city"
-        className="mb-2 block text-sm font-bold text-slate-700"
+        className="mb-2 block text-sm font-bold text-secondary"
       >
         Населений пункт
       </label>
@@ -41,7 +41,7 @@ export default function ProfileCityInput({
       <div className="relative">
         <MapPin
           size={18}
-          className="absolute left-4 top-1/2 -translate-y-1/2 text-blue-600"
+          className="absolute left-4 top-1/2 -translate-y-1/2 text-accent"
         />
 
         <input
@@ -59,7 +59,7 @@ export default function ProfileCityInput({
           placeholder="Наприклад: Рахів"
           autoComplete="off"
           maxLength={100}
-          className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-12 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60"
+          className="h-12 w-full rounded-xl border border-slate-200 bg-white pl-12 pr-12 text-sm text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60"
         />
 
         {value && !disabled && (
@@ -67,7 +67,7 @@ export default function ProfileCityInput({
             type="button"
             onClick={() => onChange("")}
             aria-label="Очистити місто"
-            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-slate-400 hover:bg-slate-100"
+            className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-2 text-tertiary hover:bg-slate-100"
           >
             <X size={16} />
           </button>
@@ -89,11 +89,11 @@ export default function ProfileCityInput({
               }}
               className="flex w-full items-center justify-between rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
             >
-              <span className="text-sm font-semibold text-slate-900">
+              <span className="text-sm font-semibold text-primary">
                 {city.name}
               </span>
 
-              <span className="text-xs text-slate-400">
+              <span className="text-xs text-tertiary">
                 {city.type}
               </span>
             </button>
@@ -101,7 +101,7 @@ export default function ProfileCityInput({
         </div>
       )}
 
-      <p className="mt-2 text-xs leading-5 text-slate-400">
+      <p className="mt-2 text-xs leading-5 text-tertiary">
         Можна обрати населений пункт із підказок
         або ввести власний.
       </p>

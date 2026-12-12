@@ -13,14 +13,15 @@ export const Toast = Swal.mixin({
     timer: 3500,
 
     timerProgressBar: true,
-
+    background: "rgb(var(--color-elevated))",
+    color: "rgb(var(--color-primary))",
     customClass: {
 
-        popup: "!rounded-xl !border !border-slate-200 !shadow-lg",
+        popup: "!rounded-xl !border !border-border !shadow-elevated",
 
-        title: "!text-sm !font-medium !text-slate-800",
+        title: "!text-sm !font-medium !text-primary",
 
-        htmlContainer: "!text-xs !text-slate-500",
+        htmlContainer: "!text-xs !text-tertiary",
 
     },
 

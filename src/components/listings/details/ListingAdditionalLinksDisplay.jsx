@@ -53,7 +53,7 @@ export default function ListingAdditionalLinksDisplay({
 
     return (
         <div>
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                 Посилання
             </p>
 
@@ -71,21 +71,22 @@ export default function ListingAdditionalLinksDisplay({
                             title={link.label}
                             aria-label={`Відкрити ${link.label}`}
                             className="
-                                flex h-9 w-9
-                                items-center justify-center
-                                rounded-xl
-                                border border-slate-200
-                                bg-slate-50
-                                text-blue-600
-                                transition-all duration-200
-                                hover:border-blue-300
-                                hover:bg-blue-50
-                                hover:text-blue-700
-                                hover:-translate-y-0.5
-                                focus-visible:outline
-                                focus-visible:outline-2
-                                focus-visible:outline-blue-500
-                            "
+    flex h-9 w-9
+    items-center justify-center
+    rounded-xl
+    border border-border
+    bg-muted
+    text-accent
+    transition-all duration-200
+    hover:border-accent-border
+    hover:bg-accent-soft
+    hover:text-blue-700
+    dark:hover:text-blue-300
+    hover:-translate-y-0.5
+    focus-visible:outline
+    focus-visible:outline-2
+    focus-visible:outline-accent
+"
                         >
                             <Icon size={18} />
                         </a>

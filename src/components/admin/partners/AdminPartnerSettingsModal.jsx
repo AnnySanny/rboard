@@ -124,13 +124,13 @@ const ServiceSwitch = ({
 
             <div className="min-w-0 flex-1">
 
-                <p className="text-sm font-medium leading-5 text-slate-800">
+                <p className="text-sm font-medium leading-5 text-primary">
 
                     {item.label}
 
                 </p>
 
-                <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
 
                     {ui.description}
 
@@ -595,14 +595,14 @@ const AdminPartnerSettingsModal = ({
 
                         <h2
                             id={titleId}
-                            className="text-base font-semibold text-slate-900"
+                            className="text-base font-semibold text-primary"
                         >
 
                             Налаштування партнерства
 
                         </h2>
 
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <p className="mt-0.5 truncate text-xs text-tertiary">
 
                             {partner.businessName}
 
@@ -616,7 +616,7 @@ const AdminPartnerSettingsModal = ({
                         onClick={handleClose}
                         disabled={submitting}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-40"
                     >
 
                         <X size={19} />
@@ -641,7 +641,7 @@ const AdminPartnerSettingsModal = ({
                                 className="animate-spin text-[#2861ed]"
                             />
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-tertiary">
 
                                 Завантаження налаштувань...
 
@@ -660,7 +660,7 @@ const AdminPartnerSettingsModal = ({
                                 className="min-w-0"
                             >
 
-                                <legend className="mb-3 text-sm font-medium text-slate-700">
+                                <legend className="mb-3 text-sm font-medium text-secondary">
 
                                     Умови співпраці
 
@@ -702,7 +702,7 @@ const AdminPartnerSettingsModal = ({
                                                     <div className={`flex h-full min-h-[82px] flex-col items-center justify-center gap-2 rounded-xl border px-1 py-3 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 peer-disabled:cursor-not-allowed peer-disabled:opacity-60
                                                         ${selected
                                                             ? "border-blue-300 bg-blue-50 text-[#2861ed]"
-                                                            : "border-slate-200 bg-slate-50/70 text-slate-500 hover:border-blue-200 hover:bg-blue-50/40"
+                                                            : "border-slate-200 bg-slate-50/70 text-tertiary hover:border-blue-200 hover:bg-blue-50/40"
                                                         }`}
                                                     >
 
@@ -751,13 +751,13 @@ const AdminPartnerSettingsModal = ({
 
                                 <div className="flex items-center justify-between gap-2">
 
-                                    <h3 className="text-sm font-medium text-slate-700">
+                                    <h3 className="text-sm font-medium text-secondary">
 
                                         Додаткові послуги
 
                                     </h3>
 
-                                    <span className="text-[11px] tabular-nums text-slate-400">
+                                    <span className="text-[11px] tabular-nums text-tertiary">
 
                                         {enabledCount} з {PARTNER_FEATURES.length} підключено
 
@@ -801,10 +801,10 @@ const AdminPartnerSettingsModal = ({
                                 <Info
                                     size={17}
                                     strokeWidth={1.8}
-                                    className="mt-0.5 shrink-0 text-slate-400"
+                                    className="mt-0.5 shrink-0 text-tertiary"
                                 />
 
-                                <p className="text-xs leading-5 text-slate-500">
+                                <p className="text-xs leading-5 text-tertiary">
 
                                     Підключені послуги стануть
                                     доступними після оновлення
@@ -857,7 +857,7 @@ const AdminPartnerSettingsModal = ({
                         type="button"
                         onClick={handleClose}
                         disabled={submitting}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-secondary transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
                     >
 
                         Скасувати

@@ -125,7 +125,7 @@ const ProductManagedSummary = ({
 
             {/* Категорія товару */}
 
-            <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+            <div className="flex min-w-0 items-center gap-1.5 text-xs text-tertiary">
 
                 <ShoppingBag
                     className="h-3.5 w-3.5 shrink-0"
@@ -163,7 +163,7 @@ const ProductManagedSummary = ({
 
                     <>
 
-                        <span className="text-xs text-slate-400 line-through">
+                        <span className="text-xs text-tertiary line-through">
 
                             {formatPrice(
                                 retailPriceCents
@@ -191,11 +191,11 @@ const ProductManagedSummary = ({
 
                 <div className="flex flex-wrap items-baseline gap-1.5 text-xs">
 
-                    <span className="text-slate-500">
+                    <span className="text-tertiary">
                         Опт:
                     </span>
 
-                    <span className="font-medium text-slate-700">
+                    <span className="font-medium text-secondary">
 
                         {formatPrice(
                             product.wholesalePriceCents
@@ -212,7 +212,7 @@ const ProductManagedSummary = ({
 
             {condition && (
 
-                <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
                     <ConditionIcon
                         className="h-3.5 w-3.5 shrink-0"

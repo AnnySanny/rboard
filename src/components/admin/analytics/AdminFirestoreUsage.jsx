@@ -49,7 +49,7 @@ const METRIC_ITEMS = [
         key: "reads",
         title: "Читання",
         Icon: BookOpen,
-        color: "text-blue-600",
+        color: "text-accent",
         background: "bg-blue-50",
         progress: "bg-blue-500",
     },
@@ -140,7 +140,7 @@ const UsageItem = ({
 
             <div className="flex items-center justify-between gap-1.5">
 
-                <span className="min-w-0 text-xs font-semibold text-slate-500">
+                <span className="min-w-0 text-xs font-semibold text-tertiary">
                     {item.title}
                 </span>
 
@@ -170,7 +170,7 @@ const UsageItem = ({
 
                     {period === "day" && limit > 0 && (
 
-                        <span className="text-xs tabular-nums text-slate-400">
+                        <span className="text-xs tabular-nums text-tertiary">
 
                             /{formatCompact(limit)}
 
@@ -180,7 +180,7 @@ const UsageItem = ({
 
                 </div>
 
-                <p className="mt-1.5 text-[10px] text-slate-400">
+                <p className="mt-1.5 text-[10px] text-tertiary">
 
                     {period === "day"
                         ? `Залишок ≈ ${formatCompact(remaining)}`
@@ -427,10 +427,10 @@ return (
 
                 <Database
                     size={18}
-                    className="text-blue-600"
+                    className="text-accent"
                 />
 
-                <h3 className="text-sm font-bold text-slate-800">
+                <h3 className="text-sm font-bold text-primary">
                     Ліміти Firestore
                 </h3>
 
@@ -455,7 +455,7 @@ return (
                             className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${
                                 period === item.value
                                     ? "bg-blue-50 text-[#2861ed]"
-                                    : "text-slate-500 hover:bg-slate-50"
+                                    : "text-tertiary hover:bg-slate-50"
                             }`}
                         >
 
@@ -475,7 +475,7 @@ return (
                     disabled={loading}
                     title={`Оновлено: ${formatTime(usage?.updatedAt)}`}
                     aria-label="Оновити показники"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                 >
 
                     <RefreshCw
@@ -494,11 +494,11 @@ return (
 
         {loading && !usage ? (
 
-            <div className="flex min-h-[110px] items-center justify-center gap-2 text-xs text-slate-400">
+            <div className="flex min-h-[110px] items-center justify-center gap-2 text-xs text-tertiary">
 
                 <Loader2
                     size={18}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                 />
 
                 Завантаження...
@@ -536,7 +536,7 @@ return (
 
             <div className="flex flex-wrap items-center gap-1.5">
 
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-tertiary">
 
                     Доплата за добу (Blaze):
 
@@ -544,7 +544,7 @@ return (
 
                 <span className={`text-xs font-medium tabular-nums ${
                     estimatedCost === null
-                        ? "text-slate-400"
+                        ? "text-tertiary"
                         : estimatedCost > 0
                             ? "text-red-600"
                             : "text-emerald-600"
@@ -570,7 +570,7 @@ return (
 
             </div>
 
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-tertiary">
 
                 Оновлено: {formatTime(usage?.updatedAt)}
 

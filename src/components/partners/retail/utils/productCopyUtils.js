@@ -184,7 +184,7 @@ export const showProductCopyModal = async ({
         html: `
             <div class="text-left">
 
-                <p class="mb-4 text-sm leading-6 text-slate-500">
+                <p class="mb-4 text-sm leading-6 text-tertiary">
                     ${
                         settingsMode
                             ? "Змініть поля для швидкого копіювання товарів."
@@ -196,13 +196,13 @@ export const showProductCopyModal = async ({
 
                     <span
                         id="productCopyCount"
-                        class="text-xs font-medium text-slate-500"
+                        class="text-xs font-medium text-tertiary"
                     ></span>
 
                     <button
                         id="productCopySelectAll"
                         type="button"
-                        class="text-xs font-semibold text-blue-600 hover:text-blue-800"
+                        class="text-xs font-semibold text-accent hover:text-blue-800"
                     >
                         Обрати всі
                     </button>
@@ -222,7 +222,7 @@ export const showProductCopyModal = async ({
                                 class="h-4 w-4 shrink-0 accent-blue-600"
                             />
 
-                            <span class="text-xs font-medium text-slate-700 sm:text-sm">
+                            <span class="text-xs font-medium text-secondary sm:text-sm">
                                 ${label}
                             </span>
 
@@ -243,11 +243,11 @@ export const showProductCopyModal = async ({
                         />
 
                         <span>
-                            <span class="block text-sm font-semibold text-slate-800">
+                            <span class="block text-sm font-semibold text-primary">
                                 Запам'ятати вибір
                             </span>
 
-                            <span class="mt-1 block text-xs leading-5 text-slate-500">
+                            <span class="mt-1 block text-xs leading-5 text-tertiary">
                                 Наступного разу вибрані поля копіюватимуться автоматично.
                             </span>
                         </span>
@@ -274,11 +274,11 @@ export const showProductCopyModal = async ({
 
         customClass: {
             popup: "rounded-3xl border border-slate-200 shadow-2xl",
-            title: "text-xl font-black text-slate-950",
+            title: "text-xl font-black text-primary",
             htmlContainer: "text-sm",
             actions: "gap-2",
             confirmButton: "rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700",
-            cancelButton: "rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50",
+            cancelButton: "rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-50",
         },
 
         didOpen: () => {

@@ -23,7 +23,7 @@ export const PARTNER_STATUSES = {
     },
     unknown: {
         label: "Не визначено",
-        color: "text-slate-500",
+        color: "text-tertiary",
         dot: "bg-slate-400",
         background: "bg-slate-100",
     },

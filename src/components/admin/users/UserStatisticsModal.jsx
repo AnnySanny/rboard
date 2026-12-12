@@ -408,12 +408,12 @@ const UserStatisticsModal = ({
 
                             <h2
                                 title={user.login || "Користувач"}
-                                className="truncate text-base font-semibold tracking-tight text-slate-900 sm:text-lg"
+                                className="truncate text-base font-semibold tracking-tight text-primary sm:text-lg"
                             >
                                 {user.login || "Користувач"}
                             </h2>
 
-                            <p className="mt-0.5 text-xs text-slate-500">
+                            <p className="mt-0.5 text-xs text-tertiary">
                                 Статистика користувача
                             </p>
 
@@ -425,7 +425,7 @@ const UserStatisticsModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                     >
                         <X
                             size={19}
@@ -450,7 +450,7 @@ const UserStatisticsModal = ({
                             value={statistics.total}
                             description={`${statistics.pending} на перевірці`}
                             Icon={Files}
-                            color="text-slate-700"
+                            color="text-secondary"
                             background="bg-slate-100"
                         />
 
@@ -645,7 +645,7 @@ const UserStatisticsModal = ({
 
                             <div className="mt-auto flex items-center justify-between gap-2 border-t border-slate-100 pt-2.5">
 
-                                <span className="text-xs text-slate-500">
+                                <span className="text-xs text-tertiary">
                                     Створено за період
                                 </span>
 
@@ -672,7 +672,7 @@ const UserStatisticsModal = ({
                                 className="text-[#2861ed]"
                             />
 
-                            <h3 className="text-sm font-semibold text-slate-800">
+                            <h3 className="text-sm font-semibold text-primary">
                                 Коротка аналітика
                             </h3>
 
@@ -736,7 +736,7 @@ const UserStatisticsModal = ({
 
                             <div className="min-w-0 flex-1">
 
-                                <p className="text-xs text-slate-400">
+                                <p className="text-xs text-tertiary">
                                     Найбільш переглядуване оголошення
                                 </p>
 
@@ -747,13 +747,13 @@ const UserStatisticsModal = ({
 
                                         <p
                                             title={statistics.mostViewed.title}
-                                            className="mt-0.5 truncate text-sm font-medium text-slate-800"
+                                            className="mt-0.5 truncate text-sm font-medium text-primary"
                                         >
                                             {statistics.mostViewed.title ||
                                                 "Без назви"}
                                         </p>
 
-                                        <p className="mt-0.5 text-[11px] text-slate-500">
+                                        <p className="mt-0.5 text-[11px] text-tertiary">
                                             {statistics.mostViewed.type ||
                                                 "Інше"}
                                         </p>
@@ -762,7 +762,7 @@ const UserStatisticsModal = ({
 
                                 ) : (
 
-                                    <p className="mt-1 text-xs text-slate-500">
+                                    <p className="mt-1 text-xs text-tertiary">
                                         Переглядів поки немає.
                                     </p>
 
@@ -815,7 +815,7 @@ const ModalStat = ({
     value,
     description,
     Icon,
-    color = "text-slate-800",
+    color = "text-primary",
     background = "bg-slate-100",
 }) => (
 
@@ -832,7 +832,7 @@ const ModalStat = ({
 
             </div>
 
-            <p className="min-w-0 text-xs font-medium leading-4 text-slate-500">
+            <p className="min-w-0 text-xs font-medium leading-4 text-tertiary">
                 {label}
             </p>
 
@@ -844,7 +844,7 @@ const ModalStat = ({
 
         {description && (
 
-            <p className="mt-1 text-[11px] leading-4 text-slate-400">
+            <p className="mt-1 text-[11px] leading-4 text-tertiary">
                 {description}
             </p>
 
@@ -876,7 +876,7 @@ const ChartCard = ({
                 className="shrink-0 text-[#2861ed]"
             />
 
-            <h3 className="text-sm font-medium text-slate-800">
+            <h3 className="text-sm font-medium text-primary">
                 {title}
             </h3>
 
@@ -970,11 +970,11 @@ const DonutChart = ({
 
             <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 
-                <span className="text-2xl font-semibold tabular-nums tracking-tight text-slate-800">
+                <span className="text-2xl font-semibold tabular-nums tracking-tight text-primary">
                     {formatNumber(centerValue)}
                 </span>
 
-                <span className="text-[11px] text-slate-400">
+                <span className="text-[11px] text-tertiary">
                     {centerLabel}
                 </span>
 
@@ -1000,7 +1000,7 @@ const ChartLegend = ({
 
         return (
 
-            <div className="py-2 text-center text-xs text-slate-400">
+            <div className="py-2 text-center text-xs text-tertiary">
 
                 Немає даних
 
@@ -1039,16 +1039,16 @@ const ChartLegend = ({
 
                         <span
                             title={item.name}
-                            className="min-w-0 flex-1 truncate text-xs text-slate-500"
+                            className="min-w-0 flex-1 truncate text-xs text-tertiary"
                         >
                             {item.name}
                         </span>
 
-                        <span className="shrink-0 text-xs font-medium tabular-nums text-slate-700">
+                        <span className="shrink-0 text-xs font-medium tabular-nums text-secondary">
                             {formatNumber(item.value)}
                         </span>
 
-                        <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-slate-400">
+                        <span className="w-8 shrink-0 text-right text-[10px] tabular-nums text-tertiary">
                             {percent}%
                         </span>
 
@@ -1076,7 +1076,7 @@ const AnalyticsItem = ({
 
     <div className="min-w-0 rounded-lg bg-slate-50/80 px-3 py-2.5">
 
-        <p className="text-[11px] leading-4 text-slate-500">
+        <p className="text-[11px] leading-4 text-tertiary">
 
             {label}
 
@@ -1084,7 +1084,7 @@ const AnalyticsItem = ({
 
         <p
             title={String(value)}
-            className="mt-1 break-words text-xs font-medium leading-5 text-slate-800 sm:text-sm"
+            className="mt-1 break-words text-xs font-medium leading-5 text-primary sm:text-sm"
         >
 
             {value}
@@ -1115,13 +1115,13 @@ const PieTooltip = ({
 
         <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-tertiary">
 
                 {item.name}
 
             </p>
 
-            <p className="mt-1 text-sm font-semibold tabular-nums text-slate-800">
+            <p className="mt-1 text-sm font-semibold tabular-nums text-primary">
 
                 {formatNumber(item.value)} огол.
 
@@ -1153,7 +1153,7 @@ const LineTooltip = ({
 
         <div className="rounded-lg border border-slate-200 bg-white px-3 py-2 shadow-md">
 
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-tertiary">
 
                 {data?.fullDate}
 

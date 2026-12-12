@@ -57,7 +57,7 @@ import CityAutocomplete from "../../../listings/forms/CityAutocomplete";
 
 
 const labelClass =
-    "mb-1.5 block text-sm font-semibold text-slate-700";
+    "mb-1.5 block text-sm font-semibold text-secondary";
 
 const deliveryOptions = [
     {
@@ -290,10 +290,10 @@ const normalizeOrderUrl = (value) => {
 };
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-primary">
             <Icon
                 size={18}
-                className="text-blue-600"
+                className="text-accent"
             />
             {children}
         </h2>
@@ -310,12 +310,12 @@ function ToggleField({
         <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
 
             <span>
-                <span className="block text-sm font-bold text-slate-900">
+                <span className="block text-sm font-bold text-primary">
                     {title}
                 </span>
 
                 {description && (
-                    <span className="mt-1 block text-xs text-slate-500">
+                    <span className="mt-1 block text-xs text-tertiary">
                         {description}
                     </span>
                 )}
@@ -1137,7 +1137,7 @@ export default function ProductCreateForm({
                 {copyListing && (
                     <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
 
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-accent">
 
                             <Copy size={18} />
 
@@ -1151,7 +1151,7 @@ export default function ProductCreateForm({
 
                             </p>
 
-                            <p className="mt-1 text-xs leading-5 text-slate-600">
+                            <p className="mt-1 text-xs leading-5 text-secondary">
 
                                 Перевірте заповнені поля, внесіть необхідні
                                 зміни та додайте фотографії нового товару.
@@ -1263,7 +1263,7 @@ export default function ProductCreateForm({
 
                                 </div>
 
-                                <span className="shrink-0 text-xs text-slate-400">
+                                <span className="shrink-0 text-xs text-tertiary">
 
                                     {form.description.length}/3000
 
@@ -1332,7 +1332,7 @@ export default function ProductCreateForm({
                                                         ? "border-red-400 bg-red-50 text-red-600"
                                                         : form.condition === item.value
                                                             ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                            : "border-slate-200 bg-white text-secondary hover:bg-slate-50"
                                                     }`}
                                             >
 
@@ -1387,7 +1387,7 @@ export default function ProductCreateForm({
                                     className={`${inputClass("retailPrice")} pr-16`}
                                 />
 
-                                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-slate-400">
+                                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-tertiary">
                                     грн
                                 </span>
                             </div>
@@ -1442,7 +1442,7 @@ export default function ProductCreateForm({
                                     discountedPrice > 0 && (
                                         <div className="mt-4 rounded-xl border border-red-100 bg-white p-4">
 
-                                            <p className="text-xs font-medium text-slate-500">
+                                            <p className="text-xs font-medium text-tertiary">
                                                 Ціна зі знижкою
                                             </p>
 
@@ -1452,7 +1452,7 @@ export default function ProductCreateForm({
                                                     {formatPrice(discountedPrice)} грн
                                                 </span>
 
-                                                <span className="text-sm text-slate-400 line-through">
+                                                <span className="text-sm text-tertiary line-through">
                                                     {formatPrice(retailCents / 100)} грн
                                                 </span>
 
@@ -1532,13 +1532,13 @@ export default function ProductCreateForm({
                             Характеристики товару
                         </SectionTitle>
 
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-accent">
                             {form.attributes.length}/10
                         </span>
 
                     </div>
 
-                    <p className="mb-4 text-xs text-slate-500">
+                    <p className="mb-4 text-xs text-tertiary">
                         Додавайте власні характеристики:
                         розмір, колір, матеріал, виробник тощо.
                     </p>
@@ -1650,7 +1650,7 @@ export default function ProductCreateForm({
                             <button
                                 type="button"
                                 onClick={handleAddAttribute}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-semibold text-accent transition hover:bg-blue-100"
                             >
                                 <Plus size={18} />
                                 Додати характеристику
@@ -1658,7 +1658,7 @@ export default function ProductCreateForm({
                         )}
 
                         {form.attributes.length >= 10 && (
-                            <p className="text-center text-xs font-medium text-slate-400">
+                            <p className="text-center text-xs font-medium text-tertiary">
                                 Досягнуто максимальної кількості характеристик
                             </p>
                         )}
@@ -1719,11 +1719,11 @@ export default function ProductCreateForm({
                                         }`}
                                 >
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent">
                                         <Icon size={19} />
                                     </div>
 
-                                    <span className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
+                                    <span className="min-w-0 flex-1 text-sm font-semibold text-secondary">
                                         {label}
                                     </span>
 
@@ -1782,7 +1782,7 @@ export default function ProductCreateForm({
                             id={errorId("orderUrl")}
                         />
 
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                        <p className="mt-2 text-xs leading-5 text-tertiary">
                             Необов'язкове поле. Додайте посилання на сайт,
                             інтернет-магазин, соціальну мережу або сторінку,
                             де покупець може замовити товар.

@@ -40,7 +40,7 @@ const SummaryItem = ({
     children,
 }) => (
 
-    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-xs text-tertiary">
 
         <Icon
             className="h-3.5 w-3.5 shrink-0"
@@ -110,7 +110,7 @@ const RealEstateManagedSummary = ({
 
             {/* Тип нерухомості */}
 
-            <div className="flex items-center gap-1.5 text-xs text-slate-500">
+            <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
                 <PropertyIcon
                     className="h-3.5 w-3.5 shrink-0"
@@ -141,7 +141,7 @@ const RealEstateManagedSummary = ({
                 {price &&
                     realEstate.priceMode === "per_sotka" && (
 
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-tertiary">
                             / сотку
                         </span>
 
@@ -154,7 +154,7 @@ const RealEstateManagedSummary = ({
 
             {realEstate.negotiable === true && (
 
-                <p className="text-xs text-slate-500">
+                <p className="text-xs text-tertiary">
                     Можливий торг
                 </p>
 

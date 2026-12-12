@@ -672,7 +672,7 @@ const AdminCreateListingForm = ({
     const inputClass = (
         fieldName
     ) => {
-        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${errors[fieldName]
+        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:ring-4 ${errors[fieldName]
             ? "border-red-400 focus:border-red-500 focus:ring-red-100"
             : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
             }`;
@@ -692,7 +692,7 @@ const AdminCreateListingForm = ({
                 <div>
                     <label
                         htmlFor="authorName"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Ім’я автора{" "}
                         <span className="text-red-500">
@@ -729,7 +729,7 @@ const AdminCreateListingForm = ({
                 <div>
                     <label
                         htmlFor="contact"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Контакт{" "}
                         <span className="text-red-500">
@@ -769,7 +769,7 @@ const AdminCreateListingForm = ({
             <div>
                 <label
                     htmlFor="title"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Назва оголошення{" "}
                     <span className="text-red-500">
@@ -801,7 +801,7 @@ const AdminCreateListingForm = ({
                         )}
                     </div>
 
-                    <span className="shrink-0 text-xs text-slate-400">
+                    <span className="shrink-0 text-xs text-tertiary">
                         {form.title.length}
                         /120
                     </span>
@@ -815,7 +815,7 @@ const AdminCreateListingForm = ({
             <div>
                 <label
                     htmlFor="type"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Тип оголошення{" "}
                     <span className="text-red-500">
@@ -874,10 +874,10 @@ const AdminCreateListingForm = ({
             <div>
                 <label
                     htmlFor="street"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Вулиця{" "}
-                    <span className="font-normal text-slate-400">
+                    <span className="font-normal text-tertiary">
                         — необов’язково
                     </span>
                 </label>
@@ -935,15 +935,15 @@ const AdminCreateListingForm = ({
                 <div className="mb-2 flex items-center justify-between gap-4">
                     <label
                         htmlFor="comment"
-                        className="text-sm font-semibold text-slate-700"
+                        className="text-sm font-semibold text-secondary"
                     >
                         Опис{" "}
-                        <span className="font-normal text-slate-400">
+                        <span className="font-normal text-tertiary">
                             — необов’язково
                         </span>
                     </label>
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         {
                             form.comment
                                 .length
@@ -1005,7 +1005,7 @@ const AdminCreateListingForm = ({
                         <span className="block text-sm font-bold">
                             Опублікувати одразу
                         </span>
-                        <span className="text-xs text-slate-500">
+                        <span className="text-xs text-tertiary">
                             Якщо вимкнути, оголошення залишиться
                             на модерації.
                         </span>
@@ -1028,7 +1028,7 @@ const AdminCreateListingForm = ({
                             <span className="block text-sm font-bold">
                                 Сповістити користувачів у Telegram
                             </span>
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-tertiary">
                                 Надіслати сповіщення підписникам бота.
                             </span>
                         </span>

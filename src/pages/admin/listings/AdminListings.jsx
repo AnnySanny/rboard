@@ -167,7 +167,7 @@ const getStatusData = (
         return {
             label: "Термін закінчено",
             className:
-                "border-slate-300 bg-slate-100 text-slate-700",
+                "border-slate-300 bg-slate-100 text-secondary",
         };
     }
 
@@ -2521,15 +2521,15 @@ const AdminListings = () => {
             <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-600">
+                        <p className="text-sm font-bold uppercase tracking-[0.16em] text-accent">
                             Панель адміністратора
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+                        <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
                             Оголошення
                         </h1>
 
-                        <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+                        <p className="mt-3 text-sm leading-6 text-secondary sm:text-base">
                             Переглядайте, публікуйте,
                             скасовуйте та видаляйте
                             оголошення користувачів.
@@ -2542,7 +2542,7 @@ const AdminListings = () => {
 
                         <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
 
-                            <p className="text-center text-xs text-slate-500">
+                            <p className="text-center text-xs text-tertiary">
                                 Завантажено
                             </p>
 
@@ -2552,11 +2552,11 @@ const AdminListings = () => {
                                     {filteredListings.length}
                                 </span>
 
-                                <span className="text-sm text-slate-400">
+                                <span className="text-sm text-tertiary">
                                     з
                                 </span>
 
-                                <span className="text-lg font-medium text-slate-700">
+                                <span className="text-lg font-medium text-secondary">
                                     {totalListings ?? "—"}
                                 </span>
 
@@ -2733,7 +2733,7 @@ const AdminListings = () => {
                 <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm">
                     <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
-                    <p className="mt-4 text-sm font-medium text-slate-500">
+                    <p className="mt-4 text-sm font-medium text-tertiary">
                         Завантаження оголошень...
                     </p>
                 </div>
@@ -2755,7 +2755,7 @@ const AdminListings = () => {
 
                         <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
                             <svg
-                                className="h-6 w-6 text-slate-400"
+                                className="h-6 w-6 text-tertiary"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -2769,13 +2769,13 @@ const AdminListings = () => {
                             </svg>
                         </div>
 
-                        <h2 className="mt-4 text-lg font-bold text-slate-900">
+                        <h2 className="mt-4 text-lg font-bold text-primary">
                             {hasMoreListings
                                 ? "Поки збігів не знайдено"
                                 : "Оголошень не знайдено"}
                         </h2>
 
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-tertiary">
                             {hasMoreListings
                                 ? "Продовжіть пошук серед наступних оголошень."
                                 : "Спробуйте змінити пошуковий запит або скинути фільтри."}

@@ -18,11 +18,11 @@ export default function AccessDenied() {
           </svg>
         </div>
 
-        <h1 className="mt-6 text-4xl font-black text-slate-900">
+        <h1 className="mt-6 text-4xl font-black text-primary">
           Йой
         </h1>
 
-        <p className="mt-4 text-lg leading-8 text-slate-600">
+        <p className="mt-4 text-lg leading-8 text-secondary">
           У вас немає прав для перегляду цієї сторінки.
         </p>
 

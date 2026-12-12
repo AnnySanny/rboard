@@ -31,12 +31,12 @@ const InfoRow = ({
     Icon,
     label,
     value,
-    valueClassName = "text-slate-700",
+    valueClassName = "text-secondary",
 }) => (
 
     <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
 
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-slate-500">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-tertiary">
 
             <Icon
                 className="h-3.5 w-3.5"
@@ -227,7 +227,7 @@ const UserManagedListingCard = ({
                             onOpenDetails?.(listing.id)
                         }
                         title={listing.title || "Без назви"}
-                        className="line-clamp-2 w-full text-left text-sm font-semibold leading-5 text-slate-900 transition hover:text-[#2861ed] disabled:cursor-default"
+                        className="line-clamp-2 w-full text-left text-sm font-semibold leading-5 text-primary transition hover:text-[#2861ed] disabled:cursor-default"
                     >
 
                         {listing.title || "Без назви"}
@@ -237,7 +237,7 @@ const UserManagedListingCard = ({
 
                     {location && (
 
-                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-tertiary">
 
                             <MapPin
                                 className="h-3.5 w-3.5 shrink-0"
@@ -258,14 +258,14 @@ const UserManagedListingCard = ({
                     )}
 
 
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
                         <Eye
                             className="h-3.5 w-3.5"
                             strokeWidth={1.8}
                         />
 
-                        <span className="font-medium text-slate-700 tabular-nums">
+                        <span className="font-medium text-secondary tabular-nums">
 
                             {Number(listing.views) || 0}
 
@@ -304,7 +304,7 @@ const UserManagedListingCard = ({
 
             {!Summary && description && (
 
-                <p className="line-clamp-2 break-words text-xs leading-5 text-slate-500">
+                <p className="line-clamp-2 break-words text-xs leading-5 text-tertiary">
 
                     {description}
 
@@ -348,7 +348,7 @@ const UserManagedListingCard = ({
                         }
                         valueClassName={
                             isExpired
-                                ? "text-slate-500"
+                                ? "text-tertiary"
                                 : "text-emerald-700"
                         }
                     />

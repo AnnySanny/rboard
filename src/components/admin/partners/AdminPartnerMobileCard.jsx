@@ -48,7 +48,7 @@ const AdminPartnerMobileCard = ({
 
             <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
 
-                <p className="mb-1 text-[11px] text-slate-400">
+                <p className="mb-1 text-[11px] text-tertiary">
                     Співпраця
                 </p>
 
@@ -61,11 +61,11 @@ const AdminPartnerMobileCard = ({
 
             <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
 
-                <p className="mb-1 text-[11px] text-slate-400">
+                <p className="mb-1 text-[11px] text-tertiary">
                     Умови
                 </p>
 
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-secondary">
 
                     {getPartnerPaymentLabel(
                         partner
@@ -82,7 +82,7 @@ const AdminPartnerMobileCard = ({
 
         <div className="mt-3 flex items-center justify-between gap-3">
 
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-tertiary">
                 Можливості
             </span>
 

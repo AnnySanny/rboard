@@ -324,7 +324,7 @@ const FirestoreIndexTester = ({
         "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-xs font-medium transition disabled:cursor-not-allowed disabled:opacity-50";
 
     const inputClass =
-        "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-700 outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50";
+        "h-10 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-secondary outline-none focus:border-blue-300 focus:ring-2 focus:ring-blue-100 disabled:bg-slate-50";
 
 
     return (
@@ -343,11 +343,11 @@ const FirestoreIndexTester = ({
 
                 <div>
 
-                    <h2 className="text-lg font-semibold text-slate-800">
+                    <h2 className="text-lg font-semibold text-primary">
                         Firestore Index Tester
                     </h2>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-tertiary">
 
                         Автоматична перевірка індексів
                         та комбінацій фільтрів RBoard.
@@ -365,7 +365,7 @@ const FirestoreIndexTester = ({
 
                 <div>
 
-                    <label className="mb-1.5 block text-xs text-slate-500">
+                    <label className="mb-1.5 block text-xs text-tertiary">
                         Режим перевірки
                     </label>
 
@@ -401,7 +401,7 @@ const FirestoreIndexTester = ({
 
                 <div>
 
-                    <label className="mb-1.5 block text-xs text-slate-500">
+                    <label className="mb-1.5 block text-xs text-tertiary">
                         UID власника оголошень
                     </label>
 
@@ -420,7 +420,7 @@ const FirestoreIndexTester = ({
 
                 <div>
 
-                    <label className="mb-1.5 block text-xs text-slate-500">
+                    <label className="mb-1.5 block text-xs text-tertiary">
                         ID категорії товару
                     </label>
 
@@ -497,7 +497,7 @@ const FirestoreIndexTester = ({
                         disabled ||
                         !pendingCount
                     }
-                    className={`${buttonClass} border border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
+                    className={`${buttonClass} border border-slate-200 bg-white text-secondary hover:bg-slate-50`}
                 >
 
                     <Play size={14} />
@@ -511,7 +511,7 @@ const FirestoreIndexTester = ({
                     type="button"
                     onClick={handleExport}
                     disabled={!completed}
-                    className={`${buttonClass} border border-slate-200 bg-white text-slate-600 hover:bg-slate-50`}
+                    className={`${buttonClass} border border-slate-200 bg-white text-secondary hover:bg-slate-50`}
                 >
 
                     <Download size={15} />
@@ -532,7 +532,7 @@ const FirestoreIndexTester = ({
                     {
                         label: "Усього",
                         value: total,
-                        color: "text-slate-800",
+                        color: "text-primary",
                     },
 
                     {
@@ -550,7 +550,7 @@ const FirestoreIndexTester = ({
                     {
                         label: "Не перевірено",
                         value: pendingCount,
-                        color: "text-slate-400",
+                        color: "text-tertiary",
                     },
 
                 ].map((item) => (
@@ -560,7 +560,7 @@ const FirestoreIndexTester = ({
                         className="rounded-xl border border-slate-100 bg-slate-50 p-4"
                     >
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-tertiary">
                             {item.label}
                         </p>
 
@@ -581,7 +581,7 @@ const FirestoreIndexTester = ({
 
                 <div className="rounded-xl border border-slate-100 p-3">
 
-                    <div className="mb-2 flex justify-between text-xs text-slate-500">
+                    <div className="mb-2 flex justify-between text-xs text-tertiary">
 
                         <span>
 
@@ -639,11 +639,11 @@ const FirestoreIndexTester = ({
 
                     <div className="flex items-center justify-between gap-3 border-b border-slate-100 p-3">
 
-                        <h3 className="text-sm font-medium text-slate-700">
+                        <h3 className="text-sm font-medium text-secondary">
                             Результати перевірки
                         </h3>
 
-                        <label className="flex cursor-pointer items-center gap-2 text-xs text-slate-500">
+                        <label className="flex cursor-pointer items-center gap-2 text-xs text-tertiary">
 
                             <input
                                 type="checkbox"
@@ -667,7 +667,7 @@ const FirestoreIndexTester = ({
 
                         <table className="w-full min-w-[700px] text-left text-xs">
 
-                            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-slate-500">
+                            <thead className="sticky top-0 z-10 border-b border-slate-200 bg-slate-50 text-tertiary">
 
                                 <tr>
 
@@ -724,14 +724,14 @@ const FirestoreIndexTester = ({
                                             }
                                         >
 
-                                            <td className="p-3 text-slate-400">
+                                            <td className="p-3 text-tertiary">
                                                 {item.id}
                                             </td>
 
 
                                             <td className="max-w-sm p-3">
 
-                                                <p className="font-medium text-slate-700">
+                                                <p className="font-medium text-secondary">
                                                     {item.label}
                                                 </p>
 
@@ -794,10 +794,10 @@ const FirestoreIndexTester = ({
 
                                                             <Clock3
                                                                 size={15}
-                                                                className="text-slate-400"
+                                                                className="text-tertiary"
                                                             />
 
-                                                            <span className="text-slate-400">
+                                                            <span className="text-tertiary">
                                                                 Не перевірено
                                                             </span>
 
@@ -810,7 +810,7 @@ const FirestoreIndexTester = ({
                                             </td>
 
 
-                                            <td className="whitespace-nowrap p-3 text-slate-400">
+                                            <td className="whitespace-nowrap p-3 text-tertiary">
 
                                                 {result
                                                     ? `${result.duration} мс`
@@ -849,7 +849,7 @@ const FirestoreIndexTester = ({
 
                                                     <details className="mt-2 max-w-xs">
 
-                                                        <summary className="cursor-pointer text-[11px] text-slate-500">
+                                                        <summary className="cursor-pointer text-[11px] text-tertiary">
 
                                                             Деталі помилки
 
@@ -879,7 +879,7 @@ const FirestoreIndexTester = ({
 
                         {visibleCombinations.length === 0 && (
 
-                            <p className="p-8 text-center text-sm text-slate-400">
+                            <p className="p-8 text-center text-sm text-tertiary">
 
                                 Помилок не знайдено.
 
@@ -894,7 +894,7 @@ const FirestoreIndexTester = ({
             )}
 
 
-            <p className="text-xs leading-5 text-slate-400">
+            <p className="text-xs leading-5 text-tertiary">
 
                 Перевірка використовує реальні запити
                 Firestore з limit(1).

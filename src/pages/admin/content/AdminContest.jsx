@@ -113,7 +113,7 @@ const formatDuration = (startDate, endDate) => {
 };
 
 const inputClassName =
-    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-default disabled:bg-slate-50 disabled:text-slate-600";
+    "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:cursor-default disabled:bg-slate-50 disabled:text-secondary";
 
 const AdminContest = () => {
     const {
@@ -358,16 +358,16 @@ const AdminContest = () => {
         <div className="space-y-6">
             {/* Заголовок сторінки */}
             <div className="flex items-center gap-4">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-blue-600">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-accent">
                     <Trophy className="h-6 w-6" />
                 </div>
 
                 <div>
-                    <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+                    <h1 className="text-2xl font-black text-primary sm:text-3xl">
                         Управління конкурсом
                     </h1>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-tertiary">
                         Налаштування та керування конкурсами RBoard
                     </p>
                 </div>
@@ -375,7 +375,7 @@ const AdminContest = () => {
 
             {loading ? (
                 <div className="flex items-center justify-center rounded-2xl border border-slate-200 bg-white p-10">
-                    <LoaderCircle className="h-8 w-8 animate-spin text-blue-600" />
+                    <LoaderCircle className="h-8 w-8 animate-spin text-accent" />
                 </div>
             ) : error ? (
                 <div className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-5 text-sm font-medium text-red-700">
@@ -405,17 +405,17 @@ const AdminContest = () => {
                             <div className="flex min-w-0 items-center gap-4">
                                 <div className={`flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl ${contest.enabled
                                     ? "bg-emerald-100 text-emerald-600"
-                                    : "bg-slate-100 text-slate-500"
+                                    : "bg-slate-100 text-tertiary"
                                     }`}>
                                     <Trophy className="h-7 w-7" />
                                 </div>
 
                                 <div className="min-w-0">
-                                    <h2 className="break-words text-lg font-black text-slate-950">
+                                    <h2 className="break-words text-lg font-black text-primary">
                                         {contest.title}
                                     </h2>
 
-                                    <p className="mt-1 text-sm text-slate-500">
+                                    <p className="mt-1 text-sm text-tertiary">
                                         {contest.description}
                                     </p>
                                 </div>
@@ -423,7 +423,7 @@ const AdminContest = () => {
 
                             <span className={`inline-flex w-fit shrink-0 items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold ${contest.enabled
                                 ? "bg-emerald-50 text-emerald-700"
-                                : "bg-slate-100 text-slate-600"
+                                : "bg-slate-100 text-secondary"
                                 }`}>
                                 <span className={`h-2 w-2 rounded-full ${contest.enabled
                                     ? "bg-emerald-500"
@@ -440,11 +440,11 @@ const AdminContest = () => {
 
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                             <div>
-                                <h3 className="font-bold text-slate-900">
+                                <h3 className="font-bold text-primary">
                                     Активність конкурсу
                                 </h3>
 
-                                <p className="mt-1 max-w-lg text-sm text-slate-500">
+                                <p className="mt-1 max-w-lg text-sm text-tertiary">
                                     Керуйте відображенням конкурсних
                                     елементів на всьому сайті.
                                 </p>
@@ -480,11 +480,11 @@ const AdminContest = () => {
                     >
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div>
-                                <h2 className="text-lg font-black text-slate-950">
+                                <h2 className="text-lg font-black text-primary">
                                     Налаштування конкурсу
                                 </h2>
 
-                                <p className="mt-1 text-sm text-slate-500">
+                                <p className="mt-1 text-sm text-tertiary">
                                     Основна інформація та термін проведення
                                 </p>
                             </div>
@@ -511,7 +511,7 @@ const AdminContest = () => {
                                 <div>
                                     <label
                                         htmlFor="contest-title"
-                                        className="mb-2 block text-sm font-bold text-slate-700"
+                                        className="mb-2 block text-sm font-bold text-secondary"
                                     >
                                         Назва конкурсу
                                     </label>
@@ -528,7 +528,7 @@ const AdminContest = () => {
                                         className={inputClassName}
                                     />
 
-                                    <p className="mt-1.5 text-right text-xs text-slate-400">
+                                    <p className="mt-1.5 text-right text-xs text-tertiary">
                                         {values.title.length}/100
                                     </p>
                                 </div>
@@ -536,7 +536,7 @@ const AdminContest = () => {
                                 <div>
                                     <label
                                         htmlFor="contest-description"
-                                        className="mb-2 block text-sm font-bold text-slate-700"
+                                        className="mb-2 block text-sm font-bold text-secondary"
                                     >
                                         Опис конкурсу
                                     </label>
@@ -553,7 +553,7 @@ const AdminContest = () => {
                                         className={`${inputClassName} resize-y`}
                                     />
 
-                                    <p className="mt-1.5 text-right text-xs text-slate-400">
+                                    <p className="mt-1.5 text-right text-xs text-tertiary">
                                         {values.description.length}/2000
                                     </p>
                                 </div>
@@ -563,9 +563,9 @@ const AdminContest = () => {
                                     <div className="min-w-0">
                                         <label
                                             htmlFor="contest-start"
-                                            className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-700"
+                                            className="mb-2 flex items-center gap-2 text-sm font-bold text-secondary"
                                         >
-                                            <CalendarDays className="h-4 w-4 text-blue-600" />
+                                            <CalendarDays className="h-4 w-4 text-accent" />
 
                                             Початок конкурсу
                                         </label>
@@ -584,9 +584,9 @@ const AdminContest = () => {
                                     <div className="min-w-0">
                                         <label
                                             htmlFor="contest-end"
-                                            className="mb-2 flex items-center gap-2 text-sm font-bold text-slate-700"
+                                            className="mb-2 flex items-center gap-2 text-sm font-bold text-secondary"
                                         >
-                                            <CalendarDays className="h-4 w-4 text-blue-600" />
+                                            <CalendarDays className="h-4 w-4 text-accent" />
 
                                             Завершення конкурсу
                                         </label>
@@ -614,7 +614,7 @@ const AdminContest = () => {
                                     </div>
                                 )}
 
-                                <p className="text-xs text-slate-400">
+                                <p className="text-xs text-tertiary">
                                     Усі дати та час вказуються за
                                     часовим поясом Europe/Kyiv.
                                 </p>
@@ -624,15 +624,15 @@ const AdminContest = () => {
                             <div className="grid content-start gap-4 sm:grid-cols-2 lg:grid-cols-1">
                                 {/* Тривалість */}
                                 <div className="rounded-2xl border border-blue-100 bg-blue-50 p-5">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-600">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-accent">
                                         <Clock3 className="h-5 w-5" />
                                     </div>
 
-                                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-blue-600">
+                                    <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-accent">
                                         Тривалість конкурсу
                                     </p>
 
-                                    <div className="mt-2 break-words text-3xl font-black text-slate-950">
+                                    <div className="mt-2 break-words text-3xl font-black text-primary">
                                         {duration}
                                     </div>
 
@@ -645,13 +645,13 @@ const AdminContest = () => {
                                 {/* Кількість чобітків */}
                                 {/* Кількість чобітків */}
                                 <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
-                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-blue-600">
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-accent">
                                         <Trophy className="h-5 w-5" />
                                     </div>
 
                                     <label
                                         htmlFor={editing ? "contest-total-boots" : undefined}
-                                        className="mt-4 block text-xs font-semibold uppercase tracking-wide text-slate-500"
+                                        className="mt-4 block text-xs font-semibold uppercase tracking-wide text-tertiary"
                                     >
                                         Кількість чобітків
                                     </label>
@@ -667,15 +667,15 @@ const AdminContest = () => {
                                             min={1}
                                             max={1000}
                                             step={1}
-                                            className="mt-2 w-full rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-2xl font-black text-slate-950 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-50"
+                                            className="mt-2 w-full rounded-xl border border-blue-200 bg-white px-4 py-2.5 text-2xl font-black text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-50"
                                         />
                                     ) : (
-                                        <div className="mt-2 text-3xl font-black text-slate-950">
+                                        <div className="mt-2 text-3xl font-black text-primary">
                                             {contest.totalBoots ?? "—"}
                                         </div>
                                     )}
 
-                                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                                    <p className="mt-2 text-xs leading-5 text-tertiary">
                                         {editing
                                             ? "Вкажіть загальну кількість прихованих елементів."
                                             : "Загальна кількість прихованих елементів на сайті."}
@@ -691,7 +691,7 @@ const AdminContest = () => {
                                     type="button"
                                     onClick={handleCancelEdit}
                                     disabled={saving}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-bold text-secondary transition hover:bg-slate-100 disabled:opacity-50"
                                 >
                                     <X className="h-4 w-4" />
 

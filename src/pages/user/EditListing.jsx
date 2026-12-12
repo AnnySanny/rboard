@@ -154,7 +154,7 @@ const EditListingContent = ({
                         <div className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
                             <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
-                            <p className="mt-4 text-sm font-semibold text-slate-500">
+                            <p className="mt-4 text-sm font-semibold text-tertiary">
                                 Завантаження оголошення...
                             </p>
                         </div>
@@ -185,15 +185,15 @@ const EditListingContent = ({
                         listing && (
                             <>
                                 <div className="mb-7">
-                                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+                                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
                                         Редагування
                                     </p>
 
-                                    <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                                    <h1 className="mt-2 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                         Редагувати оголошення
                                     </h1>
 
-                                    <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                                    <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary sm:text-base">
                                         Внесіть необхідні зміни.
                                         Після збереження оголошення
                                         буде повторно надіслане на

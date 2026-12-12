@@ -1534,7 +1534,7 @@ function UserChatsContent({
         <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
             <Navbar />
 
-            <main className="flex w-full flex-1 flex-col px-3 py-5 text-slate-900 sm:px-5 lg:px-8">
+            <main className="flex w-full flex-1 flex-col px-3 py-5 text-primary sm:px-5 lg:px-8">
                 <div className="mx-auto flex w-full max-w-[1500px] flex-col">
                     <div className="mb-4 hidden items-center justify-between md:flex">
                     </div>
@@ -1551,7 +1551,7 @@ function UserChatsContent({
                             <div className="w-full max-w-sm rounded-3xl bg-white p-7 text-center shadow-2xl sm:p-9">
 
                                 {/* Іконка */}
-                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-blue-600">
+                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 text-accent">
                                     <MessagesSquare
                                         size={38}
                                         strokeWidth={1.8}
@@ -1561,13 +1561,13 @@ function UserChatsContent({
                                 {/* Заголовок */}
                                 <h2
                                     id="chat-auth-title"
-                                    className="mt-6 text-2xl font-black text-slate-900"
+                                    className="mt-6 text-2xl font-black text-primary"
                                 >
                                     Йой, ви ще не увійшли!
                                 </h2>
 
                                 {/* Опис */}
-                                <p className="mt-3 text-sm leading-6 text-slate-500">
+                                <p className="mt-3 text-sm leading-6 text-tertiary">
                                     Схоже, ви ще не увійшли до свого
                                     облікового запису RBoard.
                                     Щоб користуватися чатами та спілкуватися
@@ -1586,7 +1586,7 @@ function UserChatsContent({
                                 </button>
 
                                 {/* Підказка */}
-                                <p className="mt-5 text-xs leading-5 text-slate-400">
+                                <p className="mt-5 text-xs leading-5 text-tertiary">
                                     Після входу ви зможете переглядати
                                     повідомлення та починати нові розмови.
                                 </p>
@@ -1683,11 +1683,11 @@ function UserChatsContent({
                                     <AlertCircle size={32} />
                                 </div>
 
-                                <h3 className="text-xl font-black text-slate-900">
+                                <h3 className="text-xl font-black text-primary">
                                     Виникла помилка
                                 </h3>
 
-                                <p className="mt-3 break-words text-sm leading-7 text-slate-600">
+                                <p className="mt-3 break-words text-sm leading-7 text-secondary">
                                     {displayError}
                                 </p>
 
@@ -1713,16 +1713,16 @@ function UserChatsContent({
                             >
                                 <LoaderCircle
                                     size={42}
-                                    className="animate-spin text-blue-600"
+                                    className="animate-spin text-accent"
                                 />
 
-                                <h3 className="mt-6 text-lg font-black text-slate-900">
+                                <h3 className="mt-6 text-lg font-black text-primary">
                                     {openingChat
                                         ? "Відкриваємо розмову"
                                         : "Завантажуємо чати"}
                                 </h3>
 
-                                <p className="mt-2 text-sm text-slate-500">
+                                <p className="mt-2 text-sm text-tertiary">
                                     Отримуємо необхідні дані...
                                 </p>
                             </div>
@@ -1739,10 +1739,10 @@ function UserChatsContent({
                     role="status"
                     className="fixed inset-0 z-[110] flex items-center justify-center bg-slate-950/30"
                 >
-                    <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-slate-800 shadow-xl">
+                    <div className="flex items-center gap-3 rounded-2xl bg-white px-5 py-4 text-sm font-semibold text-primary shadow-xl">
                         <LoaderCircle
                             size={21}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                         Завантажуємо оголошення...
                     </div>

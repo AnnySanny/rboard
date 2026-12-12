@@ -302,8 +302,8 @@ const AdminLayout = () => {
                                                 )
                                             }
                                             className={`flex min-w-0 flex-1 items-center px-4 text-left text-sm font-semibold transition ${isActive
-                                                ? "text-slate-950"
-                                                : "text-slate-500 hover:text-slate-900"
+                                                ? "text-primary"
+                                                : "text-tertiary hover:text-primary"
                                                 }`}
                                         >
                                             <span className="truncate">
@@ -325,7 +325,7 @@ const AdminLayout = () => {
                                                     pageKey
                                                 );
                                             }}
-                                            className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-200 hover:text-slate-700 group-hover:opacity-100"
+                                            className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-tertiary opacity-0 transition hover:bg-slate-200 hover:text-secondary group-hover:opacity-100"
                                             aria-label={`Закрити ${page.title}`}
                                         >
                                             <span className="text-lg leading-none">

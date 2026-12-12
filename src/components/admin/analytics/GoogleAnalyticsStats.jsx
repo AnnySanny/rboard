@@ -224,7 +224,7 @@ const GoogleAnalyticsStats = () => {
                 value: visibleData.activeUsers,
                 Icon: Users,
                 background: "bg-blue-50",
-                color: "text-blue-600",
+                color: "text-accent",
             },
             {
                 title: "Сеанси",
@@ -249,11 +249,11 @@ const GoogleAnalyticsStats = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <h3 className="font-bold text-slate-900">
+                    <h3 className="font-bold text-primary">
                         Аналітика відвідуваності
                     </h3>
 
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-tertiary">
                         Google Analytics 4 · Останні {days} днів
                     </p>
                 </div>
@@ -268,8 +268,8 @@ const GoogleAnalyticsStats = () => {
                                 aria-pressed={days === value}
                                 className={`rounded-lg px-3 py-2 text-xs font-bold transition ${
                                     days === value
-                                        ? "bg-white text-blue-600 shadow-sm"
-                                        : "text-slate-500 hover:text-slate-800"
+                                        ? "bg-white text-accent shadow-sm"
+                                        : "text-tertiary hover:text-primary"
                                 }`}
                             >
                                 {value} дн.
@@ -281,7 +281,7 @@ const GoogleAnalyticsStats = () => {
                         type="button"
                         onClick={() => loadData(true)}
                         disabled={loading}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                     >
                         <RefreshCw
                             size={16}
@@ -304,10 +304,10 @@ const GoogleAnalyticsStats = () => {
             {/* ЗАВАНТАЖЕННЯ */}
 
             {loading && !visibleData ? (
-                <div className="flex min-h-48 items-center justify-center gap-3 text-sm text-slate-500">
+                <div className="flex min-h-48 items-center justify-center gap-3 text-sm text-tertiary">
                     <Loader2
                         size={23}
-                        className="animate-spin text-blue-600"
+                        className="animate-spin text-accent"
                     />
                     Завантаження статистики за {days} днів...
                 </div>
@@ -322,7 +322,7 @@ const GoogleAnalyticsStats = () => {
                                 className="rounded-2xl border border-slate-200 bg-white p-4"
                             >
                                 <div className="flex items-center justify-between gap-3">
-                                    <span className="text-xs font-semibold text-slate-500">
+                                    <span className="text-xs font-semibold text-tertiary">
                                         {item.title}
                                     </span>
 
@@ -333,7 +333,7 @@ const GoogleAnalyticsStats = () => {
                                     </div>
                                 </div>
 
-                                <p className="mt-3 text-3xl font-black tracking-tight text-slate-950 tabular-nums">
+                                <p className="mt-3 text-3xl font-black tracking-tight text-primary tabular-nums">
                                     {formatNumber(item.value)}
                                 </p>
                             </div>
@@ -343,11 +343,11 @@ const GoogleAnalyticsStats = () => {
                     {/* ГРАФІК ЗА ДНЯМИ */}
 
                     <div className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                        <h3 className="text-base font-black text-slate-900">
+                        <h3 className="text-base font-black text-primary">
                             Динаміка відвідуваності
                         </h3>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-tertiary">
                             Активність користувачів за кожен день
                         </p>
 
@@ -428,7 +428,7 @@ const GoogleAnalyticsStats = () => {
                                 </ResponsiveContainer>
                             </div>
                         ) : (
-                            <p className="py-12 text-center text-sm text-slate-400">
+                            <p className="py-12 text-center text-sm text-tertiary">
                                 Немає даних за вибраний період.
                             </p>
                         )}
@@ -440,18 +440,18 @@ const GoogleAnalyticsStats = () => {
                         {/* ДЖЕРЕЛА ТРАФІКУ */}
 
                         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                            <h3 className="text-base font-black text-slate-900">
+                            <h3 className="text-base font-black text-primary">
                                 Джерела трафіку
                             </h3>
 
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-tertiary">
                                 Звідки приходять відвідувачі
                             </p>
 
                             <div className="mt-5 overflow-x-auto">
                                 <table className="w-full min-w-[380px] text-left">
                                     <thead>
-                                        <tr className="border-b border-slate-200 text-xs text-slate-400">
+                                        <tr className="border-b border-slate-200 text-xs text-tertiary">
                                             <th className="pb-3 font-semibold">
                                                 Джерело
                                             </th>
@@ -471,15 +471,15 @@ const GoogleAnalyticsStats = () => {
                                                     key={item.name}
                                                     className="border-b border-slate-100 last:border-0"
                                                 >
-                                                    <td className="py-3 pr-3 text-sm font-semibold text-slate-700">
+                                                    <td className="py-3 pr-3 text-sm font-semibold text-secondary">
                                                         {item.name}
                                                     </td>
 
-                                                    <td className="py-3 text-right text-sm font-bold text-slate-900 tabular-nums">
+                                                    <td className="py-3 text-right text-sm font-bold text-primary tabular-nums">
                                                         {formatNumber(item.sessions)}
                                                     </td>
 
-                                                    <td className="py-3 text-right text-sm text-slate-500 tabular-nums">
+                                                    <td className="py-3 text-right text-sm text-tertiary tabular-nums">
                                                         {formatDuration(item.averageDuration)}
                                                     </td>
                                                 </tr>
@@ -489,7 +489,7 @@ const GoogleAnalyticsStats = () => {
                                 </table>
                             </div>
 
-                            <p className="mt-3 text-xs leading-5 text-slate-400">
+                            <p className="mt-3 text-xs leading-5 text-tertiary">
                                 Джерела визначаються за даними GA4.
                                 Частина переходів із застосунків може
                                 відображатися як пряма або невизначена.
@@ -499,18 +499,18 @@ const GoogleAnalyticsStats = () => {
                         {/* ПОПУЛЯРНІ СТОРІНКИ */}
 
                         <div className="min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-                            <h3 className="text-base font-black text-slate-900">
+                            <h3 className="text-base font-black text-primary">
                                 Популярні сторінки
                             </h3>
 
-                            <p className="mt-1 text-xs text-slate-500">
+                            <p className="mt-1 text-xs text-tertiary">
                                 10 сторінок із найбільшою кількістю переглядів
                             </p>
 
                             <div className="mt-5 overflow-x-auto">
                                 <table className="w-full min-w-[440px] text-left">
                                     <thead>
-                                        <tr className="border-b border-slate-200 text-xs text-slate-400">
+                                        <tr className="border-b border-slate-200 text-xs text-tertiary">
                                             <th className="pb-3 font-semibold">
                                                 Сторінка
                                             </th>
@@ -532,25 +532,25 @@ const GoogleAnalyticsStats = () => {
                                                 >
                                                     <td className="max-w-[220px] py-3 pr-3">
                                                         <p
-                                                            className="truncate text-sm font-semibold text-slate-700"
+                                                            className="truncate text-sm font-semibold text-secondary"
                                                             title={page.title}
                                                         >
                                                             {page.title}
                                                         </p>
 
                                                         <p
-                                                            className="mt-1 truncate text-xs text-slate-400"
+                                                            className="mt-1 truncate text-xs text-tertiary"
                                                             title={page.path}
                                                         >
                                                             {page.path}
                                                         </p>
                                                     </td>
 
-                                                    <td className="py-3 text-right text-sm font-bold text-slate-900 tabular-nums">
+                                                    <td className="py-3 text-right text-sm font-bold text-primary tabular-nums">
                                                         {formatNumber(page.views)}
                                                     </td>
 
-                                                    <td className="py-3 text-right text-sm text-slate-500 tabular-nums">
+                                                    <td className="py-3 text-right text-sm text-tertiary tabular-nums">
                                                         {formatNumber(page.users)}
                                                     </td>
                                                 </tr>
@@ -561,7 +561,7 @@ const GoogleAnalyticsStats = () => {
                             </div>
 
                             {!visibleData.pages?.length && (
-                                <p className="py-8 text-center text-sm text-slate-400">
+                                <p className="py-8 text-center text-sm text-tertiary">
                                     Дані про сторінки відсутні.
                                 </p>
                             )}
@@ -573,7 +573,7 @@ const GoogleAnalyticsStats = () => {
             {/* ІНФОРМАЦІЯ ПРО КЕШ */}
 
             {visibleData && updatedAt && (
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-tertiary">
                     Оновлено:{" "}
                     {new Date(updatedAt).toLocaleTimeString("uk-UA", {
                         hour: "2-digit",

@@ -24,11 +24,11 @@ export default function CreateProductListing() {
                         </div>
 
                         <div>
-                            <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+                            <h1 className="text-2xl font-black text-primary sm:text-3xl">
                                 Додати товар
                             </h1>
 
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-tertiary">
                                 Створення партнерського оголошення RBoard
                             </p>
                         </div>

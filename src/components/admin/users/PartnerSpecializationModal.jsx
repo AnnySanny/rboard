@@ -101,21 +101,21 @@ export default function PartnerSpecializationModal({
         {/* Заголовок */}
         <div className="shrink-0 border-b border-slate-100 px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-accent">
               <Handshake size={24} strokeWidth={1.8} />
             </div>
 
             <div className="min-w-0 flex-1">
               <h2
                 id="partner-modal-title"
-                className="text-lg font-black text-slate-950 sm:text-xl"
+                className="text-lg font-black text-primary sm:text-xl"
               >
                 {user.partner
                   ? "Налаштування партнерства"
                   : "Надати партнерство"}
               </h2>
 
-              <p className="mt-1 break-words text-sm text-slate-500">
+              <p className="mt-1 break-words text-sm text-tertiary">
                 {user.login || "Користувач RBoard"}
               </p>
             </div>
@@ -125,7 +125,7 @@ export default function PartnerSpecializationModal({
               onClick={onClose}
               disabled={loading}
               aria-label="Закрити"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-50"
             >
               <X size={20} />
             </button>
@@ -138,15 +138,15 @@ export default function PartnerSpecializationModal({
             <div className="flex items-start gap-3">
               <ShieldCheck
                 size={20}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div>
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-primary">
                   Спеціалізація партнера
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-600">
+                <p className="mt-1 text-xs leading-5 text-secondary">
                   Обрана сфера визначатиме доступні форми
                   оголошень, спеціальні картки та
                   додаткові можливості партнера.
@@ -156,7 +156,7 @@ export default function PartnerSpecializationModal({
           </div>
 
           <fieldset disabled={loading || confirmDisable}>
-            <legend className="mb-3 text-sm font-bold text-slate-900">
+            <legend className="mb-3 text-sm font-bold text-primary">
               Оберіть сферу діяльності
             </legend>
 
@@ -200,7 +200,7 @@ export default function PartnerSpecializationModal({
                         className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                           isSelected
                             ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            : "bg-slate-100 text-tertiary"
                         }`}
                       >
                         <Icon size={22} strokeWidth={1.8} />
@@ -210,7 +210,7 @@ export default function PartnerSpecializationModal({
                         className={`text-xs font-bold leading-5 ${
                           isSelected
                             ? "text-blue-700"
-                            : "text-slate-700"
+                            : "text-secondary"
                         }`}
                       >
                         {item.label}
@@ -244,7 +244,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   disabled={loading}
                   onClick={() => setConfirmDisable(false)}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-secondary hover:bg-slate-100"
                 >
                   Назад
                 </button>
@@ -268,7 +268,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   onClick={onClose}
                   disabled={loading}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-100 disabled:opacity-50"
                 >
                   Закрити
                 </button>

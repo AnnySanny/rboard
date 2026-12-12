@@ -80,7 +80,7 @@ const AdminListingCard = ({
                     onClick={() => onOpenDetails(listing.id)}
                     title="Переглянути всі деталі"
                     aria-label="Переглянути всі деталі"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
                 >
                     <Maximize2
                         className="h-3.5 w-3.5"
@@ -132,7 +132,7 @@ const AdminListingCard = ({
                         className="block w-full text-left"
                         title={listing.title || "Без назви"}
                     >
-                        <h2 className="line-clamp-2 break-words text-sm font-semibold leading-snug text-slate-900 transition hover:text-blue-600 sm:text-[15px]">
+                        <h2 className="line-clamp-2 break-words text-sm font-semibold leading-snug text-primary transition hover:text-accent sm:text-[15px]">
                             {listing.title || "Без назви"}
                         </h2>
                     </button>
@@ -143,7 +143,7 @@ const AdminListingCard = ({
 
                         <div className="flex min-w-0 items-center gap-1.5 text-xs">
 
-                            <UserRound className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <UserRound className="h-3.5 w-3.5 shrink-0 text-tertiary" />
 
                             {isAuthenticated && listing.author?.uid ? (
                                 <button
@@ -155,7 +155,7 @@ const AdminListingCard = ({
                                             )}`
                                         )
                                     }
-                                    className="flex min-w-0 items-center gap-1 text-left text-blue-600 hover:underline"
+                                    className="flex min-w-0 items-center gap-1 text-left text-accent hover:underline"
                                 >
                                     <span className="truncate">
                                         {listing.authorName || "Користувач"}
@@ -165,7 +165,7 @@ const AdminListingCard = ({
 
                                 </button>
                             ) : (
-                                <span className="truncate text-slate-600">
+                                <span className="truncate text-secondary">
                                     {listing.authorName || "Не вказано"}
                                 </span>
                             )}
@@ -174,9 +174,9 @@ const AdminListingCard = ({
 
                         {/* Населений пункт */}
 
-                        <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                        <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
-                            <MapPin className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <MapPin className="h-3.5 w-3.5 shrink-0 text-tertiary" />
 
                             <span className="truncate">
                                 {listing.city?.name || "Місто не вказано"}
@@ -186,9 +186,9 @@ const AdminListingCard = ({
 
                         {/* Основний контакт */}
 
-                        <div className="flex items-center gap-1.5 text-xs text-slate-600">
+                        <div className="flex items-center gap-1.5 text-xs text-secondary">
 
-                            <Phone className="h-3.5 w-3.5 shrink-0 text-slate-400" />
+                            <Phone className="h-3.5 w-3.5 shrink-0 text-tertiary" />
 
                             <span className="truncate">
                                 {mainContact?.value || "Контакт не вказано"}
@@ -206,7 +206,7 @@ const AdminListingCard = ({
 
             <div className="mt-3 flex flex-wrap items-center gap-2 text-[10px] sm:text-xs">
 
-                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-slate-500">
+                <span className="inline-flex items-center gap-1 rounded-md bg-slate-100 px-2 py-1 text-tertiary">
                     <Eye className="h-3.5 w-3.5" />
 
                     {Number(listing.views ?? 0)} переглядів
@@ -216,7 +216,7 @@ const AdminListingCard = ({
                     className={`rounded-md px-2 py-1 ${
                         isAuthenticated
                             ? "bg-violet-50 text-violet-600"
-                            : "bg-slate-100 text-slate-500"
+                            : "bg-slate-100 text-tertiary"
                     }`}
                 >
                     {isAuthenticated
@@ -232,7 +232,7 @@ const AdminListingCard = ({
 
                 <div className="flex items-center justify-between gap-2 text-[11px]">
 
-                    <span className="flex items-center gap-1.5 text-slate-500">
+                    <span className="flex items-center gap-1.5 text-tertiary">
 
                         <CalendarDays className="h-3.5 w-3.5 shrink-0" />
 
@@ -240,7 +240,7 @@ const AdminListingCard = ({
 
                     </span>
 
-                    <span className="text-right font-medium tabular-nums text-slate-700">
+                    <span className="text-right font-medium tabular-nums text-secondary">
                         {formatDate(listing.createdAt)}
                     </span>
 
@@ -254,7 +254,7 @@ const AdminListingCard = ({
 
                         <div className="flex items-center justify-between gap-2 border-t border-slate-200/70 pt-2 text-[11px]">
 
-                            <span className="flex items-center gap-1.5 text-slate-500">
+                            <span className="flex items-center gap-1.5 text-tertiary">
 
                                 <Clock3 className="h-3.5 w-3.5 shrink-0" />
 

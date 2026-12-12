@@ -14,7 +14,7 @@ import {
 const TableHeader = ({ children, className = "" }) => (
     <th
         scope="col"
-        className={`whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-slate-500 ${className}`}
+        className={`whitespace-nowrap px-3 py-3 text-left text-xs font-medium text-tertiary ${className}`}
     >
         {children}
     </th>
@@ -22,7 +22,7 @@ const TableHeader = ({ children, className = "" }) => (
 
 const TableCell = ({ children, className = "" }) => (
     <td
-        className={`px-3 py-3 align-middle text-xs text-slate-600 ${className}`}
+        className={`px-3 py-3 align-middle text-xs text-secondary ${className}`}
     >
         {children}
     </td>
@@ -47,7 +47,7 @@ const getStatusIcon = (status, isExpired) => {
     if (isExpired || status === "expired") {
         return {
             Icon: AlertCircle,
-            className: "text-slate-400",
+            className: "text-tertiary",
             label: "Термін завершено",
         };
     }
@@ -245,7 +245,7 @@ const AdminListingsTable = ({
                                                         listing.title ||
                                                         "Без назви"
                                                     }
-                                                    className="block w-full text-left text-[13px] font-medium leading-snug text-slate-800 transition hover:text-[#2861ed]"
+                                                    className="block w-full text-left text-[13px] font-medium leading-snug text-primary transition hover:text-[#2861ed]"
                                                 >
                                                     <span className="line-clamp-2 break-words">
                                                         {listing.title ||
@@ -308,7 +308,7 @@ const AdminListingsTable = ({
 
                                             ) : (
 
-                                                <span className="line-clamp-2 break-words text-slate-700">
+                                                <span className="line-clamp-2 break-words text-secondary">
                                                     {listing.authorName ||
                                                         "Не вказано"}
                                                 </span>
@@ -317,7 +317,7 @@ const AdminListingsTable = ({
 
                                             <p className={`mt-1 text-[10px] ${isAuthenticated
                                                 ? "text-violet-500"
-                                                : "text-slate-400"
+                                                : "text-tertiary"
                                                 }`}>
                                                 {isAuthenticated
                                                     ? "Авторизований"
@@ -327,7 +327,7 @@ const AdminListingsTable = ({
                                                 <div className="mt-1.5">
                                                     <p
                                                         title={mainContact.value}
-                                                        className="max-w-[145px] truncate text-slate-700"
+                                                        className="max-w-[145px] truncate text-secondary"
                                                     >
                                                         {mainContact.value}
                                                     </p>
@@ -373,22 +373,22 @@ const AdminListingsTable = ({
                                     <TableCell>
                                         <div className="space-y-1 tabular-nums">
                                             <div>
-                                                <p className="text-[10px] text-slate-400">
+                                                <p className="text-[10px] text-tertiary">
                                                     Створено
                                                 </p>
 
-                                                <p className="text-[11px] text-slate-700">
+                                                <p className="text-[11px] text-secondary">
                                                     {formatDate(listing.createdAt)}
                                                 </p>
                                             </div>
 
                                             {hasExpiration && (
                                                 <div>
-                                                    <p className="text-[10px] text-slate-400">
+                                                    <p className="text-[10px] text-tertiary">
                                                         Активне до
                                                     </p>
 
-                                                    <p className="text-[11px] text-slate-700">
+                                                    <p className="text-[11px] text-secondary">
                                                         {formatDate(listing.expiresAt)}
                                                     </p>
                                                 </div>
@@ -403,13 +403,13 @@ const AdminListingsTable = ({
                                         <span
                                             className={`inline-flex items-center justify-center gap-1.5 tabular-nums ${Number(listing.views ?? 0) > 0
                                                 ? "text-[#2861ed]"
-                                                : "text-slate-500"
+                                                : "text-tertiary"
                                                 }`}
                                         >
                                             <Eye
                                                 className={`h-3.5 w-3.5 ${Number(listing.views ?? 0) > 0
                                                     ? "text-[#2861ed]"
-                                                    : "text-slate-400"
+                                                    : "text-tertiary"
                                                     }`}
                                             />
 

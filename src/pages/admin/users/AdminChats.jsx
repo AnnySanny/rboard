@@ -132,24 +132,24 @@ const ChatListItem = ({ chat, active, onClick }) => {
                 <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                         <p
-                            className={`min-w-0 truncate text-sm font-bold ${active ? "text-blue-700" : "text-slate-900"
+                            className={`min-w-0 truncate text-sm font-bold ${active ? "text-blue-700" : "text-primary"
                                 }`}
                         >
                             {getParticipantName(first)}
-                            <span className="mx-1 text-slate-400">↔</span>
+                            <span className="mx-1 text-tertiary">↔</span>
                             {getParticipantName(second)}
                         </p>
 
-                        <span className="shrink-0 text-[10px] text-slate-400">
+                        <span className="shrink-0 text-[10px] text-tertiary">
                             {formatDate(chat.lastMessageAt || chat.createdAt)}
                         </span>
                     </div>
 
-                    <p className="mt-1 truncate text-xs font-medium text-slate-500">
+                    <p className="mt-1 truncate text-xs font-medium text-tertiary">
                         {chat.listingTitle || "Без назви оголошення"}
                     </p>
 
-                    <p className="mt-1.5 truncate text-xs text-slate-400">
+                    <p className="mt-1.5 truncate text-xs text-tertiary">
                         {chat.lastMessage || "Немає повідомлень"}
                     </p>
                 </div>
@@ -174,12 +174,12 @@ const MessageBubble = ({ message, chat }) => {
             <div className="max-w-[85%] sm:max-w-[75%]">
                 <div
                     className={`rounded-2xl px-4 py-3 ${isFirst
-                        ? "rounded-bl-md border border-slate-200 bg-white text-slate-800"
+                        ? "rounded-bl-md border border-slate-200 bg-white text-primary"
                         : "rounded-br-md bg-blue-600 text-white"
                         }`}
                 >
                     <p
-                        className={`mb-1.5 text-[11px] font-bold ${isFirst ? "text-blue-600" : "text-blue-100"
+                        className={`mb-1.5 text-[11px] font-bold ${isFirst ? "text-accent" : "text-blue-100"
                             }`}
                     >
                         {getParticipantName(participant)}
@@ -190,7 +190,7 @@ const MessageBubble = ({ message, chat }) => {
                     </p>
 
                     <p
-                        className={`mt-2 text-right text-[10px] ${isFirst ? "text-slate-400" : "text-blue-100"
+                        className={`mt-2 text-right text-[10px] ${isFirst ? "text-tertiary" : "text-blue-100"
                             }`}
                     >
                         {formatDateTime(message.createdAt)}
@@ -654,15 +654,15 @@ export default function AdminChats() {
         <section className="space-y-5">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+                    <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
                         Адміністрування
                     </p>
 
-                    <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+                    <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
                         Чати користувачів
                     </h1>
 
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-tertiary">
                         Перегляд розмов та керування листуванням RBoard.
                     </p>
                 </div>
@@ -671,7 +671,7 @@ export default function AdminChats() {
                     type="button"
                     onClick={() => loadChats(false)}
                     disabled={loadingChats || deletingChat}
-                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                 >
                     <RefreshCw
                         size={16}
@@ -691,15 +691,15 @@ export default function AdminChats() {
                             <div className="flex items-center gap-2">
                                 <MessagesSquare
                                     size={19}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
-                                <h2 className="text-base font-black text-slate-900">
+                                <h2 className="text-base font-black text-primary">
                                     Усі розмови
                                 </h2>
                             </div>
 
-                            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                            <span className="rounded-lg bg-blue-50 px-2.5 py-1 text-xs font-bold text-accent">
                                 {chats.length}
                             </span>
                         </div>
@@ -707,7 +707,7 @@ export default function AdminChats() {
                         <div className="relative mt-4">
                             <Search
                                 size={17}
-                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
                             />
 
                             <input
@@ -717,17 +717,17 @@ export default function AdminChats() {
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Пошук за учасниками..."
-                                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-10 pr-4 text-sm text-primary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
                             />
                         </div>
                     </div>
 
                     <div className="min-h-0 flex-1 space-y-1 overflow-y-auto p-2.5">
                         {loadingChats ? (
-                            <div className="flex items-center justify-center gap-2 py-12 text-sm text-slate-500">
+                            <div className="flex items-center justify-center gap-2 py-12 text-sm text-tertiary">
                                 <LoaderCircle
                                     size={18}
-                                    className="animate-spin text-blue-600"
+                                    className="animate-spin text-accent"
                                 />
                                 Завантаження чатів...
                             </div>
@@ -742,7 +742,7 @@ export default function AdminChats() {
                                     className="mx-auto text-slate-300"
                                 />
 
-                                <p className="mt-3 text-sm font-medium text-slate-400">
+                                <p className="mt-3 text-sm font-medium text-tertiary">
                                     {search
                                         ? "Нічого не знайдено серед завантажених чатів"
                                         : "Чатів поки немає"}
@@ -764,7 +764,7 @@ export default function AdminChats() {
                                 type="button"
                                 onClick={() => loadChats(true)}
                                 disabled={loadingMoreChats}
-                                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-xs font-semibold text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                                className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-3 text-xs font-semibold text-accent transition hover:bg-blue-50 disabled:opacity-50"
                             >
                                 {loadingMoreChats ? (
                                     <LoaderCircle
@@ -781,7 +781,7 @@ export default function AdminChats() {
                     </div>
 
                     <div className="border-t border-slate-100 px-5 py-3">
-                        <p className="text-[11px] text-slate-400">
+                        <p className="text-[11px] text-tertiary">
                             Показано {chats.length} чатів
                             {hasMoreChats ? " · Є ще розмови" : ""}
                         </p>
@@ -800,7 +800,7 @@ export default function AdminChats() {
                                         <button
                                             type="button"
                                             onClick={() => setMobileChatOpen(false)}
-                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-500 hover:bg-slate-100 lg:hidden"
+                                            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary hover:bg-slate-100 lg:hidden"
                                             aria-label="Повернутися до списку чатів"
                                         >
                                             <ArrowLeft size={19} />
@@ -809,18 +809,18 @@ export default function AdminChats() {
                                         <div className="hidden shrink-0 sm:block">
                                             <Users
                                                 size={22}
-                                                className="text-blue-600"
+                                                className="text-accent"
                                             />
                                         </div>
 
                                         <div className="min-w-0">
-                                            <h2 className="truncate text-sm font-black text-slate-900 sm:text-base">
+                                            <h2 className="truncate text-sm font-black text-primary sm:text-base">
                                                 {getParticipantName(selectedChat.users?.[0])}
                                                 {" ↔ "}
                                                 {getParticipantName(selectedChat.users?.[1])}
                                             </h2>
 
-                                            <p className="mt-1 truncate text-xs text-slate-500">
+                                            <p className="mt-1 truncate text-xs text-tertiary">
                                                 {selectedChat.listingTitle ||
                                                     "Оголошення без назви"}
                                             </p>
@@ -834,7 +834,7 @@ export default function AdminChats() {
                                                 loadMessages(selectedChat.id, false)
                                             }
                                             disabled={loadingMessages || deletingChat}
-                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                                            className="flex h-10 w-10 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                                             title="Оновити повідомлення"
                                         >
                                             <RefreshCw
@@ -869,7 +869,7 @@ export default function AdminChats() {
                                         <Link
                                             key={user.uid}
                                             to={`/dashboard/users/${encodeURIComponent(user.uid)}`}
-                                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-700 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                                            className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
                                         >
                                             <ParticipantAvatar
                                                 participant={user}
@@ -889,10 +889,10 @@ export default function AdminChats() {
                                 className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-slate-50/70 p-4 sm:p-6"
                             >
                                 {loadingMessages ? (
-                                    <div className="flex h-full items-center justify-center gap-2 text-sm text-slate-500">
+                                    <div className="flex h-full items-center justify-center gap-2 text-sm text-tertiary">
                                         <LoaderCircle
                                             size={19}
-                                            className="animate-spin text-blue-600"
+                                            className="animate-spin text-accent"
                                         />
                                         Завантаження повідомлень...
                                     </div>
@@ -906,7 +906,7 @@ export default function AdminChats() {
                                                         loadMessages(selectedChat.id, true)
                                                     }
                                                     disabled={loadingMoreMessages}
-                                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 shadow-sm transition hover:bg-blue-50 disabled:opacity-50"
+                                                    className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-accent shadow-sm transition hover:bg-blue-50 disabled:opacity-50"
                                                 >
                                                     {loadingMoreMessages ? (
                                                         <LoaderCircle
@@ -929,7 +929,7 @@ export default function AdminChats() {
                                                     className="text-slate-300"
                                                 />
 
-                                                <p className="mt-4 text-sm font-medium text-slate-400">
+                                                <p className="mt-4 text-sm font-medium text-tertiary">
                                                     У цьому чаті немає повідомлень
                                                 </p>
                                             </div>
@@ -951,10 +951,10 @@ export default function AdminChats() {
                             <div className="flex items-center justify-center gap-2 border-t border-slate-200 bg-white px-5 py-4">
                                 <ShieldCheck
                                     size={17}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
-                                <span className="text-xs font-medium text-slate-500">
+                                <span className="text-xs font-medium text-tertiary">
                                     Режим перегляду · Адміністратор не може надсилати повідомлення
                                 </span>
                             </div>
@@ -964,15 +964,15 @@ export default function AdminChats() {
                             <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50">
                                 <Eye
                                     size={28}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
                             </div>
 
-                            <h3 className="mt-5 text-lg font-black text-slate-900">
+                            <h3 className="mt-5 text-lg font-black text-primary">
                                 Оберіть розмову
                             </h3>
 
-                            <p className="mt-2 max-w-xs text-sm leading-6 text-slate-500">
+                            <p className="mt-2 max-w-xs text-sm leading-6 text-tertiary">
                                 Виберіть чат зі списку, щоб переглянути
                                 його повідомлення та учасників.
                             </p>

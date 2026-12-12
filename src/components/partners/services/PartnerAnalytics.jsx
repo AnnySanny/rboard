@@ -16,7 +16,7 @@ export default function PartnerAnalytics({
             hasAccess={hasAccess}
         >
 
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-sm leading-6 text-secondary">
 
                 Тут відображатиметься розширена статистика
                 ваших оголошень, відвідуваність профілю,

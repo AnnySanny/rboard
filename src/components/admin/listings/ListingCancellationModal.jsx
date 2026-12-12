@@ -120,12 +120,12 @@ export default function ListingCancellationModal({
 
                         <h2
                             id="listing-cancellation-title"
-                            className="text-lg font-bold text-slate-900"
+                            className="text-lg font-bold text-primary"
                         >
                             Скасування оголошення
                         </h2>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-tertiary">
                             Вкажіть причину скасування
                         </p>
 
@@ -136,7 +136,7 @@ export default function ListingCancellationModal({
                         disabled={isSubmitting}
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="rounded-lg p-2 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                        className="rounded-lg p-2 text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-50"
                     >
                         <X size={20} />
                     </button>
@@ -148,11 +148,11 @@ export default function ListingCancellationModal({
 
                     <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-tertiary">
                             Оголошення
                         </p>
 
-                        <p className="mt-1 break-words text-sm font-bold text-slate-900">
+                        <p className="mt-1 break-words text-sm font-bold text-primary">
                             {listing.title || "Без назви"}
                         </p>
 
@@ -161,11 +161,11 @@ export default function ListingCancellationModal({
                     {/* Готові причини */}
                     <div>
 
-                        <h3 className="text-sm font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-primary">
                             Причини скасування
                         </h3>
 
-                        <p className="mb-3 mt-1 text-xs text-slate-500">
+                        <p className="mb-3 mt-1 text-xs text-tertiary">
                             Можна обрати декілька варіантів.
                         </p>
 
@@ -194,7 +194,7 @@ export default function ListingCancellationModal({
                                             className="h-4 w-4 shrink-0 accent-blue-600"
                                         />
 
-                                        <span className="text-sm font-medium text-slate-700">
+                                        <span className="text-sm font-medium text-secondary">
                                             {reason}
                                         </span>
 
@@ -211,7 +211,7 @@ export default function ListingCancellationModal({
 
                         <label
                             htmlFor="custom-cancellation-reason"
-                            className="mb-2 block text-sm font-bold text-slate-900"
+                            className="mb-2 block text-sm font-bold text-primary"
                         >
                             Власна причина або уточнення
                         </label>
@@ -226,10 +226,10 @@ export default function ListingCancellationModal({
                             maxLength={MAX_CUSTOM_REASON_LENGTH}
                             rows={2}
                             placeholder="Вкажіть додаткову інформацію..."
-                            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
+                            className="w-full resize-none rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm leading-6 text-secondary outline-none transition placeholder:text-tertiary focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-100"
                         />
 
-                        <p className="mt-1 text-right text-xs text-slate-400">
+                        <p className="mt-1 text-right text-xs text-tertiary">
 
                             {customReason.length} / {MAX_CUSTOM_REASON_LENGTH}
 
@@ -242,7 +242,7 @@ export default function ListingCancellationModal({
 
                         <Info
                             size={17}
-                            className="mt-0.5 shrink-0 text-blue-600"
+                            className="mt-0.5 shrink-0 text-accent"
                         />
 
                         <p className="text-xs leading-5 text-blue-700">
@@ -261,7 +261,7 @@ export default function ListingCancellationModal({
                         type="button"
                         disabled={isSubmitting}
                         onClick={onClose}
-                        className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                        className="rounded-xl border border-slate-200 px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
                     >
                         Назад
                     </button>

@@ -30,16 +30,16 @@ export default function NetworkStatus() {
           <WifiOff size={38} strokeWidth={1.8} />
         </div>
 
-        <h2 className="mt-6 text-2xl font-black text-slate-900">
+        <h2 className="mt-6 text-2xl font-black text-primary">
           Немає інтернету
         </h2>
 
-        <p className="mt-3 text-sm leading-6 text-slate-500">
+        <p className="mt-3 text-sm leading-6 text-tertiary">
           Схоже, з'єднання з інтернетом втрачено.
           Перевірте Wi-Fi або мобільну мережу.
         </p>
 
-        <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600">
+        <div className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-sm font-semibold text-accent">
           <LoaderCircle
             size={18}
             className="animate-spin"
@@ -47,7 +47,7 @@ export default function NetworkStatus() {
           Очікуємо відновлення з'єднання...
         </div>
 
-        <p className="mt-4 text-xs text-slate-400">
+        <p className="mt-4 text-xs text-tertiary">
           Сторінка відновить роботу після підключення.
         </p>
 

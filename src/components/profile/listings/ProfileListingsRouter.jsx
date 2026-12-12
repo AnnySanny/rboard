@@ -41,11 +41,11 @@ export default function ProfileListingsRouter({
             ) : (
                 <section className="rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-sm">
 
-                    <p className="text-sm font-semibold text-slate-700">
+                    <p className="text-sm font-semibold text-secondary">
                         Партнерські оголошення
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-tertiary">
                         Для цієї спеціалізації каталог
                         поки не налаштовано.
                     </p>

@@ -73,11 +73,11 @@ function DetailItem({ label, value }) {
 
     return (
         <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-3">
-            <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+            <p className="text-[11px] font-bold uppercase tracking-wide text-tertiary">
                 {label}
             </p>
 
-            <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+            <p className="mt-1 break-words text-sm font-semibold text-primary">
                 {value}
             </p>
         </div>
@@ -353,7 +353,7 @@ export default function RealEstateDetails({
                             className="shrink-0 text-violet-600"
                         />
 
-                        <h3 className="text-sm font-bold text-slate-900">
+                        <h3 className="text-sm font-bold text-primary">
                             Дані нерухомості
                         </h3>
                     </div>
@@ -381,7 +381,7 @@ export default function RealEstateDetails({
                         />
                     </div>
 
-                    <h3 className="text-sm font-semibold text-slate-800">
+                    <h3 className="text-sm font-semibold text-primary">
                         Характеристики нерухомості
                     </h3>
 
@@ -403,13 +403,13 @@ export default function RealEstateDetails({
                             </span>
 
                             {realEstate.priceMode === "per_sotka" && (
-                                <span className="text-xs font-bold text-blue-600">
+                                <span className="text-xs font-bold text-accent">
                                     / сотку
                                 </span>
                             )}
 
                             {realEstate.negotiable && (
-                                <span className="text-xs font-medium text-slate-500">
+                                <span className="text-xs font-medium text-tertiary">
                                     · можливий торг
                                 </span>
                             )}
@@ -459,14 +459,14 @@ export default function RealEstateDetails({
                     {/* Додатковий телефон */}
                     {realEstate.secondContact && (
                         <div className="mt-3 flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-3">
-                            <Phone size={17} className="mt-0.5 shrink-0 text-blue-600" />
+                            <Phone size={17} className="mt-0.5 shrink-0 text-accent" />
 
                             <div className="min-w-0">
-                                <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                <p className="text-[11px] font-bold uppercase tracking-wide text-tertiary">
                                     Додатковий контакт
                                 </p>
 
-                                <p className="mt-1 break-all text-sm font-semibold text-slate-800">
+                                <p className="mt-1 break-all text-sm font-semibold text-primary">
                                     {realEstate.secondContact}
                                 </p>
                             </div>
@@ -485,12 +485,12 @@ export default function RealEstateDetails({
                             : "mt-4 border-t border-violet-100 pt-4"
                     }>
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <h4 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-                                <Video size={17} className="text-blue-600" />
+                            <h4 className="flex items-center gap-2 text-sm font-bold text-primary">
+                                <Video size={17} className="text-accent" />
                                 Відеоогляд
 
                                 {timecodes.length > 0 && (
-                                    <span className="hidden rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-slate-500 md:inline-flex">
+                                    <span className="hidden rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold text-tertiary md:inline-flex">
                                         {timecodes.length} фрагментів
                                     </span>
                                 )}
@@ -501,7 +501,7 @@ export default function RealEstateDetails({
                                     href={videoUrl}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 hover:text-blue-700"
+                                    className="inline-flex items-center gap-1 text-xs font-semibold text-accent hover:text-blue-700"
                                 >
                                     Facebook
                                     <ExternalLink size={13} />
@@ -578,13 +578,13 @@ export default function RealEstateDetails({
                                         </span>
 
                                         <span className="min-w-0 flex-1">
-                                            <span className="block break-words text-sm font-semibold text-slate-800">
+                                            <span className="block break-words text-sm font-semibold text-primary">
                                                 {item.title || "Без назви"}
                                             </span>
 
                                             {item.rotation &&
                                                 item.rotation !== "none" && (
-                                                    <span className="mt-1 block text-xs text-slate-500">
+                                                    <span className="mt-1 block text-xs text-tertiary">
                                                         {item.rotation === "right"
                                                             ? "Поворот праворуч 90°"
                                                             : "Поворот ліворуч 90°"}

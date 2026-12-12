@@ -183,18 +183,18 @@ export default function ChatWindow({
     if (!chat) {
         return (
             <div className="flex h-full flex-col items-center justify-center bg-[#f8faff] px-6 text-center">
-                <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-blue-100 text-blue-600">
+                <div className="mb-5 flex h-24 w-24 items-center justify-center rounded-3xl bg-blue-100 text-accent">
                     <MessageCircle
                         size={43}
                         strokeWidth={1.5}
                     />
                 </div>
 
-                <h2 className="text-xl font-black text-slate-900">
+                <h2 className="text-xl font-black text-primary">
                     Ваші повідомлення
                 </h2>
 
-                <p className="mt-3 max-w-sm text-sm leading-7 text-slate-500">
+                <p className="mt-3 max-w-sm text-sm leading-7 text-tertiary">
                     Оберіть розмову зі списку, щоб переглянути повідомлення.
                 </p>
             </div>
@@ -218,7 +218,7 @@ export default function ChatWindow({
                         type="button"
                         onClick={onBack}
                         aria-label="Повернутися до діалогів"
-                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-slate-600 transition hover:bg-slate-100 md:hidden"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-secondary transition hover:bg-slate-100 md:hidden"
                     >
                         <ArrowLeft size={21} />
                     </button>
@@ -256,12 +256,12 @@ export default function ChatWindow({
                     {profileUrl ? (
                         <Link
                             to={profileUrl}
-                            className="block w-fit max-w-full truncate text-sm font-bold text-slate-900 transition hover:text-blue-600"
+                            className="block w-fit max-w-full truncate text-sm font-bold text-primary transition hover:text-accent"
                         >
                             {otherUserName}
                         </Link>
                     ) : (
-                        <p className="truncate text-sm font-bold text-slate-900">
+                        <p className="truncate text-sm font-bold text-primary">
                             {otherUserName}
                         </p>
                     )}
@@ -290,7 +290,7 @@ export default function ChatWindow({
                             to={profileUrl}
                             title="Переглянути профіль"
                             aria-label="Переглянути профіль"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
                         >
                             <ExternalLink size={17} />
                         </Link>
@@ -303,7 +303,7 @@ export default function ChatWindow({
                             disabled={deletingChat}
                             title="Поскаржитися на чат"
                             aria-label="Поскаржитися на чат"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <Flag size={17} strokeWidth={1.8} />
                         </button>
@@ -316,7 +316,7 @@ export default function ChatWindow({
                             disabled={deletingChat}
                             title="Видалити чат для обох учасників"
                             aria-label="Видалити чат"
-                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {deletingChat ? (
                                 <LoaderCircle
@@ -348,22 +348,22 @@ export default function ChatWindow({
                             <div className="mb-3 flex items-center gap-2">
                                 <FileText
                                     size={16}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
-                                <span className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+                                <span className="text-[11px] font-semibold uppercase tracking-wide text-tertiary">
                                     Розмова про оголошення
                                 </span>
                             </div>
 
                             <div className="flex items-center gap-3">
                                 <div className="min-w-0 flex-1">
-                                    <p className="break-words text-sm font-bold text-slate-900 transition group-hover:text-blue-600">
+                                    <p className="break-words text-sm font-bold text-primary transition group-hover:text-accent">
                                         {chat.listing.title ||
                                             "Переглянути оголошення"}
                                     </p>
 
-                                    <p className="mt-2 text-xs font-semibold text-blue-600">
+                                    <p className="mt-2 text-xs font-semibold text-accent">
                                         Переглянути деталі
                                     </p>
                                 </div>
@@ -382,7 +382,7 @@ export default function ChatWindow({
                                 type="button"
                                 onClick={handleLoadOlderMessages}
                                 disabled={loadingOlderMessages}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 shadow-sm transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
+                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-blue-100 bg-white px-4 py-2.5 text-xs font-semibold text-accent shadow-sm transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60 sm:text-sm"
                             >
                                 {loadingOlderMessages ? (
                                     <LoaderCircle
@@ -408,11 +408,11 @@ export default function ChatWindow({
                                 className="mx-auto text-slate-300"
                             />
 
-                            <p className="mt-3 text-sm font-semibold text-slate-700">
+                            <p className="mt-3 text-sm font-semibold text-secondary">
                                 Розмову ще не розпочато
                             </p>
 
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs text-tertiary">
                                 Історії повідомлень поки немає.
                             </p>
                             {canCollectBoots && !hasFound("c4r8j2n6w5") && (

@@ -689,7 +689,7 @@ const AdminFinances = () => {
             Icon: Wallet,
             color:
                 totals.balance >= 0
-                    ? "text-blue-600"
+                    ? "text-accent"
                     : "text-red-600",
             background: "bg-blue-50",
         },
@@ -706,16 +706,16 @@ const AdminFinances = () => {
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
 
                     <div className="flex items-center gap-4">
-                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-accent">
                             <Wallet size={25} />
                         </div>
 
                         <div>
-                            <h1 className="text-2xl font-black text-slate-950">
+                            <h1 className="text-2xl font-black text-primary">
                                 Фінанси
                             </h1>
 
-                            <p className="mt-1 text-sm text-slate-500">
+                            <p className="mt-1 text-sm text-tertiary">
                                 Облік доходів та витрат RBoard
                             </p>
                         </div>
@@ -726,7 +726,7 @@ const AdminFinances = () => {
                             type="button"
                             onClick={() => loadOperations(true)}
                             disabled={loading || saving}
-                            className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                            className="flex shrink-0 items-center justify-center gap-2 rounded-xl border border-slate-200 px-4 py-2.5 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
                         >
                             <RefreshCw
                                 size={17}
@@ -738,7 +738,7 @@ const AdminFinances = () => {
                         <div className="flex min-w-0 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 sm:flex-none">
                             <CalendarDays
                                 size={17}
-                                className="shrink-0 text-slate-500"
+                                className="shrink-0 text-tertiary"
                             />
 
                             <select
@@ -746,7 +746,7 @@ const AdminFinances = () => {
                                 onChange={(event) =>
                                     setSelectedPeriod(event.target.value)
                                 }
-                                className="w-full min-w-0 cursor-pointer bg-transparent py-2.5 text-sm font-semibold text-slate-600 outline-none sm:w-auto"
+                                className="w-full min-w-0 cursor-pointer bg-transparent py-2.5 text-sm font-semibold text-secondary outline-none sm:w-auto"
                             >
                                 <option value="all">
                                     За весь час
@@ -816,7 +816,7 @@ const AdminFinances = () => {
                                 <Icon className="h-[18px] w-[18px] sm:h-[22px] sm:w-[22px]" />
                             </div>
 
-                            <p className="shrink-0 text-sm font-semibold text-slate-500">
+                            <p className="shrink-0 text-sm font-semibold text-tertiary">
                                 {title}
                             </p>
 
@@ -841,7 +841,7 @@ const AdminFinances = () => {
                                 className="animate-spin text-[#2861ed]"
                             />
 
-                            <p className="text-sm font-medium text-slate-600">
+                            <p className="text-sm font-medium text-secondary">
                                 Формуємо фінансову аналітику...
                             </p>
                         </div>
@@ -858,7 +858,7 @@ const AdminFinances = () => {
                                         className="animate-spin text-[#2861ed]"
                                     />
 
-                                    <span className="text-sm text-slate-500">
+                                    <span className="text-sm text-tertiary">
                                         Завантаження графіків...
                                     </span>
                                 </div>
@@ -878,16 +878,16 @@ const AdminFinances = () => {
                 className="space-y-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:space-y-5 sm:rounded-3xl sm:p-7"
             >
                 <div className="flex flex-wrap items-center justify-between gap-2 sm:gap-3">
-                    <h2 className="flex items-center gap-2 text-lg font-bold text-slate-950">
+                    <h2 className="flex items-center gap-2 text-lg font-bold text-primary">
                         {editingId ? (
                             <Pencil
                                 size={20}
-                                className="text-blue-600"
+                                className="text-accent"
                             />
                         ) : (
                             <Plus
                                 size={21}
-                                className="text-blue-600"
+                                className="text-accent"
                             />
                         )}
 
@@ -895,7 +895,7 @@ const AdminFinances = () => {
                             ? "Редагування операції"
                             : "Додати операцію"}
                     </h2>
-                    <div className="order-last flex w-full items-center gap-1.5 text-[11px] text-slate-500 sm:order-none sm:w-auto sm:gap-2 sm:text-xs">
+                    <div className="order-last flex w-full items-center gap-1.5 text-[11px] text-tertiary sm:order-none sm:w-auto sm:gap-2 sm:text-xs">
                         <CalendarDays size={15} />
 
                         {editingId
@@ -907,7 +907,7 @@ const AdminFinances = () => {
                             type="button"
                             disabled={saving}
                             onClick={resetForm}
-                            className="flex items-center gap-1 text-sm font-semibold text-slate-500 hover:text-slate-900"
+                            className="flex items-center gap-1 text-sm font-semibold text-tertiary hover:text-primary"
                         >
                             <X size={17} />
                             Скасувати
@@ -923,7 +923,7 @@ const AdminFinances = () => {
                         onClick={() => setType("expense")}
                         className={`flex items-center justify-center gap-1.5 rounded-lg border p-2 text-sm font-bold transition sm:gap-2 sm:rounded-xl sm:p-3 sm:text-base ${type === "expense"
                             ? "border-red-200 bg-red-50 text-red-600"
-                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                            : "border-slate-200 text-tertiary hover:bg-slate-50"
                             }`}
                     >
                         <TrendingDown className="h-4 w-4 sm:h-[19px] sm:w-[19px]" />
@@ -936,7 +936,7 @@ const AdminFinances = () => {
                         onClick={() => setType("income")}
                         className={`flex items-center justify-center gap-1.5 rounded-lg border p-2 text-sm font-bold transition sm:gap-2 sm:rounded-xl sm:p-3 sm:text-base ${type === "income"
                             ? "border-emerald-200 bg-emerald-50 text-emerald-600"
-                            : "border-slate-200 text-slate-500 hover:bg-slate-50"
+                            : "border-slate-200 text-tertiary hover:bg-slate-50"
                             }`}
                     >
                         <TrendingUp className="h-4 w-4 sm:h-[19px] sm:w-[19px]" />
@@ -950,7 +950,7 @@ const AdminFinances = () => {
                     <div>
                         <label
                             htmlFor="finance-category"
-                            className="mb-2 block text-sm font-semibold text-slate-700"
+                            className="mb-2 block text-sm font-semibold text-secondary"
                         >
                             Категорія
                         </label>
@@ -984,7 +984,7 @@ const AdminFinances = () => {
                     <div>
                         <label
                             htmlFor="finance-amount"
-                            className="mb-2 block text-sm font-semibold text-slate-700"
+                            className="mb-2 block text-sm font-semibold text-secondary"
                         >
                             Сума, грн
                         </label>
@@ -1036,11 +1036,11 @@ const AdminFinances = () => {
                 <div className="flex flex-col gap-3 border-b border-slate-100 p-3 sm:gap-4 sm:p-5 xl:flex-row xl:items-center xl:justify-between">
 
                     <div className="shrink-0">
-                        <h2 className="text-lg font-bold text-slate-950">
+                        <h2 className="text-lg font-bold text-primary">
                             Історія операцій
                         </h2>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-tertiary">
                             {historyLoading
                                 ? "Завантаження..."
                                 : error
@@ -1056,7 +1056,7 @@ const AdminFinances = () => {
 
                             <Search
                                 size={16}
-                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+                                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-tertiary"
                             />
 
                             <input
@@ -1067,7 +1067,7 @@ const AdminFinances = () => {
                                     setSearch(event.target.value)
                                 }
                                 placeholder="Назва або сума..."
-                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-slate-700 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                                className="w-full rounded-xl border border-slate-200 bg-white py-2.5 pl-9 pr-8 text-sm text-secondary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
                             />
 
                             {search && (
@@ -1077,7 +1077,7 @@ const AdminFinances = () => {
                                     onClick={() => setSearch("")}
                                     title="Очистити пошук"
                                     aria-label="Очистити пошук"
-                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                    className="absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-0.5 text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                                 >
                                     <X size={15} />
                                 </button>
@@ -1091,7 +1091,7 @@ const AdminFinances = () => {
                             onChange={(event) =>
                                 setPageSize(event.target.value)
                             }
-                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 outline-none transition focus:border-blue-500 sm:w-auto"
+                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 sm:w-auto"
                         >
                             <option value="10">
                                 Показати: 10
@@ -1121,7 +1121,7 @@ const AdminFinances = () => {
                             onChange={(event) =>
                                 setSelectedType(event.target.value)
                             }
-                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-slate-600 outline-none transition focus:border-blue-500 sm:w-auto"
+                            className="w-full cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 sm:w-auto"
                         >
                             <option value="all">
                                 Усі операції
@@ -1149,10 +1149,10 @@ const AdminFinances = () => {
                     }}
                 >
                     {historyLoading ? (
-                        <div className="flex items-center justify-center gap-2 p-12 text-sm text-slate-500">
+                        <div className="flex items-center justify-center gap-2 p-12 text-sm text-tertiary">
                             <Loader2
                                 size={20}
-                                className="animate-spin text-blue-600"
+                                className="animate-spin text-accent"
                             />
                             Завантаження...
                         </div>
@@ -1163,7 +1163,7 @@ const AdminFinances = () => {
                                 className="text-slate-300"
                             />
 
-                            <p className="text-sm font-semibold text-slate-500">
+                            <p className="text-sm font-semibold text-tertiary">
                                 {error
                                     ? "Дані недоступні"
                                     : normalizedSearch
@@ -1184,7 +1184,7 @@ const AdminFinances = () => {
                                         className="grid grid-cols-[auto_auto_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 p-3 transition hover:bg-slate-50 sm:flex sm:gap-3 sm:p-5"
                                     >
                                         {/* Номер операції */}
-                                        <span className="row-span-2 w-4 shrink-0 self-center text-center text-xs font-bold tabular-nums text-slate-400 sm:w-7 sm:text-sm">
+                                        <span className="row-span-2 w-4 shrink-0 self-center text-center text-xs font-bold tabular-nums text-tertiary sm:w-7 sm:text-sm">
                                             {index + 1}.
                                         </span>
 
@@ -1204,11 +1204,11 @@ const AdminFinances = () => {
 
                                         {/* Назва та дата на комп'ютері */}
                                         <div className="min-w-0 sm:flex-1">
-                                            <p className="break-words text-xs font-bold text-slate-900 sm:text-sm">
+                                            <p className="break-words text-xs font-bold text-primary sm:text-sm">
                                                 {operation.category}
                                             </p>
 
-                                            <p className="mt-1 hidden text-xs text-slate-500 sm:block">
+                                            <p className="mt-1 hidden text-xs text-tertiary sm:block">
                                                 {formatDate(
                                                     operation.createdAt
                                                 )}
@@ -1229,7 +1229,7 @@ const AdminFinances = () => {
                                         </p>
 
                                         {/* Дата на мобільних */}
-                                        <p className="col-start-3 min-w-0 text-[10px] leading-tight text-slate-500 sm:hidden">
+                                        <p className="col-start-3 min-w-0 text-[10px] leading-tight text-tertiary sm:hidden">
                                             {formatDate(
                                                 operation.createdAt
                                             )}
@@ -1245,7 +1245,7 @@ const AdminFinances = () => {
                                                 onClick={() =>
                                                     handleEdit(operation)
                                                 }
-                                                className="rounded-lg p-2 text-slate-400 transition hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                                                className="rounded-lg p-2 text-tertiary transition hover:bg-blue-50 hover:text-accent disabled:opacity-50"
                                             >
                                                 <Pencil className="h-3.5 w-3.5 sm:h-[17px] sm:w-[17px]" />
                                             </button>
@@ -1258,7 +1258,7 @@ const AdminFinances = () => {
                                                 onClick={() =>
                                                     handleDelete(operation)
                                                 }
-                                                className="rounded-lg p-2 text-slate-400 transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
+                                                className="rounded-lg p-2 text-tertiary transition hover:bg-red-50 hover:text-red-600 disabled:opacity-50"
                                             >
                                                 <Trash2 className="h-3.5 w-3.5 sm:h-[17px] sm:w-[17px]" />
                                             </button>

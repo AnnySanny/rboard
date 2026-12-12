@@ -18,7 +18,7 @@ const SlideThree = () => {
             title: "Заповніть основну інформацію",
             description: "Назва, категорія, опис, населений пункт",
             icon: FileText,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-blue-50 text-accent",
         },
         {
             title: "Додайте фотографії",
@@ -72,7 +72,7 @@ const SlideThree = () => {
                         Створення оголошення
                     </p>
 
-                    <h2 className="mt-2 max-w-[300px] text-[23px] font-black leading-[1.02] tracking-[-0.04em] text-slate-950 min-[390px]:text-[26px]">
+                    <h2 className="mt-2 max-w-[300px] text-[23px] font-black leading-[1.02] tracking-[-0.04em] text-primary min-[390px]:text-[26px]">
                         Є що запропонувати?
                         <br />
                         Розкажи про це
@@ -141,7 +141,7 @@ const SlideThree = () => {
                 font-black
                 leading-[1.03]
                 tracking-[-0.035em]
-                text-slate-950
+                text-primary
 
                 lg:mt-3
                 lg:text-[29px]
@@ -166,7 +166,7 @@ const SlideThree = () => {
                 text-[11px]
                 font-medium
                 leading-[1.45]
-                text-slate-500
+                text-tertiary
 
                 lg:mt-3.5
                 lg:text-[12px]
@@ -257,7 +257,7 @@ const SlideThree = () => {
                     text-[12px]
                     font-bold
                     leading-[1.35]
-                    text-slate-800
+                    text-primary
 
                     lg:text-[13px]
                     xl:text-[14px]
@@ -360,7 +360,7 @@ const SlideThree = () => {
                                     text-[12px]
                                     font-black
                                     leading-tight
-                                    text-slate-950
+                                    text-primary
 
                                     lg:text-[13px]
                                     xl:text-[14px]
@@ -377,7 +377,7 @@ const SlideThree = () => {
                                     text-[10px]
                                     font-medium
                                     leading-[1.3]
-                                    text-slate-500
+                                    text-tertiary
 
                                     lg:text-[11px]
 

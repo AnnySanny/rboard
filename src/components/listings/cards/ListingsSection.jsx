@@ -159,7 +159,7 @@ const ListingsSection = ({
                 <div className="col-span-full flex items-center gap-3 py-3 sm:gap-5">
                   <div className="h-px flex-1 bg-blue-200" />
 
-                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600 sm:text-sm">
+                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-accent sm:text-sm">
                     Чобіток нижче ↓
                   </span>
 
@@ -173,11 +173,11 @@ const ListingsSection = ({
       {showSectionItem && !hasMoreListings && (
         <div className="col-span-full flex flex-col items-center justify-center gap-3 rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 px-4 py-8 shadow-sm sm:py-12">
 
-          <h3 className="text-center text-xl font-black text-slate-950 sm:text-2xl">
+          <h3 className="text-center text-xl font-black text-primary sm:text-2xl">
             Ти все-таки мене знайшов!
           </h3>
 
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-tertiary">
             Довгенько довелося шукати, правда? 😄
           </p>
 

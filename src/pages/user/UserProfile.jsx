@@ -361,7 +361,7 @@ export default function UserProfile({
             className={
                 adminView
                     ? "w-full"
-                    : "flex min-h-screen flex-col bg-slate-100"
+                    : "flex min-h-screen flex-col bg-page"
             }
         >
             {!adminView && <Navbar />}
@@ -378,33 +378,33 @@ export default function UserProfile({
                     {loading ? (
                         <div className="flex min-h-80 items-center justify-center">
                             <LoaderCircle
-                                className="animate-spin text-blue-600"
+                                className="animate-spin text-accent"
                                 size={28}
                             />
                         </div>
 
                     ) : error ? (
                         <div className="flex min-h-[65vh] items-center justify-center">
-                            <div className="w-full max-w-lg rounded-3xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm sm:px-10 sm:py-14">
+                            <div className="w-full max-w-lg rounded-3xl border border-border bg-surface px-6 py-12 text-center shadow-card sm:px-10 sm:py-14">
 
                                 {/* Іконка */}
-                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-blue-50 ring-1 ring-blue-100">
+                                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-3xl bg-accent-soft ring-1 ring-accent-border">
                                     <UserRound
                                         size={38}
                                         strokeWidth={1.8}
-                                        className="text-blue-600"
+                                        className="text-accent"
                                     />
                                 </div>
 
                                 {/* Заголовок */}
-                                <h1 className="mt-6 text-xl font-black tracking-tight text-slate-950 sm:text-2xl">
+                                <h1 className="mt-6 text-xl font-black tracking-tight text-primary sm:text-2xl">
                                     {error === "Увійдіть, щоб переглянути свій профіль."
                                         ? "Потрібна авторизація"
                                         : "Не вдалося відкрити профіль"}
                                 </h1>
 
                                 {/* Опис */}
-                                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500">
+                                <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-tertiary">
                                     {error === "Увійдіть, щоб переглянути свій профіль."
                                         ? "Увійдіть у свій акаунт RBoard, щоб переглядати та редагувати особистий профіль."
                                         : error}
@@ -413,7 +413,7 @@ export default function UserProfile({
                                 {/* Кнопка */}
                                 <Link
                                     to="/"
-                                    className="mx-auto mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-7 py-3.5 text-sm font-bold text-white shadow-sm transition duration-200 hover:bg-blue-700 hover:shadow-md active:scale-[0.98] sm:w-auto"
+                                    className="mx-auto mt-7 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-7 py-3.5 text-sm font-bold text-on-brand shadow-card transition duration-200 hover:bg-brand-hover hover:shadow-elevated active:scale-[0.98] sm:w-auto"
                                 >
                                     <ArrowLeft size={18} />
                                     На головну
@@ -427,12 +427,12 @@ export default function UserProfile({
                             {!isEditing && (
                                 <>
                                     {/* Основна інформація */}
-                                    <section className="relative rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+                                    <section className="relative rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                                         {isOwner && (
                                             <button
                                                 type="button"
                                                 onClick={() => setIsEditing(true)}
-                                                className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 transition duration-200 hover:border-blue-200 hover:bg-blue-100 hover:text-blue-700 active:scale-95 sm:right-6 sm:top-6"
+                                                className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition duration-200 hover:border-accent hover:bg-accent/20 hover:text-accent active:scale-95 sm:right-6 sm:top-6"
                                                 aria-label="Редагувати профіль"
                                                 title="Редагувати профіль"
                                             >
@@ -441,7 +441,7 @@ export default function UserProfile({
                                         )}
                                         <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
 
-                                            <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-blue-50 bg-slate-100 sm:mx-0 sm:h-32 sm:w-32">
+                                            <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-accent-soft bg-muted dark:border-accent/25 sm:mx-0 sm:h-32 sm:w-32">
 
                                                 {profile.avatarUrl ? (
                                                     <img
@@ -452,7 +452,7 @@ export default function UserProfile({
                                                 ) : (
                                                     <UserRound
                                                         size={52}
-                                                        className="text-slate-400"
+                                                        className="text-tertiary"
                                                     />
                                                 )}
                                             </div>
@@ -460,7 +460,7 @@ export default function UserProfile({
                                             <div className="min-w-0 flex-1 text-center sm:text-left">
                                                 <div className="flex items-center justify-center gap-2 sm:justify-start">
 
-                                                    <h1 className="min-w-0 break-words text-2xl font-black text-slate-950 sm:text-3xl">
+                                                    <h1 className="min-w-0 break-words text-2xl font-black text-primary sm:text-3xl">
                                                         {profile.login || "Користувач RBoard"}
                                                     </h1>
 
@@ -490,20 +490,25 @@ export default function UserProfile({
                                                 {currentUser && (
                                                     <div className="mt-2 flex justify-center sm:justify-start">
                                                         <span
-                                                            className={`inline-flex items-center gap-2 text-xs font-semibold ${presence.online
-                                                                ? "text-emerald-600"
-                                                                : presence.text === "Перевірка статусу..."
-                                                                    ? "text-slate-400"
-                                                                    : "text-red-500"
-                                                                }`}
+                                                            className={`inline-flex items-center gap-2 text-xs font-semibold 
+             ${presence.online
+                                                                    ? "text-success"
+                                                                    : presence.text === "Перевірка статусу..."
+                                                                        ? "text-tertiary"
+                                                                        : "text-danger"
+                                                                }
+                                                                `}
                                                         >
                                                             <span
-                                                                className={`h-2 w-2 shrink-0 rounded-full ${presence.online
-                                                                    ? "bg-emerald-500"
-                                                                    : presence.text === "Перевірка статусу..."
-                                                                        ? "bg-slate-300"
-                                                                        : "bg-red-400"
-                                                                    }`}
+                                                                className={`h-2 w-2 shrink-0 rounded-full 
+                                                           ${presence.online
+                                                                        ? "bg-emerald-500 dark:bg-success dark:shadow-[0_0_8px_rgba(74,222,128,0.5)]"
+                                                                        : presence.text === "Перевірка статусу..."
+                                                                            ? "bg-slate-300 dark:bg-tertiary"
+                                                                            : "bg-red-400 dark:bg-danger"
+                                                                    }
+                                                                    
+                                                                    `}
                                                             />
 
                                                             {presence.text}
@@ -513,7 +518,7 @@ export default function UserProfile({
 
 
                                                 {cityName && showCity && (
-                                                    <div className="mt-3 flex items-center justify-center gap-2 text-sm text-slate-500 sm:justify-start">
+                                                    <div className="mt-3 flex items-center justify-center gap-2 text-sm text-tertiary sm:justify-start">
                                                         <MapPin size={17} />
                                                         <span>{cityName}</span>
                                                     </div>
@@ -522,17 +527,17 @@ export default function UserProfile({
                                                 {getJoinedDate(profile.createdAt) && (
 
 
-                                                    <div className="mt-3 flex flex-col items-center gap-1.5 text-sm text-slate-400 sm:mt-2 sm:flex-row sm:justify-start sm:gap-2">
+                                                    <div className="mt-3 flex flex-col items-center gap-1.5 text-sm text-tertiary sm:mt-2 sm:flex-row sm:justify-start sm:gap-2">
                                                         {/* Мобільна версія */}
                                                         <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:hidden">
-                                                            <CalendarDays size={15} className="shrink-0 text-slate-400" />
+                                                            <CalendarDays size={15} className="shrink-0 text-tertiary" />
 
-                                                            <span className="text-xs font-medium text-slate-500">
+                                                            <span className="text-xs font-medium text-tertiary">
                                                                 На RBoard з {getJoinedDate(profile.createdAt)}
                                                             </span>
 
                                                             {getDaysOnRBoard(profile.createdAt) !== null && (
-                                                                <span className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] font-bold text-blue-600">
+                                                                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent dark:bg-accent/10 dark:ring-1 dark:ring-inset dark:ring-accent/30">
                                                                     {getDaysOnRBoard(profile.createdAt)} дн.
                                                                 </span>
                                                             )}
@@ -549,7 +554,7 @@ export default function UserProfile({
                                                                 {getDaysOnRBoard(profile.createdAt) !== null && (
                                                                     <>
                                                                         {" "}(
-                                                                        <span className="text-blue-600">
+                                                                        <span className="text-accent">
                                                                             {getDaysOnRBoard(profile.createdAt)} дн.
                                                                         </span>
                                                                         )
@@ -564,19 +569,19 @@ export default function UserProfile({
 
 
                                                 {/* Рейтинг користувача */}
-                                                <div className="mt-3 flex flex-col items-center gap-2 text-sm text-slate-400 sm:items-start">
+                                                <div className="mt-3 flex flex-col items-center gap-2 text-sm text-tertiary sm:items-start">
 
                                                     {/* Середній рейтинг */}
                                                     <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
                                                         <Star
                                                             size={16}
-                                                            className="shrink-0 text-slate-400"
+                                                            className="shrink-0 text-tertiary"
                                                         />
 
                                                         <span>Рейтинг:</span>
 
                                                         {reviewStats.loading ? (
-                                                            <span className="text-xs text-slate-400">
+                                                            <span className="text-xs text-tertiary">
                                                                 Завантаження...
                                                             </span>
                                                         ) : (
@@ -598,7 +603,7 @@ export default function UserProfile({
                                                                             >
                                                                                 <Star
                                                                                     size={17}
-                                                                                    className="fill-slate-100 text-slate-300"
+                                                                                    className="fill-slate-100 text-slate-300 dark:fill-muted dark:text-border-strong"
                                                                                 />
 
                                                                                 <div
@@ -609,7 +614,7 @@ export default function UserProfile({
                                                                                 >
                                                                                     <Star
                                                                                         size={17}
-                                                                                        className="min-w-[17px] fill-amber-400 text-amber-400"
+                                                                                        className="min-w-[17px] fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
                                                                                     />
                                                                                 </div>
                                                                             </div>
@@ -617,7 +622,7 @@ export default function UserProfile({
                                                                     })}
                                                                 </div>
 
-                                                                <span className="font-medium text-blue-600">
+                                                                <span className="font-medium text-accent">
                                                                     {reviewStats.average
                                                                         .toFixed(1)
                                                                         .replace(".", ",")}
@@ -631,12 +636,12 @@ export default function UserProfile({
                                                         <div className="flex items-center justify-center gap-2 sm:justify-start">
                                                             <MessageSquareText
                                                                 size={16}
-                                                                className="shrink-0 text-slate-400"
+                                                                className="shrink-0 text-tertiary"
                                                             />
 
                                                             <span>
                                                                 Кількість відгуків:{" "}
-                                                                <span className="font-medium text-blue-600">
+                                                                <span className="font-medium text-accent">
                                                                     {reviewStats.count}
                                                                 </span>
                                                             </span>
@@ -659,15 +664,15 @@ export default function UserProfile({
                                     {/* Інформація про користувача */}
 
                                     {profile.bio && (
-                                        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
-                                            <h2 className="flex items-center gap-2 text-base font-medium text-slate-900 sm:text-lg">
+                                        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-8">
+                                            <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
                                                 <UserRound
-                                                    className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+                                                    className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
                                                 />
                                                 Про мене
                                             </h2>
 
-                                            <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-slate-600">
+                                            <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-secondary">
                                                 {profile.bio}
                                             </p>
                                         </section>
@@ -745,7 +750,7 @@ export default function UserProfile({
                             )}
 
                             {isOwner && isEditing && (
-                                <section className="rounded-3xl border border-blue-200 bg-white p-5 shadow-sm sm:p-8">
+                                <section className="rounded-3xl border border-accent-border bg-surface p-5 shadow-card sm:p-8 dark:border-accent/30">
                                     <ProfileEditor
                                         profile={profile}
                                         onSaved={handleProfileSaved}

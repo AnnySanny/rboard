@@ -86,11 +86,11 @@ export default function AdminRealEstateEdit() {
                 </div>
 
                 <div className="min-w-0">
-                    <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+                    <h1 className="text-2xl font-black text-primary sm:text-3xl">
                         Редагувати нерухомість
                     </h1>
 
-                    <p className="mt-1 text-sm text-slate-500">
+                    <p className="mt-1 text-sm text-tertiary">
                         Адміністративне редагування партнерського оголошення RBoard
                     </p>
                 </div>
@@ -101,7 +101,7 @@ export default function AdminRealEstateEdit() {
                 <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10">
                     <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
 
-                    <span className="text-sm text-slate-500">
+                    <span className="text-sm text-tertiary">
                         Завантаження оголошення...
                     </span>
                 </div>

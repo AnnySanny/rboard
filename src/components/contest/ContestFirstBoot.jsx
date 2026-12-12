@@ -30,7 +30,7 @@ const ContestFirstBoot = () => {
     if (authLoading || progressLoading) {
         return (
             <div className="flex justify-center py-8">
-                <LoaderCircle className="h-6 w-6 animate-spin text-blue-600" />
+                <LoaderCircle className="h-6 w-6 animate-spin text-accent" />
             </div>
         );
     }
@@ -41,7 +41,7 @@ const ContestFirstBoot = () => {
 
                 <AlertCircle className="h-7 w-7 text-red-400" />
 
-                <p className="mt-2 text-xs font-medium text-slate-500 sm:text-sm">
+                <p className="mt-2 text-xs font-medium text-tertiary sm:text-sm">
                     {progressError}
                     {" "}Спробуйте перезавантажити сторінку.
                 </p>
@@ -76,7 +76,7 @@ const ContestFirstBoot = () => {
                     Чобіток зараховано!
                 </p>
 
-                <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                <p className="mt-1 text-xs text-tertiary sm:text-sm">
                     Продовжуйте шукати інші чобітки.
                 </p>
 
@@ -103,12 +103,12 @@ const ContestFirstBoot = () => {
 
                 {claiming && (
                     <div className="absolute inset-0 flex items-center justify-center">
-                        <LoaderCircle className="h-8 w-8 animate-spin text-blue-600" />
+                        <LoaderCircle className="h-8 w-8 animate-spin text-accent" />
                     </div>
                 )}
             </button>
 
-            <p className="mt-3 text-xs font-bold text-blue-600 sm:text-base">
+            <p className="mt-3 text-xs font-bold text-accent sm:text-base">
                 {claiming
                     ? "Зараховуємо знахідку..."
                     : "Натисніть, щоб забрати чобіток"}

@@ -1056,7 +1056,7 @@ export const managePartnershipWithProgress = async (
 
                 <div class="mb-3 flex items-center justify-between gap-3">
 
-                    <span class="text-xs text-slate-500">
+                    <span class="text-xs text-tertiary">
                         Загальний прогрес
                     </span>
 
@@ -1082,7 +1082,7 @@ export const managePartnershipWithProgress = async (
 
                 </div>
 
-                <p class="mt-2 text-[11px] text-slate-400">
+                <p class="mt-2 text-[11px] text-tertiary">
 
                     Завершено ${completedSteps} з ${steps.length} етапів
 
@@ -1118,7 +1118,7 @@ export const managePartnershipWithProgress = async (
                     ? "bg-emerald-100 text-emerald-600"
                     : isCurrent
                         ? "bg-blue-100 text-[#2861ed]"
-                        : "bg-slate-100 text-slate-400"
+                        : "bg-slate-100 text-tertiary"
                 }">
 
                                 ${isCompleted
@@ -1140,10 +1140,10 @@ export const managePartnershipWithProgress = async (
 
                                 <p class="text-xs leading-5 sm:text-sm
                                     ${isCompleted
-                    ? "text-slate-600"
+                    ? "text-secondary"
                     : isCurrent
                         ? "font-medium text-[#2861ed]"
-                        : "text-slate-400"
+                        : "text-tertiary"
                 }">
 
                                     ${step}
@@ -1177,7 +1177,7 @@ export const managePartnershipWithProgress = async (
 
                 <div class="flex items-center justify-between gap-3 rounded-xl border border-slate-100 bg-slate-50 px-4 py-3">
 
-                    <span class="text-xs text-slate-500">
+                    <span class="text-xs text-tertiary">
 
                         ${completedSteps >= 4
                     ? "Змінено оголошень"
@@ -1186,7 +1186,7 @@ export const managePartnershipWithProgress = async (
 
                     </span>
 
-                    <span class="text-lg font-semibold tabular-nums text-slate-700">
+                    <span class="text-lg font-semibold tabular-nums text-secondary">
 
                         ${count}
 
@@ -1201,7 +1201,7 @@ export const managePartnershipWithProgress = async (
 
             <div class="border-t border-slate-100 pt-3">
 
-                <p class="text-center text-[11px] leading-5 text-slate-400">
+                <p class="text-center text-[11px] leading-5 text-tertiary">
 
                     Не закривайте сторінку до завершення операції.
 
@@ -1249,7 +1249,7 @@ export const managePartnershipWithProgress = async (
 
             popup: "!rounded-2xl !border !border-slate-200 !shadow-2xl",
 
-            title: "!px-0 !pb-4 !pt-1 !text-lg !font-semibold !text-slate-900",
+            title: "!px-0 !pb-4 !pt-1 !text-lg !font-semibold !text-primary",
 
             htmlContainer: "!m-0 !p-0 !text-left",
 

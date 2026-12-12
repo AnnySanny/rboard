@@ -375,7 +375,7 @@ const SnowSearch = ({ onCollect, disabled }) => {
 
                 </button>
 
-                <p className="mt-4 text-center text-xs leading-5 text-slate-400 dark:text-tertiary sm:text-sm">
+                <p className="mt-4 text-center text-xs leading-5 text-tertiary dark:text-tertiary sm:text-sm">
                     Синій — далеко. Червоний — близько.
                     Натисни, коли знайдеш найтепліше місце!
                 </p>
@@ -500,7 +500,7 @@ const Partners = () => {
                                     <Handshake
                                         size={36}
                                         strokeWidth={1.5}
-                                        className="text-slate-400 dark:text-tertiary"
+                                        className="text-tertiary dark:text-tertiary"
                                     />
 
                                     <p className="mt-3 text-sm font-medium text-tertiary">

@@ -932,15 +932,15 @@ const UserListingsContent = ({
                         <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
-                                    <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                                    <span className="text-sm font-bold uppercase tracking-widest text-accent">
                                         Особистий кабінет
                                     </span>
 
-                                    <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                                    <h1 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                         Мої оголошення
                                     </h1>
 
-                                    <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+                                    <p className="mt-3 max-w-2xl text-base leading-7 text-secondary">
                                         Переглядайте та
                                         керуйте своїми
                                         оголошеннями.
@@ -955,7 +955,7 @@ const UserListingsContent = ({
 
                                             <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
 
-                                                <p className="text-center text-xs text-slate-500">
+                                                <p className="text-center text-xs text-tertiary">
 
                                                     {isDefaultQuery
 
@@ -1035,7 +1035,7 @@ const UserListingsContent = ({
                                                         }
                                                         className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm ${showStatistics
                                                             ? "bg-blue-50 text-[#2861ed]"
-                                                            : "text-slate-500 hover:bg-slate-50"
+                                                            : "text-tertiary hover:bg-slate-50"
                                                             }`}
                                                     >
 
@@ -1083,7 +1083,7 @@ const UserListingsContent = ({
                                                 (previous) => previous + 1
                                             )
                                         }
-                                        className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200"
+                                        className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-secondary transition hover:bg-slate-200"
                                     >
                                         Повторити
                                     </button>
@@ -1107,7 +1107,7 @@ const UserListingsContent = ({
 
                                 <section className="rounded-2xl border border-slate-200 bg-white p-6">
 
-                                    <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+                                    <div className="flex items-center justify-center gap-2 text-sm text-tertiary">
 
                                         <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
 
@@ -1124,11 +1124,11 @@ const UserListingsContent = ({
                             <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-8">
 
                                 <div className="text-center">
-                                    <h2 className="text-xl font-black text-slate-950 sm:text-3xl">
+                                    <h2 className="text-xl font-black text-primary sm:text-3xl">
                                         Знайди справжній чобіток!
                                     </h2>
 
-                                    <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">
+                                    <p className="mt-2 text-sm leading-6 text-tertiary sm:text-base">
                                         Серед цих чобітків лише один справжній.
                                         Спробуй його відшукати!
                                     </p>
@@ -1158,7 +1158,7 @@ const UserListingsContent = ({
                                 </div>
 
                                 <div className="mt-5 text-center">
-                                    <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-blue-600 shadow-sm sm:text-sm">
+                                    <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-accent shadow-sm sm:text-sm">
                                         Залишилося чобітків: {colorItems.length}
                                     </span>
                                 </div>
@@ -1245,7 +1245,7 @@ const UserListingsContent = ({
                             />
                             {hasShortSearch ? (
 
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs text-tertiary">
 
                                     Для пошуку введіть хоча б одне слово
                                     з трьох або більше символів.
@@ -1254,7 +1254,7 @@ const UserListingsContent = ({
 
                             ) : isSearchPending ? (
 
-                                <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                                <div className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
 
                                     <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
 
@@ -1270,7 +1270,7 @@ const UserListingsContent = ({
                             <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
                                 <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
-                                <p className="mt-4 text-sm font-semibold text-slate-500">
+                                <p className="mt-4 text-sm font-semibold text-tertiary">
                                     Завантаження
                                     оголошень...
                                 </p>
@@ -1311,7 +1311,7 @@ const UserListingsContent = ({
 
                                 <section className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
 
-                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-tertiary">
 
                                         <svg
                                             className="h-7 w-7"
@@ -1329,7 +1329,7 @@ const UserListingsContent = ({
                                     </div>
 
 
-                                    <h2 className="mt-4 text-base font-semibold text-slate-800">
+                                    <h2 className="mt-4 text-base font-semibold text-primary">
 
                                         {hasMore
                                             ? "Поки збігів не знайдено"
@@ -1338,7 +1338,7 @@ const UserListingsContent = ({
                                     </h2>
 
 
-                                    <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-slate-500">
+                                    <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-tertiary">
 
                                         {hasMore
 
@@ -1498,7 +1498,7 @@ const UserListingsContent = ({
                                     </button>
 
 
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-tertiary">
 
                                         Показано {visibleListings.length}
 
@@ -1513,7 +1513,7 @@ const UserListingsContent = ({
                             !hasMore &&
                             visibleListings.length > 0 && (
 
-                                <p className="py-3 text-center text-xs text-slate-400">
+                                <p className="py-3 text-center text-xs text-tertiary">
 
                                     Показано всі {visibleListings.length} оголошень
 
@@ -1532,7 +1532,7 @@ const UserListingsContent = ({
                                 <button
                                     type="button"
                                     onClick={() => retry()}
-                                    className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
+                                    className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-secondary transition hover:bg-slate-200"
                                 >
                                     Повторити
                                 </button>

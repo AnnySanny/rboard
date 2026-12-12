@@ -35,14 +35,14 @@ const SOCIAL_CONTACTS = [
     key: "facebook",
     label: "Facebook",
     Icon: Facebook,
-    iconStyle: "bg-blue-50 text-blue-600 ring-blue-200",
+    iconStyle: "bg-blue-50 text-accent ring-blue-200",
     hoverStyle: "hover:border-blue-300 hover:bg-blue-50",
   },
   {
     key: "tiktok",
     label: "TikTok",
     Icon: FaTiktok,
-    iconStyle: "bg-slate-100 text-slate-950 ring-slate-300",
+    iconStyle: "bg-slate-100 text-primary ring-slate-300",
     hoverStyle: "hover:border-slate-400 hover:bg-slate-50",
   },
 ];
@@ -217,9 +217,9 @@ if (
 
   return (
     <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
-      <h2 className="flex items-center gap-2 text-base font-medium text-slate-900 sm:text-lg">
+      <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
         <MessageCircle
-          className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+          className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
         />
         Зв'язок зі мною
       </h2>
@@ -235,7 +235,7 @@ if (
                 href={`tel:+${number}`}
                 title="Зателефонувати"
                 aria-label={`Зателефонувати на ${formatPhone(number)}`}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-200 transition hover:bg-blue-100 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-accent ring-1 ring-blue-200 transition hover:bg-blue-100 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg"
               >
                 <Phone className="h-4 w-4 sm:h-[18px] sm:w-[18px] lg:h-4 lg:w-4" />
               </a>
@@ -264,11 +264,11 @@ if (
               aria-label={`Скопіювати номер ${formatPhone(number)}`}
               className="group ml-auto flex min-w-0 items-center justify-end gap-1.5 rounded-lg px-1 py-1 text-right transition hover:bg-blue-100/70 sm:ml-1"
             >
-              <span className="break-all text-sm font-medium text-slate-800 transition group-hover:text-blue-700 sm:text-base lg:whitespace-nowrap lg:text-xs">
+              <span className="break-all text-sm font-medium text-primary transition group-hover:text-blue-700 sm:text-base lg:whitespace-nowrap lg:text-xs">
                 {formatPhone(number)}
               </span>
 
-              <Copy className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-blue-600 sm:h-4 sm:w-4 lg:h-3.5 lg:w-3.5" />
+              <Copy className="h-3.5 w-3.5 shrink-0 text-tertiary transition group-hover:text-accent sm:h-4 sm:w-4 lg:h-3.5 lg:w-3.5" />
             </button>
           </div>
         ))}
@@ -289,7 +289,7 @@ if (
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group flex min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition duration-200 hover:shadow-sm sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5 sm:text-sm lg:shrink-0 lg:gap-1.5 lg:rounded-xl lg:px-2 lg:py-2 lg:text-xs ${hoverStyle}`}
+                  className={`group flex min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-secondary transition duration-200 hover:shadow-sm sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5 sm:text-sm lg:shrink-0 lg:gap-1.5 lg:rounded-xl lg:px-2 lg:py-2 lg:text-xs ${hoverStyle}`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg ${iconStyle}`}
@@ -301,7 +301,7 @@ if (
                     {label}
                   </span>
 
-                  <ExternalLink className="h-3 w-3 shrink-0 text-slate-400 transition group-hover:text-slate-600 sm:h-3.5 sm:w-3.5 lg:h-3 lg:w-3" />
+                  <ExternalLink className="h-3 w-3 shrink-0 text-tertiary transition group-hover:text-secondary sm:h-3.5 sm:w-3.5 lg:h-3 lg:w-3" />
                 </a>
               )
             )}

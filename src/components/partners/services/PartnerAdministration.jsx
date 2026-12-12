@@ -16,7 +16,7 @@ export default function PartnerAdministration({
             hasAccess={hasAccess}
         >
 
-            <p className="text-sm leading-6 text-slate-600">
+            <p className="text-sm leading-6 text-secondary">
 
                 Команда RBoard допоможе зі створенням,
                 редагуванням, актуалізацією та повноцінним

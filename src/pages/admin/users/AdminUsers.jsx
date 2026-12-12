@@ -1147,15 +1147,15 @@ const AdminUsers = () => {
       <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
               Адміністрування
             </span>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
               Користувачі
             </h1>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-secondary">
               Керуйте користувачами,
               їхнім доступом та
               оголошеннями.
@@ -1208,11 +1208,11 @@ const AdminUsers = () => {
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
 
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-slate-700">
+          <p className="text-sm font-semibold text-secondary">
             Статистика оголошень
           </p>
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-tertiary">
             {listingsUpdatedAt
               ? `Оновлено: ${new Date(
                 listingsUpdatedAt
@@ -1233,7 +1233,7 @@ const AdminUsers = () => {
               (current) => current + 1
             )
           }
-          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:cursor-not-allowed disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-semibold text-secondary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
         >
           <RefreshCw
             size={15}
@@ -1266,7 +1266,7 @@ const AdminUsers = () => {
                 )
               }
               placeholder="Пошук за ім’ям, телефоном, поштою..."
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-primary outline-none transition placeholder:text-tertiary focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             />
           </div>
 
@@ -1281,7 +1281,7 @@ const AdminUsers = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             >
               {STATUS_FILTERS.map(
                 (option) => (
@@ -1311,7 +1311,7 @@ const AdminUsers = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
             >
               {SORT_OPTIONS.map(
                 (option) => (
@@ -1344,7 +1344,7 @@ const AdminUsers = () => {
                     : Number(event.target.value)
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {userLimitOptions.map((limit) => (
                 <option key={limit} value={limit}>
@@ -1369,7 +1369,7 @@ const AdminUsers = () => {
         <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
           <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
 
-          <p className="mt-4 text-sm font-semibold text-slate-500">
+          <p className="mt-4 text-sm font-semibold text-tertiary">
             Завантаження
             користувачів...
           </p>
@@ -1392,16 +1392,16 @@ const AdminUsers = () => {
         filteredUsers.length ===
         0 && (
           <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-tertiary">
               <UsersIcon />
             </div>
 
-            <h2 className="mt-4 text-lg font-black text-slate-900">
+            <h2 className="mt-4 text-lg font-black text-primary">
               Користувачів не
               знайдено
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-tertiary">
               Спробуйте змінити
               пошук або фільтри.
             </p>
@@ -1638,7 +1638,7 @@ const UserNameLink = ({ user }) => {
     <Link
       to={`/dashboard/users/${encodeURIComponent(user.id)}`}
       title={user.login || "Без імені"}
-      className="group/name relative block w-full min-w-0 max-w-[180px] overflow-hidden font-black text-slate-900 transition-colors hover:text-blue-600"
+      className="group/name relative block w-full min-w-0 max-w-[180px] overflow-hidden font-black text-primary transition-colors hover:text-accent"
       style={{
         "--name-overflow": `-${overflow}px`,
         "--name-duration": `${Math.max(2, overflow / 35)}s`,
@@ -1699,7 +1699,7 @@ const UserRow = ({
       {/* Користувач */}
       <td className="px-6 py-5">
         <div className="flex items-center gap-3">
-          <span className="flex h-7 min-w-[28px] shrink-0 items-center justify-center self-center rounded-lg bg-slate-100 px-1.5 text-xs font-semibold tabular-nums text-slate-500">
+          <span className="flex h-7 min-w-[28px] shrink-0 items-center justify-center self-center rounded-lg bg-slate-100 px-1.5 text-xs font-semibold tabular-nums text-tertiary">
             {index}
           </span>
           <UserAvatar
@@ -1729,7 +1729,7 @@ const UserRow = ({
             </div>
 
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-tertiary">
               {formatDate(
                 user.createdAt
               )}
@@ -1743,7 +1743,7 @@ const UserRow = ({
           className="
       w-full overflow-hidden text-ellipsis
       whitespace-nowrap
-      text-xs font-bold text-blue-600
+      text-xs font-bold text-accent
     "
           title={user.email || user.phone || "Не вказано"}
         >
@@ -1855,7 +1855,7 @@ const UserMobileCard = ({
           )}
           <Link
             to={`/dashboard/users/${encodeURIComponent(user.id)}`}
-            className="block w-fit max-w-full truncate text-sm font-black text-slate-900 transition hover:text-blue-600"
+            className="block w-fit max-w-full truncate text-sm font-black text-primary transition hover:text-accent"
             title={`Переглянути профіль: ${user.login || "Без імені"}`}
           >
             {user.login || "Без імені"}
@@ -1866,18 +1866,18 @@ const UserMobileCard = ({
               online={user.online}
             />
           </div>
-          <p className="mt-1 break-all text-xs font-medium text-slate-500">
+          <p className="mt-1 break-all text-xs font-medium text-tertiary">
             {user.email || user.phone || "Контакт не вказано"}
           </p>
 
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-tertiary">
             Реєстрація: {formatDate(user.createdAt)}
           </p>
         </div>
 
         <Link
           to={`/dashboard/users/${encodeURIComponent(user.id)}`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-accent"
           aria-label="Переглянути профіль"
         >
           <svg
@@ -1997,17 +1997,17 @@ const ListingsStats = ({
         }`}>
 
         {mobile && (
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-tertiary">
             Оголошення
           </span>
         )}
 
-        <span className="text-xl font-bold tabular-nums tracking-tight text-slate-900">
+        <span className="text-xl font-bold tabular-nums tracking-tight text-primary">
           {total}
         </span>
 
         {!mobile && (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-tertiary">
             оголошень
           </span>
         )}
@@ -2066,7 +2066,7 @@ const ListingsStats = ({
 
             </div>
 
-            <span className={`text-slate-500 ${mobile ? "text-xs" : "text-[10px]"
+            <span className={`text-tertiary ${mobile ? "text-xs" : "text-[10px]"
               }`}>
 
               {item.label}
@@ -2097,7 +2097,7 @@ const UserStatus = ({
       ? "text-red-600"
       : online
         ? "text-emerald-600"
-        : "text-slate-400"
+        : "text-tertiary"
       }`}
   >
     <span
@@ -2127,7 +2127,7 @@ const StatisticsButton = ({
   <button
     type="button"
     onClick={onClick}
-    className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 transition hover:border-blue-200 hover:bg-blue-100"
+    className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-accent transition hover:border-blue-200 hover:bg-blue-100"
     title="Статистика"
   >
     <ChartIcon />
@@ -2147,7 +2147,7 @@ const PartnerButton = ({
     aria-label={partner ? "Скасувати партнерство" : "Зробити партнером"}
     className={`flex h-10 w-10 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-50 ${partner
       ? "border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
-      : "border-slate-200 bg-slate-50 text-slate-500 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+      : "border-slate-200 bg-slate-50 text-tertiary hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
       }`}
   >
     {loading ? (
@@ -2199,10 +2199,10 @@ const ResetPasswordButton = ({
     className="
       flex h-10 w-10 items-center justify-center
       rounded-xl border border-slate-200
-      bg-slate-50 text-slate-600
+      bg-slate-50 text-secondary
       transition
       hover:border-blue-200
-      hover:bg-blue-50 hover:text-blue-600
+      hover:bg-blue-50 hover:text-accent
       disabled:cursor-not-allowed
       disabled:opacity-50
     "
@@ -2275,7 +2275,7 @@ const TableHeader = ({
   alignRight,
 }) => (
   <th
-    className={`px-6 py-4 text-xs font-bold uppercase tracking-wide text-slate-400 ${alignRight
+    className={`px-6 py-4 text-xs font-bold uppercase tracking-wide text-tertiary ${alignRight
       ? "text-right"
       : "text-left"
       }`}
@@ -2395,7 +2395,7 @@ const escapeHtml = (
  */
 const SearchIcon = () => (
   <svg
-    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tertiary"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -2412,7 +2412,7 @@ const SearchIcon = () => (
 
 const SelectArrow = () => (
   <svg
-    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"

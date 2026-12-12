@@ -141,32 +141,32 @@ const getQualityData = ({
     let status = {
         text: "Почніть заповнювати",
         icon: FileText,
-        color: "text-slate-500",
+        color: "text-tertiary",
     };
 
     if (score >= 85) {
         status = {
             text: "Чудове заповнення",
             icon: Award,
-            color: "text-emerald-600",
+            color: "text-success",
         };
     } else if (score >= 65) {
         status = {
             text: "Хороше заповнення",
             icon: CheckCircle2,
-            color: "text-blue-600",
+            color: "text-accent",
         };
     } else if (score >= 40) {
         status = {
             text: "Можна покращити",
             icon: TrendingUp,
-            color: "text-amber-600",
+            color: "text-warning",
         };
     } else if (score > 0) {
         status = {
             text: "Гарний початок",
             icon: Sparkles,
-            color: "text-blue-500",
+            color: "text-accent",
         };
     }
 
@@ -296,15 +296,15 @@ const ListingQualityProgress = ({
     };
 
     // Колір прогресу.
-    const progressColor =
-        score >= 85
-            ? "from-emerald-400 to-emerald-600"
-            : score >= 40
-              ? "from-blue-500 to-indigo-500"
-              : "from-sky-400 to-blue-500";
+const progressColor =
+    score >= 85
+        ? "from-emerald-400 to-emerald-600 dark:from-emerald-400 dark:to-emerald-500"
+        : score >= 40
+          ? "from-blue-500 to-indigo-500 dark:from-blue-400 dark:to-indigo-500"
+          : "from-sky-400 to-blue-500 dark:from-sky-400 dark:to-blue-400";
 
     return (
-        <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <section className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
 
             {/* ОСНОВНИЙ ПРОГРЕС */}
 
@@ -314,15 +314,15 @@ const ListingQualityProgress = ({
 
                 <div className="flex items-center justify-between gap-3">
 
-                    <h2 className="text-sm font-bold text-slate-900">
+                    <h2 className="text-sm font-bold text-primary">
                         Якість оголошення
                     </h2>
 
                     <span
                         className={`text-xl font-black tabular-nums ${
                             score >= 85
-                                ? "text-emerald-600"
-                                : "text-blue-600"
+                                ? "text-success"
+                                : "text-accent"
                         }`}
                         aria-live="polite"
                     >
@@ -333,7 +333,7 @@ const ListingQualityProgress = ({
                 {/* ПРОГРЕС-БАР */}
 
                 <div
-                    className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100"
+                    className="mt-3 h-2.5 overflow-hidden rounded-full bg-hover"
                     role="progressbar"
                     aria-label="Повнота оголошення"
                     aria-valuemin={0}
@@ -367,11 +367,11 @@ const ListingQualityProgress = ({
                         {status.text}
                     </span>
 
-                    <span className="text-slate-300">
+                    <span className="text-tertiary/50">
                         |
                     </span>
 
-                    <span className="inline-flex items-center gap-1.5 text-slate-500">
+                    <span className="inline-flex items-center gap-1.5 text-tertiary">
 
                         <RecommendationIcon
                             className="h-3.5 w-3.5 shrink-0"
@@ -386,11 +386,11 @@ const ListingQualityProgress = ({
             {/* РЕЄСТРАЦІЯ — ТІЛЬКИ ГОСТЯМ */}
 
             {!isAuthenticated && (
-                <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
+                <div className="flex flex-col gap-3 border-t border-border bg-muted/80 px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-5">
 
-                    <p className="text-xs leading-5 text-slate-600 sm:max-w-lg">
+                    <p className="text-xs leading-5 text-secondary sm:max-w-lg">
 
-                        <span className="font-bold text-slate-800">
+                        <span className="font-bold text-primary">
                             Хочете досягти 100%?
                         </span>{" "}
 
@@ -402,7 +402,7 @@ const ListingQualityProgress = ({
                     <button
                         type="button"
                         onClick={handleRegister}
-                        className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2 text-xs font-bold text-white transition hover:bg-blue-700 sm:w-auto"
+                        className="inline-flex min-h-10 w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-on-brand transition hover:bg-brand-hover sm:w-auto"
                     >
                         Створити обліковий запис
 

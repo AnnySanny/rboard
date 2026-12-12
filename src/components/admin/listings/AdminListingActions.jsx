@@ -43,12 +43,12 @@ const AdminListingActions = ({
         tableSection === "buttons";
 
 
-    const selectClass = `min-w-0 w-full border border-slate-200 bg-white font-medium text-slate-700 outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60 ${compact
+    const selectClass = `min-w-0 w-full border border-slate-200 bg-white font-medium text-secondary outline-none transition focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:cursor-not-allowed disabled:opacity-60 ${compact
         ? "rounded-lg px-2 py-2 text-[11px]"
         : "flex-1 rounded-xl px-4 py-3 text-sm"
         }`;
 
-    const buttonClass = `inline-flex shrink-0 items-center justify-center border border-blue-200 bg-blue-50 text-blue-600 transition hover:border-blue-300 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 ${compact
+    const buttonClass = `inline-flex shrink-0 items-center justify-center border border-blue-200 bg-blue-50 text-accent transition hover:border-blue-300 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50 ${compact
         ? "h-8 w-8 rounded-lg"
         : "h-11 w-11 rounded-xl"
         }`;
@@ -67,7 +67,7 @@ const AdminListingActions = ({
                     className={
                         compact || isTable
                             ? "sr-only"
-                            : "mb-2 block text-sm font-semibold text-slate-700"
+                            : "mb-2 block text-sm font-semibold text-secondary"
                     }
                 >
                     Змінити статус
@@ -281,7 +281,7 @@ const AdminListingActions = ({
 
 
             {showManagement && isUpdating && (
-                <p className="mt-3 text-sm font-medium text-blue-600">
+                <p className="mt-3 text-sm font-medium text-accent">
                     Оновлення статусу...
                 </p>
             )

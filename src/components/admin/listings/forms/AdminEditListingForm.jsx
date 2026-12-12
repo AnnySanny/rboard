@@ -975,7 +975,7 @@ const AdminEditListingForm = ({
     const inputClass = (
         fieldName
     ) => {
-        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${errors[fieldName]
+        return `w-full rounded-xl border bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary focus:ring-4 ${errors[fieldName]
             ? "border-red-400 focus:border-red-500 focus:ring-red-100"
             : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
             }`;
@@ -992,7 +992,7 @@ const AdminEditListingForm = ({
                 <div>
                     <label
                         htmlFor="authorName"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Ім’я автора{" "}
                         <span className="text-red-500">
@@ -1029,7 +1029,7 @@ const AdminEditListingForm = ({
                 <div>
                     <label
                         htmlFor="contact"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Контакт{" "}
                         <span className="text-red-500">
@@ -1064,7 +1064,7 @@ const AdminEditListingForm = ({
             <div>
                 <label
                     htmlFor="title"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Назва оголошення{" "}
                     <span className="text-red-500">
@@ -1096,7 +1096,7 @@ const AdminEditListingForm = ({
                         )}
                     </div>
 
-                    <span className="shrink-0 text-xs text-slate-400">
+                    <span className="shrink-0 text-xs text-tertiary">
                         {form.title.length}
                         /120
                     </span>
@@ -1107,7 +1107,7 @@ const AdminEditListingForm = ({
             <div>
                 <label
                     htmlFor="type"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Тип оголошення{" "}
                     <span className="text-red-500">
@@ -1160,10 +1160,10 @@ const AdminEditListingForm = ({
             <div>
                 <label
                     htmlFor="street"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Вулиця{" "}
-                    <span className="font-normal text-slate-400">
+                    <span className="font-normal text-tertiary">
                         — необов’язково
                     </span>
                 </label>
@@ -1225,15 +1225,15 @@ const AdminEditListingForm = ({
                 <div className="mb-2 flex items-center justify-between gap-4">
                     <label
                         htmlFor="comment"
-                        className="text-sm font-semibold text-slate-700"
+                        className="text-sm font-semibold text-secondary"
                     >
                         Опис{" "}
-                        <span className="font-normal text-slate-400">
+                        <span className="font-normal text-tertiary">
                             — необов’язково
                         </span>
                     </label>
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         {
                             form.comment
                                 .length
@@ -1295,11 +1295,11 @@ const AdminEditListingForm = ({
                     />
 
                     <span className="flex-1">
-                        <span className="block text-sm font-bold text-slate-900">
+                        <span className="block text-sm font-bold text-primary">
                             Опублікувати одразу
                         </span>
 
-                        <span className="mt-1 block text-xs leading-5 text-slate-500">
+                        <span className="mt-1 block text-xs leading-5 text-tertiary">
                             Якщо вимкнути для опублікованого
                             оголошення, воно перейде на модерацію.
                         </span>
@@ -1320,11 +1320,11 @@ const AdminEditListingForm = ({
                         />
 
                         <span className="flex-1">
-                            <span className="block text-sm font-bold text-slate-900">
+                            <span className="block text-sm font-bold text-primary">
                                 Надіслати сповіщення в Telegram
                             </span>
 
-                            <span className="mt-1 block text-xs leading-5 text-slate-500">
+                            <span className="mt-1 block text-xs leading-5 text-tertiary">
                                 Повідомити підписників бота
                                 про це оголошення.
                             </span>
@@ -1358,7 +1358,7 @@ const AdminEditListingForm = ({
                             onSuccess();
                         }
                     }}
-                    className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-slate-700 transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                    className="rounded-xl border border-slate-300 bg-white px-6 py-3 text-sm font-bold text-secondary transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     Скасувати
                 </button>

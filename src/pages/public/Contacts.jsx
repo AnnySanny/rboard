@@ -306,7 +306,7 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
             Не розбуди сніговика!
           </h2>
 
-          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
+          <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-tertiary sm:text-base">
             Рухай курсором або пальцем вгору,
             коли сніговик відвернувся.
             Якщо він дивиться на тебе — завмри!
@@ -530,7 +530,7 @@ const SnowmanChallenge = ({ onCollect, disabled }) => {
 
         <div className="mx-auto mt-6 max-w-sm">
 
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500">
+          <div className="flex items-center justify-between text-xs font-bold text-tertiary">
             <span>Шлях до чобітка</span>
             <span>{Math.round(progress * 100)}%</span>
           </div>

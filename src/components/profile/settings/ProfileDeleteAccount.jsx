@@ -815,20 +815,20 @@ export default function ProfileDeleteAccount() {
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-slate-800 transition group-hover:text-red-600">
+        <span className="block text-sm font-bold text-primary transition group-hover:text-red-600">
           {deleting
             ? "Видалення акаунта..."
             : "Видалити акаунт"}
         </span>
 
-        <span className="mt-1 block text-xs leading-5 text-slate-500">
+        <span className="mt-1 block text-xs leading-5 text-tertiary">
           Назавжди видалити профіль, оголошення та листування
         </span>
       </span>
 
       <ChevronRight
         size={18}
-        className="shrink-0 text-slate-400 transition group-hover:text-red-500"
+        className="shrink-0 text-tertiary transition group-hover:text-red-500"
       />
     </button>
   );

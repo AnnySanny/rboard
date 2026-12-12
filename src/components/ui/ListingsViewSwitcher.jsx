@@ -23,7 +23,7 @@ const ListingsViewSwitcher = ({
                 className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm ${
                     value === "cards"
                         ? "bg-blue-50 text-[#2861ed]"
-                        : "text-slate-500 hover:bg-slate-50"
+                        : "text-tertiary hover:bg-slate-50"
                 }`}
             >
 
@@ -44,7 +44,7 @@ const ListingsViewSwitcher = ({
                 className={`flex flex-1 items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:text-sm disabled:cursor-not-allowed disabled:opacity-50 ${
                     value === "table"
                         ? "bg-blue-50 text-[#2861ed]"
-                        : "text-slate-500 hover:bg-slate-50"
+                        : "text-tertiary hover:bg-slate-50"
                 }`}
             >
 

@@ -195,11 +195,11 @@ const MergeChallenge = ({ onCollect, disabled }) => {
             <div className="rounded-3xl border border-blue-100 bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4 shadow-sm sm:p-10">
 
                 <div className="text-center">
-                    <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+                    <h2 className="text-2xl font-black text-primary sm:text-4xl">
                         Об'єднуй чобітки!
                     </h2>
 
-                    <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base sm:leading-7">
+                    <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-tertiary sm:text-base sm:leading-7">
                         Перетягуй чобіток до іншого чобітка
                         такого самого кольору або натискай
                         на них по черзі. Об'єднуй їх, поки
@@ -224,7 +224,7 @@ const MergeChallenge = ({ onCollect, disabled }) => {
                             />
 
                             {level !== 4 && (
-                                <span className="font-bold text-slate-400">
+                                <span className="font-bold text-tertiary">
                                     →
                                 </span>
                             )}
@@ -283,7 +283,7 @@ const MergeChallenge = ({ onCollect, disabled }) => {
                                         className="pointer-events-none h-full w-full object-contain drop-shadow-md"
                                     />
 
-                                    <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[10px] font-black text-slate-600 sm:h-6 sm:w-6 sm:text-xs">
+                                    <span className="pointer-events-none absolute bottom-1 right-1 flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-[10px] font-black text-secondary sm:h-6 sm:w-6 sm:text-xs">
                                         {level}
                                     </span>
                                 </button>
@@ -317,13 +317,13 @@ const MergeChallenge = ({ onCollect, disabled }) => {
                         aria-live="polite"
                         className={`text-sm font-bold sm:text-base ${completed
                             ? "text-emerald-600"
-                            : "text-blue-600"
+                            : "text-accent"
                             }`}
                     >
                         {disabled ? "Зачекай..." : message}
                     </p>
 
-                    <p className="mt-2 text-xs text-slate-400">
+                    <p className="mt-2 text-xs text-tertiary">
                         Залишилося чобітків: {items.filter(Boolean).length}
                     </p>
                 </div>
@@ -367,11 +367,11 @@ const Rules = () => {
                 {/* Заголовок */}
                 <section className="border-b border-slate-200 bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                        <h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-slate-950 sm:text-5xl">
+                        <h1 className="mt-3 max-w-4xl text-4xl font-black tracking-tight text-primary sm:text-5xl">
                             Правила використання сервісу
                         </h1>
 
-                        <p className="mt-6 max-w-3xl text-lg leading-8 text-slate-600">
+                        <p className="mt-6 max-w-3xl text-lg leading-8 text-secondary">
                             RBoard створений для зручного та безпечного
                             розміщення локальних оголошень. Користуючись
                             платформою, ви погоджуєтесь дотримуватися цих
@@ -399,11 +399,11 @@ const Rules = () => {
                                 </svg>
                             </div>
 
-                            <h2 className="mt-6 text-2xl font-black text-slate-950">
+                            <h2 className="mt-6 text-2xl font-black text-primary">
                                 Що можна публікувати
                             </h2>
 
-                            <p className="mt-3 leading-7 text-slate-600">
+                            <p className="mt-3 leading-7 text-secondary">
                                 На платформі дозволено розміщувати
                                 добросовісні та законні оголошення.
                             </p>
@@ -412,7 +412,7 @@ const Rules = () => {
                                 {allowedItems.map((item) => (
                                     <li
                                         key={item}
-                                        className="flex gap-3 text-slate-700"
+                                        className="flex gap-3 text-secondary"
                                     >
                                         <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-200 text-xs font-bold text-emerald-700">
                                             ✓
@@ -442,11 +442,11 @@ const Rules = () => {
                                 </svg>
                             </div>
 
-                            <h2 className="mt-6 text-2xl font-black text-slate-950">
+                            <h2 className="mt-6 text-2xl font-black text-primary">
                                 Що заборонено
                             </h2>
 
-                            <p className="mt-3 leading-7 text-slate-600">
+                            <p className="mt-3 leading-7 text-secondary">
                                 Оголошення не повинні містити незаконний,
                                 небезпечний або неприйнятний контент.
                             </p>
@@ -455,7 +455,7 @@ const Rules = () => {
                                 {prohibitedItems.map((item) => (
                                     <li
                                         key={item}
-                                        className="flex gap-3 text-slate-700"
+                                        className="flex gap-3 text-secondary"
                                     >
                                         <span className="mt-1 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-red-200 text-xs font-bold text-red-700">
                                             ×
@@ -480,21 +480,21 @@ const Rules = () => {
                 <section className="border-y border-slate-200 bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <div className="max-w-3xl">
-                            <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                            <span className="text-sm font-bold uppercase tracking-widest text-accent">
                                 Спілкування
                             </span>
 
-                            <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                            <h2 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                 Поважайте інших користувачів
                             </h2>
 
-                            <p className="mt-5 text-lg leading-8 text-slate-600">
+                            <p className="mt-5 text-lg leading-8 text-secondary">
                                 Забороняються образи, погрози, приниження,
                                 переслідування та інша агресивна поведінка
                                 щодо інших користувачів.
                             </p>
 
-                            <p className="mt-4 text-lg leading-8 text-slate-600">
+                            <p className="mt-4 text-lg leading-8 text-secondary">
                                 Не допускаються висловлювання, спрямовані
                                 на розпалювання ненависті або ворожнечі,
                                 а також дискримінаційні та принизливі
@@ -514,11 +514,11 @@ const Rules = () => {
                                 </span>
                             </div>
 
-                            <h2 className="mt-6 text-3xl font-black tracking-tight text-slate-950">
+                            <h2 className="mt-6 text-3xl font-black tracking-tight text-primary">
                                 Еротичний та неприйнятний контент
                             </h2>
 
-                            <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-600">
+                            <p className="mt-5 max-w-4xl text-lg leading-8 text-secondary">
                                 На RBoard заборонено публікувати
                                 порнографічні матеріали, відверто сексуальні
                                 зображення або відео, пропозиції сексуальних
@@ -527,7 +527,7 @@ const Rules = () => {
                                 платформи.
                             </p>
 
-                            <p className="mt-4 max-w-4xl text-lg leading-8 text-slate-600">
+                            <p className="mt-4 max-w-4xl text-lg leading-8 text-secondary">
                                 Категорично заборонений будь-який сексуальний
                                 або експлуатаційний контент за участю
                                 неповнолітніх.
@@ -541,17 +541,17 @@ const Rules = () => {
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
                         <div className="grid gap-8 lg:grid-cols-3">
                             <div>
-                                <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                                <span className="text-sm font-bold uppercase tracking-widest text-accent">
                                     Безпека
                                 </span>
 
-                                <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950">
+                                <h2 className="mt-3 text-3xl font-black tracking-tight text-primary">
                                     Будьте чесними
                                 </h2>
                             </div>
 
                             <div className="lg:col-span-2">
-                                <p className="text-lg leading-8 text-slate-600">
+                                <p className="text-lg leading-8 text-secondary">
                                     Інформація в оголошенні повинна
                                     відповідати дійсності. Не вводьте інших
                                     користувачів в оману щодо товару,
@@ -559,7 +559,7 @@ const Rules = () => {
                                     важливих характеристик.
                                 </p>
 
-                                <p className="mt-4 text-lg leading-8 text-slate-600">
+                                <p className="mt-4 text-lg leading-8 text-secondary">
                                     Заборонено видавати себе за іншу особу,
                                     використовувати чужі персональні дані
                                     без дозволу, створювати фальшиві
@@ -617,18 +617,18 @@ const Rules = () => {
                 {/* Відповідальність */}
                 <section className="border-t border-slate-200 bg-white">
                     <div className="mx-auto max-w-6xl px-4 py-16 sm:px-6 sm:py-20">
-                        <h2 className="text-3xl font-black tracking-tight text-slate-950">
+                        <h2 className="text-3xl font-black tracking-tight text-primary">
                             Відповідальність користувачів
                         </h2>
 
-                        <p className="mt-5 max-w-4xl text-lg leading-8 text-slate-600">
+                        <p className="mt-5 max-w-4xl text-lg leading-8 text-secondary">
                             Користувач самостійно відповідає за зміст
                             опублікованих оголошень, достовірність наданої
                             інформації та домовленості з іншими
                             користувачами.
                         </p>
 
-                        <p className="mt-4 max-w-4xl text-lg leading-8 text-slate-600">
+                        <p className="mt-4 max-w-4xl text-lg leading-8 text-secondary">
                             RBoard є платформою для розміщення оголошень і
                             не є стороною домовленостей між продавцем,
                             покупцем, замовником або виконавцем послуг.

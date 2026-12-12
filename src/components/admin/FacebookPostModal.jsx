@@ -221,19 +221,19 @@ const FacebookPostModal = ({
                 {/* Заголовок */}
                 <div className="flex shrink-0 items-center justify-between border-b border-slate-100 px-5 py-4 sm:px-6">
                     <div className="flex min-w-0 items-center gap-3">
-                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-accent">
                             <FaFacebookF size={19} />
                         </div>
 
                         <div className="min-w-0">
                             <h2
                                 id="facebook-post-title"
-                                className="text-lg font-black text-slate-950"
+                                className="text-lg font-black text-primary"
                             >
                                 Допис для Facebook
                             </h2>
 
-                            <p className="mt-1 truncate text-xs text-slate-500">
+                            <p className="mt-1 truncate text-xs text-tertiary">
                                 {listing.title || "Оголошення"}
                             </p>
                         </div>
@@ -243,7 +243,7 @@ const FacebookPostModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-slate-100 hover:text-secondary"
                     >
                         <X size={20} />
                     </button>
@@ -255,11 +255,11 @@ const FacebookPostModal = ({
                     {/* Фотографії */}
                     <div>
                         <div className="mb-3 flex items-center justify-between">
-                            <h3 className="text-sm font-bold text-slate-800">
+                            <h3 className="text-sm font-bold text-primary">
                                 Фотографії оголошення
                             </h3>
 
-                            <span className="text-xs text-slate-500">
+                            <span className="text-xs text-tertiary">
                                 {images.length} фото
                             </span>
                         </div>
@@ -305,7 +305,7 @@ const FacebookPostModal = ({
                         inline-flex items-center gap-1.5
                         rounded-lg border border-white/70
                         bg-white/95 px-2.5 py-2
-                        text-xs font-semibold text-slate-700
+                        text-xs font-semibold text-secondary
                         shadow-sm backdrop-blur-sm
                         transition
                         hover:bg-blue-600 hover:text-white
@@ -331,7 +331,7 @@ const FacebookPostModal = ({
                                 ))}
                             </div>
                         ) : (
-                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-8 text-slate-400">
+                            <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 py-8 text-tertiary">
                                 <ImageIcon size={26} />
 
                                 <p className="mt-2 text-sm">
@@ -346,11 +346,11 @@ const FacebookPostModal = ({
                     <div className="mt-6">
                         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <h3 className="text-sm font-bold text-slate-800">
+                                <h3 className="text-sm font-bold text-primary">
                                     Текст допису
                                 </h3>
 
-                                <p className="mt-1 text-xs text-slate-500">
+                                <p className="mt-1 text-xs text-tertiary">
                                     Можна редагувати перед копіюванням
                                 </p>
                             </div>
@@ -358,7 +358,7 @@ const FacebookPostModal = ({
                             <button
                                 type="button"
                                 onClick={resetText}
-                                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-blue-600"
+                                className="inline-flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-tertiary transition hover:bg-slate-100 hover:text-accent"
                             >
                                 <RotateCcw size={14} />
                                 Відновити текст
@@ -373,11 +373,11 @@ const FacebookPostModal = ({
                             }}
                             rows={16}
                             spellCheck
-                            className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-slate-800 outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
+                            className="w-full resize-y rounded-2xl border border-slate-200 bg-slate-50 px-4 py-4 text-sm leading-7 text-primary outline-none transition focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
                             placeholder="Текст допису..."
                         />
 
-                        <div className="mt-2 flex justify-between gap-3 text-xs text-slate-400">
+                        <div className="mt-2 flex justify-between gap-3 text-xs text-tertiary">
                             <span>
                                 Текст сформовано автоматично
                             </span>
@@ -393,7 +393,7 @@ const FacebookPostModal = ({
                         href={listingUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-blue-600 transition hover:text-blue-700"
+                        className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-accent transition hover:text-blue-700"
                     >
                         <ExternalLink size={16} />
                         Переглянути оголошення на RBoard
@@ -405,7 +405,7 @@ const FacebookPostModal = ({
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50"
+                        className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-bold text-secondary transition hover:bg-slate-50"
                     >
                         Закрити
                     </button>
@@ -440,7 +440,7 @@ const FacebookPostModal = ({
             whitespace-nowrap
             rounded-xl border border-slate-200
             bg-white px-4 py-3
-            text-sm font-semibold text-slate-700
+            text-sm font-semibold text-secondary
             shadow-xl
         "
                     >

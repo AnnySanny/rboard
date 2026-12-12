@@ -16,7 +16,7 @@ export default function AdminProductEditForm({
                 onClick={() =>
                     navigate("/dashboard/listings")
                 }
-                className="inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-tertiary transition hover:text-accent"
             >
                 <ArrowLeft size={18} />
 
@@ -27,7 +27,7 @@ export default function AdminProductEditForm({
 
                 <ShieldCheck
                     size={24}
-                    className="shrink-0 text-blue-600"
+                    className="shrink-0 text-accent"
                 />
 
                 <div>
@@ -42,7 +42,7 @@ export default function AdminProductEditForm({
                         публікації залишаються незмінними.
                     </p>
 
-                    <p className="mt-2 text-xs font-semibold text-slate-600">
+                    <p className="mt-2 text-xs font-semibold text-secondary">
                         Власник: {listing.authorName || "Не вказано"}
                     </p>
 

@@ -95,7 +95,7 @@ const CONTACT_OPTIONS = [
     label: "Facebook",
     Icon: Facebook,
     placeholder: "https://facebook.com/username",
-    iconActive: "bg-blue-50 text-blue-600 ring-1 ring-blue-200",
+    iconActive: "bg-blue-50 text-accent ring-1 ring-blue-200",
     borderActive: "border-blue-200 shadow-sm",
     checkboxColor: "accent-blue-600",
   },
@@ -104,7 +104,7 @@ const CONTACT_OPTIONS = [
     label: "TikTok",
     Icon: FaTiktok,
     placeholder: "https://tiktok.com/@username",
-    iconActive: "bg-slate-100 text-slate-950 ring-1 ring-slate-300",
+    iconActive: "bg-slate-100 text-primary ring-1 ring-slate-300",
     borderActive: "border-slate-300 shadow-sm",
     checkboxColor: "accent-slate-900",
   },
@@ -236,7 +236,7 @@ const uploadToCloudinary = async (file) => {
 };
 
 const inputClass =
-  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60";
+  "h-12 w-full rounded-xl border border-slate-200 bg-white px-4 text-sm text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 disabled:opacity-60";
 
 const PrivacyToggle = ({
   checked,
@@ -258,11 +258,11 @@ const PrivacyToggle = ({
     />
 
     <span className="min-w-0">
-      <span className="block text-sm font-bold text-slate-800">
+      <span className="block text-sm font-bold text-primary">
         {title}
       </span>
 
-      <span className="mt-1 block text-xs leading-5 text-slate-500">
+      <span className="mt-1 block text-xs leading-5 text-tertiary">
         {description}
       </span>
     </span>
@@ -611,11 +611,11 @@ export default function ProfileEditor({
     >
       <div className="flex items-start justify-between gap-3">
         <div>
-          <h2 className="text-xl font-black text-slate-950">
+          <h2 className="text-xl font-black text-primary">
             Редагування профілю
           </h2>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-tertiary">
             Налаштуйте інформацію, яку бачитимуть
             відвідувачі RBoard.
           </p>
@@ -626,7 +626,7 @@ export default function ProfileEditor({
           onClick={onCancel}
           disabled={saving}
           aria-label="Закрити редагування"
-          className="rounded-xl border border-slate-200 p-2 text-slate-500 hover:bg-slate-50"
+          className="rounded-xl border border-slate-200 p-2 text-tertiary hover:bg-slate-50"
         >
           <X size={20} />
         </button>
@@ -650,9 +650,9 @@ export default function ProfileEditor({
         <div>
           <label
             htmlFor="profile-login"
-            className="mb-2 block text-sm font-bold text-slate-700"
+            className="mb-2 block text-sm font-bold text-secondary"
           >
-            <UserRound size={16} className="mr-2 inline text-blue-600" />
+            <UserRound size={16} className="mr-2 inline text-accent" />
             Ім'я / логін
           </label>
 
@@ -671,9 +671,9 @@ export default function ProfileEditor({
         <div>
           <label
             htmlFor="profile-phone"
-            className="mb-2 block text-sm font-bold text-slate-700"
+            className="mb-2 block text-sm font-bold text-secondary"
           >
-            <Phone size={16} className="mr-2 inline text-blue-600" />
+            <Phone size={16} className="mr-2 inline text-accent" />
             Номер телефону
           </label>
 
@@ -681,10 +681,10 @@ export default function ProfileEditor({
             id="profile-phone"
             value={form.phone}
             readOnly
-            className={`${inputClass} cursor-not-allowed bg-slate-100 text-slate-500`}
+            className={`${inputClass} cursor-not-allowed bg-slate-100 text-tertiary`}
           />
 
-          <p className="mt-2 text-xs text-slate-400">
+          <p className="mt-2 text-xs text-tertiary">
             Номер для входу не можна змінити.
           </p>
         </div>
@@ -702,14 +702,14 @@ export default function ProfileEditor({
         <div className="md:col-span-2">
           <label
             htmlFor="profile-bio"
-            className="mb-2 flex items-center justify-between gap-3 text-sm font-bold text-slate-700"
+            className="mb-2 flex items-center justify-between gap-3 text-sm font-bold text-secondary"
           >
             <span>
-              <FileText size={16} className="mr-2 inline text-blue-600" />
+              <FileText size={16} className="mr-2 inline text-accent" />
               Про себе
             </span>
 
-            <span className="text-xs font-normal text-slate-400">
+            <span className="text-xs font-normal text-tertiary">
               {form.bio.length}/500
             </span>
           </label>
@@ -724,7 +724,7 @@ export default function ProfileEditor({
             rows={5}
             disabled={saving}
             placeholder="Розкажіть трохи про себе..."
-            className="h-20 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-slate-900 outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:h-auto sm:min-h-[140px]"
+            className="h-20 w-full resize-y rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm leading-6 text-primary outline-none transition focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:h-auto sm:min-h-[140px]"
           />
         </div>
       </div>
@@ -779,13 +779,13 @@ export default function ProfileEditor({
                     <span
                       className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${contact.enabled
                         ? iconActive
-                        : "bg-slate-100 text-slate-500"
+                        : "bg-slate-100 text-tertiary"
                         }`}
                     >
                       <Icon size={18} strokeWidth={2} />
                     </span>
 
-                    <span className="text-sm font-bold text-slate-700">
+                    <span className="text-sm font-bold text-secondary">
                       {label}
                     </span>
                   </label>
@@ -830,7 +830,7 @@ export default function ProfileEditor({
                             ? `profile-error-${key}`
                             : undefined
                         }
-                        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 disabled:bg-slate-50 ${fieldErrors[key]
+                        className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-primary outline-none transition placeholder:text-tertiary disabled:bg-slate-50 ${fieldErrors[key]
                           ? "border-red-400 focus:border-red-500 focus:ring-4 focus:ring-red-100"
                           : "border-slate-200 focus:border-blue-500 focus:ring-4 focus:ring-blue-100"
                           }`}
@@ -925,7 +925,7 @@ export default function ProfileEditor({
             description="Одне налаштування приховає всі додані месенджери та соціальні мережі."
           />
 
-          <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-slate-500">
+          <div className="flex items-start gap-2 rounded-xl bg-slate-50 p-3 text-xs leading-5 text-tertiary">
             <EyeOff size={16} className="mt-0.5 shrink-0" />
             <span>
               Налаштування приватності профілю
@@ -948,7 +948,7 @@ export default function ProfileEditor({
           type="button"
           onClick={onCancel}
           disabled={saving}
-          className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+          className="rounded-xl border border-slate-200 px-6 py-3 text-sm font-bold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
         >
           Скасувати
         </button>

@@ -397,7 +397,7 @@ const Dashboard = () => {
             key: "facebook",
             title: "Facebook",
             Icon: FaFacebookF,
-            color: "text-blue-600",
+            color: "text-accent",
             background: "bg-blue-50",
         },
     ];
@@ -419,16 +419,16 @@ const Dashboard = () => {
             <div className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
                 <div className="flex flex-col gap-7 p-6 sm:p-8 lg:flex-row lg:items-center lg:justify-between">
                     <div>
-                        <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-600">
+                        <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
                             <ShieldCheck size={18} />
                             Панель керування
                         </div>
 
-                        <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                        <h1 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                             Вітаємо в адміністративній панелі
                         </h1>
 
-                        <p className="mt-4 max-w-2xl text-base leading-7 text-slate-600 sm:text-lg">
+                        <p className="mt-4 max-w-2xl text-base leading-7 text-secondary sm:text-lg">
                             Керуйте оголошеннями, користувачами та іншими
                             розділами сервісу RBoard.
                         </p>
@@ -436,19 +436,19 @@ const Dashboard = () => {
 
                     <div className="shrink-0 rounded-2xl border border-blue-100 bg-blue-50/70 p-5 sm:min-w-[285px]">
                         <div className="flex items-center gap-3">
-                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
+                            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-white text-accent shadow-sm">
                                 <CalendarDays size={21} />
                             </div>
 
                             <div>
-                                <p className="text-xs font-bold uppercase tracking-wider text-slate-400">
+                                <p className="text-xs font-bold uppercase tracking-wider text-tertiary">
                                     Сьогодні
                                 </p>
 
-                                <p className="mt-0.5 text-lg font-black text-slate-950">
+                                <p className="mt-0.5 text-lg font-black text-primary">
                                     {formatDate(currentDate)}
 
-                                    <span className="ml-2 uppercase text-blue-600">
+                                    <span className="ml-2 uppercase text-accent">
                                         {formatWeekday(currentDate)}
                                     </span>
                                 </p>
@@ -460,10 +460,10 @@ const Dashboard = () => {
                         <div className="flex items-center gap-3">
                             <Clock3
                                 size={20}
-                                className="text-blue-600"
+                                className="text-accent"
                             />
 
-                            <span className="font-mono text-2xl font-black tracking-tight text-slate-950">
+                            <span className="font-mono text-2xl font-black tracking-tight text-primary">
                                 {formatTime(currentDate)}
                             </span>
                         </div>
@@ -475,10 +475,10 @@ const Dashboard = () => {
             <div className="space-y-5">
                 <div className="flex items-center justify-between gap-4">
                     <div>
-                        <h2 className="text-xl font-black text-slate-950">
+                        <h2 className="text-xl font-black text-primary">
                             Коротка статистика
                         </h2>
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-tertiary">
                             Поточний стан сервісу RBoard.
                         </p>
                     </div>
@@ -486,7 +486,7 @@ const Dashboard = () => {
                     {(statisticsLoading || socialLoading) && (
                         <Loader2
                             size={20}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                     )}
                 </div>
@@ -503,10 +503,10 @@ const Dashboard = () => {
 
                                 <FileText
                                     size={18}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
-                                <h3 className="text-sm font-bold text-slate-800">
+                                <h3 className="text-sm font-bold text-primary">
 
                                     Активність платформи
 
@@ -523,7 +523,7 @@ const Dashboard = () => {
                                         title: "Оголошення",
                                         count: statistics.listings,
                                         Icon: FileText,
-                                        color: "text-blue-600",
+                                        color: "text-accent",
                                         background: "bg-blue-50",
                                         to: "/dashboard/listings",
                                         change: statistics.newListings,
@@ -555,7 +555,7 @@ const Dashboard = () => {
                                     >
                                         <div className="flex items-center justify-between gap-1.5">
 
-                                            <span className="min-w-0 text-xs font-semibold text-slate-500">
+                                            <span className="min-w-0 text-xs font-semibold text-tertiary">
                                                 {item.title}
                                             </span>
 
@@ -570,7 +570,7 @@ const Dashboard = () => {
 
                                         <div className="mt-3">
 
-                                            <p className="break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-slate-950 tabular-nums">
+                                            <p className="break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-primary tabular-nums">
 
                                                 {statisticsLoading || statisticsError
                                                     ? "—"
@@ -587,14 +587,14 @@ const Dashboard = () => {
                                                     <div className="flex flex-wrap items-center gap-1">
                                                         {changeBadge(item.change)}
 
-                                                        <span className="text-[10px] text-slate-400">
+                                                        <span className="text-[10px] text-tertiary">
                                                             сьогодні
                                                         </span>
                                                     </div>
 
                                                 ) : (
 
-                                                    <span className="text-[10px] text-slate-400">
+                                                    <span className="text-[10px] text-tertiary">
                                                         Переглянути
                                                     </span>
 
@@ -602,7 +602,7 @@ const Dashboard = () => {
 
                                                 <ArrowRight
                                                     size={14}
-                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600"
+                                                    className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-accent"
                                                 />
 
                                             </div>
@@ -640,8 +640,8 @@ const Dashboard = () => {
                         <div className="grid gap-4 lg:grid-cols-2">
                             <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
                                 <div className="mb-4 flex items-center gap-2">
-                                    <Users size={18} className="text-blue-600" />
-                                    <h3 className="text-sm font-bold text-slate-800">
+                                    <Users size={18} className="text-accent" />
+                                    <h3 className="text-sm font-bold text-primary">
                                         Аудиторія RBoard
                                     </h3>
                                 </div>
@@ -654,7 +654,7 @@ const Dashboard = () => {
                                             count: statistics.users,
                                             change: statistics.newUsers,
                                             Icon: Users,
-                                            color: "text-blue-600",
+                                            color: "text-accent",
                                             background: "bg-blue-50",
                                         },
                                         {
@@ -678,12 +678,12 @@ const Dashboard = () => {
                                                     <item.Icon size={16} />
                                                 </div>
 
-                                                <span className="min-w-0 text-xs font-semibold text-slate-500">
+                                                <span className="min-w-0 text-xs font-semibold text-tertiary">
                                                     {item.title}
                                                 </span>
                                             </div>
 
-                                            <p className="mt-4 break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-slate-950 tabular-nums">
+                                            <p className="mt-4 break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-primary tabular-nums">
                                                 {statisticsLoading
                                                     ? "—"
                                                     : new Intl.NumberFormat("uk-UA").format(
@@ -697,7 +697,7 @@ const Dashboard = () => {
                                                             {statistics.telegramActive} активних
                                                         </span>
 
-                                                        <span className="text-slate-400">
+                                                        <span className="text-tertiary">
                                                             {statistics.telegramInactive} неактивних
                                                         </span>
                                                     </div>
@@ -720,7 +720,7 @@ const Dashboard = () => {
                                             )}
                                             <div className="mt-2 flex flex-wrap items-center gap-2">
                                                 {changeBadge(item.change)}
-                                                <span className="text-xs text-slate-400">
+                                                <span className="text-xs text-tertiary">
                                                     сьогодні
                                                 </span>
                                             </div>
@@ -737,12 +737,12 @@ const Dashboard = () => {
                                             size={17}
                                             className="text-pink-600"
                                         />
-                                        <h3 className="text-sm font-bold text-slate-800">
+                                        <h3 className="text-sm font-bold text-primary">
                                             Соціальні мережі
                                         </h3>
                                     </div>
 
-                                    <span className="text-[11px] text-slate-400">
+                                    <span className="text-[11px] text-tertiary">
                                         Ручне оновлення
                                     </span>
                                 </div>
@@ -757,7 +757,7 @@ const Dashboard = () => {
                                                 className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 p-3 sm:p-4"
                                             >
                                                 <div className="flex items-center justify-between gap-2">
-                                                    <span className="min-w-0 truncate text-xs font-semibold text-slate-500">
+                                                    <span className="min-w-0 truncate text-xs font-semibold text-tertiary">
                                                         {item.title}
                                                     </span>
 
@@ -774,7 +774,7 @@ const Dashboard = () => {
                                                     </button>
                                                 </div>
 
-                                                <p className="mt-4 break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-slate-950 tabular-nums">
+                                                <p className="mt-4 break-words text-[clamp(1.25rem,2vw,1.875rem)] font-black tracking-tight text-primary tabular-nums">
                                                     {socialLoading
                                                         ? "—"
                                                         : new Intl.NumberFormat(
@@ -784,7 +784,7 @@ const Dashboard = () => {
 
                                                 <div className="mt-2 flex flex-wrap items-center gap-2">
                                                     {changeBadge(data.todayChange)}
-                                                    <span className="text-xs text-slate-400">
+                                                    <span className="text-xs text-tertiary">
                                                         сьогодні
                                                     </span>
                                                 </div>
@@ -806,16 +806,16 @@ const Dashboard = () => {
                     <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
                         <div className="flex flex-wrap items-center justify-between gap-4">
                             <div className="flex items-center gap-3">
-                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent">
                                     <BarChart3 size={23} />
                                 </div>
 
                                 <div>
-                                    <h2 className="text-lg font-black text-slate-950">
+                                    <h2 className="text-lg font-black text-primary">
                                         Google Analytics
                                     </h2>
 
-                                    <p className="mt-1 text-sm text-slate-500">
+                                    <p className="mt-1 text-sm text-tertiary">
                                         Відвідувачі, перегляди та активність RBoard.
                                     </p>
                                 </div>
@@ -840,7 +840,7 @@ const Dashboard = () => {
                                     <div className="flex justify-center py-8">
                                         <Loader2
                                             size={25}
-                                            className="animate-spin text-blue-600"
+                                            className="animate-spin text-accent"
                                         />
                                     </div>
                                 }
@@ -850,11 +850,11 @@ const Dashboard = () => {
                         )}
                     </div>
 
-                    <h2 className="text-xl font-black text-slate-950">
+                    <h2 className="text-xl font-black text-primary">
                         Керування сервісом
                     </h2>
 
-                    <p className="mt-1 text-sm leading-6 text-slate-500">
+                    <p className="mt-1 text-sm leading-6 text-tertiary">
                         Швидкий перехід до основних розділів
                         адміністративної панелі.
                     </p>
@@ -874,23 +874,23 @@ const Dashboard = () => {
                                 className="group relative overflow-hidden rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition duration-200 hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"
                             >
                                 <div className="flex items-start gap-4">
-                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600 transition group-hover:bg-blue-600 group-hover:text-white">
+                                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-accent transition group-hover:bg-blue-600 group-hover:text-white">
                                         <Icon size={21} />
                                     </div>
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center justify-between gap-3">
-                                            <h3 className="font-bold text-slate-950">
+                                            <h3 className="font-bold text-primary">
                                                 {title}
                                             </h3>
 
                                             <ArrowRight
                                                 size={17}
-                                                className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-blue-600"
+                                                className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-accent"
                                             />
                                         </div>
 
-                                        <p className="mt-1.5 text-sm leading-6 text-slate-500">
+                                        <p className="mt-1.5 text-sm leading-6 text-tertiary">
                                             {description}
                                         </p>
                                     </div>
@@ -922,7 +922,7 @@ const Dashboard = () => {
                                 <div
                                     className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl ${socialModal === "instagram"
                                         ? "bg-pink-50 text-pink-600"
-                                        : "bg-blue-50 text-blue-600"
+                                        : "bg-blue-50 text-accent"
                                         }`}
                                 >
                                     {socialModal === "instagram" ? (
@@ -935,12 +935,12 @@ const Dashboard = () => {
                                 <div>
                                     <h2
                                         id="social-modal-title"
-                                        className="text-lg font-black text-slate-950"
+                                        className="text-lg font-black text-primary"
                                     >
                                         Оновити підписників
                                     </h2>
 
-                                    <p className="mt-1 text-sm text-slate-500">
+                                    <p className="mt-1 text-sm text-tertiary">
                                         {socialModal === "instagram"
                                             ? "Instagram"
                                             : "Facebook"}
@@ -953,18 +953,18 @@ const Dashboard = () => {
                                 onClick={closeSocialModal}
                                 disabled={socialSaving}
                                 aria-label="Закрити"
-                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+                                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-slate-100 hover:text-secondary disabled:opacity-50"
                             >
                                 <X size={20} />
                             </button>
                         </div>
 
                         <div className="mt-6 rounded-xl bg-slate-50 p-4">
-                            <p className="text-xs font-semibold text-slate-500">
+                            <p className="text-xs font-semibold text-tertiary">
                                 Зараз підписників
                             </p>
 
-                            <p className="mt-1 text-2xl font-black text-slate-950">
+                            <p className="mt-1 text-2xl font-black text-primary">
                                 {socialStatistics[socialModal].count}
                             </p>
                         </div>
@@ -972,7 +972,7 @@ const Dashboard = () => {
                         <div className="mt-5">
                             <label
                                 htmlFor="social-count"
-                                className="mb-2 block text-sm font-semibold text-slate-700"
+                                className="mb-2 block text-sm font-semibold text-secondary"
                             >
                                 Нова кількість підписників
                             </label>
@@ -1003,7 +1003,7 @@ const Dashboard = () => {
                                 type="button"
                                 disabled={socialSaving}
                                 onClick={closeSocialModal}
-                                className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                                className="rounded-xl border border-slate-200 px-4 py-3 text-sm font-semibold text-secondary transition hover:bg-slate-50 disabled:opacity-50"
                             >
                                 Скасувати
                             </button>

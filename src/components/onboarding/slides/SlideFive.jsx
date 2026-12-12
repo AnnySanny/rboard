@@ -36,7 +36,7 @@ const SlideFive = ({
                         Приєднуйтесь до RBoard
                     </p>
 
-                    <h2 className="mt-2 max-w-[300px] text-[25px] font-black leading-[1.02] tracking-[-0.04em] text-slate-950 min-[390px]:text-[28px]">
+                    <h2 className="mt-2 max-w-[300px] text-[25px] font-black leading-[1.02] tracking-[-0.04em] text-primary min-[390px]:text-[28px]">
                         Готові
                         <br />
                         приєднатися?
@@ -49,7 +49,7 @@ const SlideFive = ({
                             className="shrink-0 text-emerald-500"
                         />
 
-                        <p className="text-[10px] font-bold text-slate-600">
+                        <p className="text-[10px] font-bold text-secondary">
                             Безкоштовна реєстрація за кілька хвилин
                         </p>
                     </div>
@@ -159,7 +159,7 @@ const SlideFive = ({
                     font-black
                     leading-[1.02]
                     tracking-[-0.04em]
-                    text-slate-950
+                    text-primary
 
                     lg:mt-4
                     lg:text-[35px]
@@ -185,7 +185,7 @@ const SlideFive = ({
                     text-[12px]
                     font-medium
                     leading-[1.5]
-                    text-slate-500
+                    text-tertiary
 
                     lg:mt-5
                     lg:text-[14px]
@@ -251,7 +251,7 @@ const SlideFive = ({
                         text-[11px]
                         font-bold
                         leading-[1.35]
-                        text-slate-700
+                        text-secondary
 
                         lg:text-[12px]
                         xl:text-[13px]

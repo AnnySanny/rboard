@@ -19,7 +19,7 @@ const SlideFour = () => {
             title: "Додавайте фотографії",
             description: "Показуйте більше деталей",
             icon: ImagePlus,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-blue-50 text-accent",
         },
         {
             title: "Зберігайте улюблені",
@@ -43,7 +43,7 @@ const SlideFour = () => {
             title: "Керуйте в особистому кабінеті",
             description: "Усі ваші оголошення, улюблені та налаштування",
             icon: User,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-blue-50 text-accent",
         },
     ];
 
@@ -76,13 +76,13 @@ const SlideFour = () => {
                     З обліковим записом
                 </p>
 
-                <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[1.02] tracking-[-0.04em] text-slate-950 min-[390px]:text-[27px]">
+                <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[1.02] tracking-[-0.04em] text-primary min-[390px]:text-[27px]">
                     Значно більше
                     <br />
                     можливостей
                 </h2>
 
-                <p className="mt-3 max-w-[270px] text-[11px] font-semibold leading-[1.4] text-slate-500">
+                <p className="mt-3 max-w-[270px] text-[11px] font-semibold leading-[1.4] text-tertiary">
                     Керуйте оголошеннями, обраним,
                     контактами та статистикою.
                 </p>
@@ -155,7 +155,7 @@ const SlideFour = () => {
                     font-black
                     leading-[1.03]
                     tracking-[-0.035em]
-                    text-slate-950
+                    text-primary
 
                     lg:mt-3
                     lg:text-[32px]
@@ -181,7 +181,7 @@ const SlideFour = () => {
                     text-[10px]
                     font-medium
                     leading-[1.45]
-                    text-slate-500
+                    text-tertiary
 
                     lg:mt-3.5
                     lg:text-[11px]
@@ -296,7 +296,7 @@ const SlideFour = () => {
                                         text-[12px]
                                         font-black
                                         leading-tight
-                                        text-slate-950
+                                        text-primary
 
                                         lg:text-[13px]
                                         xl:text-[15px]
@@ -314,7 +314,7 @@ const SlideFour = () => {
                                         text-[10px]
                                         font-medium
                                         leading-[1.25]
-                                        text-slate-500
+                                        text-tertiary
 
                                         lg:text-[11px]
 

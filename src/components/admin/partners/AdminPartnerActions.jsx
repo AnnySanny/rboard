@@ -67,7 +67,7 @@ const AdminPartnerActions = ({
                 title="Деталі партнерства"
                 onClick={() => onDetails(partner)}
                 mobile={mobile}
-                color="border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100"
+                color="border-blue-100 bg-blue-50 text-accent hover:bg-blue-100"
             />
 
 
@@ -79,7 +79,7 @@ const AdminPartnerActions = ({
                 mobile={mobile}
                 disabled={!onSettings}
                 onClick={() => onSettings(partner)}
-                color="border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+                color="border-slate-200 bg-slate-50 text-secondary hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
             />
 
             {/* Пауза */}

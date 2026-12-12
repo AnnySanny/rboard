@@ -95,7 +95,7 @@ export const PartnerIdentity = ({ partner }) => (
                     partner.ownerUid
                 )}`}
                 title={partner.businessName}
-                className="block max-w-full truncate text-sm font-semibold text-slate-900 transition hover:text-[#2861ed]"
+                className="block max-w-full truncate text-sm font-semibold text-primary transition hover:text-[#2861ed]"
             >
                 {partner.businessName}
             </Link>
@@ -142,7 +142,7 @@ export const PartnerDuration = ({ partner }) => {
 
         <div className="space-y-1">
 
-            <p className="text-xs font-medium tabular-nums text-slate-700">
+            <p className="text-xs font-medium tabular-nums text-secondary">
 
                 {formatPartnerDate(
                     startedAt || partner.createdAt
@@ -150,7 +150,7 @@ export const PartnerDuration = ({ partner }) => {
 
             </p>
 
-            <p className="text-[11px] text-slate-400">
+            <p className="text-[11px] text-tertiary">
 
                 {duration !== null
                     ? `${duration} дн. від початку`
@@ -206,7 +206,7 @@ export const PartnerFeaturesSummary = ({
                         }
                         className={`flex items-center gap-1.5 ${item.enabled
                                 ? "text-[#2861ed]"
-                                : "text-slate-400"
+                                : "text-tertiary"
                             }`}
                     >
 
@@ -249,7 +249,7 @@ const TableHeader = ({
     alignRight = false,
 }) => (
 
-    <th className={`px-4 py-4 text-[11px] font-semibold uppercase tracking-wide text-slate-400 ${alignRight ? "text-right" : "text-left"
+    <th className={`px-4 py-4 text-[11px] font-semibold uppercase tracking-wide text-tertiary ${alignRight ? "text-right" : "text-left"
         }`}>
 
         {children}
@@ -348,7 +348,7 @@ const AdminPartnersTable = ({
 
                         <td className="px-4 py-4">
 
-                            <p className="text-xs text-slate-600">
+                            <p className="text-xs text-secondary">
 
                                 {getPartnerPaymentLabel(
                                     partner

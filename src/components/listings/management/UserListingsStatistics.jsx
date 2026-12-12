@@ -117,7 +117,7 @@ const ExpandButton = ({ onClick, title }) => (
     onClick={onClick}
     title={`Розгорнути: ${title}`}
     aria-label={`Розгорнути: ${title}`}
-    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+    className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
   >
     <Maximize2
       size={15}
@@ -154,7 +154,7 @@ const StatisticCard = ({
 
       </div>
 
-      <p className="min-w-0 text-xs font-medium text-slate-500 sm:text-sm">
+      <p className="min-w-0 text-xs font-medium text-tertiary sm:text-sm">
 
         {title}
 
@@ -168,7 +168,7 @@ const StatisticCard = ({
 
     </p>
 
-    <p className="mt-1 text-[11px] leading-4 text-slate-400 sm:text-xs">
+    <p className="mt-1 text-[11px] leading-4 text-tertiary sm:text-xs">
 
       {description}
 
@@ -208,13 +208,13 @@ const ChartCard = ({
 
         <div className="min-w-0">
 
-          <h3 className="text-xs font-medium text-slate-800 sm:text-sm">
+          <h3 className="text-xs font-medium text-primary sm:text-sm">
 
             {title}
 
           </h3>
 
-          <p className="mt-0.5 text-xs leading-5 text-slate-400">
+          <p className="mt-0.5 text-xs leading-5 text-tertiary">
 
             {description}
 
@@ -255,7 +255,7 @@ const EmptyChart = ({
       className="text-slate-300"
     />
 
-    <p className="text-sm text-slate-500">
+    <p className="text-sm text-tertiary">
 
       {message}
 
@@ -263,7 +263,7 @@ const EmptyChart = ({
 
     {description && (
 
-      <p className="text-xs text-slate-400">
+      <p className="text-xs text-tertiary">
 
         {description}
 
@@ -301,7 +301,7 @@ const ChartTooltip = ({
 
     <div className="rounded-xl border border-slate-200 bg-white px-3 py-2.5 shadow-lg">
 
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-tertiary">
 
         {item.fullDate || item.name}
 
@@ -320,13 +320,13 @@ const ChartTooltip = ({
 
         )}
 
-        <span className="text-sm font-medium text-slate-800">
+        <span className="text-sm font-medium text-primary">
 
           {formatNumber(value)}
 
         </span>
 
-        <span className="text-xs text-slate-400">
+        <span className="text-xs text-tertiary">
 
           оголошень
 
@@ -336,7 +336,7 @@ const ChartTooltip = ({
 
       {item.percent !== undefined && (
 
-        <p className="mt-1 text-xs text-slate-400">
+        <p className="mt-1 text-xs text-tertiary">
 
           {item.percent}% від загальної кількості
 
@@ -378,7 +378,7 @@ const ChartLegend = ({
 
           <span
             title={item.name}
-            className="truncate text-xs text-slate-600"
+            className="truncate text-xs text-secondary"
           >
 
             {item.name}
@@ -389,13 +389,13 @@ const ChartLegend = ({
 
         <div className="flex shrink-0 items-center gap-3">
 
-          <span className="text-xs tabular-nums text-slate-400">
+          <span className="text-xs tabular-nums text-tertiary">
 
             {item.percent}%
 
           </span>
 
-          <span className="min-w-[24px] text-right text-xs font-medium tabular-nums text-slate-700">
+          <span className="min-w-[24px] text-right text-xs font-medium tabular-nums text-secondary">
 
             {formatNumber(item.value)}
 
@@ -507,7 +507,7 @@ const DonutChart = ({
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 
             <span
-              className={`font-medium tabular-nums tracking-tight text-slate-800 ${expanded
+              className={`font-medium tabular-nums tracking-tight text-primary ${expanded
                 ? "text-4xl"
                 : "text-xl"
                 }`}
@@ -517,7 +517,7 @@ const DonutChart = ({
 
             </span>
 
-            <span className="mt-0.5 text-[11px] text-slate-400">
+            <span className="mt-0.5 text-[11px] text-tertiary">
 
               Оголошень
 
@@ -560,7 +560,7 @@ const DonutChart = ({
 
         ) : (
 
-          <p className="py-2 text-center text-xs text-slate-400">
+          <p className="py-2 text-center text-xs text-tertiary">
 
             Немає даних для відображення.
 
@@ -598,7 +598,7 @@ const PeriodSwitcher = ({
 
           ? "bg-white text-[#2861ed] shadow-sm"
 
-          : "text-slate-500 hover:text-slate-800"
+          : "text-tertiary hover:text-primary"
           }`}
       >
 
@@ -642,7 +642,7 @@ const PublicationChart = ({
 
         <div>
 
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-tertiary">
 
             Створено за період
 
@@ -822,7 +822,7 @@ const PopularListings = ({
 
             <div className="mb-1.5 flex min-w-0 items-center gap-2">
 
-              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] tabular-nums text-slate-500">
+              <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-slate-100 text-[10px] tabular-nums text-tertiary">
 
                 {index + 1}
 
@@ -832,7 +832,7 @@ const PopularListings = ({
 
                 <p
                   title={listing.title}
-                  className={`text-xs text-slate-700 ${expanded
+                  className={`text-xs text-secondary ${expanded
                     ? "break-words"
                     : "truncate"
                     }`}
@@ -844,7 +844,7 @@ const PopularListings = ({
 
                 {expanded && (
 
-                  <p className="mt-0.5 text-[11px] text-slate-400">
+                  <p className="mt-0.5 text-[11px] text-tertiary">
 
                     {listing.type || "Інше"}
 
@@ -900,7 +900,7 @@ const BreakdownTable = ({ data }) => (
 
     <table className="w-full table-fixed text-left text-xs">
 
-      <thead className="bg-slate-50 text-slate-500">
+      <thead className="bg-slate-50 text-tertiary">
 
         <tr>
 
@@ -946,7 +946,7 @@ const BreakdownTable = ({ data }) => (
                   }}
                 />
 
-                <span className="break-words text-slate-700">
+                <span className="break-words text-secondary">
 
                   {item.name}
 
@@ -956,13 +956,13 @@ const BreakdownTable = ({ data }) => (
 
             </td>
 
-            <td className="px-3 py-3 text-right tabular-nums text-slate-700">
+            <td className="px-3 py-3 text-right tabular-nums text-secondary">
 
               {formatNumber(item.value)}
 
             </td>
 
-            <td className="px-3 py-3 text-right tabular-nums text-slate-500">
+            <td className="px-3 py-3 text-right tabular-nums text-tertiary">
 
               {item.percent}%
 
@@ -995,7 +995,7 @@ const PublicationDetails = ({ data }) => {
 
     return (
 
-      <div className="rounded-xl bg-slate-50 p-4 text-center text-xs text-slate-500">
+      <div className="rounded-xl bg-slate-50 p-4 text-center text-xs text-tertiary">
 
         За вибраний період оголошень не створювали.
 
@@ -1008,7 +1008,7 @@ const PublicationDetails = ({ data }) => {
 
     <div className="overflow-hidden rounded-xl border border-slate-200">
 
-      <div className="flex justify-between bg-slate-50 px-3 py-3 text-xs text-slate-500">
+      <div className="flex justify-between bg-slate-50 px-3 py-3 text-xs text-tertiary">
 
         <span>Дата</span>
 
@@ -1025,7 +1025,7 @@ const PublicationDetails = ({ data }) => {
             className="flex items-center justify-between gap-3 px-3 py-2.5 text-sm"
           >
 
-            <span className="text-xs text-slate-600">
+            <span className="text-xs text-secondary">
 
               {item.fullDate}
 
@@ -1199,14 +1199,14 @@ const ChartDetailsModal = ({
 
             <h2
               id={titleId}
-              className="text-lg font-semibold text-slate-800"
+              className="text-lg font-semibold text-primary"
             >
 
               {title}
 
             </h2>
 
-            <p className="mt-1 text-xs leading-5 text-slate-500">
+            <p className="mt-1 text-xs leading-5 text-tertiary">
 
               {description}
 
@@ -1220,7 +1220,7 @@ const ChartDetailsModal = ({
             onClick={onClose}
             aria-label="Закрити графік"
             title="Закрити"
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-primary"
           >
 
             <X
@@ -1245,7 +1245,7 @@ const ChartDetailsModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-4 py-2 text-xs font-medium text-secondary transition hover:bg-slate-100"
           >
 
             Закрити
@@ -1676,13 +1676,13 @@ const UserListingsStatistics = ({
 
           <div className="min-w-0">
 
-            <h2 className="text-base font-semibold text-slate-800 sm:text-lg">
+            <h2 className="text-base font-semibold text-primary sm:text-lg">
 
               Статистика оголошень
 
             </h2>
 
-            <p className="mt-0.5 text-xs text-slate-500">
+            <p className="mt-0.5 text-xs text-tertiary">
 
               Аналітика ваших оголошень
 
@@ -1698,7 +1698,7 @@ const UserListingsStatistics = ({
           onClick={onClose}
           title="Закрити статистику"
           aria-label="Закрити статистику"
-          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-400 transition hover:bg-slate-100 hover:text-slate-800"
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-tertiary transition hover:bg-slate-100 hover:text-primary"
         >
 
           <X
@@ -1836,13 +1836,13 @@ const UserListingsStatistics = ({
 
           <div className="min-w-0">
 
-            <p className="text-xs font-medium text-slate-700">
+            <p className="text-xs font-medium text-secondary">
 
               Короткий підсумок
 
             </p>
 
-            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs leading-5 text-slate-500">
+            <div className="mt-1.5 flex flex-wrap gap-x-5 gap-y-1 text-xs leading-5 text-tertiary">
 
               <span>
 
@@ -1880,7 +1880,7 @@ const UserListingsStatistics = ({
 
                   Завершених:{" "}
 
-                  <span className="font-medium text-slate-700">
+                  <span className="font-medium text-secondary">
 
                     {statistics.expired}
 

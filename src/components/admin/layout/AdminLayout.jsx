@@ -4,7 +4,11 @@ import {
     useLocation,
     useNavigate,
 } from "react-router-dom";
+import AdminChatBadge from "./AdminChatBadge";
 
+import {
+    useChatNotifications,
+} from "../../../context/ChatNotificationsContext";
 import AdminNavbar from "./AdminNavbar";
 
 const adminPages = {
@@ -104,6 +108,11 @@ const getAdminPage = (pageKey) => {
 const AdminLayout = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const { unreadChatIds } = useChatNotifications();
+
+    const unreadSupportCount = unreadChatIds.filter(
+        (id) => id.startsWith("support_")
+    ).length;
     const [sidebarPinned, setSidebarPinned] = useState(() => {
         return localStorage.getItem("rboard-admin-sidebar-pinned") === "true";
     });
@@ -428,6 +437,7 @@ const AdminLayout = () => {
     return (
         <div className="min-h-screen bg-page">
             <AdminNavbar
+                unreadChatCount={unreadSupportCount}
                 onOpenTab={openTab}
                 sidebarPinned={sidebarPinned}
                 onToggleSidebarPin={() =>
@@ -445,7 +455,7 @@ const AdminLayout = () => {
                 {/* ВКЛАДКИ */}
                 {/* ========================= */}
 
-                <div className="sticky top-0 z-30 border-b border-border bg-surface">
+                <div className="sticky top-0 z-30 hidden border-b border-border bg-surface lg:block">
                     <div
                         ref={tabsContainerRef}
                         onPointerDown={handleTabDragStart}
@@ -520,21 +530,26 @@ const AdminLayout = () => {
                                                 }`}
                                         >
                                             <span className="truncate">
-                                                {
-                                                    page.title
-                                                }
+                                                {page.title}
                                             </span>
+
+                                            {pageKey === "chats" && (
+                                                <AdminChatBadge
+                                                    count={unreadSupportCount}
+                                                    className="ml-2"
+                                                />
+                                            )}
                                         </button>
 
                                         {/* Закрити */}
                                         <button
                                             type="button"
-                                            
+
                                             onClick={(
                                                 event
                                             ) => {
                                                 event.stopPropagation();
-                                                
+
                                                 closeTab(
                                                     pageKey
                                                 );

@@ -49,6 +49,7 @@ export default function ChatSidebar({
     search = "",
     onSearchChange,
     className = "",
+    showTelegram = true,
 }) {
     const {
         canCollectBoots,
@@ -311,7 +312,8 @@ export default function ChatSidebar({
                     )}
                 </div>
             </div>
-            {/* Telegram-сповіщення */}
+             {/* Telegram-сповіщення */}
+            {showTelegram && (
             <div className="shrink-0 px-4 py-2.5 sm:px-5">
 
                 {telegramLoading ? (
@@ -462,6 +464,7 @@ export default function ChatSidebar({
                 )}
 
             </div>
+            )}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {filteredChats.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">

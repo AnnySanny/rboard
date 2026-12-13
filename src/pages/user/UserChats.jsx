@@ -1849,6 +1849,7 @@ function UserChatsContent({
                             selectedChatId={selectedChatId}
                             onSelectChat={handleSelectChat}
                             search={search}
+                            showTelegram={!adminView}
                             onSearchChange={setSearch}
                             className={`w-full shrink-0 border-r border-border md:w-[340px] lg:w-[380px] ${mobileChatOpen
                                 ? "hidden md:flex"
@@ -1895,7 +1896,9 @@ function UserChatsContent({
                                         : undefined
                                 }
                                 onReportChat={
-                                    isSelectedChatSaved
+                                    isSelectedChatSaved &&
+                                        !adminView &&
+                                        currentProfile?.role !== "admin"
                                         ? handleReportChat
                                         : undefined
                                 }

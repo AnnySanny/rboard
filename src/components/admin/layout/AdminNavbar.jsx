@@ -25,7 +25,7 @@ import {
     Pin,
     PinOff,
 } from "lucide-react";
-
+import AdminChatBadge from "./AdminChatBadge";
 import Swal from "sweetalert2";
 
 import { auth } from "../../../firebase";
@@ -180,6 +180,7 @@ const AdminNavbar = ({
     onOpenTab,
     sidebarPinned = false,
     onToggleSidebarPin,
+    unreadChatCount = 0,
 }) => {
     const navigate = useNavigate();
     const location = useLocation();
@@ -278,7 +279,10 @@ const AdminNavbar = ({
 
                             const Icon = item.icon;
                             const active = isActive(item.key);
-
+                            const chatCount =
+                                item.key === "chats"
+                                    ? unreadChatCount
+                                    : 0;
                             return (
                                 <button
                                     key={item.key}
@@ -292,8 +296,8 @@ const AdminNavbar = ({
                                         active ? "page" : undefined
                                     }
                                     className={`group flex h-10 w-full items-center overflow-hidden rounded-xl text-left text-[13px] font-medium transition-colors duration-200 ${desktop
-                                            ? ""
-                                            : "gap-3 px-3"
+                                        ? ""
+                                        : "gap-3 px-3"
                                         } ${active
                                             ? "bg-brand text-on-brand shadow-card"
                                             : "text-secondary hover:bg-muted hover:text-primary"
@@ -302,31 +306,50 @@ const AdminNavbar = ({
 
                                     <span
                                         className={`flex shrink-0 items-center justify-center ${desktop
-                                                ? "w-[62px]"
-                                                : "w-[18px]"
+                                            ? "w-[62px]"
+                                            : "w-[18px]"
                                             }`}
                                     >
 
-                                        <Icon
-                                            strokeWidth={1.8}
-                                            className={`h-[18px] w-[18px] shrink-0 transition-colors ${active
+                                        <span className="relative inline-flex">
+
+                                            <Icon
+                                                strokeWidth={1.8}
+                                                className={`h-[18px] w-[18px] shrink-0 transition-colors ${active
                                                     ? "text-on-brand"
                                                     : "text-tertiary group-hover:text-accent"
-                                                }`}
-                                        />
+                                                    }`}
+                                            />
+
+                                            {!expanded && (
+                                                <AdminChatBadge
+                                                    count={chatCount}
+                                                    compact
+                                                    onBrand={active}
+                                                    className="absolute -right-1 -top-1"
+                                                />
+                                            )}
+
+                                        </span>
 
                                     </span>
 
                                     <span
                                         aria-hidden={!expanded}
                                         className={`min-w-0 flex-1 truncate whitespace-nowrap pr-3 transition-opacity duration-150 ${expanded
-                                                ? "opacity-100"
-                                                : "opacity-0"
+                                            ? "opacity-100"
+                                            : "opacity-0"
                                             }`}
                                     >
                                         {item.title}
                                     </span>
-
+                                    {expanded && (
+                                        <AdminChatBadge
+                                            count={chatCount}
+                                            onBrand={active}
+                                            className={desktop ? "mr-3" : ""}
+                                        />
+                                    )}
                                 </button>
                             );
                         })}
@@ -379,8 +402,8 @@ const AdminNavbar = ({
 
                 <div
                     className={`flex h-16 shrink-0 items-center border-b border-border ${sidebarExpanded
-                            ? "justify-between gap-3 px-4"
-                            : "justify-center"
+                        ? "justify-between gap-3 px-4"
+                        : "justify-center"
                         }`}
                 >
 
@@ -413,8 +436,8 @@ const AdminNavbar = ({
                                 : "Закріпити меню"
                         }
                         className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border transition-colors ${sidebarPinned
-                                ? "border-accent-border bg-accent-soft text-accent"
-                                : "border-border text-tertiary hover:bg-muted hover:text-accent"
+                            ? "border-accent-border bg-accent-soft text-accent"
+                            : "border-border text-tertiary hover:bg-muted hover:text-accent"
                             }`}
                     >
 
@@ -459,8 +482,8 @@ const AdminNavbar = ({
 
                         <span
                             className={`whitespace-nowrap transition-opacity duration-150 ${sidebarExpanded
-                                    ? "opacity-100"
-                                    : "opacity-0"
+                                ? "opacity-100"
+                                : "opacity-0"
                                 }`}
                         >
                             Вийти
@@ -494,7 +517,7 @@ const AdminNavbar = ({
                             (value) => !value
                         )
                     }
-                    className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-secondary transition hover:bg-hover"
+                    className="relative flex h-10 w-10 items-center justify-center rounded-xl border border-border text-secondary transition hover:bg-hover"
                     aria-label={
                         mobileMenuOpen
                             ? "Закрити меню"
@@ -506,6 +529,13 @@ const AdminNavbar = ({
                         <X className="h-5 w-5" />
                     ) : (
                         <Menu className="h-5 w-5" />
+                    )}
+                    {!mobileMenuOpen && (
+                        <AdminChatBadge
+                            count={unreadChatCount}
+                            compact
+                            className="absolute right-1.5 top-1.5"
+                        />
                     )}
                 </button>
             </header>

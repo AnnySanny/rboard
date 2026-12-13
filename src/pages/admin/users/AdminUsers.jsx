@@ -31,6 +31,7 @@ import {
   Handshake,
   Unlink,
   RefreshCw,
+  MessageCircle,
 } from "lucide-react";
 import UserStatisticsModal from "../../../components/admin/users/UserStatisticsModal";
 import ResetPasswordModal from "../../../components/admin/users/ResetPasswordModal";
@@ -38,7 +39,8 @@ import {
   getPartnerSpecializationLabel,
 } from "../../../utils/partners/partnerSpecializations";
 import PartnerSpecializationModal from "../../../components/admin/users/PartnerSpecializationModal";
-const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+const Toast = Swal.mixin({
+  background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
   toast: true,
   position: "top-end",
   showConfirmButton: false,
@@ -775,7 +777,8 @@ const AdminUsers = () => {
         !user.blocked;
 
       const result =
-        await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           icon: willBlock
             ? "warning"
             : "question",
@@ -894,7 +897,8 @@ const AdminUsers = () => {
           targetName:
             user.login || "Без імені",
         });
-        await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           toast: true,
           position: "top-end",
           icon: "success",
@@ -917,7 +921,8 @@ const AdminUsers = () => {
           error
         );
 
-        await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           toast: true,
           position: "top-end",
           icon: "error",
@@ -1013,7 +1018,8 @@ const AdminUsers = () => {
   const handleDelete = async (user) => {
     if (deletingId) return;
 
-    const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+    const result = await Swal.fire({
+      background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
       icon: "warning",
       title: "Повністю видалити користувача?",
       html: `
@@ -1124,7 +1130,8 @@ const AdminUsers = () => {
         error
       );
 
-      await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+      await Swal.fire({
+        background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         icon: "error",
         title: "Не вдалося завершити видалення",
         text:
@@ -1420,8 +1427,8 @@ const AdminUsers = () => {
                 <colgroup>
                   <col style={{ width: "25%" }} />
                   <col style={{ width: "15%" }} />
-                  <col style={{ width: "36%" }} />
-                  <col style={{ width: "24%" }} />
+                  <col style={{ width: "34%" }} />
+                  <col style={{ width: "28%" }} />
                 </colgroup>
                 <thead className="border-b border-border bg-muted">
                   <tr>
@@ -1767,6 +1774,7 @@ const UserRow = ({
               onStatistics
             }
           />
+          <ChatButton user={user} />
           <PartnerButton
             partner={user.partner}
             loading={changingPartner}
@@ -1905,14 +1913,15 @@ const UserMobileCard = ({
 
       </div>
 
-      <div className="mt-4 grid grid-cols-5 gap-2">
+      <div className="mt-4 grid grid-cols-3 justify-items-center gap-2 min-[400px]:grid-cols-6">
 
         {/* Статистика */}
 
         <StatisticsButton
           onClick={onStatistics}
         />
-
+        {/* Написати користувачу */}
+        <ChatButton user={user} />
         {/* Партнерство */}
 
         <PartnerButton
@@ -2133,6 +2142,43 @@ const StatisticsButton = ({
     <ChartIcon />
   </button>
 );
+const ChatButton = ({ user }) => {
+  const disabled =
+    user.blocked ||
+    user.role === "admin" ||
+    user.id === auth.currentUser?.uid;
+
+  if (disabled) {
+    return (
+      <button
+        type="button"
+        disabled
+        title="Листування недоступне"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted text-tertiary opacity-50 cursor-not-allowed"
+      >
+        <MessageCircle size={19} strokeWidth={1.8} />
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      to={`/dashboard/chats?to=${encodeURIComponent(user.id)}`}
+      state={{
+        supportRecipient: {
+          uid: user.id,
+          name: user.login || "Користувач",
+          avatarUrl: user.avatarUrl || null,
+        },
+      }}
+      title="Написати користувачу"
+      aria-label="Написати користувачу"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition hover:border-accent hover:bg-accent/20"
+    >
+      <MessageCircle size={19} strokeWidth={1.8} />
+    </Link>
+  );
+};
 const PartnerButton = ({
   partner,
   loading,

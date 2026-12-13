@@ -34,6 +34,7 @@ export default function ChatWindow({
     onBack,
     showBackButton = false,
     sendingEnabled = false,
+    currentUserAvatarUrl = null,
 }) {
     const {
         canCollectBoots,
@@ -43,12 +44,13 @@ export default function ChatWindow({
     } = useContest();
     const scrollRef = useRef(null);
     const historyAnchorRef = useRef(null);
+
     const isAdministration =
         chat?.chatType === "support" &&
         chat?.participants?.[1] === currentUserId;
 
     const presence = useUserPresence(
-        isAdministration ? null : chat?.otherUser?.uid
+        chat?.otherUser?.uid
     );
     const chatId = chat?.id;
 
@@ -218,7 +220,36 @@ export default function ChatWindow({
             : null;
 
     const hasListing = Boolean(chat.listing?.id);
+    const administrationUid =
+        chat.chatType === "support"
+            ? chat.participants?.[0]
+            : null;
 
+    const reactionParticipants = {
+        [currentUserId]: {
+            name:
+                currentUserId === administrationUid
+                    ? "Адміністрація"
+                    : "Ви",
+
+            avatarUrl: currentUserAvatarUrl,
+
+            isAdministration:
+                currentUserId === administrationUid,
+        },
+
+        [chat.otherUser?.uid]: {
+            name:
+                chat.otherUser?.uid === administrationUid
+                    ? "Адміністрація"
+                    : chat.otherUser?.name || "Користувач",
+
+            avatarUrl: chat.otherUser?.avatarUrl,
+
+            isAdministration:
+                chat.otherUser?.uid === administrationUid,
+        },
+    };
     return (
         <section className="flex h-full min-h-0 flex-col bg-surface">
             <header className="flex shrink-0 items-center gap-3 border-b border-border bg-surface px-3 py-3 sm:px-5">
@@ -350,9 +381,9 @@ export default function ChatWindow({
             </header>
             <div
                 ref={scrollRef}
-                className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f8faff] dark:bg-page px-3 py-5 sm:px-6"
+                className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#f8faff] dark:bg-page px-2.5 py-3 sm:px-6 sm:py-5"
             >
-                <div className="mx-auto flex max-w-4xl flex-col gap-4">
+                <div className="mx-auto flex max-w-4xl flex-col gap-2 sm:gap-4">
                     {hasListing && (
                         <button
                             type="button"
@@ -452,7 +483,7 @@ export default function ChatWindow({
                         </div>
                     ) : (
 
-                        messages.map((message) => (
+                        messages.map((message, index) => (
                             <div
                                 key={message.id}
                                 data-message-id={message.id}
@@ -463,8 +494,26 @@ export default function ChatWindow({
                             >
                                 <ChatMessage
                                     message={message}
+                                    reactionParticipants={reactionParticipants}
                                     isOwn={message.senderId === currentUserId}
                                     currentUserId={currentUserId}
+
+                                    avatarUrl={
+                                        message.senderId === currentUserId
+                                            ? currentUserAvatarUrl
+                                            : chat.otherUser?.avatarUrl
+                                    }
+
+                                    isAdministration={
+                                        chat.chatType === "support" &&
+                                        message.senderId === chat.participants?.[0]
+                                    }
+
+                                    showAvatar={
+                                        index === 0 ||
+                                        messages[index - 1]?.senderId !== message.senderId
+                                    }
+
                                     onReact={(emoji) =>
                                         onReactMessage?.(chat.id, message.id, emoji)
                                     }

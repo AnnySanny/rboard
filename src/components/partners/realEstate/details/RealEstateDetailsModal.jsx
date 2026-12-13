@@ -1250,7 +1250,16 @@ export default function RealEstateDetailsModal({
                                     )}
                                 </div>
                             </div>
+                            {/* Та сама галерея, що в стандартній модалці */}
+                            <ListingImageGallery
+                                images={listing.images || []}
+                            />
 
+                            {/* Відеоогляд */}
+                            <FacebookVideo
+                                video={video}
+                                listingId={listing.id}
+                            />
 
                             {/* Опис, якщо є */}
                             {(listing.comment || listing.description) && (
@@ -1265,16 +1274,7 @@ export default function RealEstateDetailsModal({
                                 </div>
                             )}
 
-                            {/* Та сама галерея, що в стандартній модалці */}
-                            <ListingImageGallery
-                                images={listing.images || []}
-                            />
 
-                            {/* Відеоогляд */}
-                            <FacebookVideo
-                                video={video}
-                                listingId={listing.id}
-                            />
                         </section>
 
                         {/* Права колонка: контакти та чат */}

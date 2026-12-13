@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
     useNavigate,
     useSearchParams,
+    useLocation,
 } from "react-router-dom";
 
 
@@ -35,6 +36,7 @@ import {
     toggleMessageReaction,
     getCachedChatDoc,
     getOlderChatMessages,
+    getSupportChatId,
 } from "../../utils/chats/chatService";
 
 const normalizeListing = (id, data) => {
@@ -64,7 +66,8 @@ const normalizeListing = (id, data) => {
 
 
 const showChatSafetyWarning = async () => {
-    const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+    const result = await Swal.fire({
+        background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         width: 480,
         padding: "28px 24px 24px",
         showClass: {
@@ -456,7 +459,7 @@ const getErrorText = (error) => {
     return error?.message || "Сталася невідома помилка.";
 };
 
-export default function UserChats() {
+export default function UserChats({ adminView = false }) {
     const {
         currentUser,
         profile,
@@ -469,6 +472,7 @@ export default function UserChats() {
             currentUser={currentUser}
             currentProfile={profile}
             authStatus={status}
+            adminView={adminView}
         />
     );
 }
@@ -487,8 +491,11 @@ function UserChatsContent({
     currentUser,
     currentProfile,
     authStatus,
+    adminView = false,
 }) {
     const [searchParams] = useSearchParams();
+    const location = useLocation();
+    const openedSupportChatRef = useRef(null);
     useEffect(() => {
         window.scrollTo({
             top: 0,
@@ -555,15 +562,45 @@ function UserChatsContent({
             currentUser.uid,
             async (documents) => {
                 try {
+                    const visibleChats = adminView
+                        ? documents.filter(
+                            (chat) => chat.chatType === "support"
+                        )
+                        : documents;
+
                     const prepared = await Promise.all(
-                        documents.map(async (chat) => {
+                        visibleChats.map(async (chat) => {
                             const otherUid = chat.participants?.find(
                                 (uid) => uid !== currentUser.uid
                             );
+                            // Для користувача адміністрація не потребує
+                            // завантаження профілю чи оголошення.
+                            if (
+                                chat.chatType === "support" &&
+                                chat.participants?.[0] !== currentUser.uid
+                            ) {
+                                const unread = isChatUnread(chat, currentUser.uid);
 
+                                return {
+                                    ...chat,
+                                    otherUser: {
+                                        uid: otherUid || null,
+                                        name: "Адміністрація RBoard",
+                                        avatarUrl: null,
+                                    },
+                                    listing: {
+                                        id: null,
+                                        title: "Адміністративний діалог",
+                                    },
+                                    isUnread: unread,
+                                    unreadCount: unread ? 1 : 0,
+                                };
+                            }
                             let profile = {};
                             let listingTitle =
-                                chat.listingTitle || "Оголошення";
+                                chat.chatType === "support"
+                                    ? "Адміністративний діалог"
+                                    : chat.listingTitle || "Оголошення";
 
                             try {
                                 const requests = [];
@@ -656,7 +693,7 @@ function UserChatsContent({
             active = false;
             unsubscribe();
         };
-    }, [currentUser?.uid]);
+    }, [currentUser?.uid, adminView]);
 
     // Відкриття чату через кнопку "Написати автору"
     useEffect(() => {
@@ -775,7 +812,174 @@ function UserChatsContent({
             active = false;
         };
     }, [recipientUid, listingId, currentUser?.uid]);
+    // Відкриття адміністративного діалогу
+    useEffect(() => {
+        if (
+            !adminView ||
+            !recipientUid ||
+            !currentUser?.uid ||
+            loadingChats ||
+            currentUser.uid === recipientUid
+        ) {
+            return;
+        }
 
+        const chatId = getSupportChatId(recipientUid);
+        const requestKey = `${location.key}:${chatId}`;
+
+        // Не відкриваємо діалог повторно після кожного onSnapshot
+        if (openedSupportChatRef.current === requestKey) {
+            return;
+        }
+
+        // Спочатку перевіряємо вже завантажені чати
+        const existingChat = savedChats.find(
+            (chat) => chat.id === chatId
+        );
+
+        if (existingChat) {
+            openedSupportChatRef.current = requestKey;
+
+            setDraftChat(null);
+            setSelectedChatId(chatId);
+            setMobileChatOpen(true);
+            setOpeningChat(false);
+
+            return;
+        }
+
+        let active = true;
+
+        const prepareSupportChat = async () => {
+            setOpeningChat(true);
+            setError("");
+
+            try {
+                // Перевіряємо, чи існує старий діалог,
+                // який не потрапив до останніх 50 чатів
+                const snapshot = await getCachedChatDoc(
+                    currentUser.uid,
+                    "chats",
+                    chatId,
+                    { refresh: true }
+                );
+
+                if (!active) return;
+
+                const existingData = snapshot.exists()
+                    ? snapshot.data()
+                    : null;
+
+                if (
+                    existingData &&
+                    (
+                        existingData.chatType !== "support" ||
+                        existingData.participants?.[0] !== currentUser.uid ||
+                        existingData.participants?.[1] !== recipientUid
+                    )
+                ) {
+                    throw new Error(
+                        "Немає доступу до цього діалогу."
+                    );
+                }
+
+                let recipient = location.state?.supportRecipient;
+
+                // Завантажуємо профіль лише якщо не отримали
+                // його під час переходу зі сторінки користувача
+                if (recipient?.uid !== recipientUid) {
+                    const profileSnapshot = await getCachedChatDoc(
+                        currentUser.uid,
+                        "publicProfiles",
+                        recipientUid
+                    );
+
+                    if (!active) return;
+
+                    const profile = profileSnapshot.exists()
+                        ? profileSnapshot.data()
+                        : {};
+
+                    recipient = {
+                        uid: recipientUid,
+                        name:
+                            profile.login || "Користувач RBoard",
+                        avatarUrl: profile.avatarUrl || null,
+                    };
+                }
+
+                const unread = isChatUnread(
+                    existingData,
+                    currentUser.uid
+                );
+
+                const prepared = {
+                    ...existingData,
+
+                    id: chatId,
+                    chatType: "support",
+
+                    participants: [
+                        currentUser.uid,
+                        recipientUid,
+                    ],
+
+                    listingId: null,
+                    listingTitle: null,
+
+                    otherUser: recipient,
+
+                    listing: {
+                        id: null,
+                        title: "Адміністративний діалог",
+                    },
+
+                    lastMessage:
+                        existingData?.lastMessage || "",
+
+                    lastMessageAt:
+                        existingData?.lastMessageAt || null,
+
+                    isUnread: unread,
+                    unreadCount: unread ? 1 : 0,
+
+                    isPersisted: snapshot.exists(),
+                };
+
+                openedSupportChatRef.current = requestKey;
+
+                setDraftChat(prepared);
+                setSelectedChatId(chatId);
+                setMobileChatOpen(true);
+
+            } catch (error) {
+                if (!active) return;
+
+                console.error(error);
+                setError(getErrorText(error));
+
+            } finally {
+                if (active) {
+                    setOpeningChat(false);
+                }
+            }
+        };
+
+        prepareSupportChat();
+
+        return () => {
+            active = false;
+        };
+
+    }, [
+        adminView,
+        recipientUid,
+        currentUser?.uid,
+        loadingChats,
+        savedChats,
+        location.key,
+        location.state,
+    ]);
     // Об'єднуємо збережені чати й одну підготовлену розмову.
     // Коли чат з'явиться у Firestore, його чернетка зникне.
     const chats = useMemo(() => {
@@ -880,9 +1084,14 @@ function UserChatsContent({
         mobileChatOpen,
     ]);
 
-    const isSelectedChatSaved = savedChats.some(
-        (chat) => chat.id === selectedChatId
-    );
+    const isSelectedChatSaved =
+        savedChats.some(
+            (chat) => chat.id === selectedChatId
+        ) ||
+        (
+            draftChat?.id === selectedChatId &&
+            draftChat?.isPersisted === true
+        );
 
     const directChatExists = savedChats.some(
         (chat) => chat.id === directChatId
@@ -1184,12 +1393,18 @@ function UserChatsContent({
     const handleDeleteChat = async (chatId) => {
         if (!chatId || deletingChat) return;
 
-        const chat = savedChats.find(
-            (item) => item.id === chatId
-        );
+        const chat =
+            savedChats.find((item) => item.id === chatId) ||
+            (
+                draftChat?.id === chatId &&
+                    draftChat?.isPersisted === true
+                    ? draftChat
+                    : null
+            );
 
         if (!chat) {
-            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            await Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "info",
                 title: "Розмову ще не створено",
                 text: "Видаляти поки нічого. Чат створюється після першого повідомлення.",
@@ -1200,7 +1415,8 @@ function UserChatsContent({
             return;
         }
 
-        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const result = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Видалити чат?",
             text: `Уся історія листування з користувачем «${chat.otherUser?.name || "Користувач RBoard"
@@ -1237,9 +1453,15 @@ function UserChatsContent({
             setMobileChatOpen(false);
             setError("");
 
-            navigate("/user/chats", { replace: true });
+            navigate(
+                adminView
+                    ? "/dashboard/chats?mode=support"
+                    : "/user/chats",
+                { replace: true }
+            );
 
-            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            await Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -1251,7 +1473,8 @@ function UserChatsContent({
         } catch (error) {
             console.error("Помилка видалення чату:", error);
 
-            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            await Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Не вдалося видалити чат",
                 text:
@@ -1318,7 +1541,12 @@ function UserChatsContent({
 
         const chat = chats.find((item) => item.id === chatId);
 
-        if (!chat?.listing?.id || !chat?.otherUser?.uid) {
+        const isSupportChat = chat?.chatType === "support";
+
+        if (
+            !chat?.otherUser?.uid ||
+            (!isSupportChat && !chat?.listing?.id)
+        ) {
             setError("Недостатньо даних для надсилання.");
             return false;
         }
@@ -1338,7 +1566,7 @@ function UserChatsContent({
 
             let rememberChoice = false;
 
-            if (!existingChat && !warningDisabled) {
+            if (!isSupportChat && !existingChat && !warningDisabled) {
                 const confirmation = await showChatSafetyWarning();
 
                 if (!confirmation) {
@@ -1350,7 +1578,11 @@ function UserChatsContent({
 
 
             const sentMessage = await sendChatMessage({
-                listingId: chat.listing.id,
+                chatType: isSupportChat ? "support" : "listing",
+                supportUserUid: isSupportChat
+                    ? chat.participants[1]
+                    : null,
+                listingId: chat.listing?.id ?? null,
                 recipientUid: chat.otherUser.uid,
                 senderUid: currentUser.uid,
                 text,
@@ -1358,10 +1590,12 @@ function UserChatsContent({
             });
 
             // Telegram-сповіщення у фоновому режимі.
-            void notifyChatMessage(
-                sentMessage,
-                currentUser
-            );
+            if (!isSupportChat) {
+                void notifyChatMessage(
+                    sentMessage,
+                    currentUser
+                );
+            }
 
 
             if (rememberChoice) {
@@ -1375,7 +1609,8 @@ function UserChatsContent({
                 sendError
             );
 
-            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            await Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Повідомлення не надіслано",
                 text: getErrorText(sendError),
@@ -1448,7 +1683,8 @@ function UserChatsContent({
         } catch (error) {
             console.error("Помилка реакції:", error);
 
-            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "error",
@@ -1531,10 +1767,22 @@ function UserChatsContent({
         }));
     }, [messages, selectedChat, currentUser?.uid]);
     return (
-        <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
-            <Navbar />
+        <div
+            className={
+                adminView
+                    ? "flex w-full flex-col"
+                    : "flex min-h-screen flex-col bg-page"
+            }
+        >
+            {!adminView && <Navbar />}
 
-            <main className="flex w-full flex-1 flex-col px-3 py-5 text-primary sm:px-5 lg:px-8">
+            <main
+                className={
+                    adminView
+                        ? "flex w-full flex-col text-primary"
+                        : "flex w-full flex-1 flex-col px-3 py-5 text-primary sm:px-5 lg:px-8"
+                }
+            >
                 <div className="mx-auto flex w-full max-w-[1500px] flex-col">
                     <div className="mb-4 hidden items-center justify-between md:flex">
                     </div>
@@ -1638,7 +1886,11 @@ function UserChatsContent({
                                 onLoadOlderMessages={handleLoadOlderMessages}
                                 onReactMessage={handleReactMessage}
                                 onDeleteChat={
-                                    isSelectedChatSaved
+                                    isSelectedChatSaved &&
+                                        (
+                                            selectedChat?.chatType !== "support" ||
+                                            adminView
+                                        )
                                         ? handleDeleteChat
                                         : undefined
                                 }
@@ -1731,7 +1983,7 @@ function UserChatsContent({
                     </div>
                 )}
 
-            <Footer />
+            {!adminView && <Footer />}
 
 
             {loadingListing && (

@@ -29,9 +29,9 @@ const Contest = () => {
 
     if (error) {
         return (
-            <div className="flex min-h-screen items-center justify-center bg-[#f5f8ff] px-4">
-                <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-8 text-center shadow-sm">
-                    <AlertCircle className="mx-auto h-10 w-10 text-red-500" />
+            <div className="flex min-h-screen items-center justify-center bg-page px-4">
+                <div className="w-full max-w-md rounded-3xl border border-border bg-surface p-8 text-center shadow-card">
+                    <AlertCircle className="mx-auto h-10 w-10 text-danger" />
 
                     <h1 className="mt-4 text-xl font-black text-primary">
                         Не вдалося завантажити конкурс
@@ -43,7 +43,7 @@ const Contest = () => {
 
                     <Link
                         to="/"
-                        className="mt-6 inline-flex rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white"
+                        className="mt-6 inline-flex rounded-xl bg-brand px-5 py-3 text-sm font-bold text-white"
                     >
                         На головну
                     </Link>
@@ -54,7 +54,7 @@ const Contest = () => {
 
     if (loading || !isSynced) {
         return (
-            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-[#f5f8ff]">
+            <div className="flex min-h-screen flex-col items-center justify-center gap-3 bg-page">
                 <LoaderCircle className="h-9 w-9 animate-spin text-accent" />
 
                 <p className="text-sm font-medium text-tertiary">
@@ -69,7 +69,7 @@ const Contest = () => {
     }
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-50">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="flex-1">
@@ -122,9 +122,9 @@ const Contest = () => {
 
 
                         {/* Правило 1 */}
-                        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
+                        <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-card sm:gap-6 sm:rounded-3xl sm:p-7">
 
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                 1
                             </span>
 
@@ -154,7 +154,7 @@ const Contest = () => {
                                         href="https://www.instagram.com/rakhivboard/"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group flex items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100"
+                                        className="group flex items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 dark:border-pink-500/25 dark:bg-pink-500/10 p-3 transition hover:border-pink-200 dark:hover:border-pink-500/40 hover:bg-pink-100 dark:hover:bg-pink-500/20"
                                     >
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white">
                                             <Instagram className="h-5 w-5" />
@@ -162,17 +162,17 @@ const Contest = () => {
 
                                         <span className="min-w-0 flex-1">
 
-                                            <span className="block text-sm font-bold text-pink-700">
+                                            <span className="block text-sm font-bold text-pink-700 dark:text-pink-300">
                                                 RBoard
                                             </span>
 
-                                            <span className="block truncate text-xs text-pink-600">
+                                            <span className="block truncate text-xs text-pink-600 dark:text-pink-300">
                                                 Instagram · @rakhivboard
                                             </span>
 
                                         </span>
 
-                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 dark:text-pink-400 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
                                     </a>
 
                                     {/* ALPA — Instagram */}
@@ -180,7 +180,7 @@ const Contest = () => {
                                         href="https://www.instagram.com/alpacosmetics/"
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-pink-200 hover:bg-pink-50"
+                                        className="group flex items-center gap-3 rounded-xl border border-border bg-muted p-3 transition hover:border-pink-200 dark:hover:border-pink-500/40 hover:bg-pink-50 dark:hover:bg-pink-500/10"
                                     >
                                         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white">
                                             <Instagram className="h-5 w-5" />
@@ -198,7 +198,7 @@ const Contest = () => {
 
                                         </span>
 
-                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-tertiary transition group-hover:text-pink-600" />
+                                        <ArrowUpRight className="h-4 w-4 shrink-0 text-tertiary transition group-hover:text-pink-600 dark:group-hover:text-pink-300" />
                                     </a>
 
                                     {/* TikTok партнерів */}
@@ -214,7 +214,7 @@ const Contest = () => {
                                             href={partner.url}
                                             target="_blank"
                                             rel="noopener noreferrer"
-                                            className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 transition hover:border-slate-400 hover:bg-slate-100"
+                                            className="group flex items-center gap-3 rounded-xl border border-border bg-muted p-3 transition hover:border-border-strong hover:bg-hover"
                                         >
                                             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-slate-950 text-white">
 
@@ -253,9 +253,9 @@ const Contest = () => {
                         </div>
 
                         {/* Правило 2 */}
-                        <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:gap-6 sm:rounded-3xl sm:p-7">
+                        <div className="flex items-start gap-3 rounded-xl border border-border bg-surface p-4 shadow-card sm:gap-6 sm:rounded-3xl sm:p-7">
 
-                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                            <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                 2
                             </span>
 
@@ -282,7 +282,7 @@ const Contest = () => {
                                     href="https://www.instagram.com/rakhivboard/"
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="group flex w-full shrink-0 items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 transition hover:border-pink-200 hover:bg-pink-100 sm:p-4 md:w-[280px] lg:w-[320px]"
+                                    className="group flex w-full shrink-0 items-center gap-3 rounded-xl border border-pink-100 bg-pink-50 dark:border-pink-500/25 dark:bg-pink-500/10 p-3 transition hover:border-pink-200 dark:hover:border-pink-500/40 hover:bg-pink-100 dark:hover:bg-pink-500/20 sm:p-4 md:w-[280px] lg:w-[320px]"
                                 >
                                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-tr from-amber-400 via-pink-500 to-purple-600 text-white sm:h-11 sm:w-11">
                                         <Instagram className="h-5 w-5 sm:h-6 sm:w-6" />
@@ -290,17 +290,17 @@ const Contest = () => {
 
                                     <span className="min-w-0 flex-1">
 
-                                        <span className="block text-sm font-bold text-pink-700 sm:text-base">
+                                        <span className="block text-sm font-bold text-pink-700 dark:text-pink-300 sm:text-base">
                                             RBoard
                                         </span>
 
-                                        <span className="block truncate text-xs text-pink-600">
+                                        <span className="block truncate text-xs text-pink-600 dark:text-pink-300">
                                             Instagram · @rakhivboard
                                         </span>
 
                                     </span>
 
-                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+                                    <ArrowUpRight className="h-4 w-4 shrink-0 text-pink-500 dark:text-pink-400 transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
 
                                 </a>
 
@@ -309,11 +309,11 @@ const Contest = () => {
                         </div>
 
                         {/* Правило 3 */}
-                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">
+                        <div className="rounded-xl border border-border bg-surface p-4 shadow-card sm:rounded-3xl sm:p-7">
 
                             <div className="flex items-start gap-3 sm:gap-6">
 
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                     3
                                 </span>
 
@@ -364,10 +364,10 @@ const Contest = () => {
                                 ].map((step, index) => (
                                     <div
                                         key={index}
-                                        className="flex items-start gap-3 rounded-xl border border-slate-100 bg-slate-50 p-3 sm:p-4"
+                                        className="flex items-start gap-3 rounded-xl border border-border bg-muted p-3 sm:p-4"
                                     >
 
-                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-blue-100 bg-white text-accent">
+                                        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-surface text-accent">
                                             <step.icon className="h-5 w-5" />
                                         </span>
 
@@ -393,7 +393,7 @@ const Contest = () => {
                             </div>
 
                             {/* Приклад та перехід до профілю */}
-                            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-pink-100 bg-pink-50 p-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
+                            <div className="mt-4 flex flex-col gap-3 rounded-xl border border-pink-100 bg-pink-50 dark:border-pink-500/25 dark:bg-pink-500/10 p-3 sm:mt-5 sm:flex-row sm:items-center sm:justify-between sm:p-4">
 
                                 <div className="flex min-w-0 items-center gap-3">
 
@@ -403,11 +403,11 @@ const Contest = () => {
 
                                     <div className="min-w-0">
 
-                                        <p className="text-xs text-pink-600">
+                                        <p className="text-xs text-pink-600 dark:text-pink-300">
                                             Приклад нікнейму
                                         </p>
 
-                                        <p className="text-sm font-semibold text-pink-700 sm:text-base">
+                                        <p className="text-sm font-semibold text-pink-700 dark:text-pink-300 sm:text-base">
                                             @your_username
                                         </p>
 
@@ -417,7 +417,7 @@ const Contest = () => {
 
                                 <Link
                                     to="/user/profile"
-                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-5 py-3 text-sm font-medium text-white transition hover:bg-blue-700"
+                                    className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-medium text-white transition hover:bg-brand-hover"
                                 >
                                     Перейти до профілю
                                     <ArrowUpRight className="h-4 w-4" />
@@ -427,12 +427,12 @@ const Contest = () => {
 
                         </div>
                         {/* Правило 3 */}
-                        <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:rounded-3xl sm:p-7">
+                        <div className="rounded-xl border border-border bg-surface p-4 shadow-card sm:rounded-3xl sm:p-7">
 
                             {/* Номер та текст правила */}
                             <div className="flex items-start gap-3 sm:gap-6">
 
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-brand text-sm font-black text-white sm:h-12 sm:w-12 sm:text-xl">
                                     4
                                 </span>
 
@@ -465,20 +465,20 @@ const Contest = () => {
                         </div>
 
                         {/* Заборонені дії */}
-                        <details className="group rounded-xl border border-red-200 bg-red-50 sm:rounded-3xl">
+                        <details className="group rounded-xl border border-danger-border bg-danger-soft sm:rounded-3xl">
 
                             <summary className="flex cursor-pointer select-none list-none items-center gap-3 p-4 sm:p-7 [&::-webkit-details-marker]:hidden">
 
-                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-red-100 text-lg font-black text-red-600 sm:h-12 sm:w-12 sm:text-2xl">
+                                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-danger/15 text-lg font-black text-danger sm:h-12 sm:w-12 sm:text-2xl">
                                     !
                                 </span>
 
-                                <h3 className="min-w-0 flex-1 text-sm font-black leading-5 text-red-700 sm:text-xl sm:leading-7">
+                                <h3 className="min-w-0 flex-1 text-sm font-black leading-5 text-danger sm:text-xl sm:leading-7">
                                     Під час конкурсу заборонено
                                 </h3>
 
                                 <svg
-                                    className="h-4 w-4 shrink-0 text-red-600 transition-transform duration-300 group-open:rotate-180 sm:h-5 sm:w-5"
+                                    className="h-4 w-4 shrink-0 text-danger transition-transform duration-300 group-open:rotate-180 sm:h-5 sm:w-5"
                                     viewBox="0 0 24 24"
                                     fill="none"
                                     stroke="currentColor"
@@ -494,9 +494,9 @@ const Contest = () => {
 
                             <div className="px-4 pb-4 sm:px-7 sm:pb-7">
 
-                                <div className="border-t border-red-200 pt-4 sm:pt-5">
+                                <div className="border-t border-danger-border pt-4 sm:pt-5">
 
-                                    <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-secondary marker:text-red-500 sm:space-y-3 sm:pl-5 sm:text-base sm:leading-7">
+                                    <ul className="list-disc space-y-2 pl-4 text-sm leading-6 text-secondary marker:text-danger sm:space-y-3 sm:pl-5 sm:text-base sm:leading-7">
 
                                         <li>
                                             Використовувати ботів, скрипти, сторонні програми
@@ -532,8 +532,8 @@ const Contest = () => {
 
                                     </ul>
 
-                                    <div className="mt-4 border-t border-red-200 pt-4 sm:mt-5 sm:pt-5">
-                                        <p className="text-xs font-semibold leading-5 text-red-700 sm:text-base sm:leading-7">
+                                    <div className="mt-4 border-t border-danger-border pt-4 sm:mt-5 sm:pt-5">
+                                        <p className="text-xs font-semibold leading-5 text-danger sm:text-base sm:leading-7">
                                             Адміністрація RBoard залишає за собою право
                                             перевіряти результати учасників та виконання
                                             всіх умов конкурсу. У разі виявлення порушень

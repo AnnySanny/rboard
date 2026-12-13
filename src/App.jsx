@@ -8,7 +8,7 @@ import {
   Route,
   Routes,
 } from "react-router-dom";
-
+import ScrollToTop from "./components/system/ScrollToTop";
 // Звичайні імпорти
 import Home from "./pages/public/Home";
 import ProtectedAdminRoute from "./components/protectedRoute/ProtectedAdminRoute";
@@ -162,6 +162,7 @@ const EditRealEstateListing = lazy(() =>
 const App = () => {
   return (
     <BrowserRouter>
+     <ScrollToTop />
       <NetworkStatus />
       <UserAccessWatcher>
         <UserPresenceTracker />

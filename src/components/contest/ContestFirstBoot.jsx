@@ -39,7 +39,7 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-5 text-center">
 
-                <AlertCircle className="h-7 w-7 text-red-400" />
+                <AlertCircle className="h-7 w-7 text-danger" />
 
                 <p className="mt-2 text-xs font-medium text-tertiary sm:text-sm">
                     {progressError}
@@ -54,9 +54,9 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-5 text-center">
 
-                <AlertCircle className="h-7 w-7 text-red-500" />
+                <AlertCircle className="h-7 w-7 text-danger" />
 
-                <p className="mt-2 text-sm font-bold text-red-600">
+                <p className="mt-2 text-sm font-bold text-danger">
                     Участь у конкурсі недоступна
                 </p>
 
@@ -68,11 +68,11 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-4 text-center sm:py-5">
 
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 sm:h-20 sm:w-20">
-                    <CheckCircle2 className="h-9 w-9 text-emerald-500 sm:h-12 sm:w-12" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-soft sm:h-20 sm:w-20">
+                    <CheckCircle2 className="h-9 w-9 text-success sm:h-12 sm:w-12" />
                 </div>
 
-                <p className="mt-3 text-sm font-bold text-emerald-600 sm:text-base">
+                <p className="mt-3 text-sm font-bold text-success sm:text-base">
                     Чобіток зараховано!
                 </p>
 

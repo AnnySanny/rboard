@@ -9,7 +9,6 @@ import {
 
 import {
     Eye,
-    LoaderCircle,
     AlertCircle,
     MessageCircle,
 } from "lucide-react";
@@ -17,7 +16,7 @@ import SelectListingModal from "../reviews/SelectListingModal";
 import { auth, db } from "../../../firebase";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-
+import Skeleton from "../../ui/Skeleton";
 const isActiveListing = (listing) => {
     if (listing.status !== "approved") {
         return false;
@@ -42,6 +41,8 @@ export default function ProfileListingStats({
     profileUid,
     isOwner = false,
     showMessageButton = false,
+    adminChat = false,
+    recipientProfile = null,
 }) {
     const navigate = useNavigate();
     const [stats, setStats] = useState(null);
@@ -173,7 +174,27 @@ export default function ProfileListingStats({
         ) {
             return;
         }
+        if (adminChat) {
+            const params = new URLSearchParams({
+                mode: "support",
+                to: profileUid,
+            });
 
+            navigate(`/dashboard/chats?${params.toString()}`, {
+                state: {
+                    supportRecipient: {
+                        uid: profileUid,
+                        name:
+                            recipientProfile?.login ||
+                            "Користувач RBoard",
+                        avatarUrl:
+                            recipientProfile?.avatarUrl || null,
+                    },
+                },
+            });
+
+            return;
+        }
         setChatSelection({
             profileUid,
             viewerUid: currentUser.uid,
@@ -215,12 +236,29 @@ export default function ProfileListingStats({
 
     if (loading) {
         return (
-            <div className="mt-4 flex items-center gap-2 text-xs text-tertiary">
-                <LoaderCircle
-                    size={15}
-                    className="animate-spin text-accent"
-                />
-                Завантаження статистики...
+            <div
+                role="status"
+                className="mt-4 border-t border-border pt-4"
+            >
+                <span className="sr-only">
+                    Завантаження статистики...
+                </span>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                    <Skeleton className="h-5 w-20 rounded-lg" />
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                    <Skeleton className="h-6 w-24 rounded-full" />
+
+                    {isOwner && (
+                        <Skeleton className="h-6 w-24 rounded-full" />
+                    )}
+
+                    <Skeleton className="h-5 w-36 rounded-lg" />
+
+                    {showMessageButton && !isOwner && (
+                        <Skeleton className="h-11 w-full rounded-xl sm:ml-auto sm:w-40" />
+                    )}
+                </div>
             </div>
         );
     }
@@ -286,7 +324,7 @@ export default function ProfileListingStats({
                         className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 sm:ml-auto sm:w-auto"
                     >
                         <MessageCircle size={18} />
-                        Написати автору
+                        {adminChat ? "Написати користувачу" : "Написати автору"}
                     </button>
                 )}
             </div>

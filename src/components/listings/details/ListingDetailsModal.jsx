@@ -440,6 +440,7 @@ const getSafeUrl = (value) => {
 };
 const ListingDetailsModal = ({
   listing,
+  relatedCandidates,
   onClose,
   onSelectRelated,
   showPhotoItem = false,
@@ -1136,6 +1137,7 @@ const ListingDetailsModal = ({
 
           <RelatedListings
             listing={listing}
+            localCandidates={relatedCandidates}
             onSelect={onSelectRelated}
           />
 

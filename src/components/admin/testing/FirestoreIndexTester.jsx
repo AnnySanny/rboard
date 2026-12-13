@@ -21,7 +21,9 @@ import { auth } from "../../../firebase";
 import {
     generateFilterCombinations,
 } from "../../../utils/testing/generateFilterCombinations";
-
+import {
+    generateHomeFilterCombinations,
+} from "../../../utils/testing/generateHomeFilterCombinations";
 import {
     runIndexTests,
 } from "../../../utils/testing/firestoreIndexTester";
@@ -181,19 +183,20 @@ const FirestoreIndexTester = ({
 
 
         const tests =
-            generateFilterCombinations({
-
-                uid,
-
-                mode,
-
-                search: "тест",
-
-                categoryId:
-                    categoryId.trim() ||
-                    "__index_test__",
-
-            });
+            mode === "home"
+                ? generateHomeFilterCombinations({
+                    uid,
+                    search: "тест",
+                    category: "Продаж",
+                })
+                : generateFilterCombinations({
+                    uid,
+                    mode,
+                    search: "тест",
+                    categoryId:
+                        categoryId.trim() ||
+                        "__index_test__",
+                });
 
 
         executeTests(tests, true);
@@ -393,7 +396,9 @@ const FirestoreIndexTester = ({
                         <option value="retail">
                             Магазин
                         </option>
-
+                        <option value="home">
+                            Головна сторінка сайту
+                        </option>
                     </select>
 
                 </div>
@@ -402,9 +407,10 @@ const FirestoreIndexTester = ({
                 <div>
 
                     <label className="mb-1.5 block text-xs text-tertiary">
-                        UID власника оголошень
+                        {mode === "home"
+                            ? "UID для тестування"
+                            : "UID власника оголошень"}
                     </label>
-
                     <input
                         value={ownerUid}
                         disabled={running}
@@ -426,7 +432,7 @@ const FirestoreIndexTester = ({
 
                     <input
                         value={categoryId}
-                        disabled={running}
+                        disabled={running || mode === "home"}
                         onChange={(event) =>
                             setCategoryId(event.target.value)
                         }

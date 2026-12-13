@@ -130,7 +130,13 @@ export const getChatId = (listingId, userA, userB) => {
 
     return `${listingId}_${participants[0]}_${participants[1]}`;
 };
+export const getSupportChatId = (userUid) => {
+    if (!userUid) {
+        throw new Error("Не вказано користувача.");
+    }
 
+    return `support_${userUid}`;
+};
 export const chatTimestampToMillis = (value) => {
     if (!value) return 0;
 
@@ -382,22 +388,35 @@ export const getOlderChatMessages = async (
     };
 };
 export const sendChatMessage = async ({
-    listingId,
+    listingId = null,
     recipientUid,
     senderUid,
     text,
     replyTo = null,
+    chatType = "listing",
+    supportUserUid = null,
 }) => {
     const messageText = String(text || "").trim();
+    const isSupportChat = chatType === "support";
 
     if (
         !messageText ||
         messageText.length > MAX_CHAT_MESSAGE_LENGTH
     ) {
-        throw new Error("Повідомлення має містити від 1 до 1000 символів.");
+        throw new Error(
+            "Повідомлення має містити від 1 до 1000 символів."
+        );
     }
 
-    if (!senderUid || !recipientUid || !listingId) {
+    if (!["listing", "support"].includes(chatType)) {
+        throw new Error("Невідомий тип чату.");
+    }
+
+    if (
+        !senderUid ||
+        !recipientUid ||
+        (!isSupportChat && !listingId)
+    ) {
         throw new Error("Недостатньо даних для надсилання.");
     }
 
@@ -405,14 +424,28 @@ export const sendChatMessage = async ({
         throw new Error("Неможливо написати самому собі.");
     }
 
-    const chatId = getChatId(
-        listingId,
-        senderUid,
-        recipientUid
-    );
+    if (
+        isSupportChat &&
+        (
+            !supportUserUid ||
+            ![senderUid, recipientUid].includes(supportUserUid)
+        )
+    ) {
+        throw new Error(
+            "Не визначено учасника адміністративного чату."
+        );
+    }
+
+    // Визначаємо ID чату
+    const chatId = isSupportChat
+        ? getSupportChatId(supportUserUid)
+        : getChatId(
+            listingId,
+            senderUid,
+            recipientUid
+        );
 
     const chatRef = doc(db, "chats", chatId);
-    const listingRef = doc(db, "listings", listingId);
 
     const messageRef = doc(
         collection(db, "chats", chatId, "messages")
@@ -423,9 +456,12 @@ export const sendChatMessage = async ({
 
         let replyData = null;
 
+        // Відповідь на повідомлення
         if (replyTo?.id) {
             if (!chatSnapshot.exists()) {
-                throw new Error("Повідомлення для відповіді не знайдено.");
+                throw new Error(
+                    "Повідомлення для відповіді не знайдено."
+                );
             }
 
             const originalRef = doc(
@@ -436,10 +472,14 @@ export const sendChatMessage = async ({
                 replyTo.id
             );
 
-            const originalSnapshot = await transaction.get(originalRef);
+            const originalSnapshot = await transaction.get(
+                originalRef
+            );
 
             if (!originalSnapshot.exists()) {
-                throw new Error("Повідомлення для відповіді вже видалено.");
+                throw new Error(
+                    "Повідомлення для відповіді вже видалено."
+                );
             }
 
             const original = originalSnapshot.data();
@@ -451,49 +491,117 @@ export const sendChatMessage = async ({
             };
         }
 
+        // Створення нового чату
         if (!chatSnapshot.exists()) {
-            const listingSnapshot = await transaction.get(listingRef);
+            let newChatData;
 
-            if (!listingSnapshot.exists()) {
-                throw new Error("Оголошення не знайдено.");
-            }
+            if (isSupportChat) {
 
-            const listing = listingSnapshot.data();
+                // Поки починати розмову може лише адміністратор
+                if (senderUid === supportUserUid) {
+                    throw new Error(
+                        "Розпочати цей діалог може лише адміністрація."
+                    );
+                }
 
-            if (
-                listing.status !== "approved" ||
-                listing.author?.uid !== recipientUid
-            ) {
-                throw new Error(
-                    "Неможливо розпочати листування щодо цього оголошення."
+                newChatData = {
+                    chatType: "support",
+                    participants: [senderUid, recipientUid],
+                    listingId: null,
+                    listingTitle: null,
+                };
+
+            } else {
+
+                // Звичайний чат щодо оголошення
+                const listingRef = doc(
+                    db,
+                    "listings",
+                    listingId
                 );
-            }
 
-            const expiresAt = listing.expiresAt?.toDate?.();
+                const listingSnapshot = await transaction.get(
+                    listingRef
+                );
 
-            if (expiresAt && expiresAt <= new Date()) {
-                throw new Error("Термін дії оголошення завершився.");
+                if (!listingSnapshot.exists()) {
+                    throw new Error("Оголошення не знайдено.");
+                }
+
+                const listing = listingSnapshot.data();
+
+                if (
+                    listing.status !== "approved" ||
+                    listing.author?.uid !== recipientUid
+                ) {
+                    throw new Error(
+                        "Неможливо розпочати листування щодо цього оголошення."
+                    );
+                }
+
+                const expiresAt = listing.expiresAt?.toDate?.();
+
+                if (expiresAt && expiresAt <= new Date()) {
+                    throw new Error(
+                        "Термін дії оголошення завершився."
+                    );
+                }
+
+                newChatData = {
+                    participants: [
+                        senderUid,
+                        recipientUid
+                    ].sort(),
+                    listingId,
+                    listingTitle:
+                        listing.title || "Оголошення",
+                };
             }
 
             transaction.set(chatRef, {
-                participants: [senderUid, recipientUid].sort(),
-                listingId,
-                listingTitle: listing.title || "Оголошення",
+                ...newChatData,
                 lastMessage: messageText,
                 lastMessageAt: serverTimestamp(),
                 lastSenderId: senderUid,
                 createdAt: serverTimestamp(),
             });
+
         } else {
+
+            // Оновлення наявного чату
             const chat = chatSnapshot.data();
 
             if (
                 !Array.isArray(chat.participants) ||
+                chat.participants.length !== 2 ||
                 !chat.participants.includes(senderUid) ||
                 !chat.participants.includes(recipientUid) ||
+                (chat.chatType ?? "listing") !== chatType
+            ) {
+                throw new Error(
+                    "Немає доступу до цієї розмови."
+                );
+            }
+
+            if (
+                isSupportChat &&
+                (
+                    chat.participants[1] !== supportUserUid ||
+                    chat.listingId !== null
+                )
+            ) {
+                throw new Error(
+                    "Некоректний адміністративний чат."
+                );
+            }
+
+            if (
+                !isSupportChat &&
                 chat.listingId !== listingId
             ) {
-                throw new Error("Немає доступу до цієї розмови.");
+                throw new Error(
+                    "Оголошення не відповідає діалогу."
+                );
             }
 
             transaction.update(chatRef, {
@@ -503,6 +611,7 @@ export const sendChatMessage = async ({
             });
         }
 
+        // Створення повідомлення
         const messageData = {
             senderId: senderUid,
             text: messageText,

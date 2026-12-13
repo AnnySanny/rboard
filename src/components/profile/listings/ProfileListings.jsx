@@ -15,7 +15,7 @@ import {
     Timestamp,
     where,
 } from "firebase/firestore";
-
+import ListingsSkeleton from "../../listings/cards/ListingsSkeleton";
 import {
     LayoutGrid,
     LoaderCircle,
@@ -165,8 +165,8 @@ export default function ProfileListings({
                 lastDoc: nextCursor,
                 hasMore,
             };
-        
-       }, [buildQuery]
+
+        }, [buildQuery]
     );
 
     useEffect(() => {
@@ -400,13 +400,11 @@ export default function ProfileListings({
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-2 py-14 text-sm text-tertiary">
-                        <LoaderCircle
-                            size={19}
-                            className="animate-spin text-accent"
-                        />
-                        Завантаження оголошень...
-                    </div>
+                    <ListingsSkeleton
+                        viewMode="grid"
+                        compact
+                        count={4}
+                    />
                 ) : (
                     <>
                         {sortedListings.length > 0 ? (

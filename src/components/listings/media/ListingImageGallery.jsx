@@ -245,16 +245,7 @@ export default function ListingImageGallery({
             {isViewerOpen && (
                 <div
                     className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/95 p-4 sm:p-8"
-                    onMouseDown={(
-                        event
-                    ) => {
-                        if (
-                            event.target ===
-                            event.currentTarget
-                        ) {
-                            closeViewer();
-                        }
-                    }}
+                    onMouseDown={(event) => event.stopPropagation()}
                     role="dialog"
                     aria-modal="true"
                     aria-label="Перегляд фотографії"
@@ -279,20 +270,20 @@ export default function ListingImageGallery({
                         </button>
                     </div>
 
+
                     {/* Попереднє фото */}
-                    {validImages.length >
-                        1 && (
-                            <button
-                                type="button"
-                                onClick={
-                                    showPrevious
-                                }
-                                className="absolute left-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-white/20 sm:left-6 sm:h-14 sm:w-14"
-                                aria-label="Попереднє фото"
-                            >
+                    {validImages.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={showPrevious}
+                            className="group absolute inset-y-0 left-0 z-10 flex w-1/2 cursor-pointer items-center justify-start pl-3 sm:pl-6"
+                            aria-label="Попереднє фото"
+                        >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition group-hover:bg-white/20 sm:h-14 sm:w-14">
                                 <ChevronLeftIcon />
-                            </button>
-                        )}
+                            </span>
+                        </button>
+                    )}
 
                     {/* Фото */}
                     <img
@@ -308,19 +299,18 @@ export default function ListingImageGallery({
                     />
 
                     {/* Наступне фото */}
-                    {validImages.length >
-                        1 && (
-                            <button
-                                type="button"
-                                onClick={
-                                    showNext
-                                }
-                                className="absolute right-3 top-1/2 z-20 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition hover:bg-white/20 sm:right-6 sm:h-14 sm:w-14"
-                                aria-label="Наступне фото"
-                            >
+                    {validImages.length > 1 && (
+                        <button
+                            type="button"
+                            onClick={showNext}
+                            className="group absolute inset-y-0 right-0 z-10 flex w-1/2 cursor-pointer items-center justify-end pr-3 sm:pr-6"
+                            aria-label="Наступне фото"
+                        >
+                            <span className="flex h-12 w-12 items-center justify-center rounded-full bg-black/40 text-white backdrop-blur-sm transition group-hover:bg-white/20 sm:h-14 sm:w-14">
                                 <ChevronRightIcon />
-                            </button>
-                        )}
+                            </span>
+                        </button>
+                    )}
 
                     {/* Нижні мініатюри */}
                     {validImages.length >

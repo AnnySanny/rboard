@@ -12,6 +12,7 @@ import {
     Trash2,
     LoaderCircle,
     ChevronUp,
+    ShieldCheck,
 } from "lucide-react";
 import { useContest } from "../../context/ContestContext";
 import ChatMessage from "./ChatMessage";
@@ -42,7 +43,13 @@ export default function ChatWindow({
     } = useContest();
     const scrollRef = useRef(null);
     const historyAnchorRef = useRef(null);
-    const presence = useUserPresence(chat?.otherUser?.uid);
+    const isAdministration =
+        chat?.chatType === "support" &&
+        chat?.participants?.[1] === currentUserId;
+
+    const presence = useUserPresence(
+        isAdministration ? null : chat?.otherUser?.uid
+    );
     const chatId = chat?.id;
 
     const [replyTo, setReplyTo] = useState(null);
@@ -201,12 +208,14 @@ export default function ChatWindow({
         );
     }
 
-    const otherUserName =
-        chat.otherUser?.name || "Користувач RBoard";
+    const otherUserName = isAdministration
+        ? "Адміністрація"
+        : chat.otherUser?.name || "Користувач RBoard";
 
-    const profileUrl = chat.otherUser?.uid
-        ? `/user/${encodeURIComponent(chat.otherUser.uid)}`
-        : null;
+    const profileUrl =
+        !isAdministration && chat.otherUser?.uid
+            ? `/user/${encodeURIComponent(chat.otherUser.uid)}`
+            : null;
 
     const hasListing = Boolean(chat.listing?.id);
 
@@ -245,10 +254,17 @@ export default function ChatWindow({
                     </Link>
                 ) : (
                     <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-accent-border bg-accent-soft">
-                        <UserRound
-                            size={23}
-                            className="text-accent"
-                        />
+                        {isAdministration ? (
+                            <ShieldCheck
+                                size={23}
+                                className="text-accent"
+                            />
+                        ) : (
+                            <UserRound
+                                size={23}
+                                className="text-accent"
+                            />
+                        )}
                     </div>
                 )}
 

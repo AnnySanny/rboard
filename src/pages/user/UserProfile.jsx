@@ -11,13 +11,13 @@ import {
 } from "firebase/firestore";
 
 
-
+import ProfileSkeleton from "../../components/profile/ProfileSkeleton";
+import Skeleton from "../../components/ui/Skeleton";
 import {
     UserRound,
     MapPin,
     CalendarDays,
     Pencil,
-    LoaderCircle,
     ArrowLeft,
     Star,
     MessageSquareText,
@@ -376,13 +376,7 @@ export default function UserProfile({
                 >
 
                     {loading ? (
-                        <div className="flex min-h-80 items-center justify-center">
-                            <LoaderCircle
-                                className="animate-spin text-accent"
-                                size={28}
-                            />
-                        </div>
-
+                        <ProfileSkeleton />
                     ) : error ? (
                         <div className="flex min-h-[65vh] items-center justify-center">
                             <div className="w-full max-w-lg rounded-3xl border border-border bg-surface px-6 py-12 text-center shadow-card sm:px-10 sm:py-14">
@@ -581,9 +575,7 @@ export default function UserProfile({
                                                         <span>Рейтинг:</span>
 
                                                         {reviewStats.loading ? (
-                                                            <span className="text-xs text-tertiary">
-                                                                Завантаження...
-                                                            </span>
+                                                            <Skeleton className="h-4 w-28 rounded-lg" />
                                                         ) : (
                                                             <>
                                                                 <div className="flex items-center gap-0.5">
@@ -655,7 +647,13 @@ export default function UserProfile({
                                                     key={`${profileUid}-${isOwner}`}
                                                     profileUid={profileUid}
                                                     isOwner={isOwner}
-                                                    showMessageButton={!adminView && !isOwner}
+                                                    showMessageButton={!isOwner}
+                                                    adminChat={
+                                                        status === "ready" &&
+                                                        currentProfile?.role === "admin" &&
+                                                        currentProfile?.blocked !== true
+                                                    }
+                                                    recipientProfile={profile}
                                                 />
                                             </div>
                                         </div>

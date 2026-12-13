@@ -38,9 +38,12 @@ const getListingImage = (listing) => {
     return null;
 };
 
+const EMPTY_CANDIDATES = [];
+
 const RelatedListings = ({
     listing,
     onSelect,
+    localCandidates = EMPTY_CANDIDATES,
 }) => {
     const [related, setRelated] = useState([]);
     const [loading, setLoading] = useState(false);
@@ -77,7 +80,8 @@ const RelatedListings = ({
 
             try {
                 const results = await getRelatedListings(
-                    currentListing
+                    currentListing,
+                    localCandidates
                 );
 
                 if (active) {
@@ -104,7 +108,7 @@ const RelatedListings = ({
         return () => {
             active = false;
         };
-    }, [currentListing]);
+    }, [currentListing, localCandidates]);
 
 
     if (!listing) return null;

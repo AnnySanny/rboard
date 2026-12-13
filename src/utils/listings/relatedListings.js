@@ -150,9 +150,9 @@ const getSimilarityScore = (
     return score;
 };
 
-// Головна функція отримання рекомендацій
 export const getRelatedListings = async (
-    currentListing
+    currentListing,
+    localCandidates = []
 ) => {
     if (!currentListing?.id) {
         return [];
@@ -161,39 +161,54 @@ export const getRelatedListings = async (
     const category =
         currentListing.category || "Інше";
 
-    // 1. Спочатку отримуємо оголошення
-    // тієї самої категорії
-    const categoryListings =
-        await fetchCandidates(category);
-
     const candidates = new Map();
 
+    // Додаємо лише актуальні оголошення без дублікатів
     const addCandidates = (items) => {
         items.forEach((item) => {
             if (
                 item.id !== currentListing.id &&
-                isActiveListing(item)
+                item.status === "approved" &&
+                isActiveListing(item) &&
+                !candidates.has(item.id)
             ) {
                 candidates.set(item.id, item);
             }
         });
     };
 
-    addCandidates(categoryListings);
+    // 1. Використовуємо локальні оголошення тієї самої категорії
+    const localCategoryListings = localCandidates.filter(
+        (item) =>
+            normalize(item.category) ===
+            normalize(category)
+    );
 
-    // 2. Якщо недостатньо рекомендацій,
-    // завантажуємо запасні
-    if (
-        candidates.size <
-        SETTINGS.displayLimit
-    ) {
+    addCandidates(localCategoryListings);
+
+    // 2. За потреби використовуємо кеш або Firestore
+    if (candidates.size < SETTINGS.displayLimit) {
+        const categoryListings =
+            await fetchCandidates(category);
+
+        addCandidates(categoryListings);
+    }
+
+    // 3. Якщо схожих недостатньо,
+    // використовуємо інші локальні оголошення
+    if (candidates.size < SETTINGS.displayLimit) {
+        addCandidates(localCandidates);
+    }
+
+    // 4. Додатковий запит лише за потреби
+    if (candidates.size < SETTINGS.displayLimit) {
         const fallbackListings =
             await fetchCandidates();
 
         addCandidates(fallbackListings);
     }
 
-    // 3. Сортуємо за релевантністю
+    // 5. Сортуємо за релевантністю
     const sorted = Array.from(
         candidates.values()
     ).sort((a, b) => {
@@ -222,7 +237,6 @@ export const getRelatedListings = async (
         return a.id.localeCompare(b.id);
     });
 
-    // 4. Повертаємо до трьох рекомендацій
     return sorted.slice(
         0,
         SETTINGS.displayLimit

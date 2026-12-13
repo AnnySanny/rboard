@@ -1,6 +1,7 @@
 
 import { useEffect } from "react";
-import { Heart, X } from "lucide-react";
+import { Heart } from "lucide-react";
+import AnimatedSearchInput from "./AnimatedSearchInput";
 import { useContest } from "../../context/ContestContext";
 const categories = [
   "Усі",
@@ -21,7 +22,6 @@ const categories = [
 const SearchFilters = ({
   search,
   setSearch,
-  searchPlaceholder,
   activeCategory,
   setActiveCategory,
   sortOrder,
@@ -64,56 +64,26 @@ const SearchFilters = ({
 
 
 
-  const hasActiveFilters =
+const hasActiveFilters =
     search.trim() !== "" ||
     activeCategory !== "Усі" ||
-    sortOrder !== "newest";
+    sortOrder !== "default";
 
-  const handleResetFilters = () => {
+const handleResetFilters = () => {
     setSearch("");
     setActiveCategory("Усі");
-    setSortOrder("newest");
-  };
+    setSortOrder("default");
+};
 
   return (
     <section className="mt-9">
       {/* Пошук */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         {/* Пошук */}
-        <div className="relative flex-1">
-          <svg
-            className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tertiary"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="11" cy="11" r="8" />
-            <path d="m21 21-4.3-4.3" />
-          </svg>
-
-          <input
-            type="text"
-            value={search}
-            onChange={(event) => setSearch(event.target.value)}
-            placeholder={searchPlaceholder}
-            className="h-11 w-full rounded-xl border border-border bg-input pl-12 pr-10 text-sm text-primary shadow-card outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/15"
-          />
-
-          {search.trim() !== "" && (
-            <button
-              type="button"
-              onClick={() => setSearch("")}
-              aria-label="Очистити пошук"
-              className="absolute right-3 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-full text-tertiary transition hover:bg-hover hover:text-primary"
-            >
-              <X size={16} strokeWidth={2} />
-            </button>
-          )}
-        </div>
+        <AnimatedSearchInput
+          search={search}
+          setSearch={setSearch}
+        />
 
         {/* Сортування */}
         <div className="relative w-full lg:w-44">
@@ -122,6 +92,7 @@ const SearchFilters = ({
             onChange={(event) => setSortOrder(event.target.value)}
             className="h-11 w-full lg:w-44 appearance-none rounded-xl border border-border bg-input py-2 pl-4 pr-9 text-sm font-medium text-secondary shadow-card outline-none transition focus:border-accent focus:ring-4 focus:ring-accent/15 dark:[color-scheme:dark]"
           >
+            <option value="default">За замовчуванням</option>
             <option value="newest">Спочатку нові</option>
             <option value="oldest">Спочатку старі</option>
             <option value="alphabetical-asc">Від А до Я</option>
@@ -222,8 +193,8 @@ const SearchFilters = ({
                 setActiveCategory(category)
               }
               className={`flex items-center justify-center rounded-full px-5 py-2.5 text-sm font-medium transition ${isActive
-                  ? "bg-brand text-on-brand shadow-card"
-                  : "bg-surface text-secondary shadow-card hover:bg-hover hover:text-primary"
+                ? "bg-brand text-on-brand shadow-card"
+                : "bg-surface text-secondary shadow-card hover:bg-hover hover:text-primary"
                 }`}
             >
               {category === "Обрані" && (

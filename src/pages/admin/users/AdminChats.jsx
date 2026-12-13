@@ -12,7 +12,9 @@ import {
     writeBatch,
     deleteDoc,
 } from "firebase/firestore";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
+import UserChats from "../../user/UserChats";
+import { useChatNotifications } from "../../../context/ChatNotificationsContext";
 import {
     ArrowLeft,
     Search,
@@ -201,7 +203,7 @@ const MessageBubble = ({ message, chat }) => {
     );
 };
 
-export default function AdminChats() {
+function AdminChatsModeration() {
     const [chats, setChats] = useState([]);
     const [selectedChatId, setSelectedChatId] = useState(null);
 
@@ -981,5 +983,80 @@ export default function AdminChats() {
                 </div>
             </div>
         </section>
+    );
+}
+export default function AdminChats() {
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const { unreadChatIds } = useChatNotifications();
+
+    const isSupportMode =
+        searchParams.get("mode") === "support";
+
+    const unreadSupportCount = unreadChatIds.filter(
+        (id) => id.startsWith("support_")
+    ).length;
+
+    const tabClass = (active) =>
+        `flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition ${
+            active
+                ? "bg-brand text-on-brand shadow-card"
+                : "text-secondary hover:bg-hover"
+        }`;
+
+    return (
+        <div className="space-y-5">
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+
+                {/* Вкладки */}
+                <div className="grid w-full grid-cols-2 gap-1 rounded-2xl border border-border bg-surface p-1.5 sm:w-auto">
+
+                    <button
+                        type="button"
+                        onClick={() =>
+                            setSearchParams({ mode: "support" })
+                        }
+                        className={tabClass(isSupportMode)}
+                    >
+                        <MessageCircle size={18} />
+
+                        Мої чати
+
+                        {unreadSupportCount > 0 && (
+                            <span className="flex min-w-5 items-center justify-center rounded-full bg-danger px-1.5 py-0.5 text-xs font-bold text-white">
+                                {unreadSupportCount}
+                            </span>
+                        )}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setSearchParams({})}
+                        className={tabClass(!isSupportMode)}
+                    >
+                        <ShieldCheck size={18} />
+                        Усі чати
+                    </button>
+                </div>
+
+                {isSupportMode && (
+                    <Link
+                        to="/dashboard/users"
+                        className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent-border bg-accent-soft px-4 py-3 text-sm font-semibold text-accent transition hover:border-accent"
+                    >
+                        <Users size={18} />
+                        Написати користувачу
+                    </Link>
+                )}
+            </div>
+
+            {isSupportMode ? (
+                <UserChats adminView />
+            ) : (
+                <AdminChatsModeration />
+            )}
+
+        </div>
     );
 }

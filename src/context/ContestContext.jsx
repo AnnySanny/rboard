@@ -21,7 +21,7 @@ export const CONTEST_ID = "christmas-2026";
 
 const ContestContext = createContext(null);
 
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,

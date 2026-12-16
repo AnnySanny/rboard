@@ -14,6 +14,8 @@ import {
     getDocsFromServer,
     documentId,
     Timestamp,
+    doc,
+    onSnapshot,
 } from "firebase/firestore";
 import { Link } from "react-router-dom";
 import {
@@ -41,71 +43,7 @@ import {
 } from "../../context/ContestContext";
 
 const PAGE_SIZE = 20;
-const CACHE_DURATION = 2 * 60 * 60 * 1000;
-const AUTO_REFRESH_DELAY = CACHE_DURATION;
 const ADMIN_REFRESH_DELAY = 60 * 1000;
-const AUTO_RETRY_DELAY = 10 * 60 * 1000;
-
-const CACHE_KEY = `rboard_leaderboard_${CONTEST_ID}_v1`;
-
-const restoreParticipant = (participant) => ({
-    ...participant,
-
-    lastFoundAt: participant.lastFoundAt
-        ? new Timestamp(
-            participant.lastFoundAt.seconds,
-            participant.lastFoundAt.nanoseconds
-        )
-        : null,
-});
-
-const readLeaderboardCache = () => {
-    try {
-        const raw = localStorage.getItem(CACHE_KEY);
-
-        if (!raw) return null;
-
-        const cache = JSON.parse(raw);
-
-        if (
-            !Array.isArray(cache.participants) ||
-            !Number.isFinite(cache.updatedAt) ||
-            cache.updatedAt > Date.now()
-        ) {
-            return null;
-        }
-
-        return {
-            ...cache,
-
-            participants: cache.participants.map(
-                restoreParticipant
-            ),
-
-            lastDocument: cache.lastDocument
-                ? restoreParticipant(cache.lastDocument)
-                : null,
-        };
-
-    } catch {
-        return null;
-    }
-};
-
-const saveLeaderboardCache = (cache) => {
-    try {
-        localStorage.setItem(
-            CACHE_KEY,
-            JSON.stringify(cache)
-        );
-    } catch (error) {
-        console.warn(
-            "Не вдалося зберегти кеш рейтингу:",
-            error
-        );
-    }
-};
-
 
 const prizes = [
     {
@@ -205,7 +143,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
     const [autoRefreshRemaining, setAutoRefreshRemaining] =
         useState(null);
 
-    const nextAutoRefreshAt = useRef(0);
+    const publicParticipantsRef = useRef([]);
+    const publicVisibleCount = useRef(PAGE_SIZE);
+
+    const [publicNextRefreshAt, setPublicNextRefreshAt] =
+        useState(null);
 
     const requestId = useRef(0);
     const cacheRef = useRef(null);
@@ -223,8 +165,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
         setUpdatedAt(cache.updatedAt);
     }, []);
 
+
+    // Актуальний рейтинг для адміністрації
     const loadLeaderboard = useCallback(async (cursor = null) => {
-        if (!canView) return;
+        if (!canView || !adminView) return;
 
         const currentRequest = ++requestId.current;
 
@@ -237,14 +181,9 @@ const ContestLeaderboard = ({ adminView = false }) => {
             setLoading(true);
             setLoadingMore(false);
 
-            const now = Date.now();
-
-            if (adminView) {
-                setNextRefreshAt(now + ADMIN_REFRESH_DELAY);
-            } else {
-                nextAutoRefreshAt.current =
-                    now + AUTO_REFRESH_DELAY;
-            }
+            setNextRefreshAt(
+                Date.now() + ADMIN_REFRESH_DELAY
+            );
         }
 
         setError("");
@@ -275,18 +214,11 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
             constraints.push(limit(PAGE_SIZE));
 
-            const leaderboardQuery = query(
-                leaderboardRef,
-                ...constraints
-            );
-
             const snapshot = await getDocsFromServer(
-                leaderboardQuery
+                query(leaderboardRef, ...constraints)
             );
 
-            if (currentRequest !== requestId.current) {
-                return;
-            }
+            if (currentRequest !== requestId.current) return;
 
             const items = snapshot.docs.map((document) => {
                 const data = document.data();
@@ -312,16 +244,17 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
                 nextParticipants = [
                     ...previous,
-
                     ...items.filter(
                         (item) => !existingIds.has(item.uid)
                     ),
                 ];
             }
 
-            const cache = {
+            applyCache({
                 participants: nextParticipants,
+
                 revision: activeLeaderboardRevision,
+
                 lastDocument:
                     items[items.length - 1] ||
                     cursor ||
@@ -332,42 +265,21 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 updatedAt: cursor
                     ? cacheRef.current?.updatedAt || Date.now()
                     : Date.now(),
-            };
+            });
 
-            applyCache(cache);
-
-            if (!adminView) {
-                saveLeaderboardCache(cache);
-
-                if (!cursor) {
-                    nextAutoRefreshAt.current =
-                        cache.updatedAt + AUTO_REFRESH_DELAY;
-                }
-            }
         } catch (error) {
-            if (currentRequest !== requestId.current) {
-                return;
-            }
+            if (currentRequest !== requestId.current) return;
 
-            console.error(
-                "Помилка завантаження лідерборду:",
-                error
-            );
+            console.error("Помилка завантаження рейтингу:", error);
 
-            setError(
-                "Не вдалося завантажити рейтинг учасників."
-            );
-            if (!adminView && !cursor) {
-                nextAutoRefreshAt.current =
-                    Date.now() + AUTO_RETRY_DELAY;
-            }
+            setError("Не вдалося завантажити рейтинг учасників.");
+
         } finally {
             if (currentRequest === requestId.current) {
                 setLoading(false);
                 setLoadingMore(false);
             }
         }
-
     }, [
         canView,
         adminView,
@@ -375,58 +287,111 @@ const ContestLeaderboard = ({ adminView = false }) => {
         applyCache,
     ]);
 
+    // Завантаження для адміністратора
     useEffect(() => {
-        if (!canView) return;
+        if (!canView || !adminView) return;
 
-        const cache = adminView
-            ? null
-            : readLeaderboardCache();
+        cacheRef.current = null;
 
-        const validCache = Boolean(cache);
+        setParticipants([]);
+        setLastDocument(null);
+        setHasMore(false);
+        setUpdatedAt(0);
 
-        if (validCache) {
-            applyCache(cache);
-        } else {
-            cacheRef.current = null;
-
-            setParticipants([]);
-            setLastDocument(null);
-            setHasMore(false);
-            setUpdatedAt(0);
-
-            if (!adminView) {
-                try {
-                    localStorage.removeItem(CACHE_KEY);
-                } catch {
-                    // Кеш недоступний.
-                }
-            }
-        }
-
-        if (
-            validCache &&
-            Date.now() - cache.updatedAt < CACHE_DURATION
-        ) {
-            setLoading(false);
-            setLoadingMore(false);
-            setError("");
-        } else {
-            loadLeaderboard();
-        }
+        loadLeaderboard();
 
         return () => {
             requestId.current += 1;
             missingRequestId.current += 1;
         };
-
     }, [
         canView,
         adminView,
-        activeLeaderboardRevision,
-        applyCache,
         loadLeaderboard,
     ]);
 
+    // Спільний рейтинг для всіх відвідувачів
+    useEffect(() => {
+        if (!canView || adminView) return;
+
+        setLoading(true);
+        setLoadingMore(false);
+        setError("");
+
+        publicParticipantsRef.current = [];
+        publicVisibleCount.current = PAGE_SIZE;
+
+        setParticipants([]);
+        setHasMore(false);
+        setUpdatedAt(0);
+        setPublicNextRefreshAt(null);
+
+        const publicRef = doc(
+            db,
+            "contests",
+            CONTEST_ID,
+            "publicLeaderboard",
+            "current"
+        );
+
+        const unsubscribe = onSnapshot(
+            publicRef,
+            { includeMetadataChanges: true },
+
+            (snapshot) => {
+                if (snapshot.metadata.fromCache) return;
+
+                if (!snapshot.exists()) {
+                    setLoading(false);
+                    setError("Рейтинг ще формується.");
+                    return;
+                }
+
+                const data = snapshot.data();
+
+                const items = Array.isArray(data.participants)
+                    ? data.participants
+                    : [];
+
+                publicParticipantsRef.current = items;
+
+                setParticipants(
+                    items.slice(0, publicVisibleCount.current)
+                );
+
+                setHasMore(
+                    items.length > publicVisibleCount.current
+                );
+
+                setUpdatedAt(data.updatedAt || 0);
+
+                setPublicNextRefreshAt(
+                    Number.isFinite(data.nextRefreshAt)
+                        ? data.nextRefreshAt
+                        : null
+                );
+
+                setLoading(false);
+                setError("");
+            },
+
+            (error) => {
+                console.error(
+                    "Помилка спільного рейтингу:",
+                    error
+                );
+
+                setError("Не вдалося завантажити рейтинг.");
+
+                setLoading(false);
+            }
+        );
+
+        return unsubscribe;
+
+    }, [canView, adminView]);
+
+    // Таймер ручного оновлення адміністратора
     useEffect(() => {
         if (!nextRefreshAt) return;
 
@@ -444,37 +409,27 @@ const ContestLeaderboard = ({ adminView = false }) => {
         return () => clearTimeout(timeout);
 
     }, [nextRefreshAt]);
+
+    // Спільний таймер наступного оновлення
     useEffect(() => {
-        if (!canView || adminView) return;
+        if (
+            !canView ||
+            adminView ||
+            !Number.isFinite(publicNextRefreshAt)
+        ) {
+            setAutoRefreshRemaining(null);
+            return;
+        }
 
         const tick = () => {
-            const refreshAt = Math.max(
-                updatedAt
-                    ? updatedAt + AUTO_REFRESH_DELAY
-                    : 0,
-                nextAutoRefreshAt.current
-            );
-
-            if (!refreshAt) return;
-
             const remaining = Math.max(
                 0,
-                refreshAt - Date.now()
+                publicNextRefreshAt - Date.now()
             );
 
             setAutoRefreshRemaining(
                 Math.ceil(remaining / 60000)
             );
-
-            if (
-                remaining === 0 &&
-                !loading &&
-                !loadingMore &&
-                !deletingUid &&
-                document.visibilityState === "visible"
-            ) {
-                loadLeaderboard();
-            }
         };
 
         tick();
@@ -498,12 +453,10 @@ const ContestLeaderboard = ({ adminView = false }) => {
     }, [
         canView,
         adminView,
-        updatedAt,
-        loading,
-        loadingMore,
-        deletingUid,
-        loadLeaderboard,
+        publicNextRefreshAt,
     ]);
+
+
     const handleRefresh = () => {
         if (
             !adminView ||
@@ -616,7 +569,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
 
         setDeletingUid(participant.uid);
         try {
-            const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            const result = await Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "warning",
 
                 title: "Видалити учасника?",
@@ -674,7 +628,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
                 loadLeaderboard();
             }
 
-            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -685,7 +640,8 @@ const ContestLeaderboard = ({ adminView = false }) => {
             });
 
         } catch (error) {
-            Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+            Swal.fire({
+                background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "error",
@@ -704,13 +660,30 @@ const ContestLeaderboard = ({ adminView = false }) => {
             loading ||
             loadingMore ||
             !hasMore ||
-            deletingUid ||
-            !lastDocument
+            deletingUid
         ) {
             return;
         }
 
-        loadLeaderboard(lastDocument);
+        if (!adminView) {
+            publicVisibleCount.current += PAGE_SIZE;
+
+            const items = publicParticipantsRef.current;
+
+            setParticipants(
+                items.slice(0, publicVisibleCount.current)
+            );
+
+            setHasMore(
+                items.length > publicVisibleCount.current
+            );
+
+            return;
+        }
+
+        if (lastDocument) {
+            loadLeaderboard(lastDocument);
+        }
     };
 
     if (!canView) return null;

@@ -192,6 +192,8 @@ const Home = () => {
     useListingSEO({
         selectedListing,
         categorySlug,
+        listingId,
+        directListingState,
     });
 
 

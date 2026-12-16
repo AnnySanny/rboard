@@ -72,253 +72,274 @@ const categorySeo = {
             "Інші актуальні оголошення Рахова та Рахівського району, які не належать до основних категорій RBoard.",
     },
 };
-const useListingSEO = ({
-    selectedListing,
-    categorySlug,
-}) => {
-   useEffect(() => {
-        const defaultTitle =
-            "RBoard — оголошення Рахів | Купівля, продаж, робота та послуги";
+    const SITE_URL = "https://rboard.netlify.app";
+    const DEFAULT_IMAGE = `${SITE_URL}/logo.webp`;
 
-        const defaultDescription =
-            "RBoard — локальна дошка оголошень Рахова. Купівля та продаж товарів, робота, оренда, послуги, події та оголошення громади.";
+    const DEFAULT_TITLE =
+        "RBoard — оголошення Рахів | Купівля, продаж, робота та послуги";
 
-        const descriptionMeta = document.querySelector(
-            'meta[name="description"]'
+    const DEFAULT_DESCRIPTION =
+        "RBoard — локальна дошка оголошень Рахова. Купівля та продаж товарів, робота, оренда, послуги, події та оголошення громади.";
+
+    const getListingImageUrls = (listing) =>
+        (listing?.images || [])
+            .map((image) =>
+                typeof image === "string"
+                    ? image
+                    : image?.imageUrl
+            )
+            .filter(Boolean);
+
+    const setMeta = (attribute, name, content) => {
+        let element = document.head.querySelector(
+            `meta[${attribute}="${name}"]`
         );
 
-        const canonicalLink = document.querySelector(
+        if (content == null) {
+            element?.remove();
+            return;
+        }
+
+        if (!element) {
+            element = document.createElement("meta");
+            element.setAttribute(attribute, name);
+            document.head.appendChild(element);
+        }
+
+        element.setAttribute("content", content);
+    };
+
+    const setCanonical = (url) => {
+        let element = document.head.querySelector(
             'link[rel="canonical"]'
         );
 
-        const ogTitle = document.querySelector(
-            'meta[property="og:title"]'
-        );
+        if (!url) {
+            element?.remove();
+            return;
+        }
 
-        const ogDescription = document.querySelector(
-            'meta[property="og:description"]'
-        );
+        if (!element) {
+            element = document.createElement("link");
+            element.setAttribute("rel", "canonical");
+            document.head.appendChild(element);
+        }
 
-        const ogUrl = document.querySelector(
-            'meta[property="og:url"]'
-        );
+        element.setAttribute("href", url);
+    };
 
-        if (selectedListing) {
+export const applySEO = ({
+        title = DEFAULT_TITLE,
+        description = DEFAULT_DESCRIPTION,
+        url = null,
+        image = DEFAULT_IMAGE,
+        robots = "index, follow",
+    } = {}) => {
+        document.title = title;
+
+        setMeta("name", "description", description);
+        setMeta("name", "robots", robots);
+
+        setCanonical(url);
+
+        setMeta("property", "og:title", title);
+        setMeta("property", "og:description", description);
+        setMeta("property", "og:url", url);
+        setMeta("property", "og:image", image);
+
+        setMeta("name", "twitter:title", title);
+        setMeta("name", "twitter:description", description);
+        setMeta("name", "twitter:image", image);
+    };
+
+    const useListingSEO = ({
+        selectedListing,
+        categorySlug,
+        listingId,
+        directListingState,
+    }) => {
+        useEffect(() => {
+            if (listingId) {
+                const listingUrl =
+                    `${SITE_URL}/listing/${listingId}`;
+
+                const isUnavailable =
+                    !selectedListing &&
+                    directListingState?.id === listingId &&
+                    directListingState?.status === "unavailable";
+
+                if (isUnavailable) {
+                    applySEO({
+                        title: "Оголошення недоступне | RBoard",
+                        description:
+                            "Оголошення видалено або термін його дії завершився.",
+                        url: listingUrl,
+                        robots: "noindex, follow",
+                    });
+                } else if (selectedListing) {
+                    const location =
+                        selectedListing.city ||
+                        selectedListing.location ||
+                        "Рахів";
+
+                    const rawDescription =
+                        selectedListing.description?.trim() ||
+                        `${selectedListing.category || "Оголошення"} у ${location}. Переглянути детальну інформацію на RBoard.`;
+
+                    const description =
+                        rawDescription.length > 160
+                            ? `${rawDescription.slice(0, 157)}...`
+                            : rawDescription;
+
+                    applySEO({
+                        title:
+                            `${selectedListing.title} — ${location} | RBoard`,
+                        description,
+                        url: listingUrl,
+                        image:
+                            getListingImageUrls(selectedListing)[0] ||
+                            DEFAULT_IMAGE,
+                    });
+                } else {
+                    // Правильна адреса ще до завантаження Firebase
+                    applySEO({
+                        url: listingUrl,
+                    });
+                }
+            } else {
+                const currentCategorySeo =
+                    categorySlug &&
+                        Object.prototype.hasOwnProperty.call(
+                            categorySeo,
+                            categorySlug
+                        )
+                        ? categorySeo[categorySlug]
+                        : null;
+
+                if (currentCategorySeo) {
+                    applySEO({
+                        ...currentCategorySeo,
+                        url: `${SITE_URL}/category/${categorySlug}`,
+                    });
+                } else if (categorySlug) {
+                    applySEO({
+                        robots: "noindex, follow",
+                    });
+                } else {
+                    applySEO({
+                        url: `${SITE_URL}/`,
+                    });
+                }
+            }
+
+            return () => {
+                applySEO();
+            };
+        }, [
+            selectedListing,
+            categorySlug,
+            listingId,
+            directListingState,
+        ]);
+
+        useEffect(() => {
+            const scriptId = "listing-structured-data";
+
+            const oldScript =
+                document.getElementById(scriptId);
+
+            if (oldScript) {
+                oldScript.remove();
+            }
+
+            if (!selectedListing) {
+                return;
+            }
+
+            const listingUrl =
+                `https://rboard.netlify.app/listing/${selectedListing.id}`;
+
             const location =
                 selectedListing.city ||
                 selectedListing.location ||
                 "Рахів";
 
-            const listingTitle =
-                `${selectedListing.title} — ${location} | RBoard`;
+            const description =
+                selectedListing.description ||
+                `${selectedListing.category || "Оголошення"} у ${location}`;
 
-            const rawDescription =
-                selectedListing.description?.trim() ||
-                `${selectedListing.category || "Оголошення"} у ${location}. Переглянути детальну інформацію на RBoard.`;
+            const structuredData = {
+                "@context": "https://schema.org",
+                "@type": "WebPage",
 
-            const listingDescription =
-                rawDescription.length > 160
-                    ? `${rawDescription.slice(0, 157)}...`
-                    : rawDescription;
-
-            const listingUrl =
-                `https://rboard.netlify.app/listing/${selectedListing.id}`;
-
-            document.title = listingTitle;
-
-            descriptionMeta?.setAttribute(
-                "content",
-                listingDescription
-            );
-
-            canonicalLink?.setAttribute(
-                "href",
-                listingUrl
-            );
-
-            ogTitle?.setAttribute(
-                "content",
-                listingTitle
-            );
-
-            ogDescription?.setAttribute(
-                "content",
-                listingDescription
-            );
-
-            ogUrl?.setAttribute(
-                "content",
-                listingUrl
-            );
-
-            return;
-        }
-        const currentCategorySeo =
-            categorySlug
-                ? categorySeo[categorySlug]
-                : null;
-
-        if (currentCategorySeo) {
-            const categoryUrl =
-                `https://rboard.netlify.app/category/${categorySlug}`;
-
-            document.title =
-                currentCategorySeo.title;
-
-            descriptionMeta?.setAttribute(
-                "content",
-                currentCategorySeo.description
-            );
-
-            canonicalLink?.setAttribute(
-                "href",
-                categoryUrl
-            );
-
-            ogTitle?.setAttribute(
-                "content",
-                currentCategorySeo.title
-            );
-
-            ogDescription?.setAttribute(
-                "content",
-                currentCategorySeo.description
-            );
-
-            ogUrl?.setAttribute(
-                "content",
-                categoryUrl
-            );
-
-            return;
-        }
-        document.title = defaultTitle;
-
-        descriptionMeta?.setAttribute(
-            "content",
-            defaultDescription
-        );
-
-        canonicalLink?.setAttribute(
-            "href",
-            "https://rboard.netlify.app/"
-        );
-
-        ogTitle?.setAttribute(
-            "content",
-            "RBoard — оголошення Рахів"
-        );
-
-        ogDescription?.setAttribute(
-            "content",
-            "Локальна дошка оголошень Рахова. Купуйте, продавайте, знаходьте роботу, житло та послуги поруч."
-        );
-
-        ogUrl?.setAttribute(
-            "content",
-            "https://rboard.netlify.app/"
-        );
-    }, [selectedListing, categorySlug]);
-
-
-        useEffect(() => {
-        const scriptId = "listing-structured-data";
-
-        const oldScript =
-            document.getElementById(scriptId);
-
-        if (oldScript) {
-            oldScript.remove();
-        }
-
-        if (!selectedListing) {
-            return;
-        }
-
-        const listingUrl =
-            `https://rboard.netlify.app/listing/${selectedListing.id}`;
-
-        const location =
-            selectedListing.city ||
-            selectedListing.location ||
-            "Рахів";
-
-        const description =
-            selectedListing.description ||
-            `${selectedListing.category || "Оголошення"} у ${location}`;
-
-        const structuredData = {
-            "@context": "https://schema.org",
-            "@type": "WebPage",
-
-            "@id": listingUrl,
-            url: listingUrl,
-
-            name: selectedListing.title,
-            description,
-
-            inLanguage: "uk",
-
-            mainEntity: {
-                "@type": "CreativeWork",
+                "@id": listingUrl,
+                url: listingUrl,
 
                 name: selectedListing.title,
                 description,
 
-                url: listingUrl,
+                inLanguage: "uk",
 
-                ...(selectedListing.images?.length > 0 && {
-                    image: selectedListing.images,
-                }),
+                mainEntity: {
+                    "@type": "CreativeWork",
 
-                ...(selectedListing.createdAt instanceof Date && {
-                    datePublished:
-                        selectedListing.createdAt.toISOString(),
-                }),
+                    name: selectedListing.title,
+                    description,
 
-                contentLocation: {
-                    "@type": "Place",
+                    url: listingUrl,
 
-                    name: location,
+                    ...(getListingImageUrls(selectedListing).length > 0 && {
+                        image: getListingImageUrls(selectedListing),
+                    }),
 
-                    address: {
-                        "@type": "PostalAddress",
+                    ...(selectedListing.createdAt instanceof Date && {
+                        datePublished:
+                            selectedListing.createdAt.toISOString(),
+                    }),
 
-                        addressLocality:
-                            selectedListing.city ||
-                            location,
+                    contentLocation: {
+                        "@type": "Place",
 
-                        ...(selectedListing.region && {
-                            addressRegion:
-                                selectedListing.region,
-                        }),
+                        name: location,
 
-                        addressCountry: "UA",
+                        address: {
+                            "@type": "PostalAddress",
+
+                            addressLocality:
+                                selectedListing.city ||
+                                location,
+
+                            ...(selectedListing.region && {
+                                addressRegion:
+                                    selectedListing.region,
+                            }),
+
+                            addressCountry: "UA",
+                        },
                     },
                 },
-            },
-        };
+            };
 
-        const script =
-            document.createElement("script");
+            const script =
+                document.createElement("script");
 
-        script.id = scriptId;
-        script.type = "application/ld+json";
+            script.id = scriptId;
+            script.type = "application/ld+json";
 
-        script.textContent =
-            JSON.stringify(structuredData);
+            script.textContent =
+                JSON.stringify(structuredData);
 
-        document.head.appendChild(script);
+            document.head.appendChild(script);
 
-        return () => {
-            const currentScript =
-                document.getElementById(scriptId);
+            return () => {
+                const currentScript =
+                    document.getElementById(scriptId);
 
-            if (currentScript) {
-                currentScript.remove();
-            }
-        };
-    }, [selectedListing]);
-};
+                if (currentScript) {
+                    currentScript.remove();
+                }
+            };
+        }, [selectedListing]);
+    };
 
-export default useListingSEO;
+    export default useListingSEO;

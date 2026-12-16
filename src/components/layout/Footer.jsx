@@ -1,9 +1,12 @@
 
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import { useContest } from "../../context/ContestContext";
 const Footer = () => {
+  const navigate = useNavigate();
+
+
   const {
     canCollectBoots,
     hasFound,
@@ -11,7 +14,7 @@ const Footer = () => {
     claimingBootId,
   } = useContest();
 
-const { status } = useCurrentUser();
+  const { status } = useCurrentUser();
 
   return (
     <footer
@@ -98,12 +101,13 @@ const { status } = useCurrentUser();
 
 
           {status === "guest" ? (
-            <Link
-              to="/admin-login"
-              className="transition hover:text-accent"
+            <button
+              type="button"
+              onClick={() => navigate("/admin-login")}
+              className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-accent"
             >
               Усі права захищені.
-            </Link>
+            </button>
           ) : (
             <span>Усі права захищені.</span>
           )}

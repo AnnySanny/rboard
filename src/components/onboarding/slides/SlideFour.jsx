@@ -13,42 +13,42 @@ const SlideFour = () => {
             title: "Редагуйте оголошення",
             description: "Змінюйте інформацію в будь-який час",
             icon: Pencil,
-            iconClass: "bg-violet-50 text-violet-600",
+            iconClass: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
         },
         {
             title: "Додавайте фотографії",
             description: "Показуйте більше деталей",
             icon: ImagePlus,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-accent-soft text-accent",
         },
         {
             title: "Зберігайте улюблені",
             description: "Додавайте цікаві оголошення в обране",
             icon: Heart,
-            iconClass: "bg-rose-50 text-rose-500",
+            iconClass: "bg-rose-50 text-rose-500 dark:bg-rose-500/15 dark:text-rose-300",
         },
         {
             title: "Додавайте контакти",
             description: "Telegram, Viber, WhatsApp, Instagram та інші",
             icon: MessageCircle,
-            iconClass: "bg-cyan-50 text-cyan-600",
+            iconClass: "bg-cyan-50 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-300",
         },
         {
             title: "Переглядайте статистику",
             description: "Відстежуйте перегляди та активність оголошень",
             icon: BarChart3,
-            iconClass: "bg-amber-50 text-amber-500",
+            iconClass: "bg-warning-soft text-warning",
         },
         {
             title: "Керуйте в особистому кабінеті",
             description: "Усі ваші оголошення, улюблені та налаштування",
             icon: User,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-accent-soft text-accent",
         },
     ];
 
     return (
-    <section className="relative h-full w-full overflow-hidden bg-white">
+    <section className="relative h-full w-full overflow-hidden bg-surface">
 
         {/* MOBILE */}
         <div className="relative h-full w-full md:hidden">
@@ -63,26 +63,26 @@ const SlideFour = () => {
                         h-[100%]
                         w-full
                         -translate-x-1/2
-                        object-cover
+                        object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                         object-top
                     "
                 />
             </div>
 
-            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[29%] bg-gradient-to-b from-white via-white/95 to-transparent" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[29%] bg-gradient-to-b from-surface via-surface/95 to-transparent" />
 
             <div className="absolute inset-x-0 top-[88px] z-20 px-5">
-                <p className="text-[8px] font-black uppercase tracking-[0.25em] text-blue-500">
+                <p className="text-[8px] font-black uppercase tracking-[0.25em] text-accent">
                     З обліковим записом
                 </p>
 
-                <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[1.02] tracking-[-0.04em] text-slate-950 min-[390px]:text-[27px]">
+                <h2 className="mt-2 max-w-[290px] text-[24px] font-black leading-[1.02] tracking-[-0.04em] text-primary min-[390px]:text-[27px]">
                     Значно більше
                     <br />
                     можливостей
                 </h2>
 
-                <p className="mt-3 max-w-[270px] text-[11px] font-semibold leading-[1.4] text-slate-500">
+                <p className="mt-3 max-w-[270px] text-[11px] font-semibold leading-[1.4] text-tertiary">
                     Керуйте оголошеннями, обраним,
                     контактами та статистикою.
                 </p>
@@ -100,7 +100,7 @@ const SlideFour = () => {
         h-[68%]
         w-[50%]
         rounded-[50%]
-        bg-blue-50/80
+        bg-accent-soft/80
     " />
 
     <div className="relative z-10 flex h-full">
@@ -133,7 +133,7 @@ const SlideFour = () => {
                     font-black
                     uppercase
                     tracking-[0.24em]
-                    text-blue-400
+                    text-accent
 
                     lg:text-[11px]
                     lg:tracking-[0.26em]
@@ -155,7 +155,7 @@ const SlideFour = () => {
                     font-black
                     leading-[1.03]
                     tracking-[-0.035em]
-                    text-slate-950
+                    text-primary
 
                     lg:mt-3
                     lg:text-[32px]
@@ -181,7 +181,7 @@ const SlideFour = () => {
                     text-[10px]
                     font-medium
                     leading-[1.45]
-                    text-slate-500
+                    text-tertiary
 
                     lg:mt-3.5
                     lg:text-[11px]
@@ -296,7 +296,7 @@ const SlideFour = () => {
                                         text-[12px]
                                         font-black
                                         leading-tight
-                                        text-slate-950
+                                        text-primary
 
                                         lg:text-[13px]
                                         xl:text-[15px]
@@ -314,7 +314,7 @@ const SlideFour = () => {
                                         text-[10px]
                                         font-medium
                                         leading-[1.25]
-                                        text-slate-500
+                                        text-tertiary
 
                                         lg:text-[11px]
 
@@ -366,7 +366,7 @@ const SlideFour = () => {
                     className="
                         h-full
                         w-full
-                        object-cover
+                        object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                         object-[97%_center]
 
                         lg:object-[98%_center]

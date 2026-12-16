@@ -85,7 +85,7 @@ export default function PartnerSpecializationModal({
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[200] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm sm:p-5"
+      className="fixed inset-0 z-[200] flex items-center justify-center bg-overlay/60 p-3 backdrop-blur-sm sm:p-5"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !loading) {
           onClose();
@@ -96,26 +96,26 @@ export default function PartnerSpecializationModal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="partner-modal-title"
-        className="flex max-h-[calc(100dvh-24px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-white shadow-2xl sm:max-h-[90dvh]"
+        className="flex max-h-[calc(100dvh-24px)] w-full max-w-2xl flex-col overflow-hidden rounded-3xl bg-elevated shadow-elevated sm:max-h-[90dvh]"
       >
         {/* Заголовок */}
-        <div className="shrink-0 border-b border-slate-100 px-5 py-5 sm:px-7 sm:py-6">
+        <div className="shrink-0 border-b border-border px-5 py-5 sm:px-7 sm:py-6">
           <div className="flex items-start gap-4">
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
               <Handshake size={24} strokeWidth={1.8} />
             </div>
 
             <div className="min-w-0 flex-1">
               <h2
                 id="partner-modal-title"
-                className="text-lg font-black text-slate-950 sm:text-xl"
+                className="text-lg font-black text-primary sm:text-xl"
               >
                 {user.partner
                   ? "Налаштування партнерства"
                   : "Надати партнерство"}
               </h2>
 
-              <p className="mt-1 break-words text-sm text-slate-500">
+              <p className="mt-1 break-words text-sm text-tertiary">
                 {user.login || "Користувач RBoard"}
               </p>
             </div>
@@ -125,7 +125,7 @@ export default function PartnerSpecializationModal({
               onClick={onClose}
               disabled={loading}
               aria-label="Закрити"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-50"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-tertiary transition hover:bg-hover hover:text-secondary disabled:opacity-50"
             >
               <X size={20} />
             </button>
@@ -133,20 +133,20 @@ export default function PartnerSpecializationModal({
         </div>
 
         {/* Основна частина */}
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5 sm:px-7 sm:py-6">
-          <div className="mb-5 rounded-2xl border border-blue-100 bg-blue-50/70 p-4">
+        <div className="min-h-0 flex-1 overflow-y-auto managed-listing-scroll px-5 py-5 sm:px-7 sm:py-6">
+          <div className="mb-5 rounded-2xl border border-accent-border bg-accent-soft/70 p-4">
             <div className="flex items-start gap-3">
               <ShieldCheck
                 size={20}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
               <div>
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-primary">
                   Спеціалізація партнера
                 </p>
 
-                <p className="mt-1 text-xs leading-5 text-slate-600">
+                <p className="mt-1 text-xs leading-5 text-secondary">
                   Обрана сфера визначатиме доступні форми
                   оголошень, спеціальні картки та
                   додаткові можливості партнера.
@@ -156,7 +156,7 @@ export default function PartnerSpecializationModal({
           </div>
 
           <fieldset disabled={loading || confirmDisable}>
-            <legend className="mb-3 text-sm font-bold text-slate-900">
+            <legend className="mb-3 text-sm font-bold text-primary">
               Оберіть сферу діяльності
             </legend>
 
@@ -184,14 +184,14 @@ export default function PartnerSpecializationModal({
                     />
 
                     <div
-                      className={`relative flex min-h-[116px] h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 px-3 py-4 text-center transition-all duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-blue-200 ${
+                      className={`relative flex min-h-[116px] h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 px-3 py-4 text-center transition-all duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-accent/25 ${
                         isSelected
-                          ? "border-blue-500 bg-blue-50 shadow-sm"
-                          : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
+                          ? "border-accent bg-accent-soft shadow-card"
+                          : "border-border bg-surface hover:border-accent-border hover:bg-hover"
                       }`}
                     >
                       {isSelected && (
-                        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-blue-600 text-white">
+                        <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full bg-brand text-on-brand">
                           <Check size={12} strokeWidth={3} />
                         </span>
                       )}
@@ -199,8 +199,8 @@ export default function PartnerSpecializationModal({
                       <div
                         className={`flex h-11 w-11 items-center justify-center rounded-xl ${
                           isSelected
-                            ? "bg-blue-600 text-white"
-                            : "bg-slate-100 text-slate-500"
+                            ? "bg-brand text-on-brand"
+                            : "bg-muted text-tertiary"
                         }`}
                       >
                         <Icon size={22} strokeWidth={1.8} />
@@ -209,8 +209,8 @@ export default function PartnerSpecializationModal({
                       <span
                         className={`text-xs font-bold leading-5 ${
                           isSelected
-                            ? "text-blue-700"
-                            : "text-slate-700"
+                            ? "text-accent"
+                            : "text-secondary"
                         }`}
                       >
                         {item.label}
@@ -224,10 +224,10 @@ export default function PartnerSpecializationModal({
         </div>
 
         {/* Нижня панель */}
-        <div className="shrink-0 border-t border-slate-100 bg-slate-50 px-5 py-4 sm:px-7">
+        <div className="shrink-0 border-t border-border bg-muted px-5 py-4 sm:px-7">
           {confirmDisable ? (
             <div className="space-y-3">
-              <div className="flex items-start gap-2 text-sm text-red-700">
+              <div className="flex items-start gap-2 text-sm text-danger">
                 <AlertTriangle
                   size={18}
                   className="mt-0.5 shrink-0"
@@ -244,7 +244,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   disabled={loading}
                   onClick={() => setConfirmDisable(false)}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+                  className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-secondary hover:bg-hover"
                 >
                   Назад
                 </button>
@@ -253,7 +253,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   disabled={loading}
                   onClick={onDisable}
-                  className="rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-white hover:bg-red-700 disabled:opacity-50"
+                  className="rounded-xl bg-red-600 px-5 py-3 text-sm font-bold text-on-brand hover:bg-red-700 disabled:opacity-50"
                 >
                   {loading
                     ? "Збереження..."
@@ -268,7 +268,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   onClick={onClose}
                   disabled={loading}
-                  className="rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 disabled:opacity-50"
+                  className="rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-hover disabled:opacity-50"
                 >
                   Закрити
                 </button>
@@ -277,7 +277,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   onClick={() => onSave(selectedType)}
                   disabled={!canSave}
-                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:bg-slate-300"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:bg-hover disabled:text-tertiary"
                 >
                   {loading ? (
                     "Збереження..."
@@ -294,7 +294,7 @@ export default function PartnerSpecializationModal({
                   type="button"
                   onClick={() => setConfirmDisable(true)}
                   disabled={loading}
-                  className="self-start text-xs font-semibold text-red-500 transition hover:text-red-700 hover:underline disabled:opacity-50"
+                  className="self-start text-xs font-semibold text-danger transition hover:text-danger hover:underline disabled:opacity-50"
                 >
                   Скасувати партнерство
                 </button>

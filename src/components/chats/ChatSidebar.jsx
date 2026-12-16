@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Swal from "sweetalert2";
 import {
     Search,
@@ -12,14 +12,10 @@ import {
     LoaderCircle,
 } from "lucide-react";
 import { useContest } from "../../context/ContestContext";
-import { onAuthStateChanged } from "firebase/auth";
 
-import {
-    doc,
-    onSnapshot,
-} from "firebase/firestore";
 
-import { auth, db } from "../../firebase";
+import { auth } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 const formatTime = (value) => {
     if (!value) return "";
@@ -53,6 +49,7 @@ export default function ChatSidebar({
     search = "",
     onSearchChange,
     className = "",
+    showTelegram = true,
 }) {
     const {
         canCollectBoots,
@@ -61,62 +58,29 @@ export default function ChatSidebar({
         claimingBootId,
     } = useContest();
     // Telegram
-    const [telegramStatus, setTelegramStatus] = useState(null);
-    const [telegramLoading, setTelegramLoading] = useState(true);
+    const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    const telegramLoading =
+        status === "loading";
+
+    const telegramStatus =
+        status === "ready"
+            ? {
+                connected: Boolean(profile?.telegramChatId),
+                notifications: Boolean(profile?.telegramChatId),
+            }
+            : null;
+
+
+
     const [telegramConnecting, setTelegramConnecting] = useState(false);
     const [telegramError, setTelegramError] = useState("");
     const [telegramDisconnecting, setTelegramDisconnecting] = useState(false);
-    // Перевірка прив'язки Telegram
-    useEffect(() => {
-        let unsubscribeProfile = null;
 
-        const unsubscribeAuth = onAuthStateChanged(
-            auth,
-            (user) => {
-                unsubscribeProfile?.();
-                unsubscribeProfile = null;
-
-                setTelegramStatus(null);
-                setTelegramLoading(true);
-
-                if (!user) {
-                    setTelegramLoading(false);
-                    return;
-                }
-
-                unsubscribeProfile = onSnapshot(
-                    doc(db, "users", user.uid),
-                    (snapshot) => {
-                        const data = snapshot.data();
-
-                        setTelegramStatus({
-                            connected: Boolean(data?.telegramChatId),
-                            notifications: Boolean(data?.telegramChatId),
-                        });
-
-                        setTelegramLoading(false);
-                    },
-                    (error) => {
-                        console.error(
-                            "Помилка перевірки Telegram:",
-                            error
-                        );
-
-                        setTelegramStatus(null);
-                        setTelegramLoading(false);
-                        setTelegramError(
-                            "Не вдалося перевірити підключення Telegram."
-                        );
-                    }
-                );
-            }
-        );
-
-        return () => {
-            unsubscribeAuth();
-            unsubscribeProfile?.();
-        };
-    }, []);
 
     // Підключення Telegram
 
@@ -189,7 +153,7 @@ export default function ChatSidebar({
     const handleDisconnectTelegram = async () => {
         if (telegramDisconnecting) return;
 
-        const result = await Swal.fire({
+        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Відв'язати Telegram?",
             html: `
@@ -197,7 +161,7 @@ export default function ChatSidebar({
                 Ви більше не отримуватимете сповіщення
                 про нові повідомлення в чатах RBoard.
                 <br><br>
-                <span style="color:#64748b;font-size:13px">
+                <span style="color:rgb(var(--color-tertiary));font-size:13px">
                     Ви зможете повторно підключити Telegram у будь-який момент.
                 </span>
             </div>
@@ -213,7 +177,7 @@ export default function ChatSidebar({
 
         if (!result.isConfirmed) return;
 
-        const Toast = Swal.mixin({
+        const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             toast: true,
             position: "top-end",
             showConfirmButton: false,
@@ -300,21 +264,21 @@ export default function ChatSidebar({
 
     return (
         <aside
-            className={`flex h-full min-h-0 flex-col bg-white ${className}`}
+            className={`flex h-full min-h-0 flex-col bg-surface ${className}`}
         >
-            <div className="shrink-0 border-b border-slate-100 px-4 pb-4 pt-5 sm:px-5">
+            <div className="shrink-0 border-b border-border px-4 pb-4 pt-5 sm:px-5">
                 <div className="mb-5 flex items-center justify-between">
                     <div>
-                        <h1 className="text-xl font-black tracking-tight text-slate-900">
+                        <h1 className="text-xl font-black tracking-tight text-primary">
                             Повідомлення
                         </h1>
 
-                        <p className="mt-1 text-xs text-slate-500">
+                        <p className="mt-1 text-xs text-tertiary">
                             Ваші розмови на RBoard
                         </p>
                     </div>
 
-                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent-soft text-accent">
                         <MessageCircle size={21} />
                     </div>
                 </div>
@@ -322,7 +286,7 @@ export default function ChatSidebar({
                 <div className="relative">
                     <Search
                         size={17}
-                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
                     />
 
                     <input
@@ -333,7 +297,7 @@ export default function ChatSidebar({
                         }
                         placeholder="Знайти розмову..."
                         aria-label="Пошук діалогів"
-                        className="h-11 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-2 focus:ring-blue-100"
+                        className="h-11 w-full rounded-xl border border-border bg-input pl-10 pr-10 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-2 focus:ring-accent/20"
                     />
 
                     {search && (
@@ -341,25 +305,26 @@ export default function ChatSidebar({
                             type="button"
                             onClick={() => onSearchChange("")}
                             aria-label="Очистити пошук"
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-700"
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-tertiary hover:text-secondary"
                         >
                             <X size={16} />
                         </button>
                     )}
                 </div>
             </div>
-            {/* Telegram-сповіщення */}
+             {/* Telegram-сповіщення */}
+            {showTelegram && (
             <div className="shrink-0 px-4 py-2.5 sm:px-5">
 
                 {telegramLoading ? (
                     // Завантаження статусу
-                    <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3">
+                    <div className="flex items-center gap-3 rounded-xl border border-border bg-muted px-3 py-3">
                         <LoaderCircle
                             size={19}
-                            className="animate-spin text-slate-400"
+                            className="animate-spin text-tertiary"
                         />
 
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-tertiary">
                             Перевіряємо Telegram...
                         </p>
                     </div>
@@ -369,10 +334,10 @@ export default function ChatSidebar({
                     <div className="space-y-1.5">
 
                         {/* Зелений блок */}
-                        <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50/70 px-3 py-3">
+                        <div className="flex items-center gap-3 rounded-xl border border-success-border bg-success-soft/70 px-3 py-3">
 
                             {/* Іконка */}
-                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-100 text-emerald-600">
+                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
                                 <CheckCheck size={20} strokeWidth={2} />
 
                                 {canCollectBoots && !hasFound("e7m3v8k2q6") && (
@@ -397,11 +362,11 @@ export default function ChatSidebar({
                             </div>
                             {/* Текст */}
                             <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-emerald-900">
+                                <p className="text-xs font-bold text-success">
                                     Telegram підключено
                                 </p>
 
-                                <p className="mt-0.5 text-[11px] leading-4 text-emerald-700">
+                                <p className="mt-0.5 text-[11px] leading-4 text-success">
                                     Сповіщення активовані
                                 </p>
                             </div>
@@ -409,7 +374,7 @@ export default function ChatSidebar({
                             {/* Статус */}
                             <CircleCheck
                                 size={19}
-                                className="shrink-0 text-emerald-500"
+                                className="shrink-0 text-success"
                             />
 
                         </div>
@@ -420,7 +385,7 @@ export default function ChatSidebar({
                                 type="button"
                                 onClick={handleDisconnectTelegram}
                                 disabled={telegramDisconnecting}
-                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-slate-400 transition hover:bg-red-50 hover:text-red-500 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-tertiary transition hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 {telegramDisconnecting ? (
                                     <LoaderCircle
@@ -444,12 +409,16 @@ export default function ChatSidebar({
                     <button
                         type="button"
                         onClick={handleConnectTelegram}
-                        disabled={telegramConnecting || Boolean(telegramError && !auth.currentUser)}
-                        className="group flex w-full items-center gap-3 rounded-xl border border-blue-100 bg-blue-50/60 px-3 py-3 text-left transition-all duration-200 hover:border-blue-200 hover:bg-blue-100/70 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                        disabled={
+                            telegramConnecting ||
+                            status !== "ready" ||
+                            !currentUser
+                        }
+                        className="group flex w-full items-center gap-3 rounded-xl border border-accent-border bg-accent-soft/60 px-3 py-3 text-left transition-all duration-200 hover:border-accent-border hover:bg-accent/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
                     >
 
                         {/* Іконка */}
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600 transition group-hover:bg-blue-200">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent/20">
                             {telegramConnecting ? (
                                 <LoaderCircle
                                     size={19}
@@ -462,13 +431,13 @@ export default function ChatSidebar({
 
                         {/* Текст */}
                         <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-slate-900">
+                            <p className="text-xs font-bold text-primary">
                                 {telegramConnecting
                                     ? "Підключаємо Telegram..."
                                     : "Сповіщення в Telegram"}
                             </p>
 
-                            <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                            <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
                                 Отримуйте повідомлення прямо в боті
                             </p>
                         </div>
@@ -477,7 +446,7 @@ export default function ChatSidebar({
                         {!telegramConnecting && (
                             <ChevronRight
                                 size={18}
-                                className="shrink-0 text-blue-500 transition-transform group-hover:translate-x-1"
+                                className="shrink-0 text-accent transition-transform group-hover:translate-x-1"
                             />
                         )}
 
@@ -488,30 +457,31 @@ export default function ChatSidebar({
                 {telegramError && (
                     <p
                         role="alert"
-                        className="mt-2 text-xs text-red-500"
+                        className="mt-2 text-xs text-danger"
                     >
                         {telegramError}
                     </p>
                 )}
 
             </div>
+            )}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {filteredChats.length === 0 ? (
                     <div className="flex h-full flex-col items-center justify-center px-6 py-12 text-center">
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-muted text-tertiary">
                             <MessageCircle
                                 size={30}
                                 strokeWidth={1.5}
                             />
                         </div>
 
-                        <h3 className="text-sm font-bold text-slate-800">
+                        <h3 className="text-sm font-bold text-primary">
                             {search
                                 ? "Нічого не знайдено"
                                 : "Поки немає розмов"}
                         </h3>
 
-                        <p className="mt-2 max-w-[240px] text-xs leading-6 text-slate-500">
+                        <p className="mt-2 max-w-[240px] text-xs leading-6 text-tertiary">
                             {search
                                 ? "Спробуйте інший пошуковий запит."
                                 : "Коли ви почнете листування з автором оголошення, розмова з'явиться тут."}
@@ -531,17 +501,17 @@ export default function ChatSidebar({
                                     type="button"
                                     onClick={() => onSelectChat(chat.id)}
                                     className={`group relative flex w-full items-center gap-3 px-4 py-3.5 text-left transition sm:px-5 ${selected
-                                        ? "bg-blue-50"
+                                        ? "bg-accent-soft"
                                         : unread > 0
-                                            ? "bg-blue-50/70 hover:bg-blue-100/60"
-                                            : "bg-white hover:bg-slate-50"
+                                            ? "bg-accent-soft/70 hover:bg-accent/15"
+                                            : "bg-surface hover:bg-hover"
                                         }`}
                                 >
                                     {selected && (
-                                        <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-blue-600" />
+                                        <span className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-accent" />
                                     )}
 
-                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-slate-200 bg-blue-50">
+                                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full border border-border bg-accent-soft">
                                         {chat.otherUser?.avatarUrl ? (
                                             <img
                                                 src={chat.otherUser.avatarUrl}
@@ -551,29 +521,29 @@ export default function ChatSidebar({
                                         ) : (
                                             <UserRound
                                                 size={23}
-                                                className="text-blue-500"
+                                                className="text-accent"
                                             />
                                         )}
                                     </div>
 
                                     <div className="min-w-0 flex-1">
                                         <div className="flex items-center justify-between gap-2">
-                                            <span className="truncate text-sm font-bold text-slate-900">
+                                            <span className="truncate text-sm font-bold text-primary">
                                                 {chat.otherUser?.name ||
                                                     "Користувач RBoard"}
                                             </span>
 
                                             <span
                                                 className={`shrink-0 text-[10px] ${unread > 0
-                                                    ? "font-semibold text-blue-600"
-                                                    : "text-slate-400"
+                                                    ? "font-semibold text-accent"
+                                                    : "text-tertiary"
                                                     }`}
                                             >
                                                 {formatTime(chat.lastMessageAt)}
                                             </span>
                                         </div>
 
-                                        <p className="mt-0.5 truncate text-[11px] font-medium text-blue-600">
+                                        <p className="mt-0.5 truncate text-[11px] font-medium text-accent">
                                             {chat.listing?.title ||
                                                 "Оголошення"}
                                         </p>
@@ -581,8 +551,8 @@ export default function ChatSidebar({
                                         <div className="mt-1 flex items-center justify-between gap-2">
                                             <p
                                                 className={`min-w-0 flex-1 truncate text-xs ${unread > 0
-                                                    ? "font-semibold text-slate-800"
-                                                    : "text-slate-500"
+                                                    ? "font-semibold text-primary"
+                                                    : "text-tertiary"
                                                     }`}
                                             >
                                                 {chat.lastMessage || "Нова розмова"}
@@ -590,7 +560,7 @@ export default function ChatSidebar({
 
                                             {unread > 0 && (
                                                 <span
-                                                    className="h-2.5 w-2.5 shrink-0 rounded-full bg-blue-600"
+                                                    className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent"
                                                     title="Є непрочитані повідомлення"
                                                     aria-label="Непрочитані повідомлення"
                                                 />

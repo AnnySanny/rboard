@@ -68,32 +68,32 @@ export default function VideoTimecodes({
   };
 
   return (
-    <section className="space-y-4 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
+    <section className="space-y-4 rounded-2xl border border-border bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h3 className="flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Clock3 size={18} className="text-blue-600" />
+          <h3 className="flex items-center gap-2 text-sm font-bold text-primary">
+            <Clock3 size={18} className="text-accent" />
             Таймкоди відео
           </h3>
 
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-tertiary">
             Додайте розділи, щоб швидко переходити
             до потрібного моменту.
           </p>
         </div>
 
-        <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-500">
+        <span className="rounded-lg bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent">
           {value.length}/{MAX_TIMECODES}
         </span>
       </div>
 
       {value.length === 0 && (
-        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-5 text-center">
-          <p className="text-sm text-slate-500">
+        <div className="rounded-xl border border-dashed border-border-strong bg-muted px-4 py-5 text-center">
+          <p className="text-sm text-tertiary">
             Таймкодів поки немає.
           </p>
 
-          <p className="mt-1 text-xs text-slate-400">
+          <p className="mt-1 text-xs text-tertiary">
             Наприклад: 00:35 — Загальний вигляд будинку
           </p>
         </div>
@@ -110,10 +110,10 @@ export default function VideoTimecodes({
           return (
             <div
               key={item.id}
-              className="rounded-xl border border-slate-200 bg-slate-50 p-3"
+              className="rounded-xl border border-border bg-muted p-3"
             >
               <div className="flex items-start gap-2">
-                <span className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-white text-xs font-bold text-slate-500">
+                <span className="mt-2 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-surface text-xs font-bold text-tertiary">
                   {index + 1}
                 </span>
 
@@ -131,9 +131,9 @@ export default function VideoTimecodes({
                     placeholder="00:35"
                     maxLength={8}
                     aria-label={`Час розділу ${index + 1}`}
-                    className={`w-full rounded-lg border bg-white px-3 py-2 text-sm outline-none focus:ring-2 ${invalidTime
-                        ? "border-red-300 focus:ring-red-100"
-                        : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
+                    className={`w-full rounded-lg border bg-input px-3 py-2 text-sm text-primary outline-none placeholder:text-placeholder focus:ring-2 ${invalidTime
+                      ? "border-danger/60 focus:ring-danger/15"
+                      : "border-border focus:border-accent focus:ring-accent/15"
                       }`}
                   />
 
@@ -150,7 +150,7 @@ export default function VideoTimecodes({
                     placeholder="Назва фрагмента"
                     maxLength={100}
                     aria-label={`Назва розділу ${index + 1}`}
-                    className="w-full min-w-0 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-100"
+                    className="w-full min-w-0 rounded-lg border border-border bg-input px-3 py-2 text-sm text-primary outline-none placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/15"
                   />
                 </div>
 
@@ -159,7 +159,7 @@ export default function VideoTimecodes({
                   onClick={() => removeTimecode(item.id)}
                   title="Видалити таймкод"
                   aria-label="Видалити таймкод"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-slate-400 transition hover:bg-red-50 hover:text-red-600"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-tertiary transition hover:bg-danger-soft hover:text-danger"
                 >
                   <Trash2 size={17} />
                 </button>
@@ -170,7 +170,7 @@ export default function VideoTimecodes({
                 <div>
                   <label
                     htmlFor={`rotation-${item.id}`}
-                    className="mb-1 block text-xs font-semibold text-slate-600"
+                    className="mb-1 block text-xs font-semibold text-secondary"
                   >
                     Як показувати відео з цього моменту
                   </label>
@@ -185,7 +185,7 @@ export default function VideoTimecodes({
                         event.target.value
                       )
                     }
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:border-blue-500"
+                    className="w-full rounded-lg border border-border bg-input px-3 py-2 text-xs text-primary outline-none focus:border-accent"
                   >
                     <option value="none">
                       Звичайний вигляд (0°)
@@ -201,7 +201,7 @@ export default function VideoTimecodes({
                   </select>
 
                   {invalidTime && (
-                    <p className="mt-1 text-xs text-red-600">
+                    <p className="mt-1 text-xs text-danger">
                       Формат часу: 00:35 або 01:02:30
                     </p>
                   )}
@@ -213,7 +213,7 @@ export default function VideoTimecodes({
                   onClick={() =>
                     onSeek(seconds, item.rotation || "none")
                   }
-                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-600 transition hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-40"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-accent-soft px-3 py-2 text-xs font-bold text-accent transition hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-40"
                 >
                   <Play size={14} />
                   Перевірити
@@ -229,7 +229,7 @@ export default function VideoTimecodes({
         <button
           type="button"
           onClick={addTimecode}
-          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50/50 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:border-blue-400 hover:bg-blue-50"
+          className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-accent/50 bg-accent-soft/50 px-4 py-3 text-sm font-semibold text-accent transition hover:border-accent hover:bg-accent-soft"
         >
           <Plus size={17} />
           Додати таймкод

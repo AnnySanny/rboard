@@ -8,7 +8,7 @@ import RealEstateCreateForm from "../../../components/partners/realEstate/forms/
 
 export default function CreateRealEstateListing() {
   return (
-    <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+    <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
       <Navbar />
 
       <main className="flex-1">
@@ -16,7 +16,7 @@ export default function CreateRealEstateListing() {
 
           {/* Заголовок */}
           <div className="mb-8 flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
               <HousePlus
                 size={27}
                 strokeWidth={1.8}
@@ -24,11 +24,11 @@ export default function CreateRealEstateListing() {
             </div>
 
             <div>
-              <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+              <h1 className="text-2xl font-black text-primary sm:text-3xl">
                 Додати нерухомість
               </h1>
 
-              <p className="mt-1 text-sm text-slate-500">
+              <p className="mt-1 text-sm text-tertiary">
                 Створення партнерського оголошення RBoard
               </p>
             </div>

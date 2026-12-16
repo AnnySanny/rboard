@@ -31,12 +31,12 @@ const InfoRow = ({
     Icon,
     label,
     value,
-    valueClassName = "text-slate-700",
+    valueClassName = "text-secondary",
 }) => (
 
     <div className="flex min-w-0 items-center justify-between gap-2 text-xs">
 
-        <span className="inline-flex shrink-0 items-center gap-1.5 text-slate-500">
+        <span className="inline-flex shrink-0 items-center gap-1.5 text-tertiary">
 
             <Icon
                 className="h-3.5 w-3.5"
@@ -118,7 +118,7 @@ const UserManagedListingCard = ({
 
     return (
 
-        <article className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm transition hover:border-blue-200 hover:shadow-md">
+        <article className="flex h-full min-w-0 flex-col gap-3 rounded-2xl border border-border bg-surface p-3.5 shadow-card transition hover:border-accent-border hover:shadow-elevated">
 
 
             {/* ========================== */}
@@ -127,7 +127,7 @@ const UserManagedListingCard = ({
 
             <div className="flex flex-wrap items-center gap-1.5">
 
-                <span className="inline-flex max-w-full items-center rounded-md border border-blue-100 bg-blue-50 px-2 py-1 text-[11px] font-medium text-[#2861ed]">
+                <span className="inline-flex max-w-full items-center rounded-md border border-accent-border bg-accent-soft px-2 py-1 text-[11px] font-medium text-accent">
 
                     {listing.type || "Інше"}
 
@@ -143,7 +143,7 @@ const UserManagedListingCard = ({
 
                 {isPartner && (
 
-                    <span className="inline-flex items-center rounded-md border border-violet-100 bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700">
+                    <span className="inline-flex items-center rounded-md border border-violet-100 bg-violet-50 px-2 py-1 text-[11px] font-medium text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
 
                         Партнер
 
@@ -171,11 +171,11 @@ const UserManagedListingCard = ({
                     }
                     title="Переглянути деталі оголошення"
                     aria-label="Переглянути деталі оголошення"
-                    className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition hover:border-blue-300 disabled:cursor-default"
+                    className="relative flex h-[88px] w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl border border-border bg-muted transition hover:border-accent disabled:cursor-default"
                 >
 
                     <ImageOff
-                        className="h-7 w-7 text-slate-300"
+                        className="h-7 w-7 text-tertiary"
                         strokeWidth={1.5}
                     />
 
@@ -227,7 +227,7 @@ const UserManagedListingCard = ({
                             onOpenDetails?.(listing.id)
                         }
                         title={listing.title || "Без назви"}
-                        className="line-clamp-2 w-full text-left text-sm font-semibold leading-5 text-slate-900 transition hover:text-[#2861ed] disabled:cursor-default"
+                        className="line-clamp-2 w-full text-left text-sm font-semibold leading-5 text-primary transition hover:text-accent disabled:cursor-default"
                     >
 
                         {listing.title || "Без назви"}
@@ -237,7 +237,7 @@ const UserManagedListingCard = ({
 
                     {location && (
 
-                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-slate-500">
+                        <div className="flex min-w-0 items-center gap-1.5 text-xs text-tertiary">
 
                             <MapPin
                                 className="h-3.5 w-3.5 shrink-0"
@@ -258,14 +258,14 @@ const UserManagedListingCard = ({
                     )}
 
 
-                    <div className="flex items-center gap-1.5 text-xs text-slate-500">
+                    <div className="flex items-center gap-1.5 text-xs text-tertiary">
 
                         <Eye
                             className="h-3.5 w-3.5"
                             strokeWidth={1.8}
                         />
 
-                        <span className="font-medium text-slate-700 tabular-nums">
+                        <span className="font-medium text-secondary tabular-nums">
 
                             {Number(listing.views) || 0}
 
@@ -286,7 +286,7 @@ const UserManagedListingCard = ({
 
             {Summary && (
 
-                <div className="rounded-xl border border-slate-100 bg-slate-50/80 p-2.5">
+                <div className="rounded-xl border border-border bg-muted/80 p-2.5">
 
                     <Summary
                         listing={listing}
@@ -304,7 +304,7 @@ const UserManagedListingCard = ({
 
             {!Summary && description && (
 
-                <p className="line-clamp-2 break-words text-xs leading-5 text-slate-500">
+                <p className="line-clamp-2 break-words text-xs leading-5 text-tertiary">
 
                     {description}
 
@@ -317,7 +317,7 @@ const UserManagedListingCard = ({
             {/* ДАТИ ТА ТЕРМІН ДІЇ */}
             {/* ========================== */}
 
-            <div className="mt-auto space-y-2 border-t border-slate-100 pt-2.5">
+            <div className="mt-auto space-y-2 border-t border-border pt-2.5">
 
 
                 <InfoRow
@@ -348,8 +348,8 @@ const UserManagedListingCard = ({
                         }
                         valueClassName={
                             isExpired
-                                ? "text-slate-500"
-                                : "text-emerald-700"
+                                ? "text-tertiary"
+                                : "text-success"
                         }
                     />
 
@@ -358,15 +358,15 @@ const UserManagedListingCard = ({
 
                 {remainingTime && (
 
-                    <div className="flex items-center justify-between gap-2 rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 rounded-lg bg-success-soft px-2 py-1.5 text-[11px]">
 
-                        <span className="text-emerald-600">
+                        <span className="text-success">
 
                             Залишилося
 
                         </span>
 
-                        <span className="font-medium text-emerald-700 tabular-nums">
+                        <span className="font-medium text-success tabular-nums">
 
                             {remainingTime}
 

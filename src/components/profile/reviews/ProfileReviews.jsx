@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useContest } from "../../../context/ContestContext";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     collection,
     deleteDoc,
@@ -112,15 +113,15 @@ const StarRating = ({
                     key={star}
                     type="button"
                     onClick={() => onChange(star)}
-                    className="rounded-md p-0.5 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                    className="rounded-md p-0.5 transition hover:scale-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     aria-label={`Поставити ${star} з 5`}
                 >
                     <Star
                         size={25}
                         className={
                             active
-                                ? "fill-amber-400 text-amber-400"
-                                : "fill-transparent text-slate-300"
+                                ? "fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
+                                : "fill-transparent text-slate-300 dark:text-border-strong"
                         }
                     />
                 </button>
@@ -130,8 +131,8 @@ const StarRating = ({
                     size={14}
                     className={
                         active
-                            ? "fill-amber-400 text-amber-400"
-                            : "fill-transparent text-slate-300"
+                            ? "fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
+                            : "fill-transparent text-slate-300 dark:text-border-strong"
                     }
                 />
             );
@@ -172,7 +173,14 @@ export default function ProfileReviews({
     const [checkingPermissions, setCheckingPermissions] = useState(
         Boolean(currentUser?.uid)
     );
-    const [isAdmin, setIsAdmin] = useState(false);
+    const {
+        profile: currentProfile,
+        status,
+    } = useCurrentUser();
+
+    const isAdmin =
+        status === "ready" &&
+        currentProfile?.role === "admin";
 
     const [emojiOpen, setEmojiOpen] = useState(false);
     const [emojiGroup, setEmojiGroup] = useState(0);
@@ -297,39 +305,37 @@ export default function ProfileReviews({
         let active = true;
 
         setOwnReviewExists(false);
-        setIsAdmin(false);
         setCheckingPermissions(Boolean(currentUser?.uid));
 
         if (!currentUser?.uid || !profileUid) {
             setCheckingPermissions(false);
-            return undefined;
+            return;
         }
 
         const checkPermissions = async () => {
             try {
-                const [reviewSnapshot, userSnapshot] =
-                    await Promise.all([
-                        getDoc(
-                            doc(
-                                db,
-                                "publicProfiles",
-                                profileUid,
-                                "reviews",
-                                currentUser.uid
-                            )
-                        ),
-                        getDoc(doc(db, "users", currentUser.uid)),
-                    ]);
+                const reviewSnapshot = await getDoc(
+                    doc(
+                        db,
+                        "publicProfiles",
+                        profileUid,
+                        "reviews",
+                        currentUser.uid
+                    )
+                );
 
                 if (!active) return;
 
-                setOwnReviewExists(reviewSnapshot.exists());
-                setIsAdmin(userSnapshot.data()?.role === "admin");
-            } catch (err) {
+                setOwnReviewExists(
+                    reviewSnapshot.exists()
+                );
+
+            } catch (error) {
                 console.error(
                     "Помилка перевірки відгуку:",
-                    err
+                    error
                 );
+
             } finally {
                 if (active) {
                     setCheckingPermissions(false);
@@ -337,11 +343,12 @@ export default function ProfileReviews({
             }
         };
 
-        checkPermissions();
+        void checkPermissions();
 
         return () => {
             active = false;
         };
+
     }, [profileUid, currentUser?.uid]);
 
     const loadMore = async () => {
@@ -391,6 +398,8 @@ export default function ProfileReviews({
                 icon: "error",
                 title: "Не вдалося завантажити відгуки",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } finally {
             setLoadingMore(false);
@@ -450,6 +459,8 @@ export default function ProfileReviews({
                 title: "Відгук опубліковано",
                 timer: 2200,
                 showConfirmButton: false,
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } catch (err) {
             console.error(
@@ -462,6 +473,8 @@ export default function ProfileReviews({
                 title: "Не вдалося опублікувати відгук",
                 text: "Перевірте підключення та спробуйте ще раз.",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } finally {
             setSaving(false);
@@ -496,6 +509,8 @@ export default function ProfileReviews({
             cancelButtonColor: "#64748b",
             reverseButtons: true,
             focusCancel: true,
+            background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
         });
 
 
@@ -528,6 +543,8 @@ export default function ProfileReviews({
                 title: "Відгук видалено",
                 timer: 1800,
                 showConfirmButton: false,
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } catch (err) {
             console.error("Помилка видалення:", err);
@@ -536,6 +553,8 @@ export default function ProfileReviews({
                 icon: "error",
                 title: "Не вдалося видалити відгук",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+color: "rgb(var(--color-primary))",
             });
         } finally {
             setDeletingId(null);
@@ -625,10 +644,10 @@ export default function ProfileReviews({
     };
 
     return (
-        <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
-            <h2 className="flex items-center gap-2 text-base font-medium text-slate-900 sm:text-lg">
+        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-8">
+            <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
                 <MessageSquareText
-                    className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+                    className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
                 />
                 Відгуки користувача
             </h2>
@@ -640,13 +659,13 @@ export default function ProfileReviews({
                 !isAdmin &&
                 !checkingPermissions &&
                 !ownReviewExists && (
-                    <div className="mt-5 rounded-2xl border border-slate-200 bg-slate-50 p-3 sm:p-5">
+                    <div className="mt-5 rounded-2xl border border-border bg-muted p-3 sm:p-5">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                            <p className="text-sm font-medium text-slate-800">
+                            <p className="text-sm font-medium text-primary">
                                 Залишити відгук
                             </p>
 
-                            <span className="text-xs text-slate-400">
+                            <span className="text-xs text-tertiary">
                                 Оцініть користувача
                             </span>
                         </div>
@@ -671,7 +690,7 @@ export default function ProfileReviews({
                                 maxLength={350}
                                 rows={3}
                                 placeholder="Ваші враження про користувача (необов'язково)..."
-                                className="block min-h-[105px] w-full resize-none rounded-xl border border-slate-200 bg-white pl-3 pr-12 pb-9 pt-3 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:ring-2 focus:ring-blue-100"
+                                className="block min-h-[105px] w-full resize-none rounded-xl border border-border bg-input pl-3 pr-12 pb-9 pt-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20"
                             />
 
                             <div
@@ -686,41 +705,45 @@ export default function ProfileReviews({
                                     aria-label="Додати емоджі"
                                     title="Додати емоджі"
                                     aria-expanded={emojiOpen}
-                                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition ${emojiOpen
-                                        ? "bg-blue-100 text-blue-600"
-                                        : "text-slate-400 hover:bg-slate-100 hover:text-blue-600"
-                                        }`}
+                                    className={`flex h-8 w-8 items-center justify-center rounded-lg transition 
+${emojiOpen
+                                            ? "bg-accent-soft text-accent"
+                                            : "text-tertiary hover:bg-hover hover:text-accent"
+                                        }
+                                        `}
                                 >
                                     <Smile size={20} />
                                 </button>
 
                                 {emojiOpen && (
-                                    <div className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-65px))] overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
-                                        <div className="flex items-center justify-between border-b border-slate-100 px-3 py-2">
-                                            <span className="text-xs font-semibold text-slate-700">
+                                    <div className="absolute right-0 top-full z-30 mt-2 w-[min(300px,calc(100vw-65px))] overflow-hidden rounded-2xl border border-border bg-elevated shadow-elevated">
+                                        <div className="flex items-center justify-between border-b border-border px-3 py-2">
+                                            <span className="text-xs font-semibold text-secondary">
                                                 Оберіть емоджі
                                             </span>
 
                                             <button
                                                 type="button"
                                                 onClick={() => setEmojiOpen(false)}
-                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+                                                className="flex h-7 w-7 items-center justify-center rounded-lg text-tertiary hover:bg-hover hover:text-secondary"
                                                 aria-label="Закрити емоджі"
                                             >
                                                 <X size={16} />
                                             </button>
                                         </div>
 
-                                        <div className="flex gap-1 border-b border-slate-100 p-2">
+                                        <div className="flex gap-1 border-b border-border p-2">
                                             {EMOJI_GROUPS.map((group, index) => (
                                                 <button
                                                     key={group.name}
                                                     type="button"
                                                     onClick={() => setEmojiGroup(index)}
-                                                    className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition ${emojiGroup === index
-                                                        ? "bg-blue-50 text-blue-600"
-                                                        : "text-slate-500 hover:bg-slate-50"
-                                                        }`}
+                                                    className={`flex-1 rounded-lg px-2 py-1.5 text-[11px] font-medium transition 
+${emojiGroup === index
+                                                            ? "bg-accent-soft text-accent"
+                                                            : "text-tertiary hover:bg-muted"
+                                                        }
+                                                        `}
                                                 >
                                                     {group.name}
                                                 </button>
@@ -734,7 +757,7 @@ export default function ProfileReviews({
                                                         key={`${emoji}-${index}`}
                                                         type="button"
                                                         onClick={() => addEmoji(emoji)}
-                                                        className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition hover:scale-110 hover:bg-blue-50"
+                                                        className="flex h-9 w-9 items-center justify-center rounded-lg text-xl transition hover:scale-110 hover:bg-accent-soft"
                                                         title={emoji}
                                                         aria-label={`Додати ${emoji}`}
                                                     >
@@ -747,7 +770,7 @@ export default function ProfileReviews({
                                 )}
                             </div>
 
-                            <span className="absolute bottom-4 right-3 text-[11px] text-slate-400">
+                            <span className="absolute bottom-4 right-3 text-[11px] text-tertiary">
                                 {getLength(message)}/{MAX_LENGTH}
                             </span>
                         </div>
@@ -760,7 +783,7 @@ export default function ProfileReviews({
                                     saving ||
                                     getLength(message.trim()) > MAX_LENGTH
                                 }
-                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-blue-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-brand px-3 py-2 text-xs font-semibold text-on-brand transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:px-5 sm:py-2.5 sm:text-sm"
                             >
                                 {saving ? (
                                     <LoaderCircle
@@ -785,7 +808,7 @@ export default function ProfileReviews({
             {currentUser &&
                 !isOwner &&
                 checkingPermissions && (
-                    <div className="mt-5 flex items-center gap-2 text-xs text-slate-400">
+                    <div className="mt-5 flex items-center gap-2 text-xs text-tertiary">
                         <LoaderCircle
                             size={15}
                             className="animate-spin"
@@ -798,27 +821,27 @@ export default function ProfileReviews({
                 !isOwner &&
                 !checkingPermissions &&
                 ownReviewExists && (
-                    <p className="mt-4 rounded-xl bg-blue-50 px-3 py-2.5 text-xs text-blue-700">
+                    <p className="mt-4 rounded-xl bg-accent-soft px-3 py-2.5 text-xs text-accent dark:ring-1 dark:ring-inset dark:ring-accent/25">
                         Ви вже залишили відгук цьому користувачу.
                     </p>
                 )}
 
             <div className={reviews.length > 0 ? "mt-6 space-y-4" : ""}>
                 {loading ? (
-                    <div className="flex items-center justify-center gap-2 py-8 text-sm text-slate-500">
+                    <div className="flex items-center justify-center gap-2 py-8 text-sm text-tertiary">
                         <LoaderCircle
                             size={18}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                         Завантаження відгуків...
                     </div>
                 ) : error ? (
-                    <p className="mt-4 text-sm text-red-600">
+                    <p className="mt-4 text-sm text-danger">
                         {error}
                     </p>
                 ) : reviews.length === 0 ? (
                     !currentUser ? (
-                        <div className="rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
+                        <div className="rounded-xl border border-dashed border-border-strong bg-muted px-4 py-8 text-center text-sm text-tertiary">
                             Поки немає відгуків. Станьте першим!
                         </div>
                     ) : null
@@ -826,14 +849,14 @@ export default function ProfileReviews({
                     reviews.map((review) => (
                         <div
                             key={review.id}
-                            className="border-b border-slate-100 pb-4 last:border-b-0 last:pb-0"
+                            className="border-b border-border pb-4 last:border-b-0 last:pb-0"
                         >
 
                             <div className="flex items-start gap-3">
                                 <Link
                                     to={getReviewerProfileUrl(review.id)}
                                     title="Переглянути профіль автора відгуку"
-                                    className="group/avatar flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-blue-50 ring-2 ring-transparent transition hover:ring-blue-200"
+                                    className="group/avatar flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-accent-soft ring-2 ring-transparent transition hover:ring-accent-border"
                                 >
                                     {review.reviewer?.avatarUrl ? (
                                         <img
@@ -844,7 +867,7 @@ export default function ProfileReviews({
                                     ) : (
                                         <UserRound
                                             size={20}
-                                            className="text-blue-400"
+                                            className="text-blue-400 dark:text-accent"
                                         />
                                     )}
                                 </Link>
@@ -854,7 +877,7 @@ export default function ProfileReviews({
                                         <Link
                                             to={getReviewerProfileUrl(review.id)}
                                             title="Переглянути профіль автора відгуку"
-                                            className="break-words text-sm font-semibold text-slate-900 transition hover:text-blue-600 hover:underline hover:underline-offset-4"
+                                            className="break-words text-sm font-semibold text-primary transition hover:text-accent hover:underline hover:underline-offset-4"
                                         >
                                             {review.reviewer?.login ||
                                                 "Користувач RBoard"}
@@ -864,7 +887,7 @@ export default function ProfileReviews({
 
 
                                         <div className="flex shrink-0 items-center gap-2">
-                                            <span className="mr-1 whitespace-nowrap text-xs font-medium text-slate-500">
+                                            <span className="mr-1 whitespace-nowrap text-xs font-medium text-tertiary">
                                                 {formatDate(review.createdAt)}
                                             </span>
 
@@ -876,7 +899,7 @@ export default function ProfileReviews({
                                                         onClick={() => handleReportReview(review)}
                                                         title="Поскаржитися на відгук"
                                                         aria-label="Поскаржитися на відгук"
-                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-amber-200 hover:bg-amber-50 hover:text-amber-600 active:scale-95"
+                                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-tertiary transition hover:border-warning-border hover:bg-warning-soft hover:text-warning active:scale-95"
                                                     >
                                                         <Flag size={19} strokeWidth={1.8} />
                                                     </button>
@@ -889,7 +912,7 @@ export default function ProfileReviews({
                                                     disabled={deletingId === review.id}
                                                     title="Видалити відгук"
                                                     aria-label="Видалити відгук"
-                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-500 transition hover:border-red-200 hover:bg-red-50 hover:text-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-tertiary transition hover:border-danger-border hover:bg-danger-soft hover:text-danger active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                                                 >
                                                     {deletingId === review.id ? (
                                                         <LoaderCircle
@@ -932,7 +955,7 @@ export default function ProfileReviews({
                                             )}
                                     </div>
                                     {review.text?.trim() && (
-                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-slate-600">
+                                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-6 text-secondary">
                                             {review.text}
                                         </p>
                                     )}
@@ -949,7 +972,7 @@ export default function ProfileReviews({
                         type="button"
                         onClick={loadMore}
                         disabled={loadingMore}
-                        className="inline-flex items-center gap-2 rounded-xl border border-blue-200 px-4 py-2.5 text-sm font-medium text-blue-600 transition hover:bg-blue-50 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-accent-border px-4 py-2.5 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent-soft disabled:opacity-50"
                     >
                         {loadingMore ? (
                             <LoaderCircle

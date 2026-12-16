@@ -18,32 +18,32 @@ const SlideThree = () => {
             title: "Заповніть основну інформацію",
             description: "Назва, категорія, опис, населений пункт",
             icon: FileText,
-            iconClass: "bg-blue-50 text-blue-600",
+            iconClass: "bg-accent-soft text-accent",
         },
         {
             title: "Додайте фотографії",
             description: "Покажіть товар або послугу з різних ракурсів",
             icon: ImagePlus,
-            iconClass: "bg-violet-50 text-violet-600",
+            iconClass: "bg-violet-50 text-violet-600 dark:bg-violet-500/15 dark:text-violet-300",
         },
         {
             title: "Вкажіть контакти",
             description:
                 "Номер телефону та за бажанням додаткові способи зв’язку",
             icon: PhoneCall,
-            iconClass: "bg-emerald-50 text-emerald-600",
+            iconClass: "bg-success-soft text-success",
         },
         {
             title: "Надішліть на публікацію",
             description:
                 "Після перевірки оголошення стане доступним на сайті",
             icon: Send,
-            iconClass: "bg-amber-50 text-amber-600",
+            iconClass: "bg-warning-soft text-warning",
         },
     ];
 
     return (
-        <section className="relative h-full w-full overflow-hidden bg-white">
+        <section className="relative h-full w-full overflow-hidden bg-surface">
 
             <div className="relative h-full w-full md:hidden">
                 <div className="relative h-full w-full md:hidden">
@@ -58,21 +58,21 @@ const SlideThree = () => {
                 h-[100%]
                 w-full
                 -translate-x-1/2
-                object-cover
+                object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                 object-top
             "
         />
     </div>
 </div>
 
-                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[27%] bg-gradient-to-b from-white via-white/95 to-white/20" />
+                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 h-[27%] bg-gradient-to-b from-surface via-surface/95 to-surface/20" />
 
                 <div className="absolute left-0 right-0 top-[88px] z-20 px-5">
-                    <p className="text-[8px] font-black uppercase tracking-[0.25em] text-blue-500">
+                    <p className="text-[8px] font-black uppercase tracking-[0.25em] text-accent">
                         Створення оголошення
                     </p>
 
-                    <h2 className="mt-2 max-w-[300px] text-[23px] font-black leading-[1.02] tracking-[-0.04em] text-slate-950 min-[390px]:text-[26px]">
+                    <h2 className="mt-2 max-w-[300px] text-[23px] font-black leading-[1.02] tracking-[-0.04em] text-primary min-[390px]:text-[26px]">
                         Є що запропонувати?
                         <br />
                         Розкажи про це
@@ -89,7 +89,7 @@ const SlideThree = () => {
         h-[68%]
         w-[50%]
         rounded-[50%]
-        bg-blue-50/80
+        bg-accent-soft/80
     " />
 
     <div className="
@@ -121,7 +121,7 @@ const SlideThree = () => {
                 font-black
                 uppercase
                 tracking-[0.24em]
-                text-blue-400
+                text-accent
 
                 lg:text-[10px]
                 lg:tracking-[0.26em]
@@ -141,7 +141,7 @@ const SlideThree = () => {
                 font-black
                 leading-[1.03]
                 tracking-[-0.035em]
-                text-slate-950
+                text-primary
 
                 lg:mt-3
                 lg:text-[29px]
@@ -166,7 +166,7 @@ const SlideThree = () => {
                 text-[11px]
                 font-medium
                 leading-[1.45]
-                text-slate-500
+                text-tertiary
 
                 lg:mt-3.5
                 lg:text-[12px]
@@ -195,7 +195,7 @@ const SlideThree = () => {
                 items-center
                 gap-3
                 rounded-xl
-                bg-emerald-50
+                bg-success-soft
                 px-4
                 py-3
 
@@ -223,8 +223,8 @@ const SlideThree = () => {
                     items-center
                     justify-center
                     rounded-full
-                    bg-emerald-500
-                    text-white
+                    bg-emerald-500 dark:bg-success-soft
+                    text-white dark:text-success
 
                     lg:h-9
                     lg:w-9
@@ -257,7 +257,7 @@ const SlideThree = () => {
                     text-[12px]
                     font-bold
                     leading-[1.35]
-                    text-slate-800
+                    text-primary
 
                     lg:text-[13px]
                     xl:text-[14px]
@@ -360,7 +360,7 @@ const SlideThree = () => {
                                     text-[12px]
                                     font-black
                                     leading-tight
-                                    text-slate-950
+                                    text-primary
 
                                     lg:text-[13px]
                                     xl:text-[14px]
@@ -377,7 +377,7 @@ const SlideThree = () => {
                                     text-[10px]
                                     font-medium
                                     leading-[1.3]
-                                    text-slate-500
+                                    text-tertiary
 
                                     lg:text-[11px]
 
@@ -429,7 +429,7 @@ const SlideThree = () => {
                 className="
                     h-full
                     w-full
-                    object-cover
+                    object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                     object-[93%_center]
 
                     lg:object-[94%_center]

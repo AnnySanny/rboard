@@ -163,20 +163,20 @@ export default function ProductCard({
                         ? () => onClick(listing)
                         : undefined
                 }
-                className={`group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white text-left shadow-sm transition duration-300 ${compact
+                className={`group relative flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface text-left shadow-card transition duration-300 ${compact
                     ? "min-h-[185px] p-3 sm:min-h-[195px] sm:p-4"
                     : isList
                         ? "min-h-[180px] p-5 sm:p-6"
                         : "min-h-[230px] p-5"
                     } ${isClickable
-                        ? "cursor-pointer hover:-translate-y-1 hover:border-amber-200 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-amber-100"
+                        ? "cursor-pointer hover:-translate-y-1 hover:border-amber-200 dark:hover:border-warning-border hover:shadow-elevated focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-warning/15"
                         : ""
                     }`}
             >
 
                 {/* Декоративний фон */}
 
-                <div className="pointer-events-none absolute right-0 top-0 h-20 w-20 rounded-bl-full bg-blue-50 transition-colors duration-300 group-hover:bg-amber-100 sm:h-24 sm:w-24" />
+                <div className="pointer-events-none absolute right-0 top-0 h-20 w-20 rounded-bl-full bg-accent-soft dark:bg-accent-soft/60 transition-colors duration-300 group-hover:bg-amber-100 dark:group-hover:bg-warning-soft sm:h-24 sm:w-24" />
 
                 <div className="relative z-10 flex h-full min-w-0 flex-1 flex-col">
 
@@ -184,7 +184,7 @@ export default function ProductCard({
 
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1.5">
 
-                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                        <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:border-warning/40 dark:bg-warning/10 dark:text-warning dark:shadow-[0_0_10px_rgba(251,191,36,0.15)] sm:px-2.5 sm:py-1 sm:text-[11px]">
 
                             <Handshake size={12} />
 
@@ -192,7 +192,7 @@ export default function ProductCard({
 
                         </span>
 
-                        <span className="inline-flex items-center rounded-full border border-blue-100 bg-blue-50 px-2 py-0.5 text-[10px] font-semibold text-blue-700 sm:px-2.5 sm:py-1 sm:text-[11px]">
+                        <span className="inline-flex items-center rounded-full border border-blue-100 bg-accent-soft px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:border-accent/40 dark:bg-accent/10 dark:text-blue-300 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)] sm:px-2.5 sm:py-1 sm:text-[11px]">
 
                             {listing.type || "Продаж"}
 
@@ -200,7 +200,7 @@ export default function ProductCard({
 
                         <div className="mt-1 flex w-full flex-wrap items-center gap-x-4 gap-y-1.5 sm:mt-0 sm:contents">
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-slate-500 sm:text-xs">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-tertiary sm:text-xs">
 
                                 <Clock3
                                     size={13}
@@ -211,7 +211,7 @@ export default function ProductCard({
 
                             </span>
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 sm:text-xs">
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent sm:text-xs">
 
                                 <Eye size={14} />
 
@@ -235,7 +235,7 @@ export default function ProductCard({
 
                             <h3
                                 title={listing.title}
-                                className="line-clamp-2 break-words text-sm font-black leading-5 text-slate-950 transition group-hover:text-blue-700 sm:text-base"
+                                className="line-clamp-2 break-words text-sm font-black leading-5 text-primary transition group-hover:text-blue-700 dark:group-hover:text-accent sm:text-base"
                             >
                                 {listing.title || "Товар без назви"}
                             </h3>
@@ -245,8 +245,8 @@ export default function ProductCard({
                             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
 
                                 <span className={`min-w-0 break-words text-lg font-black leading-tight tracking-tight sm:text-xl ${hasDiscount
-                                    ? "text-blue-600"
-                                    : "text-blue-700"
+                                    ? "text-accent"
+                                    : "text-blue-700 dark:text-accent"
                                     }`}>
 
                                     {formatPrice(finalPriceCents)}
@@ -255,7 +255,7 @@ export default function ProductCard({
 
                                 {hasDiscount && (
                                     <>
-                                        <span className="text-[11px] font-medium text-slate-400 line-through sm:text-xs">
+                                        <span className="text-[11px] font-medium text-tertiary line-through sm:text-xs">
 
                                             {formatPrice(
                                                 retailPriceCents
@@ -263,7 +263,7 @@ export default function ProductCard({
 
                                         </span>
 
-                                        <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600">
+                                        <span className="inline-flex items-center gap-1 rounded-md bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600 dark:bg-danger/10 dark:text-danger dark:ring-1 dark:ring-inset dark:ring-danger/30 dark:shadow-[0_0_10px_rgba(248,113,113,0.15)]">
 
                                             <Tag size={12} />
 
@@ -281,12 +281,12 @@ export default function ProductCard({
 
                                 <span
                                     title={categoryName}
-                                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-lg border border-slate-100 bg-slate-50 px-2 py-1 text-[11px] font-semibold text-slate-700"
+                                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-lg border border-border bg-muted px-2 py-1 text-[11px] font-semibold text-secondary"
                                 >
 
                                     <ShoppingBag
                                         size={17}
-                                        className="shrink-0 text-blue-600"
+                                        className="shrink-0 text-accent"
                                     />
 
                                     <span className="truncate">
@@ -296,11 +296,11 @@ export default function ProductCard({
                                 </span>
 
                                 {condition && (
-                                    <span className="inline-flex items-center gap-1 rounded-lg border border-slate-100 bg-slate-50 px-2.5 py-2 text-[11px] font-semibold text-slate-600">
+                                    <span className="inline-flex items-center gap-1 rounded-lg border border-border bg-muted px-2.5 py-2 text-[11px] font-semibold text-secondary">
 
                                         <Package
                                             size={13}
-                                            className="shrink-0 text-blue-600"
+                                            className="shrink-0 text-accent"
                                         />
 
                                         {condition}
@@ -315,7 +315,7 @@ export default function ProductCard({
                             {wholesalePriceCents !== null && (
                                 <div className="mt-2">
 
-                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-blue-50 px-2 py-1 text-[10px] font-semibold text-blue-700 sm:text-xs">
+                                    <span className="inline-flex max-w-full items-center gap-1.5 rounded-md bg-accent-soft px-2 py-1 text-[10px] font-semibold text-blue-700 dark:text-accent sm:text-xs">
 
                                         <span className="shrink-0">
                                             Опт:
@@ -340,12 +340,13 @@ export default function ProductCard({
 
                         <div className="relative shrink-0">
 
-                            <div className={`relative overflow-hidden rounded-xl border border-slate-200 bg-slate-50 ${compact
-                                    ? "h-16 w-16"
-                                    : isList
-                                        ? "h-20 w-20"
-                                        : "h-20 w-20 sm:h-24 sm:w-24"
-                                }`}>
+                            <div className={`relative overflow-hidden rounded-xl border border-border bg-muted ${compact
+                                ? "h-16 w-16"
+                                : isList
+                                    ? "h-20 w-20"
+                                    : "h-20 w-20 sm:h-24 sm:w-24"
+                                }`}
+                            >
 
                                 {firstImage ? (
                                     <img
@@ -356,7 +357,7 @@ export default function ProductCard({
                                         className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                                     />
                                 ) : (
-                                    <div className="flex h-full w-full items-center justify-center text-slate-300">
+                                    <div className="flex h-full w-full items-center justify-center text-slate-300 dark:text-tertiary">
 
                                         <ImageOff size={27} />
 
@@ -381,20 +382,20 @@ export default function ProductCard({
 
                     <div className="mt-auto pt-3">
 
-                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-slate-100 pt-3">
+                        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-t border-border pt-3">
 
                             {/* Місцезнаходження */}
 
                             <div className="flex min-w-0 flex-1 items-center gap-1.5">
 
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 text-blue-600">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-slate-100 dark:bg-hover text-accent">
 
                                     <MapPin size={14} />
 
                                 </span>
 
                                 <span
-                                    className="min-w-0 truncate text-xs font-medium text-slate-600"
+                                    className="min-w-0 truncate text-xs font-medium text-secondary"
                                     title={city || "Місце не вказано"}
                                 >
 
@@ -407,7 +408,7 @@ export default function ProductCard({
                             {/* Детальніше */}
 
                             {isClickable && (
-                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-blue-600 transition group-hover:gap-2 group-hover:text-blue-700">
+                                <span className="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-accent transition group-hover:gap-2 group-hover:text-blue-700 dark:group-hover:text-blue-300">
 
                                     Детальніше
 

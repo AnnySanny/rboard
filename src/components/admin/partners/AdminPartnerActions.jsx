@@ -67,7 +67,7 @@ const AdminPartnerActions = ({
                 title="Деталі партнерства"
                 onClick={() => onDetails(partner)}
                 mobile={mobile}
-                color="border-blue-100 bg-blue-50 text-blue-600 hover:bg-blue-100"
+                color="border-accent-border bg-accent-soft text-accent hover:bg-accent/20"
             />
 
 
@@ -79,7 +79,7 @@ const AdminPartnerActions = ({
                 mobile={mobile}
                 disabled={!onSettings}
                 onClick={() => onSettings(partner)}
-                color="border-slate-200 bg-slate-50 text-slate-600 hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed]"
+                color="border-border bg-muted text-secondary hover:border-accent-border hover:bg-accent-soft hover:text-accent"
             />
 
             {/* Пауза */}
@@ -101,8 +101,8 @@ const AdminPartnerActions = ({
                 onClick={() => onPausePartnership(partner)}
                 color={
                     isPaused
-                        ? "border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-                        : "border-amber-100 bg-amber-50 text-amber-600 hover:bg-amber-100"
+                        ? "border-success-border bg-success-soft text-success hover:bg-success/15"
+                        : "border-warning-border bg-warning-soft text-warning hover:bg-warning/15"
                 }
             />
 
@@ -130,8 +130,8 @@ const AdminPartnerActions = ({
                 onClick={() => onChangePartnership(partner)}
                 color={
                     isTerminated
-                        ? "border-emerald-100 bg-emerald-50 text-emerald-600"
-                        : "border-red-100 bg-red-50 text-red-600"
+                        ? "border-success-border bg-success-soft text-success"
+                        : "border-danger-border bg-danger-soft text-danger"
                 }
             />
             {/* Видалення зі списку партнерів */}
@@ -149,7 +149,7 @@ const AdminPartnerActions = ({
                     !isTerminated
                 }
                 onClick={() => onDeletePartner(partner)}
-                color="border-red-200 bg-red-50 text-red-600 hover:border-red-300 hover:bg-red-100"
+                color="border-danger-border bg-danger-soft text-danger hover:border-danger hover:bg-danger/15"
             />
         </div>
 

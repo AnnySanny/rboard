@@ -282,11 +282,11 @@ export default function LoginModal() {
         <div className="w-full">
 
             <div className="mb-7">
-                <h2 className="text-3xl font-black tracking-[-0.03em] text-slate-950">
+                <h2 className="text-3xl font-black tracking-[-0.03em] text-primary">
                     Вхід
                 </h2>
 
-                <p className="mt-2 max-w-md text-sm leading-6 text-slate-500">
+                <p className="mt-2 max-w-md text-sm leading-6 text-tertiary">
                     Увійдіть у свій обліковий запис, щоб керувати
                     оголошеннями та користуватися всіма можливостями
                     сервісу.
@@ -301,12 +301,12 @@ export default function LoginModal() {
                 <div>
                     <label
                         htmlFor="login-phone"
-                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700"
+                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-secondary"
                     >
                         <Phone
                             size={17}
                             strokeWidth={2}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Номер телефону
@@ -357,28 +357,28 @@ export default function LoginModal() {
                         aria-invalid={!!phoneError}
                         aria-describedby="login-phone-help"
                         className={`
-            w-full rounded-xl
-            border bg-slate-50
-            px-4 py-3.5
-            text-sm text-slate-900
-            outline-none transition
-            placeholder:text-slate-400
-            focus:bg-white focus:ring-4
-            ${phoneError
-                                ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                                : "border-slate-200 hover:border-slate-300 focus:border-blue-500 focus:ring-blue-100"
+    w-full rounded-xl
+    border bg-muted
+    px-4 py-3.5
+    text-sm text-primary
+    outline-none transition
+    placeholder:text-placeholder
+    focus:bg-input focus:ring-4
+    ${phoneError
+                                ? "border-danger focus:border-danger focus:ring-danger/15"
+                                : "border-border hover:border-border-strong focus:border-accent focus:ring-accent/15"
                             }
-        `}
+`}
                     />
 
                     <div id="login-phone-help" className="mt-2 min-h-[18px]">
                         {phoneError ? (
-                            <p className="flex items-center gap-1.5 text-xs font-medium text-red-600">
+                            <p className="flex items-center gap-1.5 text-xs font-medium text-danger">
                                 <span>⚠</span>
                                 {phoneError}
                             </p>
                         ) : (
-                            <p className="text-xs text-slate-400">
+                            <p className="text-xs text-tertiary">
                                 Введіть український номер у форматі +380 XX XXX XX XX
                             </p>
                         )}
@@ -387,12 +387,12 @@ export default function LoginModal() {
                 <div>
                     <label
                         htmlFor="login-password"
-                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-slate-700"
+                        className="mb-2 flex items-center gap-2 text-sm font-semibold text-secondary"
                     >
                         <Lock
                             size={17}
                             strokeWidth={2}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Пароль
@@ -413,20 +413,20 @@ export default function LoginModal() {
                             placeholder="Введіть пароль"
                             autoComplete="current-password"
                             className="
-            w-full rounded-xl
-            border border-slate-200
-            bg-slate-50
-            py-3.5 pl-4 pr-12
-            text-sm text-slate-900
-            outline-none
-            transition
-            placeholder:text-slate-400
-            hover:border-slate-300
-            focus:border-blue-500
-            focus:bg-white
-            focus:ring-4
-            focus:ring-blue-100
-        "
+    w-full rounded-xl
+    border border-border
+    bg-muted
+    py-3.5 pl-4 pr-12
+    text-sm text-primary
+    outline-none
+    transition
+    placeholder:text-placeholder
+    hover:border-border-strong
+    focus:border-accent
+    focus:bg-input
+    focus:ring-4
+    focus:ring-accent/15
+"
                         />
 
                         <button
@@ -437,16 +437,16 @@ export default function LoginModal() {
                                 )
                             }
                             className="
-            absolute right-3 top-1/2
-            flex h-8 w-8
-            -translate-y-1/2
-            items-center justify-center
-            rounded-lg
-            text-slate-400
-            transition
-            hover:bg-blue-50
-            hover:text-blue-600
-        "
+    absolute right-3 top-1/2
+    flex h-8 w-8
+    -translate-y-1/2
+    items-center justify-center
+    rounded-lg
+    text-tertiary
+    transition
+    hover:bg-accent-soft
+    hover:text-accent
+"
                             aria-label={
                                 showPassword
                                     ? "Приховати пароль"
@@ -462,15 +462,15 @@ export default function LoginModal() {
                     </div>
                 </div>
                 {/* Порада щодо безпеки пароля */}
-                <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 bg-blue-50/60 px-3.5 py-3">
+                <div className="flex items-start gap-2.5 rounded-xl border border-blue-100 dark:border-accent-border bg-accent-soft/60 px-3.5 py-3">
                     <Lock
                         size={16}
-                        className="mt-0.5 shrink-0 text-blue-500"
+                        className="mt-0.5 shrink-0 text-accent"
                     />
 
-                    <p className="text-xs leading-5 text-slate-600">
+                    <p className="text-xs leading-5 text-secondary">
                         Радимо зберігати пароль у{" "}
-                        <span className="font-semibold text-slate-700">
+                        <span className="font-semibold text-secondary">
                             менеджері паролів
                         </span>{" "}
                         або іншому надійному сховищі, щоб не втратити
@@ -480,9 +480,9 @@ export default function LoginModal() {
                 {error && (
                     <>
                         {error === "blocked" ? (
-                            <div className="rounded-xl border border-red-200 bg-red-50 px-4 py-4">
+                            <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-4">
                                 <div className="flex gap-3">
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 text-red-600">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-red-100 dark:bg-danger/15 text-danger">
                                         <Lock
                                             size={18}
                                             strokeWidth={2.2}
@@ -490,17 +490,17 @@ export default function LoginModal() {
                                     </div>
 
                                     <div>
-                                        <p className="text-sm font-bold text-red-700">
+                                        <p className="text-sm font-bold text-danger">
                                             Йой, вас заблокувала адміністрація.
                                         </p>
 
-                                        <p className="mt-1 text-sm leading-6 text-red-600">
+                                        <p className="mt-1 text-sm leading-6 text-danger">
                                             Зв'яжіться з нами для вияснення причини.
                                         </p>
 
                                         <Link
                                             to="/contacts"
-                                            className="mt-2 inline-flex text-sm font-bold text-blue-600 transition hover:text-blue-700 hover:underline"
+                                            className="mt-2 inline-flex text-sm font-bold text-accent transition hover:text-brand-hover dark:hover:text-blue-300 hover:underline"
                                         >
                                             Зв'язатися з нами →
                                         </Link>
@@ -508,7 +508,7 @@ export default function LoginModal() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="rounded-xl border border-red-100 bg-red-50 px-4 py-3 text-sm font-medium text-red-600">
+                            <div className="rounded-xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
                                 {error}
                             </div>
                         )}
@@ -518,21 +518,21 @@ export default function LoginModal() {
                     type="submit"
                     disabled={loading}
                     className="
-                        mt-2 flex w-full
-                        items-center justify-center gap-2
-                        rounded-xl
-                        bg-blue-600
-                        px-5 py-3.5
-                        text-sm font-bold
-                        text-white
-                        transition
-                        hover:bg-blue-700
-                        focus:outline-none
-                        focus:ring-4
-                        focus:ring-blue-100
-                        disabled:cursor-not-allowed
-                        disabled:opacity-60
-                    "
+    mt-2 flex w-full
+    items-center justify-center gap-2
+    rounded-xl
+    bg-brand
+    px-5 py-3.5
+    text-sm font-bold
+    text-on-brand
+    transition
+    hover:bg-brand-hover
+    focus:outline-none
+    focus:ring-4
+    focus:ring-accent/15
+    disabled:cursor-not-allowed
+    disabled:opacity-60
+"
                 >
                     {loading
                         ? "Вхід..."
@@ -540,18 +540,18 @@ export default function LoginModal() {
                 </button>
 
                 <div className="pt-1 text-center">
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-tertiary">
                         Забули пароль?{" "}
                         <Link
                             to="/contacts"
-                            className="font-semibold text-blue-600 transition-colors hover:text-blue-700 hover:underline"
+                            className="font-semibold text-accent transition-colors hover:text-brand-hover dark:hover:text-blue-300 hover:underline"
                         >
                             Напишіть нам для відновлення
                         </Link>
                     </p>
                 </div>
             </form>
-            <p className="mt-6 text-center text-xs leading-5 text-slate-400">
+            <p className="mt-6 text-center text-xs leading-5 text-tertiary">
                 Використовуйте номер телефону, який ви вказали
                 під час реєстрації.
             </p>

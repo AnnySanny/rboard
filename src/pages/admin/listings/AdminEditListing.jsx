@@ -59,7 +59,13 @@ const AdminEditListing = () => {
 
                 const data =
                     snapshot.data();
+                if (data.listingKind === "partner") {
+                    setError(
+                        "Для редагування партнерського оголошення використовуйте спеціалізовану форму."
+                    );
 
+                    return;
+                }
                 setListing({
                     id: snapshot.id,
                     ...data,
@@ -92,10 +98,10 @@ const AdminEditListing = () => {
         <section>
             {/* Завантаження */}
             {loading && (
-                <div className="rounded-3xl border border-slate-200 bg-white px-6 py-20 text-center shadow-sm">
-                    <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                <div className="rounded-3xl border border-border bg-surface px-6 py-20 text-center shadow-card">
+                    <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-border border-t-accent" />
 
-                    <p className="mt-4 text-sm font-semibold text-slate-500">
+                    <p className="mt-4 text-sm font-semibold text-tertiary">
                         Завантаження оголошення...
                     </p>
                 </div>
@@ -103,14 +109,14 @@ const AdminEditListing = () => {
 
             {/* Помилка */}
             {!loading && error && (
-                <div className="rounded-3xl border border-red-200 bg-white p-6 shadow-sm sm:p-8">
-                    <div className="rounded-2xl border border-red-200 bg-red-50 p-5">
-                        <p className="font-bold text-red-700">
+                <div className="rounded-3xl border border-danger-border bg-surface p-6 shadow-card sm:p-8">
+                    <div className="rounded-2xl border border-danger-border bg-danger-soft p-5">
+                        <p className="font-bold text-danger">
                             Не вдалося відкрити
                             оголошення
                         </p>
 
-                        <p className="mt-2 text-sm leading-6 text-red-600">
+                        <p className="mt-2 text-sm leading-6 text-danger">
                             {error}
                         </p>
                     </div>
@@ -122,7 +128,7 @@ const AdminEditListing = () => {
                                 "/dashboard/listings"
                             )
                         }
-                        className="mt-5 rounded-xl bg-slate-900 px-5 py-3 text-sm font-bold text-white transition hover:bg-slate-800"
+                        className="mt-5 rounded-xl bg-slate-900 dark:bg-muted px-5 py-3 text-sm font-bold text-white dark:text-primary transition hover:bg-slate-800 dark:hover:bg-hover"
                     >
                         Повернутися
                     </button>
@@ -141,7 +147,7 @@ const AdminEditListing = () => {
                                     "/dashboard/listings"
                                 )
                             }
-                            className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-slate-500 transition hover:text-blue-600"
+                            className="mb-6 inline-flex items-center gap-2 text-sm font-bold text-tertiary transition hover:text-accent"
                         >
                             <svg
                                 className="h-4 w-4"
@@ -159,22 +165,22 @@ const AdminEditListing = () => {
                         </button>
 
                         <div className="mb-7">
-                            <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+                            <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
                                 Панель адміністратора
                             </p>
 
-                            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                            <h1 className="mt-2 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                 Редагувати оголошення
                             </h1>
 
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base">
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary sm:text-base">
                                 Змініть необхідні дані
                                 оголошення та збережіть
                                 зміни.
                             </p>
                         </div>
 
-                        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+                        <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                             <AdminEditListingForm
                                 listing={listing}
                                 onSuccess={() =>

@@ -1,9 +1,9 @@
 import {
-    BriefcaseBusiness,
-    CalendarDays,
-    House,
-    RefreshCw,
-    ShoppingCart,
+    Briefcase,
+    Calendar,
+    KeyRound,
+    ArrowLeftRight,
+    Tag,
     Wrench,
 } from "lucide-react";
 
@@ -11,59 +11,59 @@ const SlideOne = () => {
     const categories = [
         {
             label: "Продаж",
-            icon: ShoppingCart,
+            icon: Tag,
             className:
-                "border-emerald-100 bg-emerald-50/95 text-emerald-600",
+                "border-border bg-surface/95 text-accent",
         },
         {
             label: "Оренда",
-            icon: House,
+            icon: KeyRound,
             className:
-                "border-blue-100 bg-blue-50/95 text-blue-600",
+                "border-border bg-surface/95 text-accent",
         },
         {
             label: "Робота",
-            icon: BriefcaseBusiness,
+            icon: Briefcase,
             className:
-                "border-amber-100 bg-amber-50/95 text-amber-600",
+                "border-border bg-surface/95 text-accent",
         },
         {
             label: "Послуги",
             icon: Wrench,
             className:
-                "border-violet-100 bg-violet-50/95 text-violet-600",
+                "border-border bg-surface/95 text-accent",
         },
         {
             label: "Обмін",
-            icon: RefreshCw,
+            icon: ArrowLeftRight,
             className:
-                "border-rose-100 bg-rose-50/95 text-rose-500",
+                "border-border bg-surface/95 text-accent",
         },
         {
             label: "Події",
-            icon: CalendarDays,
+            icon: Calendar,
             className:
-                "border-blue-100 bg-blue-50/95 text-blue-600",
+                "border-border bg-surface/95 text-accent",
         },
     ];
 
     return (
-        <section className="relative h-full w-full overflow-hidden bg-white">
+        <section className="relative h-full w-full overflow-hidden bg-surface">
             <div className="relative h-full w-full md:hidden">
                 <img
                     src="/images/mobile/slide-1.webp"
                     alt="RBoard — оголошення Рахівщини"
-                    className="absolute inset-0 h-full w-full object-cover object-center"
+                    className="absolute inset-0 h-full w-full object-cover dark:brightness-[0.65] dark:saturate-[0.85] object-center"
                 />
 
-                <div className="absolute inset-x-0 top-0 z-0 h-[46%] bg-gradient-to-b from-white via-white/95 to-white/0" />
+                <div className="absolute inset-x-0 top-0 z-0 h-[46%] bg-gradient-to-b from-surface via-surface/95 to-surface/0" />
 
                 <div className="absolute inset-x-0 top-[82px] z-20 px-5">
-                    <p className="text-[8px] font-black uppercase tracking-[0.24em] text-blue-500">
+                    <p className="text-[8px] font-black uppercase tracking-[0.24em] text-accent">
                         Локальна дошка оголошень
                     </p>
 
-                    <h2 className="mt-2 text-[25px] font-black leading-[0.95] tracking-[-0.04em] text-slate-950 min-[390px]:text-[27px]">
+                    <h2 className="mt-2 text-[25px] font-black leading-[0.95] tracking-[-0.04em] text-primary min-[390px]:text-[27px]">
                         Все потрібне поруч
                     </h2>
 
@@ -76,15 +76,15 @@ const SlideOne = () => {
                             }) => (
                                 <div
                                     key={label}
-                                    className={`flex h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 shadow-sm backdrop-blur-md ${className}`}
+                                    className={`flex h-[44px] items-center justify-center gap-1.5 rounded-xl border px-2 shadow-none backdrop-blur-md ${className}`}
                                 >
                                     <Icon
                                         size={16}
-                                        strokeWidth={2.3}
+                                        strokeWidth={1.8}
                                         className="shrink-0"
                                     />
 
-                                    <span className="text-[10px] font-black text-slate-900">
+                                    <span className="text-[10px] font-black text-primary">
                                         {label}
                                     </span>
                                 </div>
@@ -104,7 +104,7 @@ const SlideOne = () => {
         h-[65%]
         w-[45%]
         rounded-[50%]
-        bg-blue-50/80
+        bg-accent-soft/80
     " />
 
                 <div className="relative z-10 flex h-full">
@@ -135,7 +135,7 @@ const SlideOne = () => {
                     font-black
                     uppercase
                     tracking-[0.24em]
-                    text-blue-400
+                    text-accent
 
                     lg:text-[12px]
                     lg:tracking-[0.26em]
@@ -155,7 +155,7 @@ const SlideOne = () => {
                     font-black
                     leading-[0.98]
                     tracking-[-0.045em]
-                    text-slate-950
+                    text-primary
 
                     lg:mt-4
                     lg:text-[44px]
@@ -176,7 +176,7 @@ const SlideOne = () => {
                     text-[13px]
                     font-medium
                     leading-[1.5]
-                    text-slate-500
+                    text-tertiary
 
                     lg:mt-5
                     lg:text-[15px]
@@ -227,7 +227,7 @@ const SlideOne = () => {
                                     rounded-xl
                                     border
                                     px-3
-                                    shadow-sm
+                                    shadow-none
 
                                     lg:min-h-[54px]
                                     lg:gap-2.5
@@ -246,7 +246,7 @@ const SlideOne = () => {
                                         >
                                             <Icon
                                                 size={22}
-                                                strokeWidth={2.2}
+                                                strokeWidth={1.8}
                                                 className="
                                         shrink-0
                                         lg:h-[23px]
@@ -259,7 +259,7 @@ const SlideOne = () => {
                                             <span className="
                                     text-[12px]
                                     font-black
-                                    text-slate-900
+                                    text-primary
 
                                     lg:text-[13px]
                                     xl:text-[14px]
@@ -298,7 +298,7 @@ const SlideOne = () => {
                                 className="
                         h-full
                         w-full
-                        object-cover
+                        object-cover dark:brightness-[0.65] dark:saturate-[0.85]
                         object-[94%_center]
 
                         lg:object-[95%_center]

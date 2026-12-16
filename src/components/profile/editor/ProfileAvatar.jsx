@@ -175,6 +175,8 @@ export default function ProfileAvatar({
         title: "Непідтримуваний формат",
         text: "Оберіть JPG, PNG або WebP.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
       return;
     }
@@ -185,6 +187,8 @@ export default function ProfileAvatar({
         title: "Завелика фотографія",
         text: "Максимальний розмір — 5 МБ.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
       return;
     }
@@ -221,6 +225,8 @@ export default function ProfileAvatar({
         title: "Не вдалося обробити фото",
         text: "Спробуйте вибрати іншу фотографію.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } finally {
       setProcessing(false);
@@ -240,6 +246,8 @@ export default function ProfileAvatar({
       confirmButtonColor: "#dc2626",
       cancelButtonColor: "#64748b",
       reverseButtons: true,
+      background: "rgb(var(--color-elevated))",
+      color: "rgb(var(--color-primary))",
     });
 
     if (result.isConfirmed) {
@@ -260,7 +268,7 @@ export default function ProfileAvatar({
                 ? "Змінити фото профілю"
                 : "Додати фото профілю"
             }
-            className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-blue-100 bg-slate-100 shadow-md transition-all duration-300 hover:border-blue-300 hover:shadow-lg focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-200 disabled:cursor-not-allowed disabled:opacity-60 sm:h-36 sm:w-36"
+            className="group relative h-24 w-24 shrink-0 overflow-hidden rounded-full border-4 border-accent-soft bg-muted shadow-card transition-all duration-300 hover:border-accent hover:shadow-elevated focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-accent/25 disabled:cursor-not-allowed disabled:opacity-60 dark:border-accent/25 sm:h-36 sm:w-36"
           >
             {imageUrl ? (
               <img
@@ -272,7 +280,7 @@ export default function ProfileAvatar({
               <div className="flex h-full w-full items-center justify-center">
                 <UserRound
                   size={42}
-                  className="text-slate-400 sm:h-14 sm:w-14"
+                  className="text-tertiary sm:h-14 sm:w-14"
                 />
               </div>
             )}
@@ -294,7 +302,7 @@ export default function ProfileAvatar({
               onClick={openFilePicker}
               aria-label="Змінити фотографію"
               title="Змінити фотографію"
-              className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-blue-600 text-white shadow-md transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+              className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-surface bg-brand text-white shadow-md transition hover:bg-brand-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
             >
               <Camera size={17} strokeWidth={2.2} />
             </button>
@@ -306,7 +314,7 @@ export default function ProfileAvatar({
                 onClick={editCurrentAvatar}
                 aria-label="Налаштувати фотографію"
                 title="Налаштувати положення та масштаб фото"
-                className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-slate-600 text-white shadow-md transition hover:bg-slate-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-surface bg-slate-600 text-white shadow-md transition hover:bg-slate-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
               >
                 <SlidersHorizontal size={17} strokeWidth={2.2} />
               </button>
@@ -319,7 +327,7 @@ export default function ProfileAvatar({
                 onClick={handleRemove}
                 aria-label="Видалити фотографію"
                 title="Видалити фотографію"
-                className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white bg-red-500 text-white shadow-md transition hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
+                className="flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-surface bg-red-500 text-white shadow-md transition hover:bg-red-600 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50 sm:h-10 sm:w-10"
               >
                 <Trash2 size={16} strokeWidth={2.2} />
               </button>
@@ -327,7 +335,7 @@ export default function ProfileAvatar({
           </div>
         </div>
 
-        <p className="text-center text-xs leading-5 text-slate-500 sm:hidden">
+        <p className="text-center text-xs leading-5 text-tertiary sm:hidden">
           Натисніть на аватар або камеру, щоб змінити фото
         </p>
 
@@ -346,16 +354,16 @@ export default function ProfileAvatar({
           role="dialog"
           aria-modal="true"
           aria-label="Налаштування фотографії"
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/80 p-3 backdrop-blur-sm sm:p-6"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/80 p-3 backdrop-blur-sm sm:p-6"
         >
-          <div className="flex w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-2xl">
-            <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-5 py-4">
+          <div className="flex w-full max-w-md flex-col overflow-hidden rounded-3xl border border-border bg-surface shadow-elevated">
+            <div className="flex items-center justify-between gap-2 border-b border-border px-5 py-4">
               <div className="min-w-0 flex-1">
-                <h3 className="text-base font-black text-slate-900">
+                <h3 className="text-base font-black text-primary">
                   Налаштування фото
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-tertiary">
                   Оберіть потрібну частину фотографії
                 </p>
               </div>
@@ -390,7 +398,7 @@ export default function ProfileAvatar({
                   onClick={closeCrop}
                   disabled={processing}
                   aria-label="Закрити"
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-100 text-slate-500 transition hover:bg-slate-200 disabled:opacity-50"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-muted text-tertiary transition hover:bg-danger-soft hover:text-danger disabled:opacity-50"
                 >
                   <X size={19} />
                 </button>
@@ -416,7 +424,7 @@ export default function ProfileAvatar({
             </div>
 
             <div className="space-y-4 p-5">
-              <p className="text-center text-xs text-slate-500">
+              <p className="text-center text-xs text-tertiary">
                 Перетягуйте фото пальцем або мишкою.
                 Для масштабування використайте повзунок.
               </p>
@@ -424,7 +432,7 @@ export default function ProfileAvatar({
               <div className="flex items-center gap-3">
                 <ZoomOut
                   size={19}
-                  className="shrink-0 text-slate-400"
+                  className="shrink-0 text-tertiary"
                 />
 
                 <input
@@ -437,16 +445,16 @@ export default function ProfileAvatar({
                     setZoom(Number(event.target.value))
                   }
                   aria-label="Масштаб фотографії"
-                  className="h-2 w-full cursor-pointer accent-blue-600"
+                  className="h-2 w-full cursor-pointer accent-brand"
                 />
 
                 <ZoomIn
                   size={19}
-                  className="shrink-0 text-slate-400"
+                  className="shrink-0 text-tertiary"
                 />
               </div>
 
-              <div className="flex items-center justify-between text-xs text-slate-400">
+              <div className="flex items-center justify-between text-xs text-tertiary">
                 <span>Зменшити</span>
                 <button
                   type="button"
@@ -455,7 +463,7 @@ export default function ProfileAvatar({
                     setZoom(1);
                     setCrop({ x: 0, y: 0 });
                   }}
-                  className="font-semibold text-blue-600 hover:text-blue-700 disabled:opacity-50"
+                  className="font-semibold text-accent hover:text-accent/80 disabled:opacity-50"
                 >
                   Скинути
                 </button>
@@ -467,7 +475,7 @@ export default function ProfileAvatar({
                   type="button"
                   onClick={closeCrop}
                   disabled={processing}
-                  className="flex min-h-12 items-center justify-center rounded-xl border border-slate-200 px-4 text-sm font-bold text-slate-600 transition hover:bg-slate-50 disabled:opacity-50"
+                  className="flex min-h-12 items-center justify-center rounded-xl border border-border px-4 text-sm font-bold text-secondary transition hover:bg-hover disabled:opacity-50"
                 >
                   Скасувати
                 </button>
@@ -476,7 +484,7 @@ export default function ProfileAvatar({
                   type="button"
                   onClick={handleCropSave}
                   disabled={processing || !cropPixels}
-                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                  className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-sm font-bold text-white transition hover:bg-brand-hover disabled:opacity-60"
                 >
                   {processing ? (
                     <>

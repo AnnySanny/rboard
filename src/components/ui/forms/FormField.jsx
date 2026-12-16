@@ -37,7 +37,7 @@ export default function FormField({
 
                 <label
                     htmlFor={htmlFor}
-                    className="mb-2 flex flex-wrap items-center gap-1 text-sm font-medium text-slate-700"
+                    className="mb-2 flex flex-wrap items-center gap-1 text-sm font-medium text-secondary"
                 >
 
                     <span>
@@ -48,7 +48,7 @@ export default function FormField({
 
                     {required && (
 
-                        <span className="text-red-500">
+                        <span className="text-danger">
 
                             *
 
@@ -58,7 +58,7 @@ export default function FormField({
 
                     {!required && optional && (
 
-                        <span className="text-xs font-normal text-slate-400">
+                        <span className="text-xs font-normal text-tertiary">
 
                             (необов'язково)
 
@@ -88,7 +88,7 @@ export default function FormField({
 
             {!error && hint && (
 
-                <p className="mt-1.5 text-xs leading-5 text-slate-400">
+                <p className="mt-1.5 text-xs leading-5 text-tertiary">
 
                     {hint}
 

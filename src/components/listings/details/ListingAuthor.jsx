@@ -1,28 +1,37 @@
 
 import { useEffect, useState } from "react";
 import { Link, useLocation, } from "react-router-dom";
-import { doc, getDoc } from "firebase/firestore";
+import {
+  getCachedListingAuthor,
+} from "../../../utils/cache/listingDetailsCache";
 import {
   UserRound,
   ChevronRight,
   LoaderCircle,
 } from "lucide-react";
 
-import { db } from "../../../firebase";
-
-export default function ListingAuthor({ listing }) {
-  const authorUid = listing?.author?.uid || null;
 
 
-const location = useLocation();
+export default function ListingAuthor({
+    listing,
+    preview = false,
+    previewProfile = null,
+}) {
 
-const isAdminPage =
-  location.pathname === "/dashboard" ||
-  location.pathname.startsWith("/dashboard/");
+    const authorUid = preview
+        ? null
+        : listing?.author?.uid || null;
 
-const profileUrl = isAdminPage
-  ? `/dashboard/users/${encodeURIComponent(authorUid)}`
-  : `/user/${encodeURIComponent(authorUid)}`;
+
+  const location = useLocation();
+
+  const isAdminPage =
+    location.pathname === "/dashboard" ||
+    location.pathname.startsWith("/dashboard/");
+
+  const profileUrl = isAdminPage
+    ? `/dashboard/users/${encodeURIComponent(authorUid)}`
+    : `/user/${encodeURIComponent(authorUid)}`;
 
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(false);
@@ -41,15 +50,13 @@ const profileUrl = isAdminPage
       setProfile(null);
 
       try {
-        const snapshot = await getDoc(
-          doc(db, "publicProfiles", authorUid)
+        const profileData = await getCachedListingAuthor(
+          authorUid
         );
 
         if (!active) return;
 
-        if (snapshot.exists()) {
-          setProfile(snapshot.data());
-        }
+        setProfile(profileData);
       } catch (error) {
         console.error(
           "Помилка завантаження автора:",
@@ -69,16 +76,21 @@ const profileUrl = isAdminPage
     };
   }, [authorUid]);
 
-  const authorName =
-    profile?.login ||
+const displayedProfile = preview
+    ? previewProfile
+    : profile;
+
+const authorName =
+    displayedProfile?.login ||
     listing?.authorName ||
     "Користувач RBoard";
 
-  const authorAvatar = profile?.avatarUrl || null;
+const authorAvatar =
+    displayedProfile?.avatarUrl || null;
 
   const content = (
     <>
-      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 bg-blue-50 sm:h-12 sm:w-12">
+      <span className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-full border border-blue-100 dark:border-accent-border bg-accent-soft sm:h-12 sm:w-12">
         {authorAvatar ? (
           <img
             src={authorAvatar}
@@ -87,17 +99,17 @@ const profileUrl = isAdminPage
           />
         ) : (
           <UserRound
-            className="h-5 w-5 text-blue-500 sm:h-6 sm:w-6"
+            className="h-5 w-5 text-accent sm:h-6 sm:w-6"
           />
         )}
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-[11px] font-medium text-slate-400">
+        <span className="block text-[11px] font-medium text-tertiary">
           Автор оголошення
         </span>
 
-        <span className="mt-0.5 block truncate text-sm font-semibold text-slate-800">
+        <span className="mt-0.5 block truncate text-sm font-semibold text-primary">
           {authorName}
         </span>
       </span>
@@ -105,12 +117,12 @@ const profileUrl = isAdminPage
       {loading ? (
         <LoaderCircle
           size={17}
-          className="shrink-0 animate-spin text-blue-400"
+          className="shrink-0 animate-spin text-accent"
         />
       ) : authorUid ? (
         <ChevronRight
           size={18}
-          className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+          className="shrink-0 text-tertiary transition group-hover:translate-x-0.5 group-hover:text-accent"
         />
       ) : null}
     </>
@@ -118,7 +130,7 @@ const profileUrl = isAdminPage
 
   if (!authorUid) {
     return (
-      <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3">
+      <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
         {content}
       </div>
     );
@@ -126,9 +138,9 @@ const profileUrl = isAdminPage
 
   return (
     <Link
-        to={profileUrl}
+      to={profileUrl}
       title={`Переглянути профіль: ${authorName}`}
-      className="group flex items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 transition duration-200 hover:border-blue-300 hover:bg-blue-50/50 hover:shadow-sm"
+      className="group flex items-center gap-3 rounded-xl border border-border bg-surface p-3 transition duration-200 hover:border-accent-border hover:bg-accent-soft/50 hover:shadow-card"
     >
       {content}
     </Link>

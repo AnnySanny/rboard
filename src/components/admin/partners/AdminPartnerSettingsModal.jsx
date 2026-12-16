@@ -48,21 +48,21 @@ const SERVICE_UI = {
         Icon: ChartNoAxesCombined,
         description:
             "Статистика та ефективність оголошень",
-        color: "bg-blue-50 text-[#2861ed]",
+        color: "bg-accent-soft text-accent",
     },
 
     recommendations: {
         Icon: Lightbulb,
         description:
             "Поради щодо покращення оголошень",
-        color: "bg-amber-50 text-amber-600",
+        color: "bg-warning-soft text-warning",
     },
 
     administration: {
         Icon: ClipboardList,
         description:
             "Ведення оголошень командою RBoard",
-        color: "bg-emerald-50 text-emerald-600",
+        color: "bg-success-soft text-success",
     },
 
 };
@@ -103,8 +103,8 @@ const ServiceSwitch = ({
                     : "cursor-pointer"
                 }
                 ${enabled
-                    ? "border-blue-200 bg-blue-50/30"
-                    : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50/70"
+                    ? "border-accent-border bg-accent-soft/30"
+                    : "border-border bg-surface hover:border-accent-border hover:bg-hover/70"
                 }`}
         >
 
@@ -124,13 +124,13 @@ const ServiceSwitch = ({
 
             <div className="min-w-0 flex-1">
 
-                <p className="text-sm font-medium leading-5 text-slate-800">
+                <p className="text-sm font-medium leading-5 text-primary">
 
                     {item.label}
 
                 </p>
 
-                <p className="mt-0.5 text-[11px] leading-4 text-slate-500">
+                <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
 
                     {ui.description}
 
@@ -155,9 +155,9 @@ const ServiceSwitch = ({
                     className="peer sr-only"
                 />
 
-                <div className="h-6 w-11 rounded-full bg-slate-300 transition-colors duration-200 peer-checked:bg-[#2861ed] peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300" />
+                <div className="h-6 w-11 rounded-full bg-border-strong transition-colors duration-200 peer-checked:bg-brand peer-focus-visible:ring-2 peer-focus-visible:ring-accent/30" />
 
-                <div className="pointer-events-none absolute left-1 top-1 h-4 w-4 rounded-full bg-white shadow-sm transition-transform duration-200 peer-checked:translate-x-5" />
+                <div className="pointer-events-none absolute left-1 top-1 h-4 w-4 rounded-full bg-on-brand shadow-card transition-transform duration-200 peer-checked:translate-x-5" />
 
             </div>
 
@@ -567,7 +567,7 @@ const AdminPartnerSettingsModal = ({
                 }
 
             }}
-            className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_24px)] max-w-xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm"
+            className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%_-_24px)] max-w-xl overflow-hidden rounded-2xl border border-border bg-elevated p-0 shadow-elevated backdrop:bg-overlay/60 backdrop:backdrop-blur-sm"
         >
 
             <form
@@ -579,9 +579,9 @@ const AdminPartnerSettingsModal = ({
                 {/* ЗАГОЛОВОК */}
                 {/* ========================== */}
 
-                <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-4 sm:px-5">
+                <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-4 sm:px-5">
 
-                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+                    <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
                         <Settings
                             size={22}
@@ -595,14 +595,14 @@ const AdminPartnerSettingsModal = ({
 
                         <h2
                             id={titleId}
-                            className="text-base font-semibold text-slate-900"
+                            className="text-base font-semibold text-primary"
                         >
 
                             Налаштування партнерства
 
                         </h2>
 
-                        <p className="mt-0.5 truncate text-xs text-slate-500">
+                        <p className="mt-0.5 truncate text-xs text-tertiary">
 
                             {partner.businessName}
 
@@ -616,7 +616,7 @@ const AdminPartnerSettingsModal = ({
                         onClick={handleClose}
                         disabled={submitting}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 disabled:opacity-40"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-tertiary transition hover:bg-hover hover:text-secondary disabled:opacity-40"
                     >
 
                         <X size={19} />
@@ -630,7 +630,7 @@ const AdminPartnerSettingsModal = ({
                 {/* КОНТЕНТ */}
                 {/* ========================== */}
 
-                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-4 sm:p-5">
+                <div className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain managed-listing-scroll p-4 sm:p-5">
 
                     {loading ? (
 
@@ -638,10 +638,10 @@ const AdminPartnerSettingsModal = ({
 
                             <LoaderCircle
                                 size={30}
-                                className="animate-spin text-[#2861ed]"
+                                className="animate-spin text-accent"
                             />
 
-                            <p className="text-sm text-slate-500">
+                            <p className="text-sm text-tertiary">
 
                                 Завантаження налаштувань...
 
@@ -660,7 +660,7 @@ const AdminPartnerSettingsModal = ({
                                 className="min-w-0"
                             >
 
-                                <legend className="mb-3 text-sm font-medium text-slate-700">
+                                <legend className="mb-3 text-sm font-medium text-secondary">
 
                                     Умови співпраці
 
@@ -699,10 +699,10 @@ const AdminPartnerSettingsModal = ({
                                                     />
 
 
-                                                    <div className={`flex h-full min-h-[82px] flex-col items-center justify-center gap-2 rounded-xl border px-1 py-3 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-blue-300 peer-disabled:cursor-not-allowed peer-disabled:opacity-60
+                                                    <div className={`flex h-full min-h-[82px] flex-col items-center justify-center gap-2 rounded-xl border px-1 py-3 transition-all duration-200 peer-focus-visible:ring-2 peer-focus-visible:ring-accent/30 peer-disabled:cursor-not-allowed peer-disabled:opacity-60
                                                         ${selected
-                                                            ? "border-blue-300 bg-blue-50 text-[#2861ed]"
-                                                            : "border-slate-200 bg-slate-50/70 text-slate-500 hover:border-blue-200 hover:bg-blue-50/40"
+                                                            ? "border-accent bg-accent-soft text-accent"
+                                                            : "border-border bg-muted/70 text-tertiary hover:border-accent-border hover:bg-accent-soft/40"
                                                         }`}
                                                     >
 
@@ -722,7 +722,7 @@ const AdminPartnerSettingsModal = ({
 
                                                     {selected && (
 
-                                                        <div className="absolute right-2 top-2 text-[#2861ed]">
+                                                        <div className="absolute right-2 top-2 text-accent">
 
                                                             <Check
                                                                 size={13}
@@ -751,13 +751,13 @@ const AdminPartnerSettingsModal = ({
 
                                 <div className="flex items-center justify-between gap-2">
 
-                                    <h3 className="text-sm font-medium text-slate-700">
+                                    <h3 className="text-sm font-medium text-secondary">
 
                                         Додаткові послуги
 
                                     </h3>
 
-                                    <span className="text-[11px] tabular-nums text-slate-400">
+                                    <span className="text-[11px] tabular-nums text-tertiary">
 
                                         {enabledCount} з {PARTNER_FEATURES.length} підключено
 
@@ -796,15 +796,15 @@ const AdminPartnerSettingsModal = ({
 
                             {/* ІНФОРМАЦІЙНИЙ БЛОК */}
 
-                            <div className="flex items-start gap-2.5 rounded-xl border border-slate-100 bg-slate-50 p-3">
+                            <div className="flex items-start gap-2.5 rounded-xl border border-border bg-muted p-3">
 
                                 <Info
                                     size={17}
                                     strokeWidth={1.8}
-                                    className="mt-0.5 shrink-0 text-slate-400"
+                                    className="mt-0.5 shrink-0 text-tertiary"
                                 />
 
-                                <p className="text-xs leading-5 text-slate-500">
+                                <p className="text-xs leading-5 text-tertiary">
 
                                     Підключені послуги стануть
                                     доступними після оновлення
@@ -825,16 +825,16 @@ const AdminPartnerSettingsModal = ({
 
                         <div
                             role="alert"
-                            className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3"
+                            className="flex items-start gap-2.5 rounded-xl border border-danger-border bg-danger-soft p-3"
                         >
 
                             <AlertCircle
                                 size={18}
                                 strokeWidth={1.8}
-                                className="mt-0.5 shrink-0 text-red-500"
+                                className="mt-0.5 shrink-0 text-danger"
                             />
 
-                            <p className="text-xs leading-5 text-red-600">
+                            <p className="text-xs leading-5 text-danger">
 
                                 {error}
 
@@ -851,13 +851,13 @@ const AdminPartnerSettingsModal = ({
                 {/* НИЖНЯ ПАНЕЛЬ */}
                 {/* ========================== */}
 
-                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3 sm:px-5">
+                <div className="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-muted px-4 py-3 sm:px-5">
 
                     <button
                         type="button"
                         onClick={handleClose}
                         disabled={submitting}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="rounded-lg border border-border bg-surface px-4 py-2.5 text-xs font-medium text-secondary transition hover:bg-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
 
                         Скасувати
@@ -872,7 +872,7 @@ const AdminPartnerSettingsModal = ({
                             submitting ||
                             !initialData
                         }
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2861ed] px-4 py-2.5 text-xs font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2.5 text-xs font-medium text-on-brand transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-50"
                     >
 
                         {submitting ? (

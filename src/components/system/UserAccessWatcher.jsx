@@ -1,7 +1,8 @@
 import {
     invalidateUserListingsCache,
 } from "../../utils/cache/userListingsCache";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { CurrentUserContext } from "../../context/CurrentUserContext";
 import { useNavigate } from "react-router-dom";
 
 import {
@@ -19,9 +20,20 @@ import Swal from "sweetalert2";
 import { auth, db } from "../../firebase";
 import { stopAndRemoveUserPresence } from "../../utils/users/userPresence";
 
-export default function UserAccessWatcher() {
+export default function UserAccessWatcher({ children }) {
     const navigate = useNavigate();
+    const navigateRef = useRef(navigate);
     const processingRef = useRef(false);
+
+    const [session, setSession] = useState({
+        status: "loading",
+        currentUser: null,
+        profile: null,
+    });
+
+    useEffect(() => {
+        navigateRef.current = navigate;
+    }, [navigate]);
 
     useEffect(() => {
         let unsubscribeUser = null;
@@ -38,6 +50,12 @@ export default function UserAccessWatcher() {
                 }
 
                 processingRef.current = false;
+
+                setSession({
+                    status: user ? "loading" : "guest",
+                    currentUser: null,
+                    profile: null,
+                });
 
                 if (!user) return;
 
@@ -84,7 +102,7 @@ export default function UserAccessWatcher() {
                         return;
                     }
 
-                    navigate("/", { replace: true });
+                    navigateRef.current("/", { replace: true });
 
                     await Swal.fire({
                         icon: reason === "deleted" ? "info" : "error",
@@ -111,20 +129,29 @@ export default function UserAccessWatcher() {
                         ) {
                             return;
                         }
-                        // Документ видалено
                         if (!snapshot.exists()) {
-                            handleAccessLost("deleted");
+                            setSession({
+                                status: "deleted",
+                                currentUser: null,
+                                profile: null,
+                            });
+
+                            void handleAccessLost("deleted");
                             return;
                         }
 
-                        // Користувача заблоковано
                         const userData = snapshot.data();
 
                         if (userData.blocked === true) {
-                            handleAccessLost("blocked");
+                            setSession({
+                                status: "blocked",
+                                currentUser: null,
+                                profile: null,
+                            });
+
+                            void handleAccessLost("blocked");
                             return;
                         }
-
                         const currentPartnerState = JSON.stringify([
                             userData.partner === true,
                             userData.partner === true
@@ -144,8 +171,21 @@ export default function UserAccessWatcher() {
                         }
 
                         previousPartnerState = currentPartnerState;
+                        setSession({
+                            status: "ready",
+                            currentUser: user,
+                            profile: userData,
+                        });
                     },
                     (error) => {
+                        if (currentGeneration !== generation) return;
+
+                        setSession({
+                            status: "error",
+                            currentUser: null,
+                            profile: null,
+                        });
+
                         console.error(
                             "Помилка перевірки доступу:",
                             error
@@ -163,7 +203,11 @@ export default function UserAccessWatcher() {
                 unsubscribeUser();
             }
         };
-    }, [navigate]);
+    }, []);
 
-    return null;
+    return (
+        <CurrentUserContext.Provider value={session}>
+            {children}
+        </CurrentUserContext.Provider>
+    );
 }

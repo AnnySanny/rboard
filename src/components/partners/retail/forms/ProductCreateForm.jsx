@@ -11,7 +11,7 @@ import useFormValidation from "../../../../hooks/useFormValidation";
 import {
     validateProductForm,
 } from "../../../../utils/validation/productValidation";
-
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 import FormField from "../../../ui/forms/FormField";
 
 import FieldError from "../../../ui/forms/FieldError";
@@ -57,7 +57,7 @@ import CityAutocomplete from "../../../listings/forms/CityAutocomplete";
 
 
 const labelClass =
-    "mb-1.5 block text-sm font-semibold text-slate-700";
+    "mb-1.5 block text-sm font-semibold text-secondary";
 
 const deliveryOptions = [
     {
@@ -89,7 +89,7 @@ const deliveryOptions = [
 const CLOUDINARY_CLOUD_NAME = "djjhf64uc";
 const CLOUDINARY_UPLOAD_PRESET = "user_photos";
 
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -290,10 +290,10 @@ const normalizeOrderUrl = (value) => {
 };
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-primary">
             <Icon
                 size={18}
-                className="text-blue-600"
+                className="text-accent"
             />
             {children}
         </h2>
@@ -307,15 +307,15 @@ function ToggleField({
     description,
 }) {
     return (
-        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+        <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-muted p-4 transition hover:border-accent-border">
 
             <span>
-                <span className="block text-sm font-bold text-slate-900">
+                <span className="block text-sm font-bold text-primary">
                     {title}
                 </span>
 
                 {description && (
-                    <span className="mt-1 block text-xs text-slate-500">
+                    <span className="mt-1 block text-xs text-tertiary">
                         {description}
                     </span>
                 )}
@@ -327,7 +327,7 @@ function ToggleField({
                 onChange={(event) =>
                     onChange(event.target.checked)
                 }
-                className="h-5 w-5 shrink-0 accent-blue-600"
+                className="h-5 w-5 shrink-0 accent-brand"
             />
 
         </label>
@@ -339,6 +339,11 @@ export default function ProductCreateForm({
     onSaved,
     adminMode = false,
 }) {
+
+    const {
+        currentUser,
+        status,
+    } = useCurrentUser();
     const isEdit = Boolean(initialListing?.id);
 
     const location = useLocation();
@@ -347,8 +352,8 @@ export default function ProductCreateForm({
     const copyListing =
         !isEdit &&
             !adminMode &&
-            auth.currentUser?.uid &&
-            location.state?.productCopy?.uid === auth.currentUser.uid
+            currentUser?.uid &&
+            location.state?.productCopy?.uid === currentUser.uid
             ? location.state.productCopy.data
             : null;
 
@@ -392,7 +397,7 @@ export default function ProductCreateForm({
     const submittingRef = useRef(false);
     const partnerUid = adminMode
         ? initialListing?.partnerUid
-        : auth.currentUser?.uid;
+        : currentUser?.uid;
 
     const updateField = (field, value) => {
 
@@ -600,7 +605,11 @@ export default function ProductCreateForm({
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (
+            status !== "ready" ||
+            !user ||
+            user.uid !== currentUser?.uid
+        ) {
             Toast.fire({
                 icon: "error",
                 title: "Необхідна авторизація.",
@@ -1118,7 +1127,7 @@ export default function ProductCreateForm({
         <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="space-y-6 rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-6"
             noValidate
         >
             <fieldset
@@ -1126,9 +1135,9 @@ export default function ProductCreateForm({
                 className="min-w-0 space-y-6 disabled:opacity-70"
             >
                 {copyListing && (
-                    <div className="flex items-start gap-3 rounded-xl border border-blue-100 bg-blue-50/70 p-3.5">
+                    <div className="flex items-start gap-3 rounded-xl border border-accent-border bg-accent-soft/70 p-3.5">
 
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-100 text-blue-600">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
 
                             <Copy size={18} />
 
@@ -1136,13 +1145,13 @@ export default function ProductCreateForm({
 
                         <div className="min-w-0">
 
-                            <p className="text-sm font-bold text-blue-700">
+                            <p className="text-sm font-bold text-accent">
 
                                 Дані товару скопійовано
 
                             </p>
 
-                            <p className="mt-1 text-xs leading-5 text-slate-600">
+                            <p className="mt-1 text-xs leading-5 text-secondary">
 
                                 Перевірте заповнені поля, внесіть необхідні
                                 зміни та додайте фотографії нового товару.
@@ -1206,7 +1215,7 @@ export default function ProductCreateForm({
                             errorId={errorId("category")}
                             className={
                                 errors.category
-                                    ? "rounded-2xl ring-1 ring-red-400"
+                                    ? "rounded-2xl ring-1 ring-danger/60"
                                     : ""
                             }
                         >
@@ -1254,7 +1263,7 @@ export default function ProductCreateForm({
 
                                 </div>
 
-                                <span className="shrink-0 text-xs text-slate-400">
+                                <span className="shrink-0 text-xs text-tertiary">
 
                                     {form.description.length}/3000
 
@@ -1318,12 +1327,12 @@ export default function ProductCreateForm({
                                             />
 
                                             <div
-                                                className={`rounded-xl border px-4 py-3 text-center text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100
+                                                className={`rounded-xl border px-4 py-3 text-center text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-accent/20
                             ${errors.condition
-                                                        ? "border-red-400 bg-red-50 text-red-600"
+                                                        ? "border-danger/60 bg-danger-soft text-danger"
                                                         : form.condition === item.value
-                                                            ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                            : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                            ? "border-accent bg-accent-soft text-accent"
+                                                            : "border-border bg-surface text-secondary hover:bg-hover"
                                                     }`}
                                             >
 
@@ -1347,7 +1356,7 @@ export default function ProductCreateForm({
 
                 {/* ВАРТІСТЬ ТОВАРУ */}
 
-                <section className="border-t border-slate-100 pt-5">
+                <section className="border-t border-border pt-5">
 
                     <SectionTitle icon={Wallet}>
                         Вартість товару
@@ -1378,7 +1387,7 @@ export default function ProductCreateForm({
                                     className={`${inputClass("retailPrice")} pr-16`}
                                 />
 
-                                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-slate-400">
+                                <span className="pointer-events-none absolute inset-y-0 right-4 flex items-center text-sm font-bold text-tertiary">
                                     грн
                                 </span>
                             </div>
@@ -1401,7 +1410,7 @@ export default function ProductCreateForm({
                         />
 
                         {form.hasDiscount && (
-                            <div className="rounded-2xl border border-red-100 bg-red-50/50 p-4">
+                            <div className="rounded-2xl border border-danger-border bg-danger-soft/50 p-4">
 
                                 <label
                                     htmlFor="discountPercent"
@@ -1431,29 +1440,29 @@ export default function ProductCreateForm({
 
                                 {discountedPrice !== null &&
                                     discountedPrice > 0 && (
-                                        <div className="mt-4 rounded-xl border border-red-100 bg-white p-4">
+                                        <div className="mt-4 rounded-xl border border-danger-border bg-surface p-4">
 
-                                            <p className="text-xs font-medium text-slate-500">
+                                            <p className="text-xs font-medium text-tertiary">
                                                 Ціна зі знижкою
                                             </p>
 
                                             <div className="mt-2 flex flex-wrap items-center gap-3">
 
-                                                <span className="text-2xl font-black text-red-600">
+                                                <span className="text-2xl font-black text-danger">
                                                     {formatPrice(discountedPrice)} грн
                                                 </span>
 
-                                                <span className="text-sm text-slate-400 line-through">
+                                                <span className="text-sm text-tertiary line-through">
                                                     {formatPrice(retailCents / 100)} грн
                                                 </span>
 
-                                                <span className="rounded-full bg-red-500 px-2.5 py-1 text-xs font-bold text-white">
+                                                <span className="rounded-full bg-red-600 px-2.5 py-1 text-xs font-bold text-on-brand dark:bg-danger-soft dark:text-danger">
                                                     -{discountPercent}%
                                                 </span>
 
                                             </div>
 
-                                            <p className="mt-2 text-xs font-medium text-emerald-600">
+                                            <p className="mt-2 text-xs font-medium text-success">
                                                 Економія:{" "}
                                                 {formatPrice(
                                                     (retailCents - discountedCents) / 100
@@ -1479,7 +1488,7 @@ export default function ProductCreateForm({
                         />
 
                         {form.hasWholesalePrice && (
-                            <div className="rounded-2xl border border-blue-100 bg-blue-50/50 p-4">
+                            <div className="rounded-2xl border border-accent-border bg-accent-soft/50 p-4">
 
                                 <label
                                     htmlFor="wholesalePrice"
@@ -1515,7 +1524,7 @@ export default function ProductCreateForm({
 
                 {/* ХАРАКТЕРИСТИКИ */}
 
-                <section className="border-t border-slate-100 pt-5">
+                <section className="border-t border-border pt-5">
 
                     <div className="flex items-start justify-between gap-3">
 
@@ -1523,13 +1532,13 @@ export default function ProductCreateForm({
                             Характеристики товару
                         </SectionTitle>
 
-                        <span className="rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                        <span className="rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent">
                             {form.attributes.length}/10
                         </span>
 
                     </div>
 
-                    <p className="mb-4 text-xs text-slate-500">
+                    <p className="mb-4 text-xs text-tertiary">
                         Додавайте власні характеристики:
                         розмір, колір, матеріал, виробник тощо.
                     </p>
@@ -1550,8 +1559,8 @@ export default function ProductCreateForm({
                                     key={attribute.id}
                                     className={`flex items-start gap-2 rounded-xl border p-3
                 ${errors[nameField] || errors[valueField]
-                                            ? "border-red-200 bg-red-50/30"
-                                            : "border-slate-100 bg-slate-50"
+                                            ? "border-danger-border bg-danger-soft/30"
+                                            : "border-border bg-muted"
                                         }`}
                                 >
 
@@ -1625,7 +1634,7 @@ export default function ProductCreateForm({
                                             )
                                         }
                                         aria-label="Видалити характеристику"
-                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-red-500 transition hover:bg-red-100"
+                                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-danger transition hover:bg-danger-soft"
                                     >
 
                                         <Trash2 size={18} />
@@ -1641,7 +1650,7 @@ export default function ProductCreateForm({
                             <button
                                 type="button"
                                 onClick={handleAddAttribute}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-4 py-3 text-sm font-semibold text-blue-600 transition hover:bg-blue-100"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-dashed border-accent/50 bg-accent-soft px-4 py-3 text-sm font-semibold text-accent transition hover:bg-accent/20"
                             >
                                 <Plus size={18} />
                                 Додати характеристику
@@ -1649,7 +1658,7 @@ export default function ProductCreateForm({
                         )}
 
                         {form.attributes.length >= 10 && (
-                            <p className="text-center text-xs font-medium text-slate-400">
+                            <p className="text-center text-xs font-medium text-tertiary">
                                 Досягнуто максимальної кількості характеристик
                             </p>
                         )}
@@ -1663,7 +1672,7 @@ export default function ProductCreateForm({
 
                 {/* ФОТОГРАФІЇ */}
 
-                <section className="border-t border-slate-100 pt-5">
+                <section className="border-t border-border pt-5">
 
                     <SectionTitle icon={Images}>
                         Фотографії товару
@@ -1675,7 +1684,7 @@ export default function ProductCreateForm({
                         errorId={errorId("images")}
                         className={
                             errors.images
-                                ? "rounded-2xl ring-1 ring-red-400"
+                                ? "rounded-2xl ring-1 ring-danger/60"
                                 : ""
                         }
                     >
@@ -1692,7 +1701,7 @@ export default function ProductCreateForm({
 
                 {/* ОТРИМАННЯ ТА ДОСТАВКА */}
 
-                <section className="border-t border-slate-100 pt-5">
+                <section className="border-t border-border pt-5">
 
                     <SectionTitle icon={Truck}>
                         Отримання та доставка
@@ -1705,16 +1714,16 @@ export default function ProductCreateForm({
                                 <label
                                     key={key}
                                     className={`flex cursor-pointer items-center gap-3 rounded-xl border p-3.5 transition ${form.delivery[key]
-                                        ? "border-blue-300 bg-blue-50"
-                                        : "border-slate-200 bg-white hover:bg-slate-50"
+                                        ? "border-accent/50 bg-accent-soft"
+                                        : "border-border bg-surface hover:bg-hover"
                                         }`}
                                 >
 
-                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
+                                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
                                         <Icon size={19} />
                                     </div>
 
-                                    <span className="min-w-0 flex-1 text-sm font-semibold text-slate-700">
+                                    <span className="min-w-0 flex-1 text-sm font-semibold text-secondary">
                                         {label}
                                     </span>
 
@@ -1727,7 +1736,7 @@ export default function ProductCreateForm({
                                                 event.target.checked
                                             )
                                         }
-                                        className="h-4 w-4 shrink-0 accent-blue-600"
+                                        className="h-4 w-4 shrink-0 accent-brand"
                                     />
 
                                 </label>
@@ -1741,7 +1750,7 @@ export default function ProductCreateForm({
                 {/* КНОПКА ЗБЕРЕЖЕННЯ */}
                 {/* ПОСИЛАННЯ ДЛЯ ЗАМОВЛЕННЯ */}
 
-                <section className="border-t border-slate-100 pt-5">
+                <section className="border-t border-border pt-5">
 
                     <SectionTitle icon={Link2}>
                         Посилання для замовлення
@@ -1773,7 +1782,7 @@ export default function ProductCreateForm({
                             id={errorId("orderUrl")}
                         />
 
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
+                        <p className="mt-2 text-xs leading-5 text-tertiary">
                             Необов'язкове поле. Додайте посилання на сайт,
                             інтернет-магазин, соціальну мережу або сторінку,
                             де покупець може замовити товар.
@@ -1783,10 +1792,10 @@ export default function ProductCreateForm({
 
                 </section>
                 {isEdit && !adminMode && (
-                    <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+                    <div className="rounded-2xl border border-warning-border bg-warning-soft px-4 py-4">
                         <div className="flex items-start gap-3">
                             <svg
-                                className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                                className="mt-0.5 h-5 w-5 shrink-0 text-warning"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -1800,7 +1809,7 @@ export default function ProductCreateForm({
                                 <path d="M12 16h.01" />
                             </svg>
 
-                            <p className="text-sm leading-6 text-amber-900">
+                            <p className="text-sm leading-6 text-warning">
                                 Після збереження змін оголошення товару знову
                                 отримає статус{" "}
                                 <strong>«На перевірці»</strong>.
@@ -1811,12 +1820,12 @@ export default function ProductCreateForm({
                         </div>
                     </div>
                 )}
-                <div className="border-t border-slate-100 pt-5">
+                <div className="border-t border-border pt-5">
 
                     <button
                         type="submit"
                         disabled={submitting}
-                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                     >
                         {submitting && (
                             <span className="h-5 w-5 animate-spin rounded-full border-2 border-white border-t-transparent" />

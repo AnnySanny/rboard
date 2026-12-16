@@ -127,10 +127,10 @@ const getActionStyle = (
     ) {
         return {
             icon:
-                "bg-red-50 text-red-600",
+                "bg-danger-soft text-danger",
 
             dot:
-                "bg-red-500",
+                "bg-danger",
         };
     }
 
@@ -140,10 +140,10 @@ const getActionStyle = (
     ) {
         return {
             icon:
-                "bg-emerald-50 text-emerald-600",
+                "bg-success-soft text-success",
 
             dot:
-                "bg-emerald-500",
+                "bg-success",
         };
     }
 
@@ -152,10 +152,10 @@ const getActionStyle = (
     ) {
         return {
             icon:
-                "bg-blue-50 text-blue-600",
+                "bg-accent-soft text-accent",
 
             dot:
-                "bg-blue-500",
+                "bg-accent",
         };
     }
 
@@ -164,19 +164,19 @@ const getActionStyle = (
     ) {
         return {
             icon:
-                "bg-amber-50 text-amber-600",
+                "bg-warning-soft text-warning",
 
             dot:
-                "bg-amber-500",
+                "bg-warning",
         };
     }
 
     return {
         icon:
-            "bg-slate-100 text-slate-600",
+            "bg-muted text-secondary",
 
         dot:
-            "bg-slate-400",
+            "bg-tertiary",
     };
 };
 
@@ -359,7 +359,7 @@ const AdminLogs = () => {
                 : `старші ${days} днів`;
 
         const result =
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "warning",
 
                 title:
@@ -427,7 +427,7 @@ const AdminLogs = () => {
                 )
             );
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -443,7 +443,7 @@ const AdminLogs = () => {
                 error
             );
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title:
                     "Помилка",
@@ -469,10 +469,10 @@ const AdminLogs = () => {
 
             <div className="
                 rounded-3xl
-                border border-slate-200
-                bg-white
+                border border-border
+                bg-surface
                 p-6
-                shadow-sm
+                shadow-card
                 sm:p-8
             ">
                 <div className="
@@ -492,7 +492,7 @@ const AdminLogs = () => {
                             font-bold
                             uppercase
                             tracking-wider
-                            text-blue-600
+                            text-accent
                         ">
                             <ShieldCheck
                                 size={18}
@@ -506,7 +506,7 @@ const AdminLogs = () => {
                             text-3xl
                             font-black
                             tracking-tight
-                            text-slate-950
+                            text-primary
                         ">
                             Логи системи
                         </h1>
@@ -516,7 +516,7 @@ const AdminLogs = () => {
                             max-w-2xl
                             text-base
                             leading-7
-                            text-slate-600
+                            text-secondary
                         ">
                             Історія адміністративних
                             дій та змін у сервісі
@@ -529,14 +529,14 @@ const AdminLogs = () => {
                         items-center
                         gap-3
                         rounded-2xl
-                        bg-blue-50
+                        bg-accent-soft
                         px-5
                         py-4
                     ">
                         <Activity
                             size={22}
                             className="
-                                text-blue-600
+                                text-accent
                             "
                         />
 
@@ -546,7 +546,7 @@ const AdminLogs = () => {
                                 font-bold
                                 uppercase
                                 tracking-wider
-                                text-slate-400
+                                text-tertiary
                             ">
                                 Всього записів
                             </p>
@@ -554,7 +554,7 @@ const AdminLogs = () => {
                             <p className="
                                 text-2xl
                                 font-black
-                                text-slate-950
+                                text-primary
                             ">
                                 {logs.length}
                             </p>
@@ -568,10 +568,10 @@ const AdminLogs = () => {
 
             <div className="
                 rounded-3xl
-                border border-slate-200
-                bg-white
+                border border-border
+                bg-surface
                 p-5
-                shadow-sm
+                shadow-card
             ">
                 <div className="
                     flex
@@ -603,7 +603,7 @@ const AdminLogs = () => {
                                     left-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
 
@@ -625,17 +625,17 @@ const AdminLogs = () => {
                                     w-full
                                     rounded-xl
                                     border
-                                    border-slate-200
-                                    bg-slate-50
+                                    border-border
+                                    bg-muted
                                     pl-11
-                                    pr-4
+                                    pr-4 text-primary placeholder:text-placeholder
                                     text-sm
                                     outline-none
                                     transition
-                                    focus:border-blue-500
-                                    focus:bg-white
+                                    focus:border-accent
+                                    focus:bg-input
                                     focus:ring-4
-                                    focus:ring-blue-100
+                                    focus:ring-accent/15
                                 "
                             />
                         </div>
@@ -655,7 +655,7 @@ const AdminLogs = () => {
                                     left-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
 
@@ -678,19 +678,19 @@ const AdminLogs = () => {
                                     appearance-none
                                     rounded-xl
                                     border
-                                    border-slate-200
-                                    bg-slate-50
+                                    border-border
+                                    bg-muted
                                     pl-11
                                     pr-10
                                     text-sm
                                     font-semibold
-                                    text-slate-700
+                                    text-secondary
                                     outline-none
                                     transition
-                                    focus:border-blue-500
-                                    focus:bg-white
+                                    focus:border-accent
+                                    focus:bg-input
                                     focus:ring-4
-                                    focus:ring-blue-100
+                                    focus:ring-accent/15
                                 "
                             >
                                 {CATEGORY_OPTIONS.map(
@@ -721,7 +721,7 @@ const AdminLogs = () => {
                                     right-4
                                     top-1/2
                                     -translate-y-1/2
-                                    text-slate-400
+                                    text-tertiary
                                 "
                             />
                         </div>
@@ -742,7 +742,7 @@ const AdminLogs = () => {
                             font-bold
                             uppercase
                             tracking-wider
-                            text-slate-400
+                            text-tertiary
                         ">
                             Очистити старші:
                         </span>
@@ -763,17 +763,17 @@ const AdminLogs = () => {
                                     className="
                                         rounded-lg
                                         border
-                                        border-slate-200
-                                        bg-white
+                                        border-border
+                                        bg-surface
                                         px-3
                                         py-2
                                         text-xs
                                         font-bold
-                                        text-slate-600
+                                        text-secondary
                                         transition
-                                        hover:border-red-200
-                                        hover:bg-red-50
-                                        hover:text-red-600
+                                        hover:border-danger-border
+                                        hover:bg-danger-soft
+                                        hover:text-danger
                                         disabled:opacity-50
                                     "
                                 >
@@ -792,23 +792,23 @@ const AdminLogs = () => {
                 overflow-hidden
                 rounded-3xl
                 border
-                border-slate-200
-                bg-white
-                shadow-sm
+                border-border
+                bg-surface
+                shadow-card
             ">
                 <div className="
                     flex
                     items-center
                     justify-between
                     border-b
-                    border-slate-100
+                    border-border
                     px-6
                     py-5
                 ">
                     <div>
                         <h2 className="
                             font-black
-                            text-slate-950
+                            text-primary
                         ">
                             Журнал активності
                         </h2>
@@ -816,7 +816,7 @@ const AdminLogs = () => {
                         <p className="
                             mt-1
                             text-xs
-                            text-slate-400
+                            text-tertiary
                         ">
                             Показано:{" "}
                             {
@@ -828,7 +828,7 @@ const AdminLogs = () => {
                     <RefreshCw
                         size={18}
                         className="
-                            text-slate-300
+                            text-tertiary
                         "
                     />
                 </div>
@@ -845,7 +845,7 @@ const AdminLogs = () => {
                             size={28}
                             className="
                                 animate-spin
-                                text-blue-600
+                                text-accent
                             "
                         />
                     </div>
@@ -866,8 +866,8 @@ const AdminLogs = () => {
                             items-center
                             justify-center
                             rounded-2xl
-                            bg-slate-100
-                            text-slate-400
+                            bg-muted
+                            text-tertiary
                         ">
                             <FileText
                                 size={25}
@@ -877,7 +877,7 @@ const AdminLogs = () => {
                         <h3 className="
                             mt-4
                             font-bold
-                            text-slate-900
+                            text-primary
                         ">
                             Записів не знайдено
                         </h3>
@@ -885,7 +885,7 @@ const AdminLogs = () => {
                         <p className="
                             mt-1
                             text-sm
-                            text-slate-500
+                            text-tertiary
                         ">
                             Журнал поки порожній
                             або записи не
@@ -895,7 +895,7 @@ const AdminLogs = () => {
                 ) : (
                     <div className="
     max-h-[620px]
-    overflow-y-auto
+    overflow-y-auto managed-listing-scroll
     px-4
     py-2
     sm:px-6
@@ -956,7 +956,7 @@ const AdminLogs = () => {
                                                     bottom-[-20px]
                                                     top-11
                                                     w-px
-                                                    bg-slate-200
+                                                    bg-border
                                                 " />
                                                 )}
 
@@ -989,12 +989,12 @@ const AdminLogs = () => {
                                             flex-1
                                             rounded-2xl
                                             border
-                                            border-slate-100
-                                            bg-slate-50/70
+                                            border-border
+                                            bg-muted/70
                                             p-4
                                             transition
-                                            hover:border-slate-200
-                                            hover:bg-slate-50
+                                            hover:border-border-strong
+                                            hover:bg-hover
                                         ">
                                             <div className="
                                                 flex
@@ -1018,8 +1018,8 @@ const AdminLogs = () => {
                                                             items-center
                                                             justify-center
                                                             rounded-full
-                                                            bg-blue-100
-                                                            text-blue-600
+                                                            bg-accent/15
+                                                            text-accent
                                                         ">
                                                             <User
                                                                 size={
@@ -1031,7 +1031,7 @@ const AdminLogs = () => {
                                                         <span className="
                                                             text-sm
                                                             font-bold
-                                                            text-slate-900
+                                                            text-primary
                                                         ">
                                                             {log.adminName ||
                                                                 "Адміністратор"}
@@ -1050,7 +1050,7 @@ const AdminLogs = () => {
                                                     <h3 className="
                                                         mt-3
                                                         font-bold
-                                                        text-slate-950
+                                                        text-primary
                                                     ">
                                                         {log.title}
                                                     </h3>
@@ -1060,7 +1060,7 @@ const AdminLogs = () => {
                                                             mt-1
                                                             text-sm
                                                             leading-6
-                                                            text-slate-600
+                                                            text-secondary
                                                         ">
                                                             {
                                                                 log.description
@@ -1080,7 +1080,7 @@ const AdminLogs = () => {
                                                     <p className="
                                                         text-sm
                                                         font-bold
-                                                        text-slate-700
+                                                        text-secondary
                                                     ">
                                                         {time}
                                                     </p>
@@ -1088,7 +1088,7 @@ const AdminLogs = () => {
                                                     <p className="
                                                         mt-0.5
                                                         text-xs
-                                                        text-slate-400
+                                                        text-tertiary
                                                     ">
                                                         {date}
                                                     </p>

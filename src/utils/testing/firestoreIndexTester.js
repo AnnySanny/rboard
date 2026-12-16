@@ -9,7 +9,9 @@ import { auth, db } from "../../firebase";
 import {
     buildUserListingsQuery,
 } from "../listings/userListingsQuery";
-
+import {
+    buildHomeListingsQuery,
+} from "../listings/homeListingsQuery";
 
 const REQUEST_DELAY = 200;
 
@@ -93,18 +95,25 @@ export const testFilterCombination = async (
 
     try {
 
-        const snapshot =
-            await getDocsFromServer(
+        const queryBuilder =
+            combination.mode === "home"
+                ? buildHomeListingsQuery
+                : buildUserListingsQuery;
 
-                buildUserListingsQuery(
+        const testQuery = queryBuilder(
+            combination.config,
+            null,
+            1
+        );
 
-                    combination.config,
-
-                    null,
-
-                    1
-                )
+        if (!testQuery) {
+            throw new Error(
+                "Не вдалося сформувати тестовий запит."
             );
+        }
+
+        const snapshot =
+            await getDocsFromServer(testQuery);
 
 
         return {

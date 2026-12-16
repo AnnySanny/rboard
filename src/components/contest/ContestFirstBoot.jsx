@@ -30,7 +30,7 @@ const ContestFirstBoot = () => {
     if (authLoading || progressLoading) {
         return (
             <div className="flex justify-center py-8">
-                <LoaderCircle className="h-6 w-6 animate-spin text-blue-600" />
+                <LoaderCircle className="h-6 w-6 animate-spin text-accent" />
             </div>
         );
     }
@@ -39,9 +39,9 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-5 text-center">
 
-                <AlertCircle className="h-7 w-7 text-red-400" />
+                <AlertCircle className="h-7 w-7 text-danger" />
 
-                <p className="mt-2 text-xs font-medium text-slate-500 sm:text-sm">
+                <p className="mt-2 text-xs font-medium text-tertiary sm:text-sm">
                     {progressError}
                     {" "}Спробуйте перезавантажити сторінку.
                 </p>
@@ -54,9 +54,9 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-5 text-center">
 
-                <AlertCircle className="h-7 w-7 text-red-500" />
+                <AlertCircle className="h-7 w-7 text-danger" />
 
-                <p className="mt-2 text-sm font-bold text-red-600">
+                <p className="mt-2 text-sm font-bold text-danger">
                     Участь у конкурсі недоступна
                 </p>
 
@@ -68,15 +68,15 @@ const ContestFirstBoot = () => {
         return (
             <div className="flex flex-col items-center py-4 text-center sm:py-5">
 
-                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-50 sm:h-20 sm:w-20">
-                    <CheckCircle2 className="h-9 w-9 text-emerald-500 sm:h-12 sm:w-12" />
+                <div className="flex h-16 w-16 items-center justify-center rounded-full bg-success-soft sm:h-20 sm:w-20">
+                    <CheckCircle2 className="h-9 w-9 text-success sm:h-12 sm:w-12" />
                 </div>
 
-                <p className="mt-3 text-sm font-bold text-emerald-600 sm:text-base">
+                <p className="mt-3 text-sm font-bold text-success sm:text-base">
                     Чобіток зараховано!
                 </p>
 
-                <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+                <p className="mt-1 text-xs text-tertiary sm:text-sm">
                     Продовжуйте шукати інші чобітки.
                 </p>
 
@@ -103,12 +103,12 @@ const ContestFirstBoot = () => {
 
                 {claiming && (
                     <div className="absolute inset-0 flex items-center justify-center">
-                        <LoaderCircle className="h-8 w-8 animate-spin text-blue-600" />
+                        <LoaderCircle className="h-8 w-8 animate-spin text-accent" />
                     </div>
                 )}
             </button>
 
-            <p className="mt-3 text-xs font-bold text-blue-600 sm:text-base">
+            <p className="mt-3 text-xs font-bold text-accent sm:text-base">
                 {claiming
                     ? "Зараховуємо знахідку..."
                     : "Натисніть, щоб забрати чобіток"}

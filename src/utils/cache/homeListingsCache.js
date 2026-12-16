@@ -239,7 +239,15 @@ export const invalidateHomeListingCache = (listingId) => {
             (document) => document.id === listingId
         );
 
-        if (containsListing || containsSearchListing) {
+        const containsStandardListing = cache.standardBuffer?.some(
+            (document) => document.id === listingId
+        );
+
+        if (
+            containsListing ||
+            containsSearchListing ||
+            containsStandardListing
+        ) {
             listingsCache.delete(key);
         }
     }

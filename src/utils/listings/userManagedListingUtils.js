@@ -79,7 +79,7 @@ export const getListingStatusData = (
         return {
             label: "Термін закінчено",
             className:
-                "border-slate-200 bg-slate-100 text-slate-600",
+                "border-border bg-muted text-secondary",
         };
     }
 
@@ -88,27 +88,27 @@ export const getListingStatusData = (
             return {
                 label: "Опубліковано",
                 className:
-                    "border-emerald-200 bg-emerald-50 text-emerald-700",
+                    "border-success-border bg-success-soft text-success",
             };
 
         case "cancelled":
             return {
                 label: "Відхилено",
                 className:
-                    "border-red-200 bg-red-50 text-red-700",
+                    "border-danger-border bg-danger-soft text-danger",
             };
         case "partner_paused":
             return {
                 label: "Призупинено",
                 className:
-                    "border-amber-200 bg-amber-50 text-amber-700",
+                    "border-warning-border bg-warning-soft text-warning",
             };
         case "pending":
         default:
             return {
                 label: "На перевірці",
                 className:
-                    "border-amber-200 bg-amber-50 text-amber-700",
+                    "border-warning-border bg-warning-soft text-warning",
             };
     }
 };

@@ -37,7 +37,7 @@ import ListingImageUploader from "../../../listings/media/ListingImageUploader";
 import FacebookVideoPreview from "../video/FacebookVideoPreview";
 import { timecodeToSeconds } from "../video/VideoTimecodes";
 import { normalizeContactValue } from "../../../../utils/listings/contactUtils";
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -119,8 +119,8 @@ const secondsToTimecode = (value) => {
 
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Icon size={18} className="text-blue-600" />
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-primary">
+            <Icon size={18} className="text-accent" />
             {children}
         </h2>
     );
@@ -493,7 +493,7 @@ export default function RealEstateEditForm({ listing }) {
         <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="space-y-6 rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-6"
             noValidate
         >
             {/* ТИП НЕРУХОМОСТІ */}
@@ -550,12 +550,12 @@ export default function RealEstateEditForm({ listing }) {
                                 />
 
                                 <div
-                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 
+                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-accent/20 
                                       ${errors.propertyType
-                                            ? "border-red-400 bg-red-50 text-red-600"
+                                            ? "border-danger/60 bg-danger-soft text-danger"
                                             : selected
-                                                ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                ? "border-accent bg-accent-soft text-accent"
+                                                : "border-border bg-surface text-secondary hover:bg-hover"
                                         }`}
                                 >
                                     <Icon size={19} />
@@ -572,7 +572,7 @@ export default function RealEstateEditForm({ listing }) {
             </section>
 
             {/* НАЗВА ТА АДРЕСА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={MapPin}>
                     Основна інформація
                 </SectionTitle>
@@ -581,7 +581,7 @@ export default function RealEstateEditForm({ listing }) {
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateTitle"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Назва оголошення *
                         </label>
@@ -622,10 +622,10 @@ export default function RealEstateEditForm({ listing }) {
                     <div className="min-w-0">
                         <label
                             htmlFor="realEstateStreet"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Вулиця та номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -645,10 +645,10 @@ export default function RealEstateEditForm({ listing }) {
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateDescription"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Опис об'єкта
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -670,7 +670,7 @@ export default function RealEstateEditForm({ listing }) {
                             className={`${inputClass("description")} resize-y`}
                         />
 
-                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-slate-400">
+                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-tertiary">
                             <span>
                                 Додайте інформацію, яка допоможе покупцю.
                             </span>
@@ -682,7 +682,7 @@ export default function RealEstateEditForm({ listing }) {
                     </div>
                 </div>
             </section>
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={House}>
                     Характеристики
                 </SectionTitle>
@@ -693,13 +693,13 @@ export default function RealEstateEditForm({ listing }) {
                         <div>
                             <label
                                 htmlFor="buildingArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 {form.propertyType === "commercial"
                                     ? "Площа приміщення, м²"
                                     : "Площа будинку, м²"}
 
-                                <span className="ml-1 text-xs font-normal text-slate-400">
+                                <span className="ml-1 text-xs font-normal text-tertiary">
                                     необов'язково
                                 </span>
                             </label>
@@ -727,7 +727,7 @@ export default function RealEstateEditForm({ listing }) {
                         <div>
                             <label
                                 htmlFor="floors"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Поверхів
                             </label>
@@ -754,7 +754,7 @@ export default function RealEstateEditForm({ listing }) {
                         <div className="col-span-2 sm:col-span-1">
                             <label
                                 htmlFor="houseLandArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Ділянка, сотки
                             </label>
@@ -782,7 +782,7 @@ export default function RealEstateEditForm({ listing }) {
                     <div className="max-w-sm">
                         <label
                             htmlFor="landArea"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Площа земельної ділянки, сотки *
                         </label>
@@ -805,7 +805,7 @@ export default function RealEstateEditForm({ listing }) {
                             id={errorId("landArea")}
                         />
 
-                        <p className="mt-1.5 text-xs text-slate-400">
+                        <p className="mt-1.5 text-xs text-tertiary">
                             1 сотка = 0,01 га
                         </p>
                     </div>
@@ -813,7 +813,7 @@ export default function RealEstateEditForm({ listing }) {
             </section>
 
             {/* ЦІНА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Wallet}>
                     Вартість об'єкта
                 </SectionTitle>
@@ -822,7 +822,7 @@ export default function RealEstateEditForm({ listing }) {
                     <div className="col-span-2 sm:col-span-1">
                         <label
                             htmlFor="realEstatePrice"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Ціна *
                         </label>
@@ -849,7 +849,7 @@ export default function RealEstateEditForm({ listing }) {
                     <div>
                         <label
                             htmlFor="currency"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Валюта
                         </label>
@@ -876,7 +876,7 @@ export default function RealEstateEditForm({ listing }) {
                         <div>
                             <label
                                 htmlFor="priceMode"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Тип ціни
                             </label>
@@ -907,17 +907,17 @@ export default function RealEstateEditForm({ listing }) {
                         name="negotiable"
                         checked={form.negotiable}
                         onChange={handleChange}
-                        className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                        className="h-4 w-4 rounded border-border-strong accent-brand"
                     />
 
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-medium text-secondary">
                         Можливий торг
                     </span>
                 </label>
             </section>
 
             {/* КОНТАКТИ */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Phone}>
                     Контактні телефони
                 </SectionTitle>
@@ -926,7 +926,7 @@ export default function RealEstateEditForm({ listing }) {
                     <div>
                         <label
                             htmlFor="realEstateContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Основний номер *
                         </label>
@@ -951,10 +951,10 @@ export default function RealEstateEditForm({ listing }) {
                     <div>
                         <label
                             htmlFor="secondContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Другий номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -979,7 +979,7 @@ export default function RealEstateEditForm({ listing }) {
             </section>
 
             {/* ФОТО */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Images}>
                     Фотографії
                 </SectionTitle>
@@ -990,7 +990,7 @@ export default function RealEstateEditForm({ listing }) {
                     errorId={errorId("images")}
                     className={
                         errors.images
-                            ? "rounded-2xl ring-1 ring-red-400"
+                            ? "rounded-2xl ring-1 ring-danger/60"
                             : ""
                     }
                 >
@@ -1005,20 +1005,20 @@ export default function RealEstateEditForm({ listing }) {
             </section>
 
             {/* ВІДЕООГЛЯД */}
-            <section className="border-t border-slate-100 pt-5">
-                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+            <section className="border-t border-border pt-5">
+                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-muted p-4 transition hover:border-accent-border">
                     <span className="flex items-center gap-3">
                         <Video
                             size={21}
-                            className="shrink-0 text-blue-600"
+                            className="shrink-0 text-accent"
                         />
 
                         <span>
-                            <span className="block text-sm font-bold text-slate-900">
+                            <span className="block text-sm font-bold text-primary">
                                 Є відеоогляд
                             </span>
 
-                            <span className="mt-0.5 block text-xs text-slate-500">
+                            <span className="mt-0.5 block text-xs text-tertiary">
                                 Додати відео об'єкта
                             </span>
                         </span>
@@ -1029,7 +1029,7 @@ export default function RealEstateEditForm({ listing }) {
                         name="hasVideoReview"
                         checked={form.hasVideoReview}
                         onChange={handleChange}
-                        className="h-5 w-5 shrink-0 accent-blue-600"
+                        className="h-5 w-5 shrink-0 accent-brand"
                     />
                 </label>
 
@@ -1038,7 +1038,7 @@ export default function RealEstateEditForm({ listing }) {
                     <FormField
                         name="video"
                         className={`mt-4 ${errors.video
-                            ? "rounded-2xl ring-1 ring-red-400"
+                            ? "rounded-2xl ring-1 ring-danger/60"
                             : ""
                             }`}
                     >
@@ -1064,10 +1064,10 @@ export default function RealEstateEditForm({ listing }) {
 
                 )}
             </section>
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+            <div className="rounded-2xl border border-warning-border bg-warning-soft px-4 py-4">
                 <div className="flex items-start gap-3">
                     <svg
-                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-warning"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -1081,7 +1081,7 @@ export default function RealEstateEditForm({ listing }) {
                         <path d="M12 16h.01" />
                     </svg>
 
-                    <p className="text-sm leading-6 text-amber-900">
+                    <p className="text-sm leading-6 text-warning">
                         Після збереження змін оголошення нерухомості знову
                         отримає статус{" "}
                         <strong>«На перевірці»</strong>.
@@ -1092,11 +1092,11 @@ export default function RealEstateEditForm({ listing }) {
                 </div>
             </div>
 
-            <div className="border-t border-slate-100 pt-5">
+            <div className="border-t border-border pt-5">
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting
                         ? "Збереження змін..."

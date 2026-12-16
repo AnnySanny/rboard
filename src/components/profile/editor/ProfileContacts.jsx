@@ -21,29 +21,29 @@ const SOCIAL_CONTACTS = [
     key: "telegram",
     label: "Telegram",
     Icon: FaTelegramPlane,
-    iconStyle: "bg-sky-50 text-sky-500 ring-sky-200",
-    hoverStyle: "hover:border-sky-300 hover:bg-sky-50",
+    iconStyle: "bg-sky-50 text-sky-500 ring-sky-200 dark:bg-sky-400/10 dark:text-sky-300 dark:ring-sky-400/30",
+    hoverStyle: "hover:border-sky-300 hover:bg-sky-50 dark:hover:border-sky-400/40 dark:hover:bg-sky-400/10",
   },
   {
     key: "instagram",
     label: "Instagram",
     Icon: Instagram,
-    iconStyle: "bg-pink-50 text-pink-600 ring-pink-200",
-    hoverStyle: "hover:border-pink-300 hover:bg-pink-50",
+    iconStyle: "bg-pink-50 text-pink-600 ring-pink-200 dark:bg-pink-400/10 dark:text-pink-400 dark:ring-pink-400/30",
+    hoverStyle: "hover:border-pink-300 hover:bg-pink-50 dark:hover:border-pink-400/40 dark:hover:bg-pink-400/10",
   },
   {
     key: "facebook",
     label: "Facebook",
     Icon: Facebook,
-    iconStyle: "bg-blue-50 text-blue-600 ring-blue-200",
-    hoverStyle: "hover:border-blue-300 hover:bg-blue-50",
+    iconStyle: "bg-blue-50 text-accent ring-blue-200 dark:bg-blue-400/10 dark:text-blue-400 dark:ring-blue-400/30",
+    hoverStyle: "hover:border-blue-300 hover:bg-blue-50 dark:hover:border-blue-400/40 dark:hover:bg-blue-400/10",
   },
   {
     key: "tiktok",
     label: "TikTok",
     Icon: FaTiktok,
-    iconStyle: "bg-slate-100 text-slate-950 ring-slate-300",
-    hoverStyle: "hover:border-slate-400 hover:bg-slate-50",
+    iconStyle: "bg-slate-100 text-primary ring-slate-300 dark:bg-muted dark:ring-border-strong",
+    hoverStyle: "hover:border-slate-400 hover:bg-slate-50 dark:hover:border-border-strong dark:hover:bg-hover",
   },
 ];
 
@@ -52,13 +52,13 @@ const MESSENGERS = [
     key: "viber",
     label: "Viber",
     Icon: FaViber,
-    iconStyle: "bg-violet-50 text-violet-600 ring-violet-200",
+    iconStyle: "bg-violet-50 text-violet-600 ring-violet-200 dark:bg-violet-400/10 dark:text-violet-400 dark:ring-violet-400/30",
   },
   {
     key: "whatsapp",
     label: "WhatsApp",
     Icon: FaWhatsapp,
-    iconStyle: "bg-green-50 text-green-600 ring-green-200",
+    iconStyle: "bg-green-50 text-green-600 ring-green-200 dark:bg-green-400/10 dark:text-green-400 dark:ring-green-400/30",
   },
 ];
 
@@ -136,8 +136,8 @@ const socialHref = (key, rawValue) => {
 };
 
 export default function ProfileContacts({
-    profile,
-    afterContacts = null,
+  profile,
+  afterContacts = null,
 }) {
   const contacts = profile.additionalContacts || {};
   const phone = profile.phone || "";
@@ -180,13 +180,13 @@ export default function ProfileContacts({
         : null,
   })).filter((item) => item.href);
 
-if (
+  if (
     groupedPhones.length === 0 &&
     availableSocials.length === 0 &&
     !afterContacts
-) {
+  ) {
     return null;
-}
+  }
 
   const handleCopyPhone = async (number) => {
     try {
@@ -200,6 +200,8 @@ if (
         showConfirmButton: false,
         timer: 2000,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } catch (error) {
       console.error("Помилка копіювання номера:", error);
@@ -211,15 +213,17 @@ if (
         title: "Не вдалося скопіювати номер",
         showConfirmButton: false,
         timer: 2500,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     }
   };
 
   return (
-    <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-8">
-      <h2 className="flex items-center gap-2 text-base font-medium text-slate-900 sm:text-lg">
+    <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-8">
+      <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
         <MessageCircle
-          className="h-[18px] w-[18px] shrink-0 text-blue-600 sm:h-[21px] sm:w-[21px]"
+          className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
         />
         Зв'язок зі мною
       </h2>
@@ -228,14 +232,14 @@ if (
         {groupedPhones.map(({ number, types }) => (
           <div
             key={number}
-            className="flex w-full min-w-0 items-center gap-2 rounded-xl border border-blue-200 bg-blue-50/40 px-2.5 py-2 sm:w-auto sm:rounded-2xl sm:px-3 sm:py-2.5 lg:w-auto lg:shrink-0 lg:gap-1.5 lg:px-2 lg:py-2"
+            className="flex w-full min-w-0 items-center gap-2 rounded-xl border border-accent-border bg-accent-soft/40 px-2.5 py-2 dark:border-accent/25 dark:bg-accent/5 sm:w-auto sm:rounded-2xl sm:px-3 sm:py-2.5 lg:w-auto lg:shrink-0 lg:gap-1.5 lg:px-2 lg:py-2"
           >
             {types.has("phone") && (
               <a
                 href={`tel:+${number}`}
                 title="Зателефонувати"
                 aria-label={`Зателефонувати на ${formatPhone(number)}`}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-600 ring-1 ring-blue-200 transition hover:bg-blue-100 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent ring-1 ring-accent-border transition hover:bg-accent/20 dark:bg-accent/10 dark:ring-accent/30 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg"
               >
                 <Phone className="h-4 w-4 sm:h-[18px] sm:w-[18px] lg:h-4 lg:w-4" />
               </a>
@@ -262,13 +266,13 @@ if (
               onClick={() => handleCopyPhone(number)}
               title="Натисніть, щоб скопіювати номер"
               aria-label={`Скопіювати номер ${formatPhone(number)}`}
-              className="group ml-auto flex min-w-0 items-center justify-end gap-1.5 rounded-lg px-1 py-1 text-right transition hover:bg-blue-100/70 sm:ml-1"
+              className="group ml-auto flex min-w-0 items-center justify-end gap-1.5 rounded-lg px-1 py-1 text-right transition hover:bg-blue-100/70 dark:hover:bg-accent/15 sm:ml-1"
             >
-              <span className="break-all text-sm font-medium text-slate-800 transition group-hover:text-blue-700 sm:text-base lg:whitespace-nowrap lg:text-xs">
+              <span className="break-all text-sm font-medium text-primary transition group-hover:text-blue-700 dark:group-hover:text-accent sm:text-base lg:whitespace-nowrap lg:text-xs">
                 {formatPhone(number)}
               </span>
 
-              <Copy className="h-3.5 w-3.5 shrink-0 text-slate-400 transition group-hover:text-blue-600 sm:h-4 sm:w-4 lg:h-3.5 lg:w-3.5" />
+              <Copy className="h-3.5 w-3.5 shrink-0 text-tertiary transition group-hover:text-accent sm:h-4 sm:w-4 lg:h-3.5 lg:w-3.5" />
             </button>
           </div>
         ))}
@@ -289,7 +293,7 @@ if (
                   href={href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className={`group flex min-w-0 items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-xs font-medium text-slate-700 transition duration-200 hover:shadow-sm sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5 sm:text-sm lg:shrink-0 lg:gap-1.5 lg:rounded-xl lg:px-2 lg:py-2 lg:text-xs ${hoverStyle}`}
+                  className={`group flex min-w-0 items-center justify-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 text-xs font-medium text-secondary transition duration-200 hover:shadow-card sm:gap-3 sm:rounded-2xl sm:px-3 sm:py-2.5 sm:text-sm lg:shrink-0 lg:gap-1.5 lg:rounded-xl lg:px-2 lg:py-2 lg:text-xs ${hoverStyle}`}
                 >
                   <span
                     className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ring-1 sm:h-9 sm:w-9 sm:rounded-xl lg:h-8 lg:w-8 lg:rounded-lg ${iconStyle}`}
@@ -301,7 +305,7 @@ if (
                     {label}
                   </span>
 
-                  <ExternalLink className="h-3 w-3 shrink-0 text-slate-400 transition group-hover:text-slate-600 sm:h-3.5 sm:w-3.5 lg:h-3 lg:w-3" />
+                  <ExternalLink className="h-3 w-3 shrink-0 text-tertiary transition group-hover:text-secondary sm:h-3.5 sm:w-3.5 lg:h-3 lg:w-3" />
                 </a>
               )
             )}
@@ -310,9 +314,9 @@ if (
       </div>
 
       {afterContacts && (
-          <div className="mt-3 flex items-center justify-end">
-              {afterContacts}
-          </div>
+        <div className="mt-3 flex items-center justify-end">
+          {afterContacts}
+        </div>
       )}
 
     </section>

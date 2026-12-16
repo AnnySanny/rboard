@@ -618,7 +618,7 @@ export default function EditListingForm({
                 }
             });
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "success",
                 title: "Зміни збережено",
                 html: `
@@ -651,7 +651,7 @@ export default function EditListingForm({
                 error
             );
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title:
                     "Не вдалося зберегти зміни",
@@ -671,7 +671,7 @@ export default function EditListingForm({
 
         return validationInputClass(
             fieldName,
-            "w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4"
+            "w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:ring-4"
         );
 
     };
@@ -684,7 +684,7 @@ export default function EditListingForm({
             noValidate
         >
             {errors.form && (
-                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700">
+                <div className="rounded-2xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
                     {errors.form}
                 </div>
             )}
@@ -694,10 +694,10 @@ export default function EditListingForm({
                 <div>
                     <label
                         htmlFor="authorName"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Ваше ім’я{" "}
-                        <span className="text-red-500">
+                        <span className="text-danger">
                             *
                         </span>
                     </label>
@@ -729,10 +729,10 @@ export default function EditListingForm({
                 <div>
                     <label
                         htmlFor="contact"
-                        className="mb-2 block text-sm font-semibold text-slate-700"
+                        className="mb-2 block text-sm font-semibold text-secondary"
                     >
                         Зв’язок із вами{" "}
-                        <span className="text-red-500">
+                        <span className="text-danger">
                             *
                         </span>
                     </label>
@@ -764,10 +764,10 @@ export default function EditListingForm({
             <div>
                 <label
                     htmlFor="title"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Назва оголошення{" "}
-                    <span className="text-red-500">
+                    <span className="text-danger">
                         *
                     </span>
                 </label>
@@ -795,7 +795,7 @@ export default function EditListingForm({
                         />
                     </div>
 
-                    <span className="shrink-0 text-xs text-slate-400">
+                    <span className="shrink-0 text-xs text-tertiary">
                         {form.title.length}
                         /120
                     </span>
@@ -806,10 +806,10 @@ export default function EditListingForm({
             <div>
                 <label
                     htmlFor="type"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Тип оголошення{" "}
-                    <span className="text-red-500">
+                    <span className="text-danger">
                         *
                     </span>
                 </label>
@@ -862,10 +862,10 @@ export default function EditListingForm({
             <div>
                 <label
                     htmlFor="street"
-                    className="mb-2 block text-sm font-semibold text-slate-700"
+                    className="mb-2 block text-sm font-semibold text-secondary"
                 >
                     Вулиця{" "}
-                    <span className="font-normal text-slate-400">
+                    <span className="font-normal text-tertiary">
                         — необов’язково
                     </span>
                 </label>
@@ -896,7 +896,7 @@ export default function EditListingForm({
                 errorId={errorId("additionalContacts")}
                 className={
                     errors.additionalContacts
-                        ? "rounded-2xl ring-1 ring-red-400"
+                        ? "rounded-2xl ring-1 ring-danger/60"
                         : ""
                 }
             >
@@ -934,15 +934,15 @@ export default function EditListingForm({
                 <div className="mb-2 flex items-center justify-between gap-4">
                     <label
                         htmlFor="comment"
-                        className="text-sm font-semibold text-slate-700"
+                        className="text-sm font-semibold text-secondary"
                     >
                         Коментар{" "}
-                        <span className="font-normal text-slate-400">
+                        <span className="font-normal text-tertiary">
                             — необов’язково
                         </span>
                     </label>
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         {
                             form.comment
                                 .length
@@ -972,10 +972,10 @@ export default function EditListingForm({
             </div>
 
             {/* Попередження */}
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-4">
+            <div className="rounded-2xl border border-warning-border bg-warning-soft px-4 py-4">
                 <div className="flex items-start gap-3">
                     <svg
-                        className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
+                        className="mt-0.5 h-5 w-5 shrink-0 text-warning"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -993,7 +993,7 @@ export default function EditListingForm({
                         <path d="M12 16h.01" />
                     </svg>
 
-                    <p className="text-sm leading-6 text-amber-900">
+                    <p className="text-sm leading-6 text-warning">
                         Після збереження
                         змін оголошення
                         отримає статус{" "}
@@ -1012,7 +1012,7 @@ export default function EditListingForm({
             <button
                 type="submit"
                 disabled={submitting}
-                className="flex w-full items-center justify-center rounded-2xl bg-blue-600 px-6 py-4 text-base font-bold text-white shadow-lg shadow-blue-600/20 transition hover:bg-blue-700 hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
+                className="flex w-full items-center justify-center rounded-2xl bg-brand px-6 py-4 text-base font-bold text-on-brand shadow-lg shadow-brand/20 dark:shadow-brand/25 transition hover:bg-brand-hover hover:shadow-xl disabled:cursor-not-allowed disabled:opacity-60"
             >
                 {submitting ? (
                     <>

@@ -70,16 +70,16 @@ export default function SelectListingModal({
                 }
             }}
             aria-labelledby="select-listing-title"
-            className="fixed inset-0 m-auto max-h-[85vh] w-11/12 max-w-lg overflow-hidden rounded-3xl border border-slate-200 bg-white p-0 text-left shadow-2xl outline-none backdrop:bg-slate-950/60 backdrop:backdrop-blur-sm"
+            className="fixed inset-0 m-auto max-h-[85vh] w-11/12 max-w-lg overflow-hidden rounded-3xl border border-border bg-surface p-0 text-left shadow-elevated outline-none backdrop:bg-overlay/60 backdrop:backdrop-blur-sm"
         >
             <div
                 className="flex max-h-[85vh] flex-col"
                 style={{ maxHeight: "85dvh" }}
             >
 
-                <div className="flex shrink-0 items-start gap-3 border-b border-slate-100 p-4 sm:p-6">
+                <div className="flex shrink-0 items-start gap-3 border-b border-border p-4 sm:p-6">
 
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                         <MessageCircle size={24} />
                     </div>
 
@@ -87,12 +87,12 @@ export default function SelectListingModal({
 
                         <h2
                             id="select-listing-title"
-                            className="text-lg font-black text-slate-950 sm:text-xl"
+                            className="text-lg font-black text-primary sm:text-xl"
                         >
                             Написати автору
                         </h2>
 
-                        <p className="mt-1 text-xs leading-5 text-slate-500 sm:text-sm">
+                        <p className="mt-1 text-xs leading-5 text-tertiary sm:text-sm">
                             Оберіть оголошення, щодо якого
                             бажаєте розпочати розмову.
                         </p>
@@ -103,7 +103,7 @@ export default function SelectListingModal({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити вікно"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500 transition hover:bg-slate-200 hover:text-slate-900"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-muted text-tertiary transition hover:bg-danger-soft hover:text-danger"
                     >
                         <X size={19} />
                     </button>
@@ -116,7 +116,7 @@ export default function SelectListingModal({
 
                         <Search
                             size={18}
-                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-tertiary"
                         />
 
                         <input
@@ -130,7 +130,7 @@ export default function SelectListingModal({
                             placeholder="Пошук оголошень..."
                             aria-label="Пошук оголошень"
                             autoComplete="off"
-                            className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-10 pr-10 text-base text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100 sm:text-sm"
+                            className="h-12 w-full rounded-xl border border-border bg-muted pl-10 pr-10 text-base text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20 sm:text-sm"
                         />
 
                         {search && (
@@ -142,7 +142,7 @@ export default function SelectListingModal({
                                     setError("");
                                 }}
                                 aria-label="Очистити пошук"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-tertiary transition hover:bg-hover hover:text-secondary"
                             >
                                 <X size={17} />
                             </button>
@@ -150,7 +150,7 @@ export default function SelectListingModal({
 
                     </div>
 
-                    <p className="mt-3 text-xs font-semibold text-slate-400">
+                    <p className="mt-3 text-xs font-semibold text-tertiary">
                         Знайдено оголошень: {filteredListings.length}
                     </p>
 
@@ -159,20 +159,20 @@ export default function SelectListingModal({
                 <div className="min-h-0 max-h-[320px] flex-1 space-y-2 overflow-y-auto overscroll-contain px-4 pb-4 sm:px-6">
 
                     {filteredListings.length === 0 ? (
-                        <div className="rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-4 py-8 text-center">
+                        <div className="rounded-2xl border border-dashed border-border bg-muted px-4 py-8 text-center">
 
                             <Search
                                 size={30}
-                                className="mx-auto text-slate-300"
+                                className="mx-auto text-tertiary/50"
                             />
 
-                            <h3 className="mt-3 text-sm font-bold text-slate-700">
+                            <h3 className="mt-3 text-sm font-bold text-secondary">
                                 {listings.length === 0
                                     ? "Немає активних оголошень"
                                     : "Оголошень не знайдено"}
                             </h3>
 
-                            <p className="mt-1 text-xs text-slate-400">
+                            <p className="mt-1 text-xs text-tertiary">
                                 {listings.length === 0
                                     ? "Користувач наразі не має активних оголошень."
                                     : "Спробуйте змінити пошуковий запит."}
@@ -193,24 +193,22 @@ export default function SelectListingModal({
                                         setSelectedId(listing.id);
                                         setError("");
                                     }}
-                                    className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition duration-200 ${
-                                        isSelected
-                                            ? "border-blue-400 bg-blue-50 ring-2 ring-blue-100"
-                                            : "border-slate-200 bg-white hover:border-blue-200 hover:bg-slate-50"
-                                    }`}
+                                    className={`flex w-full items-center gap-3 rounded-2xl border p-3 text-left transition duration-200 ${isSelected
+                                        ? "border-accent bg-accent-soft ring-2 ring-accent/15"
+                                        : "border-border bg-surface hover:border-accent-border hover:bg-muted"
+                                        }`}
                                 >
 
-                                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${
-                                        isSelected
-                                            ? "bg-blue-600 text-white"
-                                            : "bg-blue-50 text-blue-600"
-                                    }`}>
+                                    <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isSelected
+                                        ? "bg-brand text-on-brand"
+                                        : "bg-accent-soft text-accent"
+                                        }`}>
                                         <ClipboardList size={21} />
                                     </div>
 
                                     <div className="min-w-0 flex-1">
 
-                                        <p className="break-words text-sm font-bold leading-5 text-slate-800">
+                                        <p className="break-words text-sm font-bold leading-5 text-primary">
                                             {listing.title}
                                         </p>
                                     </div>
@@ -218,12 +216,12 @@ export default function SelectListingModal({
                                     {isSelected ? (
                                         <CircleCheck
                                             size={21}
-                                            className="shrink-0 text-blue-600"
+                                            className="shrink-0 text-accent"
                                         />
                                     ) : (
                                         <Circle
                                             size={21}
-                                            className="shrink-0 text-slate-300"
+                                            className="shrink-0 text-tertiary/50"
                                         />
                                     )}
 
@@ -234,12 +232,12 @@ export default function SelectListingModal({
 
                 </div>
 
-                <div className="shrink-0 border-t border-slate-100 bg-white p-4 sm:p-6">
+                <div className="shrink-0 border-t border-border bg-surface p-4 sm:p-6">
 
                     {error && (
                         <p
                             role="alert"
-                            className="mb-3 text-sm font-medium text-red-600"
+                            className="mb-3 text-sm font-medium text-danger"
                         >
                             {error}
                         </p>
@@ -250,7 +248,7 @@ export default function SelectListingModal({
                         <button
                             type="button"
                             onClick={onClose}
-                            className="flex-1 rounded-xl border border-slate-200 px-3 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 active:scale-95"
+                            className="flex-1 rounded-xl border border-border px-3 py-3 text-sm font-semibold text-secondary transition hover:bg-hover active:scale-95"
                         >
                             Скасувати
                         </button>
@@ -259,7 +257,7 @@ export default function SelectListingModal({
                             type="button"
                             disabled={!selectedId}
                             onClick={handleConfirm}
-                            className="flex flex-[1.5] items-center justify-center gap-2 rounded-xl bg-blue-600 px-3 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
+                            className="flex flex-[1.5] items-center justify-center gap-2 rounded-xl bg-brand px-3 py-3 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-95 disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             <MessageCircle
                                 size={17}

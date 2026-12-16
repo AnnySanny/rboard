@@ -25,11 +25,11 @@ const ListingsSection = ({
     !hasFound("n6v9k4r2m8");
   if (!listings.length) {
     return (
-      <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+      <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-16 text-center">
         <div className="flex items-center justify-center gap-3">
-          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+          <div className="flex h-14 w-14 items-center justify-center rounded-full bg-slate-100 dark:bg-hover">
             <svg
-              className="h-6 w-6 text-slate-400"
+              className="h-6 w-6 text-tertiary"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -61,11 +61,11 @@ const ListingsSection = ({
           )}
         </div>
 
-        <h2 className="mt-4 text-lg font-bold text-slate-900">
+        <h2 className="mt-4 text-lg font-bold text-primary">
           Оголошень не знайдено
         </h2>
 
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-tertiary">
           Спробуйте змінити пошуковий запит або вибрати іншу категорію.
         </p>
       </div>
@@ -159,7 +159,7 @@ const ListingsSection = ({
                 <div className="col-span-full flex items-center gap-3 py-3 sm:gap-5">
                   <div className="h-px flex-1 bg-blue-200" />
 
-                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-blue-600 sm:text-sm">
+                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-accent sm:text-sm">
                     Чобіток нижче ↓
                   </span>
 
@@ -173,11 +173,11 @@ const ListingsSection = ({
       {showSectionItem && !hasMoreListings && (
         <div className="col-span-full flex flex-col items-center justify-center gap-3 rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 px-4 py-8 shadow-sm sm:py-12">
 
-          <h3 className="text-center text-xl font-black text-slate-950 sm:text-2xl">
+          <h3 className="text-center text-xl font-black text-primary sm:text-2xl">
             Ти все-таки мене знайшов!
           </h3>
 
-          <p className="text-center text-sm text-slate-500">
+          <p className="text-center text-sm text-tertiary">
             Довгенько довелося шукати, правда? 😄
           </p>
 

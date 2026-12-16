@@ -7,15 +7,15 @@ import {
   useState,
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
 import { MessageCircle, X } from "lucide-react";
 
-import { auth, db } from "../firebase";
-import { doc, getDoc } from "firebase/firestore";
+import { useCurrentUser } from "./CurrentUserContext";
+
 import {
   subscribeUserChats,
   isChatUnread,
   chatTimestampToMillis,
+  clearChatDetailsCache,
 } from "../utils/chats/chatService";
 
 const ChatNotificationsContext = createContext(null);
@@ -34,7 +34,8 @@ export function ChatNotificationsProvider({ children }) {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const [currentUser, setCurrentUser] = useState(null);
+  const { currentUser } = useCurrentUser();
+
   const [chats, setChats] = useState([]);
   const [toast, setToast] = useState(null);
 
@@ -46,68 +47,6 @@ export function ChatNotificationsProvider({ children }) {
     locationRef.current = location.pathname;
   }, [location.pathname]);
 
-useEffect(() => {
-  let active = true;
-  let generation = 0;
-
-  const unsubscribe = onAuthStateChanged(
-    auth,
-    async (user) => {
-      const currentGeneration = ++generation;
-
-      // Одразу очищаємо стан попереднього користувача
-      setCurrentUser(null);
-
-      if (!user) return;
-
-      try {
-        const userSnapshot = await getDoc(
-          doc(db, "users", user.uid)
-        );
-
-        // Перевіряємо, що сесія не змінилася
-        if (!active || currentGeneration !== generation) {
-          return;
-        }
-
-        if (auth.currentUser?.uid !== user.uid) {
-          return;
-        }
-
-        // Не підключаємо чати для відсутнього профілю
-        if (!userSnapshot.exists()) {
-          return;
-        }
-
-        // Не підключаємо чати заблокованому користувачу
-        if (userSnapshot.data().blocked === true) {
-          return;
-        }
-
-        // Лише тепер дозволяємо підписку
-        setCurrentUser(user);
-
-      } catch (error) {
-        if (!active || currentGeneration !== generation) {
-          return;
-        }
-
-        console.error(
-          "Помилка перевірки користувача для чатів:",
-          error
-        );
-
-        setCurrentUser(null);
-      }
-    }
-  );
-
-  return () => {
-    active = false;
-    generation++;
-    unsubscribe();
-  };
-}, []);
 
   useEffect(() => {
     initializedRef.current = false;
@@ -189,7 +128,12 @@ useEffect(() => {
 
     return () => {
       active = false;
+
       unsubscribe();
+
+      clearChatDetailsCache(
+        currentUser.uid
+      );
     };
   }, [currentUser?.uid]);
 
@@ -231,30 +175,30 @@ useEffect(() => {
 
       {toast && (
         <div className="pointer-events-none fixed right-4 top-20 z-[200] w-[calc(100%-2rem)] max-w-sm">
-          <div className="pointer-events-auto relative overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-2xl shadow-slate-900/15">
+          <div className="pointer-events-auto relative overflow-hidden rounded-2xl border border-accent-border bg-elevated shadow-elevated">
             <button
               type="button"
               onClick={openToast}
-              className="flex w-full items-start gap-3 p-4 pr-11 text-left transition hover:bg-blue-50/40"
+              className="flex w-full items-start gap-3 p-4 pr-11 text-left transition hover:bg-accent-soft/40"
             >
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <MessageCircle size={21} />
               </div>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-bold text-slate-900">
+                <p className="text-sm font-bold text-primary">
                   Нове повідомлення
                 </p>
 
-                <p className="mt-0.5 truncate text-xs text-slate-400">
+                <p className="mt-0.5 truncate text-xs text-tertiary">
                   {toast.listingTitle}
                 </p>
 
-                <p className="mt-2 line-clamp-2 break-words text-sm text-slate-600">
+                <p className="mt-2 line-clamp-2 break-words text-sm text-secondary">
                   {toast.text}
                 </p>
 
-                <p className="mt-2 text-xs font-semibold text-blue-600">
+                <p className="mt-2 text-xs font-semibold text-accent">
                   Відкрити розмову
                 </p>
               </div>
@@ -264,12 +208,12 @@ useEffect(() => {
               type="button"
               onClick={() => setToast(null)}
               aria-label="Закрити сповіщення"
-              className="absolute right-3 top-3 rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              className="absolute right-3 top-3 rounded-lg p-1.5 text-tertiary transition hover:bg-hover hover:text-secondary"
             >
               <X size={16} />
             </button>
 
-            <div className="h-1 bg-blue-500" />
+            <div className="h-1 bg-accent" />
           </div>
         </div>
       )}

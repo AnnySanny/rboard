@@ -36,13 +36,13 @@ const DetailItem = ({
     value,
 }) => (
 
-    <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/70 p-3">
+    <div className="min-w-0 rounded-xl border border-border bg-muted/70 p-3">
 
-        <p className="text-[11px] text-slate-400">
+        <p className="text-[11px] text-tertiary">
             {label}
         </p>
 
-        <p className="mt-1 break-words text-sm font-medium text-slate-700">
+        <p className="mt-1 break-words text-sm font-medium text-secondary">
 
             {value ?? "Не вказано"}
 
@@ -116,7 +116,7 @@ const AdminPartnerDetailsModal = ({
                     onClose();
                 }
             }}
-            className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-24px)] max-w-2xl overflow-hidden rounded-2xl border border-slate-200 bg-white p-0 shadow-2xl backdrop:bg-slate-950/50 backdrop:backdrop-blur-sm"
+            className="fixed inset-0 m-auto max-h-[92dvh] w-[calc(100%-24px)] max-w-2xl overflow-hidden rounded-2xl border border-border bg-elevated p-0 shadow-elevated backdrop:bg-overlay/60 backdrop:backdrop-blur-sm"
         >
 
             <div className="flex max-h-[92dvh] flex-col">
@@ -124,9 +124,9 @@ const AdminPartnerDetailsModal = ({
 
                 {/* Заголовок */}
 
-                <div className="flex shrink-0 items-center gap-3 border-b border-slate-200 px-4 py-3 sm:px-5">
+                <div className="flex shrink-0 items-center gap-3 border-b border-border px-4 py-3 sm:px-5">
 
-                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2861ed]">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
                         <Handshake
                             size={21}
@@ -140,12 +140,12 @@ const AdminPartnerDetailsModal = ({
 
                         <h2
                             id={titleId}
-                            className="text-base font-semibold text-slate-900"
+                            className="text-base font-semibold text-primary"
                         >
                             Деталі партнерства
                         </h2>
 
-                        <p className="truncate text-xs text-slate-500">
+                        <p className="truncate text-xs text-tertiary">
                             {partner.businessName}
                         </p>
 
@@ -156,7 +156,7 @@ const AdminPartnerDetailsModal = ({
                         type="button"
                         onClick={onClose}
                         aria-label="Закрити"
-                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border text-tertiary transition hover:bg-hover hover:text-secondary"
                     >
                         <X size={19} />
                     </button>
@@ -166,7 +166,7 @@ const AdminPartnerDetailsModal = ({
 
                 {/* Контент */}
 
-                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain p-4 sm:p-5">
+                <div className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain managed-listing-scroll p-4 sm:p-5">
 
 
                     {/* Партнер */}
@@ -271,13 +271,13 @@ const AdminPartnerDetailsModal = ({
 
                     {/* Можливості */}
 
-                    <section className="rounded-xl border border-slate-200 p-3">
+                    <section className="rounded-xl border border-border p-3">
 
-                        <h3 className="mb-2 text-sm font-semibold text-slate-800">
+                        <h3 className="mb-2 text-sm font-semibold text-primary">
                             Можливості партнерства
                         </h3>
 
-                        <div className="divide-y divide-slate-100">
+                        <div className="divide-y divide-border">
 
                             {features.map((item) => (
 
@@ -290,26 +290,26 @@ const AdminPartnerDetailsModal = ({
 
                                         <CheckCircle2
                                             size={17}
-                                            className="shrink-0 text-emerald-500"
+                                            className="shrink-0 text-success"
                                         />
 
                                     ) : item.enabled === false ? (
 
                                         <XCircle
                                             size={17}
-                                            className="shrink-0 text-red-400"
+                                            className="shrink-0 text-danger"
                                         />
 
                                     ) : (
 
                                         <CircleHelp
                                             size={17}
-                                            className="shrink-0 text-slate-400"
+                                            className="shrink-0 text-tertiary"
                                         />
 
                                     )}
 
-                                    <span className="min-w-0 flex-1 text-xs text-slate-600">
+                                    <span className="min-w-0 flex-1 text-xs text-secondary">
 
                                         {item.label}
 
@@ -317,8 +317,8 @@ const AdminPartnerDetailsModal = ({
 
                                     <span className={`shrink-0 text-[11px] ${
                                         item.enabled === true
-                                            ? "text-emerald-600"
-                                            : "text-slate-400"
+                                            ? "text-success"
+                                            : "text-tertiary"
                                     }`}>
 
                                         {item.enabled === true
@@ -344,11 +344,11 @@ const AdminPartnerDetailsModal = ({
 
                         <section>
 
-                            <h3 className="text-sm font-medium text-slate-800">
+                            <h3 className="text-sm font-medium text-primary">
                                 Опис бізнесу
                             </h3>
 
-                            <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-slate-500">
+                            <p className="mt-2 whitespace-pre-wrap break-words text-xs leading-5 text-tertiary">
 
                                 {partner.description}
 
@@ -363,7 +363,7 @@ const AdminPartnerDetailsModal = ({
 
                     {partner.legacyInactive && (
 
-                        <p className="rounded-lg bg-amber-50 p-3 text-xs leading-5 text-amber-700">
+                        <p className="rounded-lg bg-warning-soft p-3 text-xs leading-5 text-warning">
 
                             Партнерство деактивовано за старою
                             логікою. Дані про повноцінний розрив
@@ -379,12 +379,12 @@ const AdminPartnerDetailsModal = ({
 
                 {/* Нижня панель */}
 
-                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-4 py-3">
+                <div className="flex shrink-0 flex-wrap items-center justify-end gap-2 border-t border-border bg-muted px-4 py-3">
 
                     <button
                         type="button"
                         onClick={onClose}
-                        className="rounded-lg border border-slate-200 bg-white px-4 py-2 text-xs font-medium text-slate-600 transition hover:bg-slate-100"
+                        className="rounded-lg border border-border bg-surface px-4 py-2 text-xs font-medium text-secondary transition hover:bg-hover"
                     >
                         Закрити
                     </button>
@@ -395,7 +395,7 @@ const AdminPartnerDetailsModal = ({
                             partner.ownerUid
                         )}`}
                         onClick={onClose}
-                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#2861ed] px-4 py-2 text-xs font-medium text-white transition hover:bg-blue-700"
+                        className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand px-4 py-2 text-xs font-medium text-on-brand transition hover:bg-brand-hover"
                     >
 
                         <ExternalLink size={14} />

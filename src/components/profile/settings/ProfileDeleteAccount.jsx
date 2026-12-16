@@ -215,12 +215,14 @@ export default function ProfileDeleteAccount() {
         title: "Помилка авторизації",
         text: "Не вдалося визначити поточного користувача.",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
 
       return;
     }
 
-   
+
     const confirmation = await Swal.fire({
       width: 460,
       padding: "28px 26px 24px",
@@ -242,8 +244,8 @@ export default function ProfileDeleteAccount() {
           width:56px;
           height:56px;
           border-radius:18px;
-          background:#fef2f2;
-          color:#dc2626;
+          background:rgb(var(--color-danger-soft));
+          color:rgb(var(--color-danger));
         ">
           <svg
             width="27"
@@ -269,7 +271,7 @@ export default function ProfileDeleteAccount() {
         font-size:22px;
         font-weight:750;
         letter-spacing:-0.6px;
-        color:#0f172a;
+        color:rgb(var(--color-primary));
         text-align:center;
       ">
         Видалити акаунт?
@@ -281,16 +283,16 @@ export default function ProfileDeleteAccount() {
         text-align:center;
         font-size:13px;
         line-height:1.7;
-        color:#64748b;
+        color:rgb(var(--color-tertiary));
       ">
         Ви збираєтеся назавжди видалити свій
         обліковий запис RBoard та пов'язані з ним дані.
       </p>
 
       <div style="
-        border:1px solid #fee2e2;
+        border:1px solid rgb(var(--color-danger-border));
         border-radius:16px;
-        background:#fffafa;
+        background:rgb(var(--color-danger-soft));
         padding:16px;
       ">
         <div style="
@@ -300,7 +302,7 @@ export default function ProfileDeleteAccount() {
           margin-bottom:14px;
           font-size:13px;
           font-weight:700;
-          color:#b91c1c;
+          color:rgb(var(--color-danger));
         ">
           <svg
             width="17"
@@ -323,7 +325,7 @@ export default function ProfileDeleteAccount() {
           display:grid;
           gap:11px;
           font-size:12.5px;
-          color:#475569;
+          color:rgb(var(--color-secondary));
         ">
           ${[
           "Ваш профіль та особисті дані",
@@ -345,8 +347,8 @@ export default function ProfileDeleteAccount() {
                 height:18px;
                 flex-shrink:0;
                 border-radius:6px;
-                background:#fee2e2;
-                color:#dc2626;
+                background:rgb(var(--color-danger-border));
+                color:rgb(var(--color-danger));
               ">
                 <svg
                   width="12"
@@ -374,7 +376,7 @@ export default function ProfileDeleteAccount() {
           margin-bottom:9px;
           font-size:13px;
           font-weight:700;
-          color:#334155;
+          color:rgb(var(--color-secondary));
         ">
           Підтвердження паролем
         </label>
@@ -390,10 +392,10 @@ export default function ProfileDeleteAccount() {
               height:46px;
               box-sizing:border-box;
               padding:0 46px 0 15px;
-              border:1px solid #e2e8f0;
+              border:1px solid rgb(var(--color-border));
               border-radius:12px;
-              background:#f8fafc;
-              color:#0f172a;
+              background:rgb(var(--color-input));
+              color:rgb(var(--color-primary));
               font-size:13px;
               outline:none;
               transition:border-color .2s,box-shadow .2s;
@@ -417,7 +419,7 @@ export default function ProfileDeleteAccount() {
               border:0;
               border-radius:9px;
               background:transparent;
-              color:#94a3b8;
+              color:rgb(var(--color-tertiary));
               cursor:pointer;
             "
           >
@@ -441,7 +443,7 @@ export default function ProfileDeleteAccount() {
           display:none;
           margin:8px 0 0;
           font-size:12px;
-          color:#dc2626;
+          color:rgb(var(--color-danger));
         ">
           Введіть пароль для підтвердження.
         </p>
@@ -450,7 +452,7 @@ export default function ProfileDeleteAccount() {
           margin:12px 0 0;
           font-size:11.5px;
           line-height:1.6;
-          color:#94a3b8;
+          color:rgb(var(--color-tertiary));
         ">
           Ця дія незворотна. Після видалення відновити
           обліковий запис та видалені дані буде неможливо.
@@ -462,11 +464,13 @@ export default function ProfileDeleteAccount() {
       confirmButtonText: "Продовжити",
       cancelButtonText: "Скасувати",
       confirmButtonColor: "#dc2626",
-      cancelButtonColor: "#f1f5f9",
+      cancelButtonColor: "rgb(var(--color-muted))",
       reverseButtons: true,
       focusConfirm: false,
+      background: "rgb(var(--color-elevated))",
+      color: "rgb(var(--color-primary))",
       didOpen: (popup) => {
-        
+
         const passwordInput = popup.querySelector(
           "#deleteAccountPassword"
         );
@@ -500,20 +504,20 @@ export default function ProfileDeleteAccount() {
             padding: "12px 24px",
             fontSize: "13px",
             fontWeight: "650",
-            color: "#475569",
+            color: "rgb(var(--color-secondary))",
             boxShadow: "none",
           });
         }
 
         if (passwordInput) {
           passwordInput.addEventListener("focus", () => {
-            passwordInput.style.borderColor = "#3b82f6";
+            passwordInput.style.borderColor = "rgb(var(--color-accent))";
             passwordInput.style.boxShadow =
-              "0 0 0 3px #dbeafe";
+              "0 0 0 3px rgb(var(--color-accent) / 0.15)";
           });
 
           passwordInput.addEventListener("blur", () => {
-            passwordInput.style.borderColor = "#e2e8f0";
+            passwordInput.style.borderColor = "rgb(var(--color-border))";
             passwordInput.style.boxShadow = "none";
           });
 
@@ -560,7 +564,7 @@ export default function ProfileDeleteAccount() {
         return password;
       },
     });
-    
+
     if (!confirmation.isConfirmed) return;
 
     deletingRef.current = true;
@@ -585,11 +589,11 @@ export default function ProfileDeleteAccount() {
         icon: "warning",
         title: "Останнє підтвердження",
         html: `
-    <div style="margin-top:8px;line-height:1.7;color:#64748b;font-size:14px">
+    <div style="margin-top:8px;line-height:1.7;color:rgb(var(--color-tertiary));font-size:14px">
       Після підтвердження розпочнеться
-      <strong style="color:#dc2626">незворотне видалення</strong>
+      <strong style="color:rgb(var(--color-danger))">незворотне видалення</strong>
       вашого акаунта та пов'язаних даних.
-      <p style="margin:12px 0 0;color:#334155;font-weight:600">
+      <p style="margin:12px 0 0;color:rgb(var(--color-secondary));font-weight:600">
         Ви впевнені, що хочете продовжити?
       </p>
     </div>
@@ -601,6 +605,8 @@ export default function ProfileDeleteAccount() {
         cancelButtonColor: "#64748b",
         reverseButtons: true,
         focusCancel: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
         customClass: {
           popup: "rounded-3xl",
           confirmButton: "rounded-xl",
@@ -632,6 +638,8 @@ export default function ProfileDeleteAccount() {
         allowOutsideClick: false,
         allowEscapeKey: false,
         showConfirmButton: false,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
         didOpen: () => Swal.showLoading(),
       });
 
@@ -693,6 +701,8 @@ export default function ProfileDeleteAccount() {
         allowOutsideClick: false,
         timer: 3000,
         timerProgressBar: true,
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
         customClass: {
           popup: "rounded-3xl",
         },
@@ -706,8 +716,8 @@ export default function ProfileDeleteAccount() {
         height:60px;
         margin:0 auto 18px;
         border-radius:19px;
-        background:#ecfdf5;
-        color:#059669;
+        background:rgb(var(--color-success-soft));
+        color:rgb(var(--color-success));
       ">
         <svg
           width="30"
@@ -728,7 +738,7 @@ export default function ProfileDeleteAccount() {
         font-size:21px;
         font-weight:750;
         letter-spacing:-0.5px;
-        color:#0f172a;
+        color:rgb(var(--color-primary));
       ">
         Акаунт видалено
       </h2>
@@ -738,7 +748,7 @@ export default function ProfileDeleteAccount() {
         margin:11px auto 0;
         font-size:13px;
         line-height:1.7;
-        color:#64748b;
+        color:rgb(var(--color-tertiary));
       ">
         Ваш обліковий запис RBoard та пов'язані дані
         успішно видалено.
@@ -788,6 +798,8 @@ export default function ProfileDeleteAccount() {
         text: message,
         confirmButtonText: "Зрозуміло",
         confirmButtonColor: "#2563eb",
+        background: "rgb(var(--color-elevated))",
+        color: "rgb(var(--color-primary))",
       });
     } finally {
       deletingRef.current = false;
@@ -801,9 +813,9 @@ export default function ProfileDeleteAccount() {
       onClick={handleDeleteAccount}
       disabled={deleting}
       aria-label="Видалити акаунт"
-      className="group flex w-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-red-200 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-60"
+      className="group flex w-full items-center gap-3 rounded-xl border border-border bg-surface p-4 text-left transition hover:border-danger-border hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-60"
     >
-      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-red-50 text-red-500 transition group-hover:bg-red-100 group-hover:text-red-600">
+      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-danger-soft text-danger transition group-hover:bg-danger/15 group-hover:text-danger">
         {deleting ? (
           <LoaderCircle
             size={19}
@@ -815,20 +827,20 @@ export default function ProfileDeleteAccount() {
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-bold text-slate-800 transition group-hover:text-red-600">
+        <span className="block text-sm font-bold text-primary transition group-hover:text-danger">
           {deleting
             ? "Видалення акаунта..."
             : "Видалити акаунт"}
         </span>
 
-        <span className="mt-1 block text-xs leading-5 text-slate-500">
+        <span className="mt-1 block text-xs leading-5 text-tertiary">
           Назавжди видалити профіль, оголошення та листування
         </span>
       </span>
 
       <ChevronRight
         size={18}
-        className="shrink-0 text-slate-400 transition group-hover:text-red-500"
+        className="shrink-0 text-tertiary transition group-hover:text-danger"
       />
     </button>
   );

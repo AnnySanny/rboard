@@ -1,9 +1,7 @@
-
 import {
   collection,
   deleteDoc,
   doc,
-  getDoc,
   serverTimestamp,
   setDoc,
 } from "firebase/firestore";
@@ -11,9 +9,9 @@ import {
 import { auth, db } from "../../firebase";
 
 const HEARTBEAT_INTERVAL = 3 * 60 * 1000;
-
+const MIN_UPDATE_INTERVAL = 60 * 1000;
 export const startUserPresence = (uid) => {
-  if (!uid) return async () => {};
+  if (!uid) return async () => { };
 
   const sessionsRef = collection(
     db,
@@ -25,58 +23,46 @@ export const startUserPresence = (uid) => {
   const presenceRef = doc(sessionsRef);
 
   let stopped = false;
-  let verified = false;
   let created = false;
   let writing = null;
   let stopping = null;
-
+  let lastUpdateAt = null;
   const isCurrentUser = () =>
     !stopped && auth.currentUser?.uid === uid;
 
-  const verifyUser = async () => {
-    if (!isCurrentUser()) return false;
 
-    try {
-      const snapshot = await getDoc(
-        doc(db, "users", uid)
-      );
-
-      if (!isCurrentUser()) return false;
-
-      return (
-        snapshot.exists() &&
-        snapshot.data().blocked !== true
-      );
-    } catch (error) {
-      if (!stopped) {
-        console.error(
-          "Помилка перевірки користувача:",
-          error
-        );
-      }
-
-      return false;
-    }
-  };
 
   const updatePresence = async () => {
-    if (!isCurrentUser() || writing) return;
+    if (
+      !isCurrentUser() ||
+      writing ||
+      !navigator.onLine ||
+      document.visibilityState !== "visible"
+    ) {
+      return;
+    }
+
+    const now = performance.now();
+
+    // Не допускаємо надто частих записів.
+    if (
+      lastUpdateAt !== null &&
+      now - lastUpdateAt < MIN_UPDATE_INTERVAL
+    ) {
+      return;
+    }
+
+    lastUpdateAt = now;
 
     const task = (async () => {
       try {
-        if (!verified) {
-          verified = await verifyUser();
-        }
-
-        if (!verified || !isCurrentUser()) {
-          return;
-        }
-
         await setDoc(presenceRef, {
           lastSeenAt: serverTimestamp(),
         });
 
         created = true;
+        lastUpdateAt = performance.now();
+
       } catch (error) {
         if (!stopped) {
           console.error(
@@ -97,16 +83,10 @@ export const startUserPresence = (uid) => {
       }
     }
   };
-
   updatePresence();
 
   const interval = setInterval(() => {
-    if (
-      document.visibilityState === "visible" &&
-      navigator.onLine
-    ) {
-      updatePresence();
-    }
+    void updatePresence();
   }, HEARTBEAT_INTERVAL);
 
   const handleVisibilityChange = () => {
@@ -143,31 +123,31 @@ export const startUserPresence = (uid) => {
       handleOnline
     );
 
-stopping = (async () => {
-  if (writing) {
-    await writing;
-  }
+    stopping = (async () => {
+      if (writing) {
+        await writing;
+      }
 
-  if (!created || auth.currentUser?.uid !== uid) {
-    return;
-  }
+      if (!created || auth.currentUser?.uid !== uid) {
+        return;
+      }
 
-  try {
-    await deleteDoc(presenceRef);
-  } catch (error) {
-    if (
-      error.code === "permission-denied" &&
-      auth.currentUser?.uid !== uid
-    ) {
-      return;
-    }
+      try {
+        await deleteDoc(presenceRef);
+      } catch (error) {
+        if (
+          error.code === "permission-denied" &&
+          auth.currentUser?.uid !== uid
+        ) {
+          return;
+        }
 
-    console.error(
-      "Помилка видалення сесії:",
-      error
-    );
-  }
-})();
+        console.error(
+          "Помилка видалення сесії:",
+          error
+        );
+      }
+    })();
 
     return stopping;
   };
@@ -189,5 +169,17 @@ export const stopAndRemoveUserPresence = async (uid) => {
     })
   );
 
-  await Promise.allSettled(pending);
+  let timeoutId;
+
+  try {
+    await Promise.race([
+      Promise.allSettled(pending),
+
+      new Promise((resolve) => {
+        timeoutId = setTimeout(resolve, 1500);
+      }),
+    ]);
+  } finally {
+    clearTimeout(timeoutId);
+  }
 };

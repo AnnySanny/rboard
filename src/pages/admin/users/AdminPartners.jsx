@@ -69,7 +69,7 @@ import {
 
 
 const PARTNERS_PER_PAGE = 20;
-const PartnerToast = Swal.mixin({
+const PartnerToast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -167,8 +167,8 @@ const PartnerCounter = ({
         onClick={onClick}
         aria-pressed={selected}
         className={`min-w-0 rounded-xl border p-3 text-left transition sm:p-4 ${selected
-            ? "border-blue-300 bg-blue-50/40"
-            : "border-slate-200 bg-slate-50/60 hover:border-blue-200"
+            ? "border-accent bg-accent-soft/40"
+            : "border-border bg-muted/60 hover:border-accent-border"
             }`}
     >
 
@@ -180,7 +180,7 @@ const PartnerCounter = ({
 
             </div>
 
-            <span className="min-w-0 text-xs font-medium text-slate-500">
+            <span className="min-w-0 text-xs font-medium text-tertiary">
 
                 {label}
 
@@ -835,7 +835,7 @@ const AdminPartners = () => {
         const isPaused =
             partner.statusKey === "paused";
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: isPaused ? "question" : "warning",
 
@@ -921,7 +921,7 @@ const AdminPartners = () => {
             return;
         }
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: "warning",
 
@@ -1077,7 +1077,7 @@ const AdminPartners = () => {
         const enabled =
             partner.statusKey === "terminated";
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: enabled ? "question" : "warning",
 
@@ -1165,9 +1165,9 @@ const AdminPartners = () => {
             {/* ВСТУПНИЙ БЛОК */}
             {/* ===================================== */}
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
 
-                <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-600">
+                <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
 
                     <Handshake
                         size={18}
@@ -1179,14 +1179,14 @@ const AdminPartners = () => {
                 </div>
 
 
-                <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                <h1 className="mt-2 text-3xl font-black tracking-tight text-primary sm:text-4xl">
 
                     Партнери
 
                 </h1>
 
 
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+                <p className="mt-2 max-w-2xl text-sm leading-6 text-secondary">
 
                     Керуйте співпрацею з партнерами RBoard,
                     умовами партнерства та доступними
@@ -1205,32 +1205,32 @@ const AdminPartners = () => {
                             label: "Всього",
                             value: statistics.total,
                             Icon: Handshake,
-                            color: "text-[#2861ed]",
-                            background: "bg-blue-50",
+                            color: "text-accent",
+                            background: "bg-accent-soft",
                         },
                         {
                             key: "active",
                             label: "Активні",
                             value: statistics.active,
                             Icon: CheckCircle2,
-                            color: "text-emerald-600",
-                            background: "bg-emerald-50",
+                            color: "text-success",
+                            background: "bg-success-soft",
                         },
                         {
                             key: "paused",
                             label: "На паузі",
                             value: statistics.paused,
                             Icon: PauseCircle,
-                            color: "text-amber-600",
-                            background: "bg-amber-50",
+                            color: "text-warning",
+                            background: "bg-warning-soft",
                         },
                         {
                             key: "terminated",
                             label: "Неактивні",
                             value: statistics.terminated,
                             Icon: Unlink,
-                            color: "text-red-600",
-                            background: "bg-red-50",
+                            color: "text-danger",
+                            background: "bg-danger-soft",
                         },
                     ].map((item) => (
 
@@ -1267,7 +1267,7 @@ const AdminPartners = () => {
             {/* ПОШУК ТА ФІЛЬТРИ */}
             {/* ===================================== */}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+            <div className="rounded-2xl border border-border bg-surface p-3 shadow-card sm:p-4">
 
                 <UserFilterBar
 
@@ -1342,9 +1342,9 @@ const AdminPartners = () => {
 
                 {/* Кількість та оновлення */}
 
-                <div className="mt-3 flex items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                <div className="mt-3 flex items-center justify-between gap-3 border-t border-border pt-3">
 
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-tertiary">
 
                         {loading || loadError
                             ? "Партнери"
@@ -1357,7 +1357,7 @@ const AdminPartners = () => {
                         onClick={handleRefresh}
                         disabled={loading}
                         title="Оновити список партнерів"
-                        className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-slate-500 transition hover:border-blue-200 hover:text-blue-600 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-3 py-2 text-xs font-medium text-tertiary transition hover:border-accent-border hover:text-accent disabled:opacity-50"
                     >
 
                         <RefreshCw
@@ -1384,14 +1384,14 @@ const AdminPartners = () => {
 
             {loading && (
 
-                <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white">
+                <div className="flex min-h-[180px] flex-col items-center justify-center gap-3 rounded-2xl border border-border bg-surface">
 
                     <Loader2
                         size={26}
-                        className="animate-spin text-[#2861ed]"
+                        className="animate-spin text-accent"
                     />
 
-                    <p className="text-sm text-slate-500">
+                    <p className="text-sm text-tertiary">
                         Завантаження партнерів...
                     </p>
 
@@ -1406,21 +1406,21 @@ const AdminPartners = () => {
 
             {!loading && loadError && (
 
-                <div className="rounded-2xl border border-red-100 bg-red-50 p-5 text-center">
+                <div className="rounded-2xl border border-danger-border bg-danger-soft p-5 text-center">
 
                     <AlertCircle
                         size={25}
-                        className="mx-auto text-red-500"
+                        className="mx-auto text-danger"
                     />
 
-                    <p className="mt-2 text-sm text-red-600">
+                    <p className="mt-2 text-sm text-danger">
                         {loadError}
                     </p>
 
                     <button
                         type="button"
                         onClick={handleRefresh}
-                        className="mt-3 text-xs font-medium text-red-600 hover:underline"
+                        className="mt-3 text-xs font-medium text-danger hover:underline"
                     >
                         Спробувати ще раз
                     </button>
@@ -1438,15 +1438,15 @@ const AdminPartners = () => {
                 !loadError &&
                 filteredPartners.length === 0 && (
 
-                    <div className="rounded-2xl border border-dashed border-slate-300 bg-white px-5 py-12 text-center">
+                    <div className="rounded-2xl border border-dashed border-border-strong bg-surface px-5 py-12 text-center">
 
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
+                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-muted text-tertiary">
 
                             <Handshake size={24} />
 
                         </div>
 
-                        <h3 className="mt-3 text-base font-medium text-slate-800">
+                        <h3 className="mt-3 text-base font-medium text-primary">
 
                             {partners.length === 0
                                 ? "Партнерів поки немає"
@@ -1454,7 +1454,7 @@ const AdminPartners = () => {
 
                         </h3>
 
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-tertiary">
 
                             {partners.length === 0
                                 ? "Надайте користувачу партнерський статус."
@@ -1467,7 +1467,7 @@ const AdminPartners = () => {
                             <button
                                 type="button"
                                 onClick={resetFilters}
-                                className="mt-4 rounded-lg border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-medium text-[#2861ed] transition hover:bg-blue-100"
+                                className="mt-4 rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-xs font-medium text-accent transition hover:bg-accent/20"
                             >
                                 Скинути фільтри
                             </button>
@@ -1526,9 +1526,9 @@ const AdminPartners = () => {
 
                         {/* Пагінація */}
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3">
+                        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
 
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-tertiary">
 
                                 Показано {startIndex + 1}–
                                 {startIndex + visiblePartners.length}
@@ -1551,7 +1551,7 @@ const AdminPartners = () => {
                                             )
                                         }
                                         aria-label="Попередня сторінка"
-                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 disabled:opacity-30"
+                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-tertiary hover:bg-accent-soft disabled:opacity-30"
                                     >
 
                                         <ChevronLeft size={17} />
@@ -1559,7 +1559,7 @@ const AdminPartners = () => {
                                     </button>
 
 
-                                    <span className="text-xs tabular-nums text-slate-500">
+                                    <span className="text-xs tabular-nums text-tertiary">
 
                                         {safePage} / {totalPages}
 
@@ -1577,7 +1577,7 @@ const AdminPartners = () => {
                                             )
                                         }
                                         aria-label="Наступна сторінка"
-                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-blue-50 disabled:opacity-30"
+                                        className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-tertiary hover:bg-accent-soft disabled:opacity-30"
                                     >
 
                                         <ChevronRight size={17} />

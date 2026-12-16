@@ -1,84 +1,78 @@
-import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-import { auth } from "../../firebase";
+
+import { Link, useNavigate } from "react-router-dom";
+
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import { useContest } from "../../context/ContestContext";
 const Footer = () => {
+  const navigate = useNavigate();
+
+
   const {
     canCollectBoots,
     hasFound,
     claimItem,
     claimingBootId,
   } = useContest();
-  const [currentUser, setCurrentUser] = useState(null);
-  const [authLoading, setAuthLoading] = useState(true);
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, (user) => {
-      setCurrentUser(user);
-      setAuthLoading(false);
-    });
-
-    return unsubscribe;
-  }, []);
+  const { status } = useCurrentUser();
 
   return (
     <footer
       id="contacts"
-      className="mt-16 border-t border-slate-200 bg-white"
+      className="mt-16 border-t border-border bg-surface"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div>
-          <p className="text-lg font-black text-slate-950">
+          <p className="text-lg font-black text-primary">
             RBoard
           </p>
 
-          <p className="mt-1 text-sm text-slate-500">
+          <p className="mt-1 text-sm text-tertiary">
             Локальна дошка оголошень для Рахова.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-5 text-sm text-slate-500">
+        <div className="flex flex-wrap items-center gap-5 text-sm text-tertiary">
           <Link
             to="/"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Оголошення
           </Link>
 
           <Link
             to="/about"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Про сервіс
           </Link>
           <Link
             to="/partners"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Партнери
           </Link>
           <Link
             to="/rules"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Правила
           </Link>
           <Link
             to="/contacts"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Контакти
           </Link>
           <Link
             to="/help"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             Допомога
           </Link>
           <a
             href="mailto:rakhivboardinfo@gmail.com"
-            className="transition hover:text-blue-600"
+            className="transition hover:text-accent"
           >
             rakhivboardinfo@gmail.com
           </a>
@@ -101,18 +95,19 @@ const Footer = () => {
         </div>
       </div>
 
-      <div className="border-t border-slate-100">
-        <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-slate-400 sm:px-6">
+      <div className="border-t border-slate-100 dark:border-border">
+        <div className="mx-auto max-w-6xl px-4 py-4 text-center text-xs text-tertiary dark:text-tertiary sm:px-6">
           © {new Date().getFullYear()} RBoard.{" "}
 
 
-          {!authLoading && !currentUser ? (
-            <Link
-              to="/admin-login"
-              className="transition hover:text-blue-600"
+          {status === "guest" ? (
+            <button
+              type="button"
+              onClick={() => navigate("/admin-login")}
+              className="cursor-pointer border-0 bg-transparent p-0 text-inherit transition hover:text-accent"
             >
               Усі права захищені.
-            </Link>
+            </button>
           ) : (
             <span>Усі права захищені.</span>
           )}

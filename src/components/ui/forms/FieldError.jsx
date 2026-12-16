@@ -12,7 +12,7 @@ export default function FieldError({
 
         <p
             id={id}
-            className={`mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-red-600 ${className}`}
+            className={`mt-1.5 flex items-start gap-1.5 text-xs leading-5 text-danger ${className}`}
         >
 
             <AlertCircle

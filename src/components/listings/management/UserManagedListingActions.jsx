@@ -45,7 +45,10 @@ const UserManagedListingActions = ({
         getUserManagedListingEditPath(listing);
 
     const Actions = config.Actions;
-
+    const isRestricted = [
+        "partner_paused",
+        "partner_terminated",
+    ].includes(listing.status);
 
     const isTable = variant === "table";
 
@@ -55,8 +58,8 @@ const UserManagedListingActions = ({
 
 
     const buttonClass = `inline-flex shrink-0 items-center justify-center border transition disabled:cursor-not-allowed disabled:opacity-50 ${compact
-            ? "h-8 w-8 rounded-lg"
-            : "h-11 w-11 rounded-xl"
+        ? "h-8 w-8 rounded-lg"
+        : "h-11 w-11 rounded-xl"
         }`;
 
 
@@ -65,15 +68,15 @@ const UserManagedListingActions = ({
         <div
             className={
                 isCard
-                    ? "mt-auto border-t border-slate-100 pt-2.5"
+                    ? "mt-auto border-t border-border pt-2.5"
                     : "min-w-0"
             }
         >
 
             <div
                 className={`flex flex-wrap items-center gap-1.5 ${isTable || isModal
-                        ? "justify-end"
-                        : ""
+                    ? "justify-end"
+                    : ""
                     }`}
             >
 
@@ -92,9 +95,9 @@ const UserManagedListingActions = ({
                         }
                         title="Деталі оголошення"
                         aria-label="Деталі оголошення"
-                        className={`inline-flex items-center justify-center gap-1.5 border border-slate-200 bg-slate-50 text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-[#2861ed] disabled:cursor-not-allowed disabled:opacity-50 ${compact
-                                ? "h-8 rounded-lg text-xs"
-                                : "h-11 rounded-xl text-sm"
+                        className={`inline-flex items-center justify-center gap-1.5 border border-border bg-muted text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50 ${compact
+                            ? "h-8 rounded-lg text-xs"
+                            : "h-11 rounded-xl text-sm"
                             } ${isTable
                                 ? compact
                                     ? "w-8"
@@ -121,7 +124,7 @@ const UserManagedListingActions = ({
 
                 {/* Спеціалізовані кнопки партнера */}
 
-                {Actions && (
+                {Actions && !isRestricted && (
 
                     <Actions
                         listing={listing}
@@ -145,15 +148,18 @@ const UserManagedListingActions = ({
                     }}
                     disabled={
                         deleting ||
-                        !editPath
+                        !editPath ||
+                        isRestricted
                     }
                     title={
-                        editPath
-                            ? "Редагувати оголошення"
-                            : "Редагування недоступне"
+                        isRestricted
+                            ? "Оголошення тимчасово обмежене"
+                            : editPath
+                                ? "Редагувати оголошення"
+                                : "Редагування недоступне"
                     }
                     aria-label="Редагувати оголошення"
-                    className={`${buttonClass} border-blue-200 bg-blue-50 text-blue-600 hover:border-blue-300 hover:bg-blue-100`}
+                    className={`${buttonClass} border-accent-border bg-accent-soft text-accent hover:border-accent hover:bg-accent/20`}
                 >
 
                     <Pencil
@@ -173,11 +179,16 @@ const UserManagedListingActions = ({
                     }
                     disabled={
                         deleting ||
-                        !onDelete
+                        !onDelete ||
+                        isRestricted
                     }
-                    title="Видалити оголошення"
+                    title={
+                        isRestricted
+                            ? "Видалення тимчасово недоступне"
+                            : "Видалити оголошення"
+                    }
                     aria-label="Видалити оголошення"
-                    className={`${buttonClass} border-red-200 bg-red-50 text-red-700 hover:border-red-300 hover:bg-red-100`}
+                    className={`${buttonClass} border-danger-border bg-danger-soft text-danger hover:border-danger hover:bg-danger/20`}
                 >
 
                     {deleting ? (

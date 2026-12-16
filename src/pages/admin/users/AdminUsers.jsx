@@ -5,7 +5,7 @@ import {
   useRef,
 } from "react";
 import {
-    managePartnershipWithProgress,
+  managePartnershipWithProgress,
 } from "../../../utils/partners/managePartnership";
 import { Link } from "react-router-dom";
 import {
@@ -14,7 +14,10 @@ import {
   doc,
   onSnapshot,
   updateDoc,
-
+  getDocsFromServer,
+  query,
+  where,
+  Timestamp,
 } from "firebase/firestore";
 import Swal from "sweetalert2";
 
@@ -23,7 +26,13 @@ import {
   ADMIN_LOG_ACTIONS,
 } from "../../../utils/admin/adminLogger";
 import { auth, db } from "../../../firebase";
-import { Settings, Handshake, Unlink } from "lucide-react";
+import {
+  Settings,
+  Handshake,
+  Unlink,
+  RefreshCw,
+  MessageCircle,
+} from "lucide-react";
 import UserStatisticsModal from "../../../components/admin/users/UserStatisticsModal";
 import ResetPasswordModal from "../../../components/admin/users/ResetPasswordModal";
 import {
@@ -31,6 +40,7 @@ import {
 } from "../../../utils/partners/partnerSpecializations";
 import PartnerSpecializationModal from "../../../components/admin/users/PartnerSpecializationModal";
 const Toast = Swal.mixin({
+  background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
   toast: true,
   position: "top-end",
   showConfirmButton: false,
@@ -38,6 +48,7 @@ const Toast = Swal.mixin({
   timer: 3000,
   timerProgressBar: true,
 });
+const ONLINE_TIMEOUT = 5 * 60 * 1000;
 const STATUS_FILTERS = [
   {
     value: "all",
@@ -88,7 +99,31 @@ const SORT_OPTIONS = [
     label: "За ім’ям",
   },
 ];
+const getUserLimitOptions = (total, selectedLimit) => {
+  const options = [10, 25, 50, 100]
+    .filter((limit) => limit < total);
 
+  const step =
+    total >= 1000 ? 100 :
+      total >= 500 ? 50 : 25;
+
+  const middle =
+    Math.round(total / 2 / step) * step;
+
+  const extra =
+    typeof selectedLimit === "number" &&
+      selectedLimit < total &&
+      !options.includes(selectedLimit)
+      ? selectedLimit
+      : middle;
+
+  if (extra > 100 && extra < total) {
+    options.push(extra);
+  }
+
+  return [...new Set(options)]
+    .sort((a, b) => a - b);
+};
 
 const AdminUsers = () => {
   const [users, setUsers] =
@@ -98,7 +133,14 @@ const AdminUsers = () => {
 
   const [listings, setListings] =
     useState([]);
+  const [listingsRefreshKey, setListingsRefreshKey] =
+    useState(0);
 
+  const [listingsUpdatedAt, setListingsUpdatedAt] =
+    useState(null);
+
+  const [listingsError, setListingsError] =
+    useState("");
   const [usersLoading, setUsersLoading] =
     useState(true);
 
@@ -107,8 +149,10 @@ const AdminUsers = () => {
     setListingsLoading,
   ] = useState(true);
 
-  const [loadError, setLoadError] =
+  const [usersError, setLoadError] =
     useState("");
+
+  const loadError = usersError || listingsError;
 
   const [search, setSearch] =
     useState("");
@@ -120,7 +164,8 @@ const AdminUsers = () => {
 
   const [sortOrder, setSortOrder] =
     useState("newest");
-
+  const [visibleUsersLimit, setVisibleUsersLimit] =
+    useState(25);
   const [
     changingBlockId,
     setChangingBlockId,
@@ -235,13 +280,34 @@ const AdminUsers = () => {
 
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(
+    const activeSince = Timestamp.fromMillis(
+      Date.now() - ONLINE_TIMEOUT
+    );
+
+    const sessionsQuery = query(
       collectionGroup(db, "sessions"),
+      where("lastSeenAt", ">=", activeSince)
+    );
+
+    const unsubscribe = onSnapshot(
+      sessionsQuery,
+
       (snapshot) => {
         const presence = {};
+        const now = Date.now();
 
         snapshot.docs.forEach((sessionDoc) => {
-          const uid = sessionDoc.ref.parent.parent?.id;
+          const userRef =
+            sessionDoc.ref.parent.parent;
+
+          // Враховуємо лише сесії з userPresence.
+          if (
+            userRef?.parent.path !== "userPresence"
+          ) {
+            return;
+          }
+
+          const uid = userRef.id;
 
           const lastSeenAt =
             sessionDoc.data().lastSeenAt?.toMillis?.();
@@ -250,7 +316,7 @@ const AdminUsers = () => {
             return;
           }
 
-          // Беремо найновішу сесію користувача
+          // Беремо найновішу сесію користувача.
           if (
             !presence[uid] ||
             lastSeenAt > presence[uid]
@@ -260,8 +326,9 @@ const AdminUsers = () => {
         });
 
         setUserPresence(presence);
-        setPresenceNow(Date.now());
+        setPresenceNow(now);
       },
+
       (error) => {
         console.error(
           "Помилка завантаження онлайн-статусів:",
@@ -271,6 +338,7 @@ const AdminUsers = () => {
     );
 
     return unsubscribe;
+
   }, []);
 
 
@@ -295,81 +363,76 @@ const AdminUsers = () => {
    * - каскадного видалення.
    */
   useEffect(() => {
-    const unsubscribe =
-      onSnapshot(
-        collection(
-          db,
-          "listings"
-        ),
+    let active = true;
 
-        (snapshot) => {
-          const receivedListings =
-            snapshot.docs.map(
-              (document) => {
-                const data =
-                  document.data();
+    const loadListings = async () => {
+      setListingsLoading(true);
+      setListingsError("");
 
-                return {
-                  id:
-                    document.id,
+      try {
+        const snapshot = await getDocsFromServer(
+          collection(db, "listings")
+        );
 
-                  authorUid:
-                    data.author
-                      ?.uid ||
-                    null,
+        if (!active) return;
 
-                  title:
-                    data.title ||
-                    "",
+        const receivedListings = snapshot.docs.map(
+          (document) => {
+            const data = document.data();
 
-                  status:
-                    data.status ||
-                    "pending",
+            return {
+              id: document.id,
 
-                  type:
-                    data.type ||
-                    "Інше",
+              authorUid:
+                data.author?.uid || null,
 
-                  views:
-                    Number(
-                      data.views ??
-                      0
-                    ),
+              title:
+                data.title || "",
 
-                  createdAt:
-                    data.createdAt ||
-                    null,
-                };
-              }
-            );
+              status:
+                data.status || "pending",
 
-          setListings(
-            receivedListings
-          );
+              type:
+                data.type || "Інше",
 
-          setListingsLoading(
-            false
-          );
-        },
+              views:
+                Number(data.views ?? 0),
 
-        (error) => {
-          console.error(
-            "Помилка завантаження оголошень:",
-            error
-          );
+              createdAt:
+                data.createdAt || null,
+            };
+          }
+        );
 
-          setLoadError(
-            "Не вдалося завантажити дані оголошень."
-          );
+        setListings(receivedListings);
 
-          setListingsLoading(
-            false
-          );
+        setListingsUpdatedAt(Date.now());
+
+      } catch (error) {
+        if (!active) return;
+
+        console.error(
+          "Помилка завантаження оголошень:",
+          error
+        );
+
+        setListingsError(
+          "Не вдалося завантажити дані оголошень."
+        );
+
+      } finally {
+        if (active) {
+          setListingsLoading(false);
         }
-      );
+      }
+    };
 
-    return unsubscribe;
-  }, []);
+    loadListings();
+
+    return () => {
+      active = false;
+    };
+  }, [listingsRefreshKey]);
 
   /*
    * Формуємо статистику
@@ -460,7 +523,7 @@ const AdminUsers = () => {
               !user.blocked &&
               typeof userPresence[user.id] === "number" &&
               presenceNow - userPresence[user.id] >= 0 &&
-              presenceNow - userPresence[user.id] < 5 * 60 * 1000,
+              presenceNow - userPresence[user.id] < ONLINE_TIMEOUT,
             listings:
               userListings,
 
@@ -592,7 +655,25 @@ const AdminUsers = () => {
       statusFilter,
       sortOrder,
     ]);
+  const totalFilteredUsers = filteredUsers.length;
 
+  const userLimitOptions = getUserLimitOptions(
+    totalFilteredUsers,
+    visibleUsersLimit
+  );
+
+  const selectedUserLimit =
+    visibleUsersLimit === "all" ||
+      visibleUsersLimit >= totalFilteredUsers
+      ? "all"
+      : String(visibleUsersLimit);
+
+  const visibleUsers = filteredUsers.slice(
+    0,
+    visibleUsersLimit === "all"
+      ? totalFilteredUsers
+      : visibleUsersLimit
+  );
 
 
   const handleResetPassword = async (user, newPassword) => {
@@ -697,6 +778,7 @@ const AdminUsers = () => {
 
       const result =
         await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           icon: willBlock
             ? "warning"
             : "question",
@@ -816,6 +898,7 @@ const AdminUsers = () => {
             user.login || "Без імені",
         });
         await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           toast: true,
           position: "top-end",
           icon: "success",
@@ -839,6 +922,7 @@ const AdminUsers = () => {
         );
 
         await Swal.fire({
+          background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
           toast: true,
           position: "top-end",
           icon: "error",
@@ -864,80 +948,85 @@ const AdminUsers = () => {
   const handleTogglePartner = async (
     user,
     { enabled, partnerType = user.partnerType || "" }
-) => {
+  ) => {
 
     if (
-        changingPartnerId ||
-        deletingId ||
-        changingBlockId
+      changingPartnerId ||
+      deletingId ||
+      changingBlockId
     ) return;
 
     setChangingPartnerId(user.id);
 
     try {
 
-        const result =
-            await managePartnershipWithProgress({
-                uid: user.id,
-                enabled,
-                partnerType,
-            });
-
-        setPartnerUser(null);
-
-        if (!result.changed) return;
-
-        const titles = {
-            granted: "Партнерство успішно надано",
-            updated: "Спеціалізацію оновлено",
-            terminated: "Партнерство розірвано",
-            restored: "Партнерство відновлено",
-        };
-
-        Toast.fire({
-            icon: "success",
-            title: titles[result.action],
-
-            ...(result.affectedListings > 0
-                ? {
-                    text: `Оголошень змінено: ${result.affectedListings}`,
-                }
-                : {}),
+      const result =
+        await managePartnershipWithProgress({
+          uid: user.id,
+          enabled,
+          partnerType,
         });
+
+      setPartnerUser(null);
+
+      if (!result.changed) return;
+      if (result.affectedListings > 0) {
+        setListingsRefreshKey(
+          (current) => current + 1
+        );
+      }
+      const titles = {
+        granted: "Партнерство успішно надано",
+        updated: "Спеціалізацію оновлено",
+        terminated: "Партнерство розірвано",
+        restored: "Партнерство відновлено",
+      };
+
+      Toast.fire({
+        icon: "success",
+        title: titles[result.action],
+
+        ...(result.affectedListings > 0
+          ? {
+            text: `Оголошень змінено: ${result.affectedListings}`,
+          }
+          : {}),
+      });
 
     } catch (error) {
 
-        console.error(
-            "Помилка керування партнерством:",
-            error
-        );
+      console.error(
+        "Помилка керування партнерством:",
+        error
+      );
 
-        Toast.fire({
-            icon: "error",
-            title: error.message ||
-                "Не вдалося змінити партнерство",
-        });
+      Toast.fire({
+        icon: "error",
+        title: error.message ||
+          "Не вдалося змінити партнерство",
+      });
 
     } finally {
 
-        setChangingPartnerId(null);
+      setChangingPartnerId(null);
 
     }
 
-};
+  };
 
 
   const handleDelete = async (user) => {
     if (deletingId) return;
 
     const result = await Swal.fire({
+      background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
       icon: "warning",
       title: "Повністю видалити користувача?",
       html: `
-      <div style="line-height:1.7;color:#64748b">
+      <div style="line-height:1.7;color:rgb(var(--color-tertiary))">
         <p>
           Користувача
-          <strong style="color:#0f172a">
+          <strong style="color:rgb(var(--color-primary))">
             ${escapeHtml(user.login || "Без імені")}
           </strong>
           буде видалено назавжди.
@@ -950,7 +1039,7 @@ const AdminUsers = () => {
           перегляди та записи обраного.
         </p>
 
-        <p style="margin-top:12px;color:#dc2626;font-weight:600">
+        <p style="margin-top:12px;color:rgb(var(--color-danger));font-weight:600">
           Цю дію неможливо скасувати.
         </p>
       </div>
@@ -1001,7 +1090,11 @@ const AdminUsers = () => {
           "Не вдалося повністю видалити користувача."
         );
       }
-
+      setListings((current) =>
+        current.filter(
+          (listing) => listing.authorUid !== user.id
+        )
+      );
       // Закриваємо відкриту модалку статистики.
       setStatisticsUser((current) =>
         current?.id === user.id ? null : current
@@ -1038,6 +1131,7 @@ const AdminUsers = () => {
       );
 
       await Swal.fire({
+        background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         icon: "error",
         title: "Не вдалося завершити видалення",
         text:
@@ -1057,18 +1151,18 @@ const AdminUsers = () => {
   return (
     <div className="space-y-6">
       {/* Заголовок */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+      <section className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+            <span className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
               Адміністрування
             </span>
 
-            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+            <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
               Користувачі
             </h1>
 
-            <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
+            <p className="mt-2 max-w-2xl text-sm leading-6 text-secondary">
               Керуйте користувачами,
               їхнім доступом та
               оголошеннями.
@@ -1077,7 +1171,7 @@ const AdminUsers = () => {
 
           {!loading &&
             !loadError && (
-              <div className="flex flex-nowrap items-center gap-1 sm:flex-wrap sm:gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <CounterBadge
                   label="Всього"
                   value={
@@ -1095,7 +1189,15 @@ const AdminUsers = () => {
                   }
                   green
                 />
-
+                <CounterBadge
+                  label="На платформі"
+                  value={
+                    usersWithStatistics.filter(
+                      (user) => user.online
+                    ).length
+                  }
+                  online
+                />
                 <CounterBadge
                   label="Заблоковані"
                   value={
@@ -1110,12 +1212,56 @@ const AdminUsers = () => {
             )}
         </div>
       </section>
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-surface px-4 py-3">
 
+        <div className="min-w-0">
+          <p className="text-sm font-semibold text-secondary">
+            Статистика оголошень
+          </p>
+
+          <p className="text-xs text-tertiary">
+            {listingsUpdatedAt
+              ? `Оновлено: ${new Date(
+                listingsUpdatedAt
+              ).toLocaleString("uk-UA")}`
+              : "Дані ще не завантажено"}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          disabled={
+            listingsLoading ||
+            Boolean(deletingId) ||
+            Boolean(changingPartnerId)
+          }
+          onClick={() =>
+            setListingsRefreshKey(
+              (current) => current + 1
+            )
+          }
+          className="inline-flex items-center gap-2 rounded-lg border border-border px-3 py-2 text-sm font-semibold text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:cursor-not-allowed disabled:opacity-50"
+        >
+          <RefreshCw
+            size={15}
+            className={
+              listingsLoading
+                ? "animate-spin"
+                : ""
+            }
+          />
+
+          {listingsLoading
+            ? "Оновлення..."
+            : "Оновити"}
+        </button>
+
+      </div>
       {/* Пошук + фільтри */}
-      <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5">
-        <div className="flex flex-col gap-3 lg:flex-row">
+      <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-5">
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap">
           {/* Пошук */}
-          <div className="relative flex-1">
+          <div className="relative flex-1 lg:min-w-[240px]">
             <SearchIcon />
 
             <input
@@ -1127,7 +1273,7 @@ const AdminUsers = () => {
                 )
               }
               placeholder="Пошук за ім’ям, телефоном, поштою..."
-              className="h-12 w-full rounded-xl border border-slate-200 bg-slate-50 pl-12 pr-4 text-sm font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full rounded-xl border border-border bg-input pl-12 pr-4 text-sm font-medium text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             />
           </div>
 
@@ -1142,7 +1288,7 @@ const AdminUsers = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-border bg-input px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             >
               {STATUS_FILTERS.map(
                 (option) => (
@@ -1172,7 +1318,7 @@ const AdminUsers = () => {
                   event.target.value
                 )
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-slate-50 px-4 pr-10 text-sm font-semibold text-slate-700 outline-none transition focus:border-blue-500 focus:bg-white focus:ring-4 focus:ring-blue-100"
+              className="h-12 w-full appearance-none rounded-xl border border-border bg-input px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20"
             >
               {SORT_OPTIONS.map(
                 (option) => (
@@ -1192,15 +1338,45 @@ const AdminUsers = () => {
 
             <SelectArrow />
           </div>
+          {/* Кількість користувачів */}
+          <div className="relative lg:w-56">
+            <select
+              aria-label="Кількість показаних користувачів"
+              value={selectedUserLimit}
+              disabled={totalFilteredUsers === 0 || loading}
+              onChange={(event) =>
+                setVisibleUsersLimit(
+                  event.target.value === "all"
+                    ? "all"
+                    : Number(event.target.value)
+                )
+              }
+              className="h-12 w-full appearance-none rounded-xl border border-border bg-input px-4 pr-10 text-sm font-semibold text-secondary outline-none transition focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {userLimitOptions.map((limit) => (
+                <option key={limit} value={limit}>
+                  Показано: {limit} із {totalFilteredUsers}
+                </option>
+              ))}
+
+              <option value="all">
+                {totalFilteredUsers === 0
+                  ? "Показано: 0"
+                  : `Показано: усі (${totalFilteredUsers})`}
+              </option>
+            </select>
+
+            <SelectArrow />
+          </div>
         </div>
       </section>
 
       {/* Завантаження */}
       {loading && (
-        <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+        <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+          <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-border border-t-accent" />
 
-          <p className="mt-4 text-sm font-semibold text-slate-500">
+          <p className="mt-4 text-sm font-semibold text-tertiary">
             Завантаження
             користувачів...
           </p>
@@ -1210,8 +1386,8 @@ const AdminUsers = () => {
       {/* Помилка */}
       {!loading &&
         loadError && (
-          <section className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center">
-            <p className="font-semibold text-red-700">
+          <section className="rounded-3xl border border-danger-border bg-danger-soft px-6 py-10 text-center">
+            <p className="font-semibold text-danger">
               {loadError}
             </p>
           </section>
@@ -1222,17 +1398,17 @@ const AdminUsers = () => {
         !loadError &&
         filteredUsers.length ===
         0 && (
-          <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-100 text-slate-400">
+          <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-tertiary">
               <UsersIcon />
             </div>
 
-            <h2 className="mt-4 text-lg font-black text-slate-900">
+            <h2 className="mt-4 text-lg font-black text-primary">
               Користувачів не
               знайдено
             </h2>
 
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-tertiary">
               Спробуйте змінити
               пошук або фільтри.
             </p>
@@ -1244,17 +1420,17 @@ const AdminUsers = () => {
         !loadError &&
         filteredUsers.length >
         0 && (
-          <section className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+          <section className="overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
             {/* DESKTOP */}
             <div className="hidden w-full xl:block">
               <table className="w-full table-fixed">
                 <colgroup>
                   <col style={{ width: "25%" }} />
                   <col style={{ width: "15%" }} />
-                  <col style={{ width: "36%" }} />
-                  <col style={{ width: "24%" }} />
+                  <col style={{ width: "34%" }} />
+                  <col style={{ width: "28%" }} />
                 </colgroup>
-                <thead className="border-b border-slate-200 bg-slate-50">
+                <thead className="border-b border-border bg-muted">
                   <tr>
                     <TableHeader>
                       Користувач
@@ -1275,10 +1451,11 @@ const AdminUsers = () => {
                   </tr>
                 </thead>
 
-                <tbody className="divide-y divide-slate-100">
-                  {filteredUsers.map(
-                    (user) => (
+                <tbody className="divide-y divide-border">
+                  {visibleUsers.map(
+                    (user, index) => (
                       <UserRow
+                        index={index + 1}
                         key={
                           user.id
                         }
@@ -1327,8 +1504,8 @@ const AdminUsers = () => {
             </div>
 
             {/* MOBILE / TABLET */}
-            <div className="space-y-4 bg-[#f5f8ff] p-3 sm:p-5 xl:hidden">
-              {filteredUsers.map(
+            <div className="space-y-4 bg-[#f5f8ff] dark:bg-page p-3 sm:p-5 xl:hidden">
+              {visibleUsers.map(
                 (user) => (
                   <UserMobileCard
                     key={user.id}
@@ -1468,7 +1645,7 @@ const UserNameLink = ({ user }) => {
     <Link
       to={`/dashboard/users/${encodeURIComponent(user.id)}`}
       title={user.login || "Без імені"}
-      className="group/name relative block w-full min-w-0 max-w-[180px] overflow-hidden font-black text-slate-900 transition-colors hover:text-blue-600"
+      className="group/name relative block w-full min-w-0 max-w-[180px] overflow-hidden font-black text-primary transition-colors hover:text-accent"
       style={{
         "--name-overflow": `-${overflow}px`,
         "--name-duration": `${Math.max(2, overflow / 35)}s`,
@@ -1492,7 +1669,7 @@ const UserNameLink = ({ user }) => {
       {overflow > 0 && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 hidden overflow-hidden bg-white group-hover/name:block group-focus-visible/name:block"
+          className="pointer-events-none absolute inset-0 hidden overflow-hidden bg-surface group-hover/name:block group-focus-visible/name:block"
         >
           <span className="user-name-scroll block w-max whitespace-nowrap">
             {user.login || "Без імені"}
@@ -1517,17 +1694,21 @@ const UserRow = ({
   onDelete,
   changingPartner,
   onTogglePartner,
+  index,
 }) => {
   return (
     <tr
       className={`transition ${user.blocked
-        ? "bg-red-50/70 hover:bg-red-50"
-        : "hover:bg-slate-50/80"
+        ? "bg-danger-soft/70 hover:bg-danger-soft"
+        : "hover:bg-hover/80"
         }`}
     >
       {/* Користувач */}
       <td className="px-6 py-5">
         <div className="flex items-center gap-3">
+          <span className="flex h-7 min-w-[28px] shrink-0 items-center justify-center self-center rounded-lg bg-muted px-1.5 text-xs font-semibold tabular-nums text-tertiary">
+            {index}
+          </span>
           <UserAvatar
             name={user.login}
             avatarUrl={user.avatarUrl}
@@ -1539,7 +1720,7 @@ const UserRow = ({
               {user.partner && (
                 <span
                   title={getPartnerSpecializationLabel(user.partnerType)}
-                  className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800"
+                  className="inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-soft px-2 py-1 text-[10px] font-bold text-warning"
                 >
                   <Handshake size={12} />
                   {getPartnerSpecializationLabel(user.partnerType)}
@@ -1555,7 +1736,7 @@ const UserRow = ({
             </div>
 
 
-            <p className="mt-1 text-xs text-slate-400">
+            <p className="mt-1 text-xs text-tertiary">
               {formatDate(
                 user.createdAt
               )}
@@ -1569,7 +1750,7 @@ const UserRow = ({
           className="
       w-full overflow-hidden text-ellipsis
       whitespace-nowrap
-      text-xs font-bold text-blue-600
+      text-xs font-bold text-accent
     "
           title={user.email || user.phone || "Не вказано"}
         >
@@ -1593,6 +1774,7 @@ const UserRow = ({
               onStatistics
             }
           />
+          <ChatButton user={user} />
           <PartnerButton
             partner={user.partner}
             loading={changingPartner}
@@ -1649,20 +1831,20 @@ const UserMobileCard = ({
   return (
     <article
       className={`relative overflow-hidden rounded-2xl
-    border p-4 shadow-sm transition-all duration-200
-    sm:p-5 hover:shadow-md ${user.blocked
-          ? "border-red-200 bg-red-50/70 hover:border-red-300"
-          : "border-slate-200 bg-white hover:border-blue-200"
+    border p-4 shadow-card transition-all duration-200
+    sm:p-5 hover:shadow-elevated ${user.blocked
+          ? "border-danger-border bg-danger-soft/70 hover:border-danger"
+          : "border-border bg-surface hover:border-accent-border"
         }`}
     >
       <div
         className={`
     absolute inset-x-0 top-0 h-[3px]
     ${user.blocked
-            ? "bg-red-400"
+            ? "bg-danger"
             : user.online
-              ? "bg-emerald-400"
-              : "bg-blue-500"
+              ? "bg-success"
+              : "bg-accent"
           }
   `}
       />
@@ -1674,14 +1856,14 @@ const UserMobileCard = ({
 
         <div className="min-w-0 flex-1">
           {user.partner && (
-            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-2 py-1 text-[10px] font-bold text-amber-800">
+            <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-warning-border bg-warning-soft px-2 py-1 text-[10px] font-bold text-warning">
               <Handshake size={12} />
               {getPartnerSpecializationLabel(user.partnerType)}
             </span>
           )}
           <Link
             to={`/dashboard/users/${encodeURIComponent(user.id)}`}
-            className="block w-fit max-w-full truncate text-sm font-black text-slate-900 transition hover:text-blue-600"
+            className="block w-fit max-w-full truncate text-sm font-black text-primary transition hover:text-accent"
             title={`Переглянути профіль: ${user.login || "Без імені"}`}
           >
             {user.login || "Без імені"}
@@ -1692,18 +1874,18 @@ const UserMobileCard = ({
               online={user.online}
             />
           </div>
-          <p className="mt-1 break-all text-xs font-medium text-slate-500">
+          <p className="mt-1 break-all text-xs font-medium text-tertiary">
             {user.email || user.phone || "Контакт не вказано"}
           </p>
 
-          <p className="mt-1 text-[11px] text-slate-400">
+          <p className="mt-1 text-[11px] text-tertiary">
             Реєстрація: {formatDate(user.createdAt)}
           </p>
         </div>
 
         <Link
           to={`/dashboard/users/${encodeURIComponent(user.id)}`}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-slate-200 text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-border text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent"
           aria-label="Переглянути профіль"
         >
           <svg
@@ -1722,7 +1904,7 @@ const UserMobileCard = ({
       </div>
 
 
-      <div className="mt-4 rounded-2xl border border-slate-100 bg-slate-50 p-3">
+      <div className="mt-4 rounded-2xl border border-border bg-muted p-3">
 
         <ListingsStats
           user={user}
@@ -1731,14 +1913,15 @@ const UserMobileCard = ({
 
       </div>
 
-      <div className="mt-4 grid grid-cols-5 gap-2">
+      <div className="mt-4 grid grid-cols-3 justify-items-center gap-2 min-[400px]:grid-cols-6">
 
         {/* Статистика */}
 
         <StatisticsButton
           onClick={onStatistics}
         />
-
+        {/* Написати користувачу */}
+        <ChatButton user={user} />
         {/* Партнерство */}
 
         <PartnerButton
@@ -1794,22 +1977,22 @@ const ListingsStats = ({
       key: "approved",
       label: "Активні",
       value: user.approved || 0,
-      color: "text-emerald-600",
-      background: "bg-emerald-500",
+      color: "text-success",
+      background: "bg-success",
     },
     {
       key: "pending",
       label: "Перевірка",
       value: user.pending || 0,
-      color: "text-amber-600",
-      background: "bg-amber-400",
+      color: "text-warning",
+      background: "bg-warning",
     },
     {
       key: "cancelled",
       label: "Скасовані",
       value: user.cancelled || 0,
-      color: "text-red-600",
-      background: "bg-red-400",
+      color: "text-danger",
+      background: "bg-danger",
     },
   ];
 
@@ -1823,17 +2006,17 @@ const ListingsStats = ({
         }`}>
 
         {mobile && (
-          <span className="text-xs font-medium text-slate-500">
+          <span className="text-xs font-medium text-tertiary">
             Оголошення
           </span>
         )}
 
-        <span className="text-xl font-bold tabular-nums tracking-tight text-slate-900">
+        <span className="text-xl font-bold tabular-nums tracking-tight text-primary">
           {total}
         </span>
 
         {!mobile && (
-          <span className="text-xs text-slate-400">
+          <span className="text-xs text-tertiary">
             оголошень
           </span>
         )}
@@ -1843,7 +2026,7 @@ const ListingsStats = ({
 
       {/* Діаграма */}
 
-      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+      <div className="flex h-1.5 w-full overflow-hidden rounded-full bg-hover">
 
         {total > 0 && items.map((item) => (
 
@@ -1892,7 +2075,7 @@ const ListingsStats = ({
 
             </div>
 
-            <span className={`text-slate-500 ${mobile ? "text-xs" : "text-[10px]"
+            <span className={`text-tertiary ${mobile ? "text-xs" : "text-[10px]"
               }`}>
 
               {item.label}
@@ -1920,18 +2103,18 @@ const UserStatus = ({
 }) => (
   <span
     className={`inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium ${blocked
-      ? "text-red-600"
+      ? "text-danger"
       : online
-        ? "text-emerald-600"
-        : "text-slate-400"
+        ? "text-success"
+        : "text-tertiary"
       }`}
   >
     <span
       className={`h-2 w-2 shrink-0 rounded-full ${blocked
-        ? "bg-red-500"
+        ? "bg-danger"
         : online
-          ? "bg-emerald-500"
-          : "bg-slate-400"
+          ? "bg-success"
+          : "bg-tertiary"
         }`}
     />
 
@@ -1953,12 +2136,49 @@ const StatisticsButton = ({
   <button
     type="button"
     onClick={onClick}
-    className="flex h-10 w-10 items-center justify-center rounded-xl border border-blue-100 bg-blue-50 text-blue-600 transition hover:border-blue-200 hover:bg-blue-100"
+    className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition hover:border-accent-border hover:bg-accent/20"
     title="Статистика"
   >
     <ChartIcon />
   </button>
 );
+const ChatButton = ({ user }) => {
+  const disabled =
+    user.blocked ||
+    user.role === "admin" ||
+    user.id === auth.currentUser?.uid;
+
+  if (disabled) {
+    return (
+      <button
+        type="button"
+        disabled
+        title="Листування недоступне"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-muted text-tertiary opacity-50 cursor-not-allowed"
+      >
+        <MessageCircle size={19} strokeWidth={1.8} />
+      </button>
+    );
+  }
+
+  return (
+    <Link
+      to={`/dashboard/chats?to=${encodeURIComponent(user.id)}`}
+      state={{
+        supportRecipient: {
+          uid: user.id,
+          name: user.login || "Користувач",
+          avatarUrl: user.avatarUrl || null,
+        },
+      }}
+      title="Написати користувачу"
+      aria-label="Написати користувачу"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition hover:border-accent hover:bg-accent/20"
+    >
+      <MessageCircle size={19} strokeWidth={1.8} />
+    </Link>
+  );
+};
 const PartnerButton = ({
   partner,
   loading,
@@ -1972,8 +2192,8 @@ const PartnerButton = ({
     title={partner ? "Скасувати партнерство" : "Зробити партнером"}
     aria-label={partner ? "Скасувати партнерство" : "Зробити партнером"}
     className={`flex h-10 w-10 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-50 ${partner
-      ? "border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
-      : "border-slate-200 bg-slate-50 text-slate-500 hover:border-amber-200 hover:bg-amber-50 hover:text-amber-700"
+      ? "border-danger-border bg-danger-soft text-danger hover:bg-danger/15"
+      : "border-border bg-muted text-tertiary hover:border-warning-border hover:bg-warning-soft hover:text-warning"
       }`}
   >
     {loading ? (
@@ -1995,8 +2215,8 @@ const BlockButton = ({
     onClick={onClick}
     disabled={loading}
     className={`flex h-10 w-10 items-center justify-center rounded-xl border transition disabled:cursor-not-allowed disabled:opacity-50 ${blocked
-      ? "border-emerald-100 bg-emerald-50 text-emerald-600 hover:bg-emerald-100"
-      : "border-red-100 bg-red-50 text-red-600 hover:bg-red-100"
+      ? "border-success-border bg-success-soft text-success hover:bg-success/15"
+      : "border-danger-border bg-danger-soft text-danger hover:bg-danger/15"
       }`}
     title={
       blocked
@@ -2024,11 +2244,11 @@ const ResetPasswordButton = ({
     disabled={loading || disabled}
     className="
       flex h-10 w-10 items-center justify-center
-      rounded-xl border border-slate-200
-      bg-slate-50 text-slate-600
+      rounded-xl border border-border
+      bg-muted text-secondary
       transition
-      hover:border-blue-200
-      hover:bg-blue-50 hover:text-blue-600
+      hover:border-accent-border
+      hover:bg-accent-soft hover:text-accent
       disabled:cursor-not-allowed
       disabled:opacity-50
     "
@@ -2050,7 +2270,7 @@ const DeleteButton = ({
     type="button"
     onClick={onClick}
     disabled={loading}
-    className="flex h-10 w-10 items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 transition hover:border-red-200 hover:bg-red-100 hover:text-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+    className="flex h-10 w-10 items-center justify-center rounded-xl border border-danger-border bg-danger-soft text-danger transition hover:border-danger-border hover:bg-danger/15 hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
     title="Видалити користувача"
   >
     {loading ? (
@@ -2070,23 +2290,26 @@ const CounterBadge = ({
   value,
   green,
   red,
+  online,
 }) => {
   let className =
-    "bg-blue-50 text-blue-700";
+    "bg-accent-soft text-accent";
 
   if (green) {
     className =
-      "bg-emerald-50 text-emerald-700";
+      "bg-success-soft text-success";
   }
 
   if (red) {
     className =
-      "bg-red-50 text-red-700";
+      "bg-danger-soft text-danger";
   }
-
+  if (online) {
+    className = "bg-teal-50 dark:bg-teal-500/15 text-teal-600 dark:text-teal-300";
+  }
   return (
     <div
-      className={`whitespace-nowrap rounded-lg px-2 py-1.5 text-[10px] font-semibold sm:rounded-xl sm:px-4 sm:py-2 sm:text-sm sm:font-bold ${className}`}
+      className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 text-[11px] font-medium sm:px-3 sm:py-2 sm:text-xs ${className}`}
     >
       {label}: {value}
     </div>
@@ -2098,7 +2321,7 @@ const TableHeader = ({
   alignRight,
 }) => (
   <th
-    className={`px-6 py-4 text-xs font-bold uppercase tracking-wide text-slate-400 ${alignRight
+    className={`px-6 py-4 text-xs font-bold uppercase tracking-wide text-tertiary ${alignRight
       ? "text-right"
       : "text-left"
       }`}
@@ -2127,7 +2350,7 @@ const UserAvatar = ({
     failedAvatarUrl !== avatarUrl;
 
   return (
-    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-100 text-sm font-black text-blue-700">
+    <div className="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-accent-soft text-sm font-black text-accent">
 
       {hasAvatar ? (
 
@@ -2218,7 +2441,7 @@ const escapeHtml = (
  */
 const SearchIcon = () => (
   <svg
-    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-400"
+    className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-tertiary"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -2235,7 +2458,7 @@ const SearchIcon = () => (
 
 const SelectArrow = () => (
   <svg
-    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
+    className="pointer-events-none absolute right-4 top-1/2 h-4 w-4 -translate-y-1/2 text-tertiary"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"

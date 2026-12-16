@@ -32,10 +32,10 @@ import {
 // =====================================
 
 const headerClass =
-    "px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-slate-500";
+    "px-3 py-3 text-left text-xs font-medium whitespace-nowrap text-tertiary";
 
 const cellClass =
-    "px-3 py-3 align-middle text-sm text-slate-700";
+    "px-3 py-3 align-middle text-sm text-secondary";
 
 
 // =====================================
@@ -89,7 +89,7 @@ const ListingTableRow = ({
 
     return (
 
-        <tr className="border-b border-slate-100 transition hover:bg-blue-50/30 last:border-b-0">
+        <tr className="border-b border-border transition hover:bg-accent-soft/30 last:border-b-0">
 
 
             {/* ========================== */}
@@ -111,11 +111,11 @@ const ListingTableRow = ({
                         }
                         title="Переглянути деталі"
                         aria-label="Переглянути деталі оголошення"
-                        className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-200 bg-slate-50 transition hover:border-blue-300 disabled:cursor-default"
+                        className="relative flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted transition hover:border-accent disabled:cursor-default"
                     >
 
                         <ImageOff
-                            className="h-5 w-5 text-slate-300"
+                            className="h-5 w-5 text-tertiary"
                             strokeWidth={1.5}
                         />
 
@@ -150,7 +150,7 @@ const ListingTableRow = ({
                                 onOpenDetails?.(listing.id)
                             }
                             title={listing.title || "Без назви"}
-                            className="line-clamp-2 text-left text-sm font-medium leading-5 text-slate-900 transition hover:text-[#2861ed] disabled:cursor-default"
+                            className="line-clamp-2 text-left text-sm font-medium leading-5 text-primary transition hover:text-accent disabled:cursor-default"
                         >
 
                             {listing.title || "Без назви"}
@@ -160,7 +160,7 @@ const ListingTableRow = ({
 
                         {location && (
 
-                            <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-slate-500">
+                            <div className="mt-1 flex min-w-0 items-center gap-1 text-xs text-tertiary">
 
                                 <MapPin
                                     className="h-3.5 w-3.5 shrink-0"
@@ -183,7 +183,7 @@ const ListingTableRow = ({
 
                         <div className="mt-1.5 flex flex-wrap items-center gap-1">
 
-                            <span className="inline-flex rounded-md border border-blue-100 bg-blue-50 px-1.5 py-0.5 text-[10px] font-medium text-[#2861ed]">
+                            <span className="inline-flex rounded-md border border-accent-border bg-accent-soft px-1.5 py-0.5 text-[10px] font-medium text-accent">
 
                                 {listing.type || "Інше"}
 
@@ -192,7 +192,7 @@ const ListingTableRow = ({
 
                             {listing.listingKind === "partner" && (
 
-                                <span className="inline-flex rounded-md border border-violet-100 bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700">
+                                <span className="inline-flex rounded-md border border-violet-100 bg-violet-50 px-1.5 py-0.5 text-[10px] font-medium text-violet-700 dark:border-violet-500/30 dark:bg-violet-500/10 dark:text-violet-300">
 
                                     {config.label}
 
@@ -247,7 +247,7 @@ const ListingTableRow = ({
 
                 ) : (
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         —
                     </span>
 
@@ -267,7 +267,7 @@ const ListingTableRow = ({
                         listing.createdAt,
                         false
                     )}
-                    className="whitespace-nowrap text-xs tabular-nums text-slate-600"
+                    className="whitespace-nowrap text-xs tabular-nums text-secondary"
                 >
 
                     {formatListingDate(
@@ -292,8 +292,8 @@ const ListingTableRow = ({
 
 
                         <div className={`whitespace-nowrap text-xs font-medium tabular-nums ${isExpired
-                            ? "text-slate-500"
-                            : "text-emerald-700"
+                            ? "text-tertiary"
+                            : "text-success"
                             }`}>
 
                             {formatListingDate(
@@ -305,7 +305,7 @@ const ListingTableRow = ({
 
                         {remainingTime && (
 
-                            <div className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-slate-500">
+                            <div className="inline-flex items-center gap-1 whitespace-nowrap text-[11px] text-tertiary">
 
                                 <Clock3
                                     className="h-3 w-3"
@@ -321,7 +321,7 @@ const ListingTableRow = ({
 
                         {isExpired && (
 
-                            <div className="text-[11px] text-slate-400">
+                            <div className="text-[11px] text-tertiary">
 
                                 Термін закінчено
 
@@ -333,7 +333,7 @@ const ListingTableRow = ({
 
                 ) : (
 
-                    <span className="text-xs text-slate-400">
+                    <span className="text-xs text-tertiary">
                         —
                     </span>
 
@@ -349,8 +349,8 @@ const ListingTableRow = ({
             <td className={cellClass}>
 
                 <div className={`flex items-center gap-1.5 whitespace-nowrap text-xs ${Number(listing.views) > 0
-                    ? "text-[#2861ed]"
-                    : "text-slate-400"
+                    ? "text-accent"
+                    : "text-tertiary"
                     }`}>
 
                     <Eye
@@ -419,7 +419,7 @@ const UserManagedListingsTable = ({
 
     return (
 
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
 
 
             {/* Горизонтальна прокрутка */}
@@ -457,7 +457,7 @@ const UserManagedListingsTable = ({
 
                     {/* Заголовок таблиці */}
 
-                    <thead className="border-b border-slate-200 bg-slate-50">
+                    <thead className="border-b border-border bg-muted">
 
                         <tr>
 

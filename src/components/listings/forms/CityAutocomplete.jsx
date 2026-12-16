@@ -270,10 +270,10 @@ export default function CityAutocomplete({
         >
             <label
                 htmlFor="listing-city"
-                className="mb-2 block text-sm font-semibold text-slate-700"
+                className="mb-2 block text-sm font-semibold text-secondary"
             >
                 Населений пункт{" "}
-                <span className="text-red-500">
+                <span className="text-danger">
                     *
                 </span>
             </label>
@@ -291,28 +291,27 @@ export default function CityAutocomplete({
                     }}
                     placeholder="Наприклад: Рахів, Білин, Ясіня"
                     autoComplete="off"
-                    className={`w-full rounded-xl border bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:ring-4 ${
-                        error
-                            ? "border-red-400 focus:border-red-500 focus:ring-red-100"
-                            : "border-slate-200 focus:border-blue-500 focus:ring-blue-100"
-                    }`}
+                    className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:ring-4 ${error
+                            ? "border-danger/60 focus:border-danger focus:ring-danger/15"
+                            : "border-border focus:border-accent focus:ring-accent/20"
+                        }`}
                 />
             </div>
 
             {error && (
-                <p className="mt-1 text-sm text-red-600">
+                <p className="mt-1 text-sm text-danger">
                     {error}
                 </p>
             )}
 
-            <p className="mt-1.5 text-xs text-slate-400">
+            <p className="mt-1.5 text-xs text-tertiary">
                 Доступні населені пункти Рахівського
                 району.
             </p>
 
             {search.trim().length > 0 &&
                 search.trim().length < 2 && (
-                    <p className="mt-1 text-xs text-slate-500">
+                    <p className="mt-1 text-xs text-tertiary">
                         Введіть ще щонайменше{" "}
                         {2 - search.trim().length}{" "}
                         символ.
@@ -321,7 +320,7 @@ export default function CityAutocomplete({
 
             {isOpen &&
                 search.trim().length >= 2 && (
-                    <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                    <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-72 overflow-y-auto rounded-2xl border border-border bg-elevated p-2 shadow-elevated">
                         {cities.length > 0 ? (
                             cities.map((city) => (
                                 <button
@@ -332,17 +331,17 @@ export default function CityAutocomplete({
                                             city
                                         )
                                     }
-                                    className="block w-full rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
+                                    className="block w-full rounded-xl px-3 py-3 text-left transition hover:bg-accent-soft"
                                 >
                                     <div className="flex items-start justify-between gap-3">
                                         <div className="min-w-0">
-                                            <span className="block text-sm font-semibold text-slate-900">
+                                            <span className="block text-sm font-semibold text-primary">
                                                 {
                                                     city.name
                                                 }
                                             </span>
 
-                                            <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-slate-500">
+                                            <span className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs text-tertiary">
                                                 <span>
                                                     {
                                                         city.community
@@ -350,7 +349,7 @@ export default function CityAutocomplete({
                                                     громада
                                                 </span>
 
-                                                <span className="font-bold text-blue-600">
+                                                <span className="font-bold text-accent">
                                                     ·
                                                 </span>
 
@@ -361,7 +360,7 @@ export default function CityAutocomplete({
                                             </span>
                                         </div>
 
-                                        <span className="shrink-0 rounded-lg bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-600">
+                                        <span className="shrink-0 rounded-lg bg-accent-soft px-2 py-1 text-[10px] font-bold text-accent dark:ring-1 dark:ring-inset dark:ring-accent/25">
                                             {city.type}
                                         </span>
                                     </div>
@@ -369,12 +368,12 @@ export default function CityAutocomplete({
                             ))
                         ) : (
                             <div className="px-3 py-5 text-center">
-                                <p className="text-sm font-medium text-slate-600">
+                                <p className="text-sm font-medium text-secondary">
                                     Населений пункт не
                                     знайдено
                                 </p>
 
-                                <p className="mt-1 text-xs text-slate-400">
+                                <p className="mt-1 text-xs text-tertiary">
                                     Пошук доступний лише
                                     серед населених пунктів
                                     Рахівського району

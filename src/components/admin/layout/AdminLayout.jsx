@@ -1,10 +1,14 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef } from "react";
 import {
     Outlet,
     useLocation,
     useNavigate,
 } from "react-router-dom";
+import AdminChatBadge from "./AdminChatBadge";
 
+import {
+    useChatNotifications,
+} from "../../../context/ChatNotificationsContext";
 import AdminNavbar from "./AdminNavbar";
 
 const adminPages = {
@@ -104,11 +108,181 @@ const getAdminPage = (pageKey) => {
 const AdminLayout = () => {
     const location = useLocation();
     const navigate = useNavigate();
+    const { unreadChatIds } = useChatNotifications();
 
+    const unreadSupportCount = unreadChatIds.filter(
+        (id) => id.startsWith("support_")
+    ).length;
+    const [sidebarPinned, setSidebarPinned] = useState(() => {
+        return localStorage.getItem("rboard-admin-sidebar-pinned") === "true";
+    });
+
+    useEffect(() => {
+        localStorage.setItem(
+            "rboard-admin-sidebar-pinned",
+            String(sidebarPinned)
+        );
+    }, [sidebarPinned]);
     const [openTabs, setOpenTabs] = useState([
         "dashboard",
     ]);
+    const tabsContainerRef = useRef(null);
 
+    const draggedTabRef = useRef(null);
+    const suppressTabClickRef = useRef(false);
+    const [draggedTab, setDraggedTab] = useState(null);
+
+
+    // Початок перетягування вкладки
+
+    const handleTabDragStart = (event) => {
+
+        if (event.button !== 0 || event.pointerType !== "mouse") {
+            return;
+        }
+
+        suppressTabClickRef.current = false;
+
+        if (event.target.closest("[data-tab-close]")) {
+            return;
+        }
+
+        const tab = event.target.closest("[data-admin-tab-key]");
+
+        if (!tab) return;
+
+        const rect = tab.getBoundingClientRect();
+
+        draggedTabRef.current = {
+            pageKey: tab.dataset.adminTabKey,
+            pointerId: event.pointerId,
+            startX: event.clientX,
+            offsetX: event.clientX - rect.left - rect.width / 2,
+            started: false,
+        };
+    };
+
+
+    // Завершення перетягування вкладки
+
+    const handleTabDragEnd = (event) => {
+
+        const drag = draggedTabRef.current;
+
+        if (!drag || drag.pointerId !== event.pointerId) {
+            return;
+        }
+
+        draggedTabRef.current = null;
+
+        setDraggedTab(null);
+
+        if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+
+            event.currentTarget.releasePointerCapture(event.pointerId);
+
+        }
+    };
+
+
+    // Переміщення вкладки
+
+    const handleTabDragMove = (event) => {
+
+        const drag = draggedTabRef.current;
+
+        const container = tabsContainerRef.current;
+
+        if (!drag || !container || drag.pointerId !== event.pointerId) {
+            return;
+        }
+
+        if (!(event.buttons & 1)) {
+
+            handleTabDragEnd(event);
+
+            return;
+        }
+
+        if (!drag.started) {
+
+            if (Math.abs(event.clientX - drag.startX) < 6) {
+                return;
+            }
+
+            drag.started = true;
+
+            suppressTabClickRef.current = true;
+
+            setDraggedTab(drag.pageKey);
+
+            container.setPointerCapture(event.pointerId);
+        }
+
+        event.preventDefault();
+
+        const containerRect = container.getBoundingClientRect();
+
+        // Прокручування біля країв панелі
+
+        if (event.clientX < containerRect.left + 35) {
+
+            container.scrollLeft -= 15;
+
+        } else if (event.clientX > containerRect.right - 35) {
+
+            container.scrollLeft += 15;
+
+        }
+
+        const tabs = Array.from(
+            container.querySelectorAll("[data-admin-tab-key]")
+        );
+
+        const draggedCenter = event.clientX - drag.offsetX;
+
+        let targetIndex = 0;
+
+        tabs.forEach((tab) => {
+
+            if (tab.dataset.adminTabKey === drag.pageKey) {
+                return;
+            }
+
+            const rect = tab.getBoundingClientRect();
+
+            const center = rect.left + rect.width / 2;
+
+            if (draggedCenter > center) {
+
+                targetIndex += 1;
+
+            }
+
+        });
+
+        setOpenTabs((previous) => {
+
+            const currentIndex = previous.indexOf(drag.pageKey);
+
+            if (
+                currentIndex === -1 ||
+                currentIndex === targetIndex
+            ) {
+                return previous;
+            }
+
+            const next = [...previous];
+
+            next.splice(currentIndex, 1);
+
+            next.splice(targetIndex, 0, drag.pageKey);
+
+            return next;
+
+        });
+
+    };
     const activePageKey = useMemo(() => {
         const realEstateEditMatch = location.pathname.match(
             /^\/dashboard\/listings\/([^/]+)\/edit\/real-estate\/?$/
@@ -261,18 +435,56 @@ const AdminLayout = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-100">
+        <div className="min-h-screen bg-page">
             <AdminNavbar
+                unreadChatCount={unreadSupportCount}
                 onOpenTab={openTab}
+                sidebarPinned={sidebarPinned}
+                onToggleSidebarPin={() =>
+                    setSidebarPinned((previous) => !previous)
+                }
             />
 
-            <main className="min-w-0 lg:ml-64">
+            <main
+                className={`min-w-0 transition-[margin-left] duration-200 ease-out motion-reduce:transition-none ${sidebarPinned
+                    ? "lg:ml-64"
+                    : "lg:ml-20"
+                    }`}
+            >
                 {/* ========================= */}
                 {/* ВКЛАДКИ */}
                 {/* ========================= */}
 
-                <div className="sticky top-0 z-30 border-b border-slate-200 bg-white">
-                    <div className="flex h-12 items-end overflow-x-auto px-3 sm:px-5">
+                <div className="sticky top-0 z-30 hidden border-b border-border bg-surface lg:block">
+                    <div
+                        ref={tabsContainerRef}
+                        onPointerDown={handleTabDragStart}
+                        onPointerMove={handleTabDragMove}
+                        onPointerUp={handleTabDragEnd}
+                        onPointerCancel={handleTabDragEnd}
+                        onLostPointerCapture={handleTabDragEnd}
+                        onClickCapture={(event) => {
+
+                            if (suppressTabClickRef.current && event.detail !== 0) {
+
+                                event.preventDefault();
+                                event.stopPropagation();
+
+                                suppressTabClickRef.current = false;
+                            }
+                        }}
+                        onPointerLeave={(event) => {
+
+                            if (!draggedTabRef.current?.started) {
+
+                                handleTabDragEnd(event);
+                            }
+                        }}
+                        className={`flex h-12 select-none items-end overflow-x-auto px-3 sm:px-5 ${draggedTab
+                            ? "cursor-grabbing [&_button]:cursor-grabbing"
+                            : ""
+                            }`}
+                    >
                         {openTabs.map(
                             (pageKey) => {
                                 const page = getAdminPage(pageKey);
@@ -285,13 +497,24 @@ const AdminLayout = () => {
                                     pageKey ===
                                     activePageKey;
 
+
                                 return (
                                     <div
                                         key={pageKey}
-                                        className={`group flex h-10 w-[160px] shrink-0 items-center border-r border-slate-200 ${isActive
-                                            ? "border-t-2 border-t-blue-600 bg-slate-100"
-                                            : "bg-white"
-                                            }`}
+                                        data-admin-tab-key={pageKey}
+                                        title="Затисніть ЛКМ\ПКМ для переміщення вкладки"
+                                        className={`
+    group flex h-10 w-[160px] shrink-0
+    select-none items-center border-r border-border
+    ${isActive
+                                                ? "border-t-2 border-t-accent bg-muted"
+                                                : "bg-surface"
+                                            }
+    ${draggedTab === pageKey
+                                                ? "opacity-70 ring-2 ring-inset ring-accent"
+                                                : ""
+                                            }
+`}
                                     >
                                         {/* Назва вкладки */}
                                         <button
@@ -302,20 +525,26 @@ const AdminLayout = () => {
                                                 )
                                             }
                                             className={`flex min-w-0 flex-1 items-center px-4 text-left text-sm font-semibold transition ${isActive
-                                                ? "text-slate-950"
-                                                : "text-slate-500 hover:text-slate-900"
+                                                ? "text-primary"
+                                                : "text-tertiary hover:text-primary"
                                                 }`}
                                         >
                                             <span className="truncate">
-                                                {
-                                                    page.title
-                                                }
+                                                {page.title}
                                             </span>
+
+                                            {pageKey === "chats" && (
+                                                <AdminChatBadge
+                                                    count={unreadSupportCount}
+                                                    className="ml-2"
+                                                />
+                                            )}
                                         </button>
 
                                         {/* Закрити */}
                                         <button
                                             type="button"
+
                                             onClick={(
                                                 event
                                             ) => {
@@ -325,7 +554,7 @@ const AdminLayout = () => {
                                                     pageKey
                                                 );
                                             }}
-                                            className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-slate-400 opacity-0 transition hover:bg-slate-200 hover:text-slate-700 group-hover:opacity-100"
+                                            className="mr-2 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-tertiary opacity-0 transition hover:bg-hover hover:text-secondary group-hover:opacity-100"
                                             aria-label={`Закрити ${page.title}`}
                                         >
                                             <span className="text-lg leading-none">

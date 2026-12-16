@@ -15,11 +15,107 @@ import {
     writeBatch,
     updateDoc,
     FieldPath,
+    startAfter,
+    getDocsFromServer,
 } from "firebase/firestore";
 
-import { db } from "../../firebase";
+import { auth, db } from "../../firebase";
 
 export const MAX_CHAT_MESSAGE_LENGTH = 1000;
+const activeChatSubscriptions = new Map();
+const CHAT_DETAILS_CACHE_TTL = 5 * 60 * 1000;
+const CHAT_DETAILS_CACHE_LIMIT = 200;
+export const CHAT_MESSAGES_PAGE_SIZE = 30;
+const chatDetailsCache = new Map();
+
+let chatDetailsCacheUid = null;
+
+export const clearChatDetailsCache = (userId) => {
+    if (chatDetailsCacheUid !== userId) return;
+
+    chatDetailsCache.clear();
+    chatDetailsCacheUid = null;
+};
+
+export const getCachedChatDoc = (
+    userId,
+    collectionName,
+    id,
+    { refresh = false } = {}
+) => {
+    if (
+        !userId ||
+        auth.currentUser?.uid !== userId
+    ) {
+        return Promise.reject(
+            new Error("Сесія користувача змінилася.")
+        );
+    }
+
+    // Не використовуємо кеш іншого акаунта
+    if (chatDetailsCacheUid !== userId) {
+        chatDetailsCache.clear();
+        chatDetailsCacheUid = userId;
+    }
+
+    const key = `${collectionName}:${id}`;
+
+    const cached = chatDetailsCache.get(key);
+
+    if (
+        cached &&
+        (
+            cached.pending ||
+            (
+                !refresh &&
+                Date.now() < cached.expiresAt
+            )
+        )
+    ) {
+        return cached.promise;
+    }
+
+    const entry = {
+        pending: true,
+        expiresAt: 0,
+        promise: null,
+    };
+
+    entry.promise = getDoc(
+        doc(db, collectionName, id)
+    )
+        .then((snapshot) => {
+            entry.pending = false;
+
+            entry.expiresAt =
+                Date.now() + CHAT_DETAILS_CACHE_TTL;
+
+            return snapshot;
+        })
+        .catch((error) => {
+            if (chatDetailsCache.get(key) === entry) {
+                chatDetailsCache.delete(key);
+            }
+
+            throw error;
+        });
+
+    chatDetailsCache.delete(key);
+    chatDetailsCache.set(key, entry);
+
+    // Обмежуємо розмір кешу
+    while (
+        chatDetailsCache.size > CHAT_DETAILS_CACHE_LIMIT
+    ) {
+        const oldestKey =
+            chatDetailsCache.keys().next().value;
+
+        chatDetailsCache.delete(oldestKey);
+    }
+
+    return entry.promise;
+};
+
 
 export const getChatId = (listingId, userA, userB) => {
     if (!listingId || !userA || !userB) {
@@ -34,81 +130,173 @@ export const getChatId = (listingId, userA, userB) => {
 
     return `${listingId}_${participants[0]}_${participants[1]}`;
 };
+export const getSupportChatId = (userUid) => {
+    if (!userUid) {
+        throw new Error("Не вказано користувача.");
+    }
 
+    return `support_${userUid}`;
+};
 export const chatTimestampToMillis = (value) => {
-  if (!value) return 0;
+    if (!value) return 0;
 
-  if (typeof value.toMillis === "function") {
-    return value.toMillis();
-  }
+    if (typeof value.toMillis === "function") {
+        return value.toMillis();
+    }
 
-  if (value instanceof Date) {
-    return value.getTime();
-  }
+    if (value instanceof Date) {
+        return value.getTime();
+    }
 
-  const parsed = new Date(value).getTime();
+    const parsed = new Date(value).getTime();
 
-  return Number.isFinite(parsed) ? parsed : 0;
+    return Number.isFinite(parsed) ? parsed : 0;
 };
 
 export const isChatUnread = (chat, userId) => {
-  if (!chat || !userId) return false;
+    if (!chat || !userId) return false;
 
-  if (!chat.lastMessageAt || !chat.lastSenderId) {
-    return false;
-  }
+    if (!chat.lastMessageAt || !chat.lastSenderId) {
+        return false;
+    }
 
-  if (chat.lastSenderId === userId) {
-    return false;
-  }
+    if (chat.lastSenderId === userId) {
+        return false;
+    }
 
-  const messageTime = chatTimestampToMillis(
-    chat.lastMessageAt
-  );
+    const messageTime = chatTimestampToMillis(
+        chat.lastMessageAt
+    );
 
-  const readTime = chatTimestampToMillis(
-    chat.lastReadAt?.[userId]
-  );
+    const readTime = chatTimestampToMillis(
+        chat.lastReadAt?.[userId]
+    );
 
-  return messageTime > readTime;
+    return messageTime > readTime;
 };
 
 export const markChatAsRead = async (chatId, userId) => {
-  if (!chatId || !userId) {
-    throw new Error("Не вказано чат або користувача.");
-  }
+    if (!chatId || !userId) {
+        throw new Error("Не вказано чат або користувача.");
+    }
 
-  const chatRef = doc(db, "chats", chatId);
+    const chatRef = doc(db, "chats", chatId);
 
-  await updateDoc(
-    chatRef,
-    new FieldPath("lastReadAt", userId),
-    serverTimestamp()
-  );
+    await updateDoc(
+        chatRef,
+        new FieldPath("lastReadAt", userId),
+        serverTimestamp()
+    );
 };
 
-export const subscribeUserChats = (userId, onData, onError) => {
+export const subscribeUserChats = (
+    userId,
+    onData,
+    onError
+) => {
     if (!userId) return () => { };
 
-    const chatsQuery = query(
-        collection(db, "chats"),
-        where("participants", "array-contains", userId),
-        orderBy("lastMessageAt", "desc"),
-        limit(50)
-    );
+    const subscriber = {
+        onData,
+        onError,
+    };
 
-    return onSnapshot(
-        chatsQuery,
-        (snapshot) => {
-            const chats = snapshot.docs.map((item) => ({
-                id: item.id,
-                ...item.data(),
-            }));
+    let entry = activeChatSubscriptions.get(userId);
 
-            onData(chats);
-        },
-        onError
-    );
+    // Якщо підписка вже існує
+    if (entry) {
+        entry.subscribers.add(subscriber);
+
+        // Одразу передаємо останні отримані дані
+        if (entry.items !== null) {
+            onData(entry.items);
+        }
+
+    } else {
+
+        // Створюємо підписку лише один раз
+        const chatsQuery = query(
+            collection(db, "chats"),
+            where(
+                "participants",
+                "array-contains",
+                userId
+            ),
+            orderBy("lastMessageAt", "desc"),
+            limit(50)
+        );
+
+        entry = {
+            subscribers: new Set([subscriber]),
+            items: null,
+            unsubscribe: null,
+        };
+
+        activeChatSubscriptions.set(userId, entry);
+
+        entry.unsubscribe = onSnapshot(
+            chatsQuery,
+
+            (snapshot) => {
+                if (
+                    activeChatSubscriptions.get(userId) !== entry
+                ) {
+                    return;
+                }
+
+                const chats = snapshot.docs.map((item) => ({
+                    ...item.data(),
+                    id: item.id,
+                }));
+
+                entry.items = chats;
+
+                // Передаємо дані всім компонентам
+                entry.subscribers.forEach((listener) => {
+                    try {
+                        listener.onData(chats);
+                    } catch (error) {
+                        console.error(
+                            "Помилка обробки чатів:",
+                            error
+                        );
+                    }
+                });
+            },
+
+            (error) => {
+                if (
+                    activeChatSubscriptions.get(userId) !== entry
+                ) {
+                    return;
+                }
+
+                activeChatSubscriptions.delete(userId);
+
+                entry.subscribers.forEach((listener) => {
+                    listener.onError?.(error);
+                });
+
+                entry.subscribers.clear();
+            }
+        );
+    }
+
+    // Відписка конкретного компонента
+    return () => {
+        entry.subscribers.delete(subscriber);
+
+        // Закриваємо підписку Firestore,
+        // лише коли вона більше нікому не потрібна
+        if (
+            entry.subscribers.size === 0 &&
+            activeChatSubscriptions.get(userId) === entry
+        ) {
+            activeChatSubscriptions.delete(userId);
+
+            entry.unsubscribe?.();
+        }
+    };
 };
 
 export const subscribeChatMessages = (
@@ -116,48 +304,119 @@ export const subscribeChatMessages = (
     onData,
     onError
 ) => {
-    if (!chatId) return () => { };
+    if (!chatId) return () => {};
 
     const messagesQuery = query(
         collection(db, "chats", chatId, "messages"),
         orderBy("createdAt", "desc"),
-        limit(50)
+        limit(CHAT_MESSAGES_PAGE_SIZE + 1)
     );
 
     return onSnapshot(
         messagesQuery,
+
         (snapshot) => {
-            const messages = snapshot.docs
+            const pageDocs = snapshot.docs.slice(
+                0,
+                CHAT_MESSAGES_PAGE_SIZE
+            );
+
+            const messages = pageDocs
                 .map((item) => ({
                     id: item.id,
                     ...item.data(),
                 }))
                 .reverse();
 
-            onData(messages);
+            const cursor =
+                pageDocs[pageDocs.length - 1] || null;
+
+            onData(messages, {
+                cursor,
+
+                hasMore:
+                    snapshot.size > CHAT_MESSAGES_PAGE_SIZE,
+            });
         },
+
         onError
     );
 };
+export const getOlderChatMessages = async (
+    chatId,
+    cursor
+) => {
+    if (!chatId || !cursor) {
+        return {
+            messages: [],
+            cursor: null,
+            hasMore: false,
+        };
+    }
 
+    const messagesQuery = query(
+        collection(db, "chats", chatId, "messages"),
+        orderBy("createdAt", "desc"),
+        startAfter(cursor),
+        limit(CHAT_MESSAGES_PAGE_SIZE + 1)
+    );
 
+    const snapshot = await getDocsFromServer(
+        messagesQuery
+    );
+
+    const pageDocs = snapshot.docs.slice(
+        0,
+        CHAT_MESSAGES_PAGE_SIZE
+    );
+
+    const messages = pageDocs
+        .map((item) => ({
+            id: item.id,
+            ...item.data(),
+        }))
+        .reverse();
+
+    return {
+        messages,
+
+        cursor:
+            pageDocs[pageDocs.length - 1] || cursor,
+
+        hasMore:
+            snapshot.size > CHAT_MESSAGES_PAGE_SIZE,
+    };
+};
 export const sendChatMessage = async ({
-    listingId,
+    listingId = null,
     recipientUid,
     senderUid,
     text,
     replyTo = null,
+    chatType = "listing",
+    supportUserUid = null,
 }) => {
     const messageText = String(text || "").trim();
+    const isSupportChat = chatType === "support";
 
     if (
         !messageText ||
         messageText.length > MAX_CHAT_MESSAGE_LENGTH
     ) {
-        throw new Error("Повідомлення має містити від 1 до 1000 символів.");
+        throw new Error(
+            "Повідомлення має містити від 1 до 1000 символів."
+        );
     }
 
-    if (!senderUid || !recipientUid || !listingId) {
+    if (!["listing", "support"].includes(chatType)) {
+        throw new Error("Невідомий тип чату.");
+    }
+
+    if (
+        !senderUid ||
+        !recipientUid ||
+        (!isSupportChat && !listingId)
+    ) {
         throw new Error("Недостатньо даних для надсилання.");
     }
 
@@ -165,14 +424,28 @@ export const sendChatMessage = async ({
         throw new Error("Неможливо написати самому собі.");
     }
 
-    const chatId = getChatId(
-        listingId,
-        senderUid,
-        recipientUid
-    );
+    if (
+        isSupportChat &&
+        (
+            !supportUserUid ||
+            ![senderUid, recipientUid].includes(supportUserUid)
+        )
+    ) {
+        throw new Error(
+            "Не визначено учасника адміністративного чату."
+        );
+    }
+
+    // Визначаємо ID чату
+    const chatId = isSupportChat
+        ? getSupportChatId(supportUserUid)
+        : getChatId(
+            listingId,
+            senderUid,
+            recipientUid
+        );
 
     const chatRef = doc(db, "chats", chatId);
-    const listingRef = doc(db, "listings", listingId);
 
     const messageRef = doc(
         collection(db, "chats", chatId, "messages")
@@ -183,9 +456,12 @@ export const sendChatMessage = async ({
 
         let replyData = null;
 
+        // Відповідь на повідомлення
         if (replyTo?.id) {
             if (!chatSnapshot.exists()) {
-                throw new Error("Повідомлення для відповіді не знайдено.");
+                throw new Error(
+                    "Повідомлення для відповіді не знайдено."
+                );
             }
 
             const originalRef = doc(
@@ -196,10 +472,14 @@ export const sendChatMessage = async ({
                 replyTo.id
             );
 
-            const originalSnapshot = await transaction.get(originalRef);
+            const originalSnapshot = await transaction.get(
+                originalRef
+            );
 
             if (!originalSnapshot.exists()) {
-                throw new Error("Повідомлення для відповіді вже видалено.");
+                throw new Error(
+                    "Повідомлення для відповіді вже видалено."
+                );
             }
 
             const original = originalSnapshot.data();
@@ -211,49 +491,117 @@ export const sendChatMessage = async ({
             };
         }
 
+        // Створення нового чату
         if (!chatSnapshot.exists()) {
-            const listingSnapshot = await transaction.get(listingRef);
+            let newChatData;
 
-            if (!listingSnapshot.exists()) {
-                throw new Error("Оголошення не знайдено.");
-            }
+            if (isSupportChat) {
 
-            const listing = listingSnapshot.data();
+                // Поки починати розмову може лише адміністратор
+                if (senderUid === supportUserUid) {
+                    throw new Error(
+                        "Розпочати цей діалог може лише адміністрація."
+                    );
+                }
 
-            if (
-                listing.status !== "approved" ||
-                listing.author?.uid !== recipientUid
-            ) {
-                throw new Error(
-                    "Неможливо розпочати листування щодо цього оголошення."
+                newChatData = {
+                    chatType: "support",
+                    participants: [senderUid, recipientUid],
+                    listingId: null,
+                    listingTitle: null,
+                };
+
+            } else {
+
+                // Звичайний чат щодо оголошення
+                const listingRef = doc(
+                    db,
+                    "listings",
+                    listingId
                 );
-            }
 
-            const expiresAt = listing.expiresAt?.toDate?.();
+                const listingSnapshot = await transaction.get(
+                    listingRef
+                );
 
-            if (expiresAt && expiresAt <= new Date()) {
-                throw new Error("Термін дії оголошення завершився.");
+                if (!listingSnapshot.exists()) {
+                    throw new Error("Оголошення не знайдено.");
+                }
+
+                const listing = listingSnapshot.data();
+
+                if (
+                    listing.status !== "approved" ||
+                    listing.author?.uid !== recipientUid
+                ) {
+                    throw new Error(
+                        "Неможливо розпочати листування щодо цього оголошення."
+                    );
+                }
+
+                const expiresAt = listing.expiresAt?.toDate?.();
+
+                if (expiresAt && expiresAt <= new Date()) {
+                    throw new Error(
+                        "Термін дії оголошення завершився."
+                    );
+                }
+
+                newChatData = {
+                    participants: [
+                        senderUid,
+                        recipientUid
+                    ].sort(),
+                    listingId,
+                    listingTitle:
+                        listing.title || "Оголошення",
+                };
             }
 
             transaction.set(chatRef, {
-                participants: [senderUid, recipientUid].sort(),
-                listingId,
-                listingTitle: listing.title || "Оголошення",
+                ...newChatData,
                 lastMessage: messageText,
                 lastMessageAt: serverTimestamp(),
                 lastSenderId: senderUid,
                 createdAt: serverTimestamp(),
             });
+
         } else {
+
+            // Оновлення наявного чату
             const chat = chatSnapshot.data();
 
             if (
                 !Array.isArray(chat.participants) ||
+                chat.participants.length !== 2 ||
                 !chat.participants.includes(senderUid) ||
                 !chat.participants.includes(recipientUid) ||
+                (chat.chatType ?? "listing") !== chatType
+            ) {
+                throw new Error(
+                    "Немає доступу до цієї розмови."
+                );
+            }
+
+            if (
+                isSupportChat &&
+                (
+                    chat.participants[1] !== supportUserUid ||
+                    chat.listingId !== null
+                )
+            ) {
+                throw new Error(
+                    "Некоректний адміністративний чат."
+                );
+            }
+
+            if (
+                !isSupportChat &&
                 chat.listingId !== listingId
             ) {
-                throw new Error("Немає доступу до цієї розмови.");
+                throw new Error(
+                    "Оголошення не відповідає діалогу."
+                );
             }
 
             transaction.update(chatRef, {
@@ -263,6 +611,7 @@ export const sendChatMessage = async ({
             });
         }
 
+        // Створення повідомлення
         const messageData = {
             senderId: senderUid,
             text: messageText,
@@ -278,9 +627,9 @@ export const sendChatMessage = async ({
     });
 
     return {
-    chatId,
-    messageId: messageRef.id,
-};
+        chatId,
+        messageId: messageRef.id,
+    };
 };
 
 
@@ -315,7 +664,7 @@ export const toggleMessageReaction = async (
         messageId
     );
 
-    await runTransaction(db, async (transaction) => {
+    return runTransaction(db, async (transaction) => {
         const snapshot = await transaction.get(messageRef);
 
         if (!snapshot.exists()) {
@@ -335,45 +684,46 @@ export const toggleMessageReaction = async (
         transaction.update(messageRef, {
             reactions,
         });
+        return reactions;
     });
 };
 
 export const deleteChatForEveryone = async (chatId) => {
-  if (!chatId) {
-    throw new Error("Не вказано чат для видалення.");
-  }
+    if (!chatId) {
+        throw new Error("Не вказано чат для видалення.");
+    }
 
-  const chatRef = doc(db, "chats", chatId);
-  const messagesRef = collection(
-    db,
-    "chats",
-    chatId,
-    "messages"
-  );
-
-  const chatSnapshot = await getDoc(chatRef);
-
-  if (!chatSnapshot.exists()) {
-    throw new Error("Чат не знайдено.");
-  }
-
-  while (true) {
-    const snapshot = await getDocs(
-      query(messagesRef, limit(100))
+    const chatRef = doc(db, "chats", chatId);
+    const messagesRef = collection(
+        db,
+        "chats",
+        chatId,
+        "messages"
     );
 
-    if (snapshot.empty) break;
+    const chatSnapshot = await getDoc(chatRef);
 
-    const batch = writeBatch(db);
+    if (!chatSnapshot.exists()) {
+        throw new Error("Чат не знайдено.");
+    }
 
-    snapshot.docs.forEach((message) => {
-      batch.delete(message.ref);
-    });
+    while (true) {
+        const snapshot = await getDocs(
+            query(messagesRef, limit(100))
+        );
 
-    await batch.commit();
-  }
+        if (snapshot.empty) break;
 
-  await deleteDoc(chatRef);
+        const batch = writeBatch(db);
 
-  return true;
+        snapshot.docs.forEach((message) => {
+            batch.delete(message.ref);
+        });
+
+        await batch.commit();
+    }
+
+    await deleteDoc(chatRef);
+
+    return true;
 };

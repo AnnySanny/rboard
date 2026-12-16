@@ -1,0 +1,20 @@
+/admin-login
+  X-Robots-Tag: noindex
+
+/dashboard
+  X-Robots-Tag: noindex
+
+/dashboard/*
+  X-Robots-Tag: noindex
+
+/user/*
+  X-Robots-Tag: noindex
+
+/create-listing
+  X-Robots-Tag: noindex
+
+/contest
+  X-Robots-Tag: noindex
+
+/403
+  X-Robots-Tag: noindex

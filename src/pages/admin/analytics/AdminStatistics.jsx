@@ -117,14 +117,14 @@ const StatisticCard = ({
   iconBackground,
   iconClassName,
 }) => (
-  <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+  <div className="rounded-2xl border border-border bg-surface p-5 shadow-card">
     <div className="flex items-start justify-between gap-4">
       <div className="min-w-0">
-        <p className="text-sm font-semibold text-slate-500">
+        <p className="text-sm font-semibold text-tertiary">
           {title}
         </p>
 
-        <p className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+        <p className="mt-2 text-3xl font-black tracking-tight text-primary">
           {value}
         </p>
       </div>
@@ -139,7 +139,7 @@ const StatisticCard = ({
       </span>
     </div>
 
-    <p className="mt-4 text-xs leading-5 text-slate-400">
+    <p className="mt-4 text-xs leading-5 text-tertiary">
       {description}
     </p>
   </div>
@@ -150,14 +150,14 @@ const ChartCard = ({
   description,
   children,
 }) => (
-  <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
+  <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-6">
     <div className="mb-6">
-      <h2 className="text-lg font-black text-slate-900">
+      <h2 className="text-lg font-black text-primary">
         {title}
       </h2>
 
       {description && (
-        <p className="mt-1 text-sm text-slate-500">
+        <p className="mt-1 text-sm text-tertiary">
           {description}
         </p>
       )}
@@ -169,7 +169,7 @@ const ChartCard = ({
 
 const EmptyChart = ({ message = "Недостатньо даних" }) => (
   <div className="flex h-[300px] items-center justify-center text-center">
-    <p className="text-sm font-semibold text-slate-400">
+    <p className="text-sm font-semibold text-tertiary">
       {message}
     </p>
   </div>
@@ -532,13 +532,13 @@ export default function AdminStatistics() {
 
   if (loading && !stats) {
     return (
-      <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-slate-200 bg-white shadow-sm">
+      <section className="flex min-h-72 flex-col items-center justify-center rounded-3xl border border-border bg-surface shadow-card">
         <LoaderCircle
           size={32}
-          className="animate-spin text-blue-600"
+          className="animate-spin text-accent"
         />
 
-        <p className="mt-4 text-sm font-semibold text-slate-500">
+        <p className="mt-4 text-sm font-semibold text-tertiary">
           Завантаження статистики...
         </p>
       </section>
@@ -549,15 +549,15 @@ export default function AdminStatistics() {
     <section className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+          <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
             Аналітика
           </p>
 
-          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="mt-2 text-3xl font-black tracking-tight text-primary sm:text-4xl">
             Статистика
           </h1>
 
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600">
+          <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary">
             Основні показники користувачів,
             оголошень та активності RBoard.
           </p>
@@ -573,7 +573,7 @@ export default function AdminStatistics() {
             }
           }}
           disabled={loading || loadingCategories}
-          className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+          className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
         >
           <RefreshCw
             size={16}
@@ -587,7 +587,7 @@ export default function AdminStatistics() {
       </div>
 
       {error && (
-        <div className="flex items-start gap-3 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+        <div className="flex items-start gap-3 rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger">
           <AlertCircle
             size={18}
             className="shrink-0"
@@ -604,8 +604,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.users)}
               description={`${formatNumber(stats.blocked)} заблоковано`}
               icon={Users}
-              iconBackground="bg-blue-50"
-              iconClassName="text-blue-600"
+              iconBackground="bg-accent-soft"
+              iconClassName="text-accent"
             />
 
             <StatisticCard
@@ -613,8 +613,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.listings)}
               description="Усього наявних у базі"
               icon={FileText}
-              iconBackground="bg-indigo-50"
-              iconClassName="text-indigo-600"
+              iconBackground="bg-indigo-50 dark:bg-indigo-500/15"
+              iconClassName="text-indigo-600 dark:text-indigo-300"
             />
 
             <StatisticCard
@@ -622,8 +622,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.approved)}
               description="Схвалені та не прострочені"
               icon={CheckCircle2}
-              iconBackground="bg-emerald-50"
-              iconClassName="text-emerald-600"
+              iconBackground="bg-success-soft"
+              iconClassName="text-success"
             />
 
             <StatisticCard
@@ -631,8 +631,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.pending)}
               description="Очікують модерації"
               icon={Clock3}
-              iconBackground="bg-amber-50"
-              iconClassName="text-amber-600"
+              iconBackground="bg-warning-soft"
+              iconClassName="text-warning"
             />
 
             <StatisticCard
@@ -640,8 +640,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.expired)}
               description="Завершився термін публікації"
               icon={CalendarX2}
-              iconBackground="bg-slate-100"
-              iconClassName="text-slate-600"
+              iconBackground="bg-muted"
+              iconClassName="text-secondary"
             />
 
             <StatisticCard
@@ -649,8 +649,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.views)}
               description="Унікальні записи listingViews"
               icon={Eye}
-              iconBackground="bg-violet-50"
-              iconClassName="text-violet-600"
+              iconBackground="bg-violet-50 dark:bg-violet-500/15"
+              iconClassName="text-violet-600 dark:text-violet-300"
             />
 
             <StatisticCard
@@ -658,8 +658,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.chats)}
               description="Усього розмов між користувачами"
               icon={MessageSquareText}
-              iconBackground="bg-cyan-50"
-              iconClassName="text-cyan-600"
+              iconBackground="bg-cyan-50 dark:bg-cyan-500/15"
+              iconClassName="text-cyan-600 dark:text-cyan-300"
             />
 
             <StatisticCard
@@ -667,8 +667,8 @@ export default function AdminStatistics() {
               value={formatNumber(stats.chatParticipations)}
               description="По два учасники на кожну розмову"
               icon={UserRoundCheck}
-              iconBackground="bg-blue-50"
-              iconClassName="text-blue-600"
+              iconBackground="bg-accent-soft"
+              iconClassName="text-accent"
             />
 
             <StatisticCard
@@ -684,8 +684,8 @@ export default function AdminStatistics() {
                   : "Усі відгуки користувачів"
               }
               icon={Star}
-              iconBackground="bg-amber-50"
-              iconClassName="text-amber-600"
+              iconBackground="bg-warning-soft"
+              iconClassName="text-warning"
             />
 
             <StatisticCard
@@ -703,13 +703,13 @@ export default function AdminStatistics() {
                   : "Середня оцінка за відгуками"
               }
               icon={Star}
-              iconBackground="bg-yellow-50"
-              iconClassName="text-yellow-600"
+              iconBackground="bg-warning-soft"
+              iconClassName="text-warning"
             />
           </div>
 
           {stats.reviewError && (
-            <div className="flex items-start gap-3 rounded-xl border border-amber-100 bg-amber-50 p-4 text-sm text-amber-800">
+            <div className="flex items-start gap-3 rounded-xl border border-warning-border bg-warning-soft p-4 text-sm text-warning">
               <AlertCircle
                 size={18}
                 className="mt-0.5 shrink-0"
@@ -749,7 +749,7 @@ export default function AdminStatistics() {
                     <CartesianGrid
                       strokeDasharray="4 4"
                       vertical={false}
-                      stroke="#e2e8f0"
+                      stroke="rgb(var(--color-border))"
                     />
 
                     <XAxis
@@ -757,7 +757,7 @@ export default function AdminStatistics() {
                       tickLine={false}
                       axisLine={false}
                       fontSize={12}
-                      stroke="#94a3b8"
+                      stroke="rgb(var(--color-tertiary))"
                     />
 
                     <YAxis
@@ -765,11 +765,11 @@ export default function AdminStatistics() {
                       tickLine={false}
                       axisLine={false}
                       fontSize={12}
-                      stroke="#94a3b8"
+                      stroke="rgb(var(--color-tertiary))"
                     />
 
-                    <Tooltip
-                      cursor={{ fill: "#f8fafc" }}
+                    <Tooltip contentStyle={{ backgroundColor: "rgb(var(--color-elevated))", borderColor: "rgb(var(--color-border))", borderRadius: "12px", color: "rgb(var(--color-primary))" }} itemStyle={{ color: "rgb(var(--color-primary))" }} labelStyle={{ color: "rgb(var(--color-secondary))" }}
+                      cursor={{ fill: "rgb(var(--color-muted))" }}
                       formatter={(value) => [
                         value,
                         "Оголошень",
@@ -778,7 +778,7 @@ export default function AdminStatistics() {
 
                     <Bar
                       dataKey="count"
-                      fill="#2563eb"
+                      fill="rgb(var(--color-accent))"
                       radius={[7, 7, 0, 0]}
                       maxBarSize={50}
                     />
@@ -807,7 +807,7 @@ export default function AdminStatistics() {
                           cy="50%"
                           innerRadius={60}
                           outerRadius={90}
-                          paddingAngle={3}
+                          paddingAngle={3} stroke="rgb(var(--color-surface))"
                         >
                           {statusData.map((item) => (
                             <Cell
@@ -817,7 +817,7 @@ export default function AdminStatistics() {
                           ))}
                         </Pie>
 
-                        <Tooltip />
+                        <Tooltip contentStyle={{ backgroundColor: "rgb(var(--color-elevated))", borderColor: "rgb(var(--color-border))", borderRadius: "12px", color: "rgb(var(--color-primary))" }} itemStyle={{ color: "rgb(var(--color-primary))" }} labelStyle={{ color: "rgb(var(--color-secondary))" }} />
                       </PieChart>
                     </ResponsiveContainer>
                   </div>
@@ -826,7 +826,7 @@ export default function AdminStatistics() {
                     {statusData.map((item) => (
                       <div
                         key={item.key}
-                        className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5"
+                        className="flex items-center justify-between gap-3 rounded-xl bg-muted px-3 py-2.5"
                       >
                         <span className="flex min-w-0 items-center gap-2">
                           <span
@@ -837,12 +837,12 @@ export default function AdminStatistics() {
                             }}
                           />
 
-                          <span className="truncate text-xs font-semibold text-slate-600">
+                          <span className="truncate text-xs font-semibold text-secondary">
                             {item.name}
                           </span>
                         </span>
 
-                        <strong className="text-sm text-slate-900">
+                        <strong className="text-sm text-primary">
                           {formatNumber(item.value)}
                         </strong>
                       </div>
@@ -865,16 +865,16 @@ export default function AdminStatistics() {
                   {loadingCategories ? (
                     <LoaderCircle
                       size={32}
-                      className="animate-spin text-blue-600"
+                      className="animate-spin text-accent"
                     />
                   ) : (
                     <ChartPie
                       size={32}
-                      className="text-blue-400"
+                      className="text-accent"
                     />
                   )}
 
-                  <p className="max-w-sm text-sm leading-6 text-slate-500">
+                  <p className="max-w-sm text-sm leading-6 text-tertiary">
                     Для економії читань розподіл
                     категорій завантажується окремо.
                   </p>
@@ -883,7 +883,7 @@ export default function AdminStatistics() {
                     type="button"
                     onClick={loadCategories}
                     disabled={loadingCategories}
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-5 py-3 text-sm font-semibold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                    className="inline-flex items-center gap-2 rounded-xl bg-brand px-5 py-3 text-sm font-semibold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
                   >
                     {loadingCategories
                       ? "Завантаження..."
@@ -891,7 +891,7 @@ export default function AdminStatistics() {
                   </button>
 
                   {categoriesError && (
-                    <p className="text-xs text-red-600">
+                    <p className="text-xs text-danger">
                       {categoriesError}
                     </p>
                   )}
@@ -911,7 +911,7 @@ export default function AdminStatistics() {
                         cy="50%"
                         innerRadius={65}
                         outerRadius={105}
-                        paddingAngle={2}
+                        paddingAngle={2} stroke="rgb(var(--color-surface))"
                       >
                         {categories.map((item, index) => (
                           <Cell
@@ -925,7 +925,7 @@ export default function AdminStatistics() {
                         ))}
                       </Pie>
 
-                      <Tooltip
+                      <Tooltip contentStyle={{ backgroundColor: "rgb(var(--color-elevated))", borderColor: "rgb(var(--color-border))", borderRadius: "12px", color: "rgb(var(--color-primary))" }} itemStyle={{ color: "rgb(var(--color-primary))" }} labelStyle={{ color: "rgb(var(--color-secondary))" }}
                         formatter={(value, name) => [
                           formatNumber(value),
                           name,
@@ -962,7 +962,7 @@ export default function AdminStatistics() {
                       <CartesianGrid
                         strokeDasharray="4 4"
                         horizontal={false}
-                        stroke="#e2e8f0"
+                        stroke="rgb(var(--color-border))"
                       />
 
                       <XAxis
@@ -971,7 +971,7 @@ export default function AdminStatistics() {
                         tickLine={false}
                         axisLine={false}
                         fontSize={12}
-                        stroke="#94a3b8"
+                        stroke="rgb(var(--color-tertiary))"
                       />
 
                       <YAxis
@@ -981,10 +981,10 @@ export default function AdminStatistics() {
                         tickLine={false}
                         axisLine={false}
                         fontSize={11}
-                        stroke="#64748b"
+                        stroke="rgb(var(--color-secondary))"
                       />
 
-                      <Tooltip
+                      <Tooltip contentStyle={{ backgroundColor: "rgb(var(--color-elevated))", borderColor: "rgb(var(--color-border))", borderRadius: "12px", color: "rgb(var(--color-primary))" }} itemStyle={{ color: "rgb(var(--color-primary))" }} labelStyle={{ color: "rgb(var(--color-secondary))" }}
                         formatter={(value) => [
                           formatNumber(value),
                           "Оголошень",
@@ -993,7 +993,7 @@ export default function AdminStatistics() {
 
                       <Bar
                         dataKey="value"
-                        fill="#2563eb"
+                        fill="rgb(var(--color-accent))"
                         radius={[0, 7, 7, 0]}
                         maxBarSize={32}
                       />
@@ -1012,7 +1012,7 @@ export default function AdminStatistics() {
             </ChartCard>
           </div>
 
-          <p className="text-xs leading-5 text-slate-400">
+          <p className="text-xs leading-5 text-tertiary">
             Статистика показує поточний стан Firestore.
             Видалені оголошення, користувачі та чати
             не враховуються в загальній кількості.

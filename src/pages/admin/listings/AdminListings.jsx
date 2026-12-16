@@ -16,7 +16,7 @@ import {
     getCountFromServer,
     runTransaction,
 } from "firebase/firestore";
-
+import ListingCancellationModal from "../../../components/admin/listings/ListingCancellationModal";
 import ListingsViewSwitcher from "../../../components/ui/ListingsViewSwitcher";
 import FacebookPostModal from "../../../components/admin/FacebookPostModal";
 import AdminListingActions from "../../../components/admin/listings/AdminListingActions";
@@ -54,7 +54,7 @@ const LISTING_TYPES = [
     "Оголошення громади",
     "Інше",
 ];
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -167,7 +167,7 @@ const getStatusData = (
         return {
             label: "Термін закінчено",
             className:
-                "border-slate-300 bg-slate-100 text-slate-700",
+                "border-border-strong bg-muted text-secondary",
         };
     }
 
@@ -176,25 +176,25 @@ const getStatusData = (
             return {
                 label: "Опубліковано",
                 className:
-                    "border-emerald-200 bg-emerald-50 text-emerald-700",
+                    "border-success-border bg-success-soft text-success",
             };
         case "partner_terminated":
             return {
                 label: "Партнерство розірвано",
                 className:
-                    "border-red-200 bg-red-50 text-red-700",
+                    "border-danger-border bg-danger-soft text-danger",
             };
         case "partner_paused":
             return {
                 label: "Партнерство призупинено",
                 className:
-                    "border-amber-200 bg-amber-50 text-amber-700",
+                    "border-warning-border bg-warning-soft text-warning",
             };
         case "cancelled":
             return {
                 label: "Скасовано",
                 className:
-                    "border-red-200 bg-red-50 text-red-700",
+                    "border-danger-border bg-danger-soft text-danger",
             };
 
         case "pending":
@@ -202,7 +202,7 @@ const getStatusData = (
             return {
                 label: "На перевірці",
                 className:
-                    "border-amber-200 bg-amber-50 text-amber-700",
+                    "border-warning-border bg-warning-soft text-warning",
             };
     }
 };
@@ -668,7 +668,8 @@ const AdminListings = () => {
 
     const [updatingId, setUpdatingId] =
         useState(null);
-
+    const [cancellationListing, setCancellationListing] =
+        useState(null);
     const [deletingId, setDeletingId] =
         useState(null);
     const [extendingId, setExtendingId] =
@@ -1508,7 +1509,8 @@ const AdminListings = () => {
     };
     const handleStatusChange = async (
         listing,
-        newStatus
+        newStatus,
+        rejectionReason = null
     ) => {
         if (
             !newStatus ||
@@ -1528,17 +1530,40 @@ const AdminListings = () => {
 
             return;
         }
+        // Для скасування спочатку відкриваємо
+        // модалку вибору причини.
+
+        if (
+            newStatus === "cancelled" &&
+            rejectionReason === null
+        ) {
+            setCancellationListing(listing);
+            return;
+        }
+
+        if (
+            newStatus === "cancelled" &&
+            !rejectionReason?.trim()
+        ) {
+            return false;
+        }
         const selectedStatus =
             STATUS_OPTIONS.find(
                 (status) =>
                     status.value === newStatus
             );
 
-        const confirmation = await Swal.fire({
-            icon: "question",
-            title: "Змінити статус?",
+        const confirmation =
+            newStatus === "cancelled"
+                ? {
+                    isConfirmed: true,
+                    value: 0,
+                }
+                : await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+                    icon: "question",
+                    title: "Змінити статус?",
 
-            html: `
+                    html: `
         <p style="line-height: 1.6;">
             Оголошення
             <strong>«${listing.title || "Без назви"}»</strong>
@@ -1547,24 +1572,24 @@ const AdminListings = () => {
         </p>
     `,
 
-            // Галочка тільки під час публікації
-            ...(newStatus === "approved" &&
-                listing.status !== "approved"
-                ? {
-                    input: "checkbox",
-                    inputValue: 0,
-                    inputPlaceholder:
-                        "Надіслати сповіщення користувачам Telegram",
-                }
-                : {}),
+                    // Галочка тільки під час публікації
+                    ...(newStatus === "approved" &&
+                        listing.status !== "approved"
+                        ? {
+                            input: "checkbox",
+                            inputValue: 0,
+                            inputPlaceholder:
+                                "Надіслати сповіщення користувачам Telegram",
+                        }
+                        : {}),
 
-            showCancelButton: true,
-            confirmButtonText: "Так, змінити",
-            cancelButtonText: "Скасувати",
-            confirmButtonColor: "#2563eb",
-            cancelButtonColor: "#64748b",
-            reverseButtons: true,
-        });
+                    showCancelButton: true,
+                    confirmButtonText: "Так, змінити",
+                    cancelButtonText: "Скасувати",
+                    confirmButtonColor: "#2563eb",
+                    cancelButtonColor: "#64748b",
+                    reverseButtons: true,
+                });
 
         if (!confirmation.isConfirmed) {
             return;
@@ -1640,6 +1665,12 @@ const AdminListings = () => {
             if (newStatus === "cancelled") {
                 updateData.approvedAt = null;
                 updateData.expiresAt = null;
+
+                updateData["moderation.rejectionReason"] =
+                    rejectionReason.trim();
+
+                updateData["moderation.reviewedBy"] =
+                    auth.currentUser?.uid || null;
             }
 
             if (newStatus === "pending") {
@@ -1720,6 +1751,23 @@ const AdminListings = () => {
                         ? {
                             ...item,
                             status: newStatus,
+                            moderation: {
+                                ...item.moderation,
+
+                                ...(updateData["moderation.rejectionReason"] !== undefined
+                                    ? {
+                                        rejectionReason:
+                                            updateData["moderation.rejectionReason"],
+                                    }
+                                    : {}),
+
+                                ...(newStatus === "cancelled"
+                                    ? {
+                                        reviewedBy:
+                                            updateData["moderation.reviewedBy"],
+                                    }
+                                    : {}),
+                            },
                             approvedAt:
                                 updateData.approvedAt !== undefined
                                     ? updateData.approvedAt
@@ -1790,6 +1838,7 @@ const AdminListings = () => {
                 title: "Статус змінено",
                 text: `Новий статус: ${selectedStatus?.label || newStatus}`,
             });
+            return true;
         } catch (error) {
             console.error(
                 "Помилка зміни статусу:",
@@ -1802,6 +1851,7 @@ const AdminListings = () => {
                 text: "Перевірте з’єднання та права доступу.",
                 timer: 4000,
             });
+            return false;
         } finally {
             setUpdatingId(null);
         }
@@ -1935,7 +1985,7 @@ const AdminListings = () => {
         }
 
         const confirmation =
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "question",
 
                 title:
@@ -2177,7 +2227,7 @@ const AdminListings = () => {
         }
 
         const confirmation =
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "question",
                 title: "Скоротити термін?",
                 html: `
@@ -2313,7 +2363,7 @@ const AdminListings = () => {
 
 
     const handleDeleteListing = async (listing) => {
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Видалити оголошення?",
             html: `
@@ -2400,7 +2450,7 @@ const AdminListings = () => {
                 targetName: listing.title || "Без назви",
             });
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 toast: true,
                 position: "top-end",
                 icon: "success",
@@ -2468,18 +2518,18 @@ const AdminListings = () => {
     ]);
     return (
         <section>
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+            <div className="rounded-3xl border border-border bg-surface p-5 shadow-card sm:p-8">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                     <div>
-                        <p className="text-sm font-bold uppercase tracking-[0.16em] text-blue-600">
+                        <p className="text-sm font-bold uppercase tracking-[0.16em] text-accent">
                             Панель адміністратора
                         </p>
 
-                        <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">
+                        <h1 className="mt-2 text-3xl font-black tracking-tight text-primary">
                             Оголошення
                         </h1>
 
-                        <p className="mt-3 text-sm leading-6 text-slate-600 sm:text-base">
+                        <p className="mt-3 text-sm leading-6 text-secondary sm:text-base">
                             Переглядайте, публікуйте,
                             скасовуйте та видаляйте
                             оголошення користувачів.
@@ -2490,23 +2540,23 @@ const AdminListings = () => {
 
                         {/* Кількість оголошень */}
 
-                        <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                        <div className="rounded-xl border border-border bg-muted px-4 py-3">
 
-                            <p className="text-center text-xs text-slate-500">
+                            <p className="text-center text-xs text-tertiary">
                                 Завантажено
                             </p>
 
                             <div className="mt-1 flex items-baseline justify-center gap-1.5 tabular-nums">
 
-                                <span className="text-xl font-semibold text-[#2861ed]">
+                                <span className="text-xl font-semibold text-accent">
                                     {filteredListings.length}
                                 </span>
 
-                                <span className="text-sm text-slate-400">
+                                <span className="text-sm text-tertiary">
                                     з
                                 </span>
 
-                                <span className="text-lg font-medium text-slate-700">
+                                <span className="text-lg font-medium text-secondary">
                                     {totalListings ?? "—"}
                                 </span>
 
@@ -2680,17 +2730,17 @@ const AdminListings = () => {
             </div>
 
             {loading && (
-                <div className="mt-6 rounded-3xl border border-slate-200 bg-white p-12 text-center shadow-sm">
-                    <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                <div className="mt-6 rounded-3xl border border-border bg-surface p-12 text-center shadow-card">
+                    <div className="mx-auto h-9 w-9 animate-spin rounded-full border-4 border-border border-t-accent" />
 
-                    <p className="mt-4 text-sm font-medium text-slate-500">
+                    <p className="mt-4 text-sm font-medium text-tertiary">
                         Завантаження оголошень...
                     </p>
                 </div>
             )}
 
             {loadError && !loading && (
-                <div className="mt-6 rounded-3xl border border-red-200 bg-red-50 p-6 text-center text-sm font-semibold text-red-700">
+                <div className="mt-6 rounded-3xl border border-danger-border bg-danger-soft p-6 text-center text-sm font-semibold text-danger">
                     {loadError}
                 </div>
             )}
@@ -2701,11 +2751,11 @@ const AdminListings = () => {
             {!loading &&
                 !loadError &&
                 filteredListings.length === 0 && (
-                    <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-16 text-center">
+                    <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-16 text-center">
 
-                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-slate-100">
+                        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-muted">
                             <svg
-                                className="h-6 w-6 text-slate-400"
+                                className="h-6 w-6 text-tertiary"
                                 viewBox="0 0 24 24"
                                 fill="none"
                                 stroke="currentColor"
@@ -2719,13 +2769,13 @@ const AdminListings = () => {
                             </svg>
                         </div>
 
-                        <h2 className="mt-4 text-lg font-bold text-slate-900">
+                        <h2 className="mt-4 text-lg font-bold text-primary">
                             {hasMoreListings
                                 ? "Поки збігів не знайдено"
                                 : "Оголошень не знайдено"}
                         </h2>
 
-                        <p className="mt-2 text-sm text-slate-500">
+                        <p className="mt-2 text-sm text-tertiary">
                             {hasMoreListings
                                 ? "Продовжіть пошук серед наступних оголошень."
                                 : "Спробуйте змінити пошуковий запит або скинути фільтри."}
@@ -2734,7 +2784,7 @@ const AdminListings = () => {
                         <button
                             type="button"
                             onClick={resetFilters}
-                            className="mt-5 rounded-lg border border-blue-200 bg-blue-50 px-4 py-2 text-sm font-medium text-[#2861ed] transition hover:border-blue-300 hover:bg-blue-100"
+                            className="mt-5 rounded-lg border border-accent-border bg-accent-soft px-4 py-2 text-sm font-medium text-accent transition hover:border-accent hover:bg-accent/20"
                         >
                             Скинути фільтри
                         </button>
@@ -2967,7 +3017,7 @@ const AdminListings = () => {
                             type="button"
                             onClick={loadMoreListings}
                             disabled={loadingMore}
-                            className="rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {loadingMore
                                 ? "Завантаження..."
@@ -2975,7 +3025,35 @@ const AdminListings = () => {
                         </button>
                     </div>
                 )}
+            {cancellationListing && (
+                <ListingCancellationModal
+                    key={cancellationListing.id}
+                    listing={cancellationListing}
+                    isSubmitting={
+                        updatingId === cancellationListing.id
+                    }
+                    onClose={() => {
+                        if (updatingId === cancellationListing.id) {
+                            return;
+                        }
 
+                        setCancellationListing(null);
+                    }}
+                    onConfirm={async (reason) => {
+
+                        const success = await handleStatusChange(
+                            cancellationListing,
+                            "cancelled",
+                            reason
+                        );
+
+                        if (success) {
+                            setCancellationListing(null);
+                        }
+
+                    }}
+                />
+            )}
             <FacebookPostModal
                 isOpen={Boolean(facebookListing)}
                 onClose={() => setFacebookListing(null)}

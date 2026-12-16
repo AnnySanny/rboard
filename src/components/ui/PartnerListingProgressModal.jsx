@@ -78,7 +78,7 @@ export default function PartnerListingProgressModal({
             ref={dialogRef}
             onCancel={(event) => event.preventDefault()}
             aria-label={success ? successTitle : title}
-            className="fixed inset-0 m-auto w-11/12 max-w-sm rounded-3xl border border-slate-200 bg-white p-6 text-center shadow-2xl backdrop:bg-slate-900/50"
+            className="fixed inset-0 m-auto w-11/12 max-w-sm rounded-3xl border border-border bg-elevated p-6 text-center shadow-elevated backdrop:bg-overlay/60"
         >
 
             {/* Іконка */}
@@ -86,8 +86,8 @@ export default function PartnerListingProgressModal({
             <div
                 className={`mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl ${
                     success
-                        ? "bg-emerald-50 text-emerald-600"
-                        : "bg-blue-50 text-[#2861ed]"
+                        ? "bg-success-soft text-success"
+                        : "bg-accent-soft text-accent"
                 }`}
             >
                 {success ? (
@@ -103,7 +103,7 @@ export default function PartnerListingProgressModal({
 
             {/* Заголовок */}
 
-            <h2 className="text-lg font-semibold text-slate-900">
+            <h2 className="text-lg font-semibold text-primary">
                 {success ? successTitle : title}
             </h2>
 
@@ -111,7 +111,7 @@ export default function PartnerListingProgressModal({
 
             <p
                 aria-live="polite"
-                className="mt-2 min-h-10 text-sm leading-5 text-slate-500"
+                className="mt-2 min-h-10 text-sm leading-5 text-tertiary"
             >
                 {success
                     ? successDescription
@@ -120,19 +120,19 @@ export default function PartnerListingProgressModal({
 
             {/* Прогрес */}
 
-            <div className="mt-5 rounded-2xl border border-slate-100 bg-slate-50 p-4">
+            <div className="mt-5 rounded-2xl border border-border bg-muted p-4">
 
                 <div className="mb-3 flex items-center justify-between">
 
-                    <span className="text-xs text-slate-500">
+                    <span className="text-xs text-tertiary">
                         Орієнтовний прогрес
                     </span>
 
                     <span
                         className={`text-sm font-semibold tabular-nums ${
                             success
-                                ? "text-emerald-600"
-                                : "text-[#2861ed]"
+                                ? "text-success"
+                                : "text-accent"
                         }`}
                     >
                         {progress}%
@@ -146,14 +146,14 @@ export default function PartnerListingProgressModal({
                     aria-valuemin={0}
                     aria-valuemax={100}
                     aria-valuenow={progress}
-                    className="h-2 overflow-hidden rounded-full bg-slate-200"
+                    className="h-2 overflow-hidden rounded-full bg-hover"
                 >
 
                     <div
                         className={`h-full rounded-full transition-all duration-700 ease-out ${
                             success
-                                ? "bg-emerald-500"
-                                : "bg-[#2861ed]"
+                                ? "bg-success"
+                                : "bg-accent"
                         }`}
                         style={{
                             width: `${progress}%`,
@@ -164,7 +164,7 @@ export default function PartnerListingProgressModal({
 
             </div>
 
-            <p className="mt-4 text-xs leading-5 text-slate-400">
+            <p className="mt-4 text-xs leading-5 text-tertiary">
                 {success
                     ? "Готово!"
                     : "Будь ласка, не закривайте сторінку."}

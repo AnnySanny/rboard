@@ -9,7 +9,6 @@ import {
 
 import {
     Eye,
-    LoaderCircle,
     AlertCircle,
     MessageCircle,
 } from "lucide-react";
@@ -17,7 +16,7 @@ import SelectListingModal from "../reviews/SelectListingModal";
 import { auth, db } from "../../../firebase";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
-
+import Skeleton from "../../ui/Skeleton";
 const isActiveListing = (listing) => {
     if (listing.status !== "approved") {
         return false;
@@ -42,6 +41,8 @@ export default function ProfileListingStats({
     profileUid,
     isOwner = false,
     showMessageButton = false,
+    adminChat = false,
+    recipientProfile = null,
 }) {
     const navigate = useNavigate();
     const [stats, setStats] = useState(null);
@@ -159,6 +160,8 @@ export default function ProfileListingStats({
                 text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -171,7 +174,27 @@ export default function ProfileListingStats({
         ) {
             return;
         }
+        if (adminChat) {
+            const params = new URLSearchParams({
+                mode: "support",
+                to: profileUid,
+            });
 
+            navigate(`/dashboard/chats?${params.toString()}`, {
+                state: {
+                    supportRecipient: {
+                        uid: profileUid,
+                        name:
+                            recipientProfile?.login ||
+                            "Користувач RBoard",
+                        avatarUrl:
+                            recipientProfile?.avatarUrl || null,
+                    },
+                },
+            });
+
+            return;
+        }
         setChatSelection({
             profileUid,
             viewerUid: currentUser.uid,
@@ -213,19 +236,36 @@ export default function ProfileListingStats({
 
     if (loading) {
         return (
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-                <LoaderCircle
-                    size={15}
-                    className="animate-spin text-blue-600"
-                />
-                Завантаження статистики...
+            <div
+                role="status"
+                className="mt-4 border-t border-border pt-4"
+            >
+                <span className="sr-only">
+                    Завантаження статистики...
+                </span>
+
+                <div className="flex flex-wrap items-center justify-center gap-3 sm:justify-start">
+                    <Skeleton className="h-5 w-20 rounded-lg" />
+                    <Skeleton className="h-6 w-20 rounded-full" />
+                    <Skeleton className="h-6 w-24 rounded-full" />
+
+                    {isOwner && (
+                        <Skeleton className="h-6 w-24 rounded-full" />
+                    )}
+
+                    <Skeleton className="h-5 w-36 rounded-lg" />
+
+                    {showMessageButton && !isOwner && (
+                        <Skeleton className="h-11 w-full rounded-xl sm:ml-auto sm:w-40" />
+                    )}
+                </div>
             </div>
         );
     }
 
     if (error) {
         return (
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
+            <div className="mt-4 flex items-center gap-2 text-xs text-tertiary">
                 <AlertCircle size={15} />
                 Статистика тимчасово недоступна
             </div>
@@ -235,7 +275,7 @@ export default function ProfileListingStats({
     if (!stats) return null;
 
     return (
-        <div className="mt-4 border-t border-slate-100 pt-4">
+        <div className="mt-4 border-t border-border pt-4">
 
 
 
@@ -245,21 +285,21 @@ export default function ProfileListingStats({
                 {/* Кількість оголошень */}
 
                 <div className="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-start">
-                    <span className="text-xs font-semibold text-slate-700 sm:text-sm">
+                    <span className="text-xs font-semibold text-secondary sm:text-sm">
                         Оголошення:
                     </span>
 
                     <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                        <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-1 text-xs font-bold text-blue-600">
+                        <span className="inline-flex items-center rounded-full bg-accent-soft px-2.5 py-1 text-xs font-bold text-accent dark:bg-accent/10 dark:ring-1 dark:ring-inset dark:ring-accent/30">
                             Всього: {stats.total}
                         </span>
 
-                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-600">
+                        <span className="inline-flex items-center rounded-full bg-green-50 px-2.5 py-1 text-xs font-bold text-green-600 dark:bg-success/10 dark:text-success dark:ring-1 dark:ring-inset dark:ring-success/30">
                             Активні: {stats.active}
                         </span>
 
                         {isOwner && (
-                            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">
+                            <span className="inline-flex items-center rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600 dark:bg-danger/10 dark:text-danger dark:ring-1 dark:ring-inset dark:ring-danger/30">
                                 Неактивні: {stats.rejected}
                             </span>
                         )}
@@ -267,13 +307,13 @@ export default function ProfileListingStats({
                 </div>
                 {/* Перегляди */}
                 <div className="flex shrink-0 items-center gap-2">
-                    <Eye size={17} className="text-blue-600" />
+                    <Eye size={17} className="text-accent" />
 
-                    <span className="text-xs font-medium text-slate-600 sm:text-sm">
+                    <span className="text-xs font-medium text-secondary sm:text-sm">
                         Всього переглядів:
                     </span>
 
-                    <span className="text-sm font-medium text-blue-600">
+                    <span className="text-sm font-medium text-accent">
                         {stats.views.toLocaleString("uk-UA")}
                     </span>
                 </div>
@@ -284,7 +324,7 @@ export default function ProfileListingStats({
                         className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 sm:ml-auto sm:w-auto"
                     >
                         <MessageCircle size={18} />
-                        Написати автору
+                        {adminChat ? "Написати користувачу" : "Написати автору"}
                     </button>
                 )}
             </div>

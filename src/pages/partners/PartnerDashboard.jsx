@@ -12,7 +12,8 @@ import {
     getDocFromServer,
 } from "firebase/firestore";
 
-import { auth, db } from "../../firebase";
+import { db } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 import PartnerAnalytics from "../../components/partners/services/PartnerAnalytics";
 
@@ -23,21 +24,43 @@ const PARTNER_CREATE_PATHS = {
     real_estate: "/user/partner/create/real-estate",
     retail: "/user/partner/create/retail",
 };
-
+const PARTNERSHIP_STATUSES = {
+    active: {
+        label: "Активне партнерство",
+        className: "border-success-border bg-success-soft text-success dark:border-success/30 dark:bg-success/10 dark:shadow-[0_0_10px_rgba(74,222,128,0.12)]",
+        dotClassName: "bg-emerald-500 dark:bg-success",
+    },
+    paused: {
+        label: "Партнерство призупинено",
+        className: "border-warning-border bg-warning-soft text-warning dark:border-warning/30 dark:bg-warning/10 dark:shadow-[0_0_10px_rgba(251,191,36,0.12)]",
+        dotClassName: "bg-amber-500 dark:bg-warning",
+    },
+    terminated: {
+        label: "Партнерство припинено",
+        className: "border-danger-border bg-danger-soft text-danger dark:border-danger/30 dark:bg-danger/10 dark:shadow-[0_0_10px_rgba(248,113,113,0.12)]",
+        dotClassName: "bg-red-500 dark:bg-danger",
+    },
+};
 export default function PartnerDashboard({ partnerType }) {
 
     const navigate = useNavigate();
 
     const createPath = PARTNER_CREATE_PATHS[partnerType];
     const [services, setServices] = useState({});
+    const [partnershipStatus, setPartnershipStatus] =
+        useState(null);
 
+    const partnershipStatusConfig =
+        PARTNERSHIP_STATUSES[partnershipStatus];
     const [servicesLoading, setServicesLoading] =
         useState(true);
 
     const [servicesError, setServicesError] =
         useState("");
 
-    const uid = auth.currentUser?.uid;
+    const { currentUser } = useCurrentUser();
+
+    const uid = currentUser?.uid;
 
     useEffect(() => {
 
@@ -48,6 +71,7 @@ export default function PartnerDashboard({ partnerType }) {
             setServicesLoading(true);
             setServicesError("");
             setServices({});
+            setPartnershipStatus(null);
 
             try {
 
@@ -62,7 +86,12 @@ export default function PartnerDashboard({ partnerType }) {
                 if (!active) return;
 
                 const data = snapshot.data();
-
+                if (data && data.partnerType === partnerType) {
+                    setPartnershipStatus(
+                        data.partnershipStatus ||
+                        (data.active === true ? "active" : "terminated")
+                    );
+                }
                 if (
                     !data ||
                     data.active !== true ||
@@ -106,7 +135,7 @@ export default function PartnerDashboard({ partnerType }) {
     }, [uid, partnerType]);
     return (
 
-        <div className="flex min-h-screen flex-col bg-slate-100">
+        <div className="flex min-h-screen flex-col bg-page">
 
             <Navbar />
 
@@ -118,26 +147,56 @@ export default function PartnerDashboard({ partnerType }) {
 
                         {/* ВСТУПНИЙ БЛОК */}
 
-                        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <section className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">
 
-                            <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-blue-600">
+                            <div className="flex flex-wrap items-center justify-between gap-3">
 
-                                <Handshake
-                                    size={18}
-                                    strokeWidth={1.8}
-                                />
+                                <div className="flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-accent">
 
-                                Партнерство RBoard
+                                    <Handshake
+                                        size={18}
+                                        strokeWidth={1.8}
+                                    />
+
+                                    Партнерство RBoard
+
+                                </div>
+
+                                {servicesLoading ? (
+
+                                    <div className="h-7 w-40 animate-pulse rounded-full bg-hover" />
+
+                                ) : partnershipStatusConfig ? (
+
+                                    <span
+                                        className={`inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-semibold ${partnershipStatusConfig.className}`}
+                                    >
+
+                                        <span
+                                            className={`h-2 w-2 shrink-0 rounded-full ${partnershipStatusConfig.dotClassName}`}
+                                        />
+
+                                        {partnershipStatusConfig.label}
+
+                                    </span>
+
+                                ) : (
+
+                                    <span className="rounded-full border border-border bg-muted px-3 py-1.5 text-xs font-semibold text-tertiary">
+                                        Статус недоступний
+                                    </span>
+
+                                )}
 
                             </div>
 
-                            <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                            <h1 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
 
                                 Партнерський кабінет
 
                             </h1>
 
-                            <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                            <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary sm:text-base sm:leading-7">
 
                                 Керуйте своїми партнерськими оголошеннями
                                 та використовуйте додаткові можливості
@@ -150,27 +209,31 @@ export default function PartnerDashboard({ partnerType }) {
 
                         {/* СТВОРЕННЯ ОГОЛОШЕННЯ */}
 
-                        <PartnerCreateListingButton
-                            partnerType={partnerType}
-                            onCreate={
-                                createPath
-                                    ? () => navigate(createPath)
-                                    : undefined
-                            }
-                        />
+                        <div className="mx-auto w-fit max-w-full">
+
+                            <PartnerCreateListingButton
+                                partnerType={partnerType}
+                                onCreate={
+                                    createPath
+                                        ? () => navigate(createPath)
+                                        : undefined
+                                }
+                            />
+
+                        </div>
                         {/* ДОДАТКОВІ ПАРТНЕРСЬКІ ПОСЛУГИ */}
 
                         <section className="space-y-3">
 
                             <div className="mb-4">
 
-                                <h2 className="text-lg font-semibold text-slate-900 sm:text-xl">
+                                <h2 className="text-lg font-semibold text-primary sm:text-xl">
 
                                     Додаткові можливості
 
                                 </h2>
 
-                                <p className="mt-1 text-sm leading-6 text-slate-500">
+                                <p className="mt-1 text-sm leading-6 text-tertiary">
 
                                     Персональні інструменти та послуги
                                     для розвитку вашого бізнесу.
@@ -187,7 +250,7 @@ export default function PartnerDashboard({ partnerType }) {
 
                                         <div
                                             key={item}
-                                            className="h-24 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                                            className="h-24 animate-pulse rounded-2xl border border-border bg-surface"
                                         />
 
                                     ))}
@@ -196,7 +259,7 @@ export default function PartnerDashboard({ partnerType }) {
 
                             ) : servicesError ? (
 
-                                <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-5 text-center text-sm text-slate-500">
+                                <div className="rounded-2xl border border-dashed border-border-strong bg-surface p-5 text-center text-sm text-tertiary">
 
                                     {servicesError}
 

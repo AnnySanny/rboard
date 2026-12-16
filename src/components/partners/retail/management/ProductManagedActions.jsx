@@ -53,7 +53,7 @@ const ProductManagedActions = ({
                     disabled={deleting}
                     title="Налаштування копіювання"
                     aria-label="Налаштування копіювання"
-                    className={`${buttonClass} border-slate-200 bg-slate-50 text-slate-500 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600`}
+                    className={`${buttonClass} border-border bg-muted text-tertiary hover:border-accent-border hover:bg-accent-soft hover:text-accent`}
                 >
 
                     <Settings2
@@ -78,7 +78,7 @@ const ProductManagedActions = ({
                         : "Копіювати дані товару"
                 }
                 aria-label="Копіювати дані товару"
-                className={`${buttonClass} border-blue-200 bg-blue-50 text-blue-600 hover:border-blue-300 hover:bg-blue-100`}
+                className={`${buttonClass} border-accent-border bg-accent-soft text-accent hover:border-accent hover:bg-accent/20`}
             >
 
                 <Copy

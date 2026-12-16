@@ -355,12 +355,12 @@ export default function AdminListingViews() {
     const handleCleanUnusedViews = async () => {
         if (cleaning || loading || loadingMore || refreshing) return;
 
-        const confirmation = await Swal.fire({
+        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             width: 440,
             icon: "warning",
             title: "Очистити зайві перегляди?",
             html: `
-        <div style="margin-top:8px;font-size:14px;line-height:1.7;color:#64748b">
+        <div style="margin-top:8px;font-size:14px;line-height:1.7;color:rgb(var(--color-secondary))">
           Система перевірить усі записи переглядів
           та видалить ті, які належать видаленим
           оголошенням або користувачам.
@@ -388,7 +388,7 @@ export default function AdminListingViews() {
 
         setCleaning(true);
 
-        Swal.fire({
+        Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             title: "Перевіряємо записи",
             text: "Зачекайте, поки завершиться очищення.",
             allowOutsideClick: false,
@@ -441,7 +441,7 @@ export default function AdminListingViews() {
 
             Swal.close();
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 width: 400,
                 icon: "success",
                 title: "Очищення завершено",
@@ -458,7 +458,7 @@ export default function AdminListingViews() {
 
             console.error("Помилка очищення переглядів:", err);
 
-            await Swal.fire({
+            await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
                 icon: "error",
                 title: "Не вдалося завершити очищення",
                 text: "Перевірте права доступу та спробуйте ще раз.",
@@ -505,11 +505,11 @@ export default function AdminListingViews() {
         <section className="space-y-6">
             <div className="flex flex-wrap items-start justify-between gap-4">
                 <div>
-                    <h1 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                    <h1 className="text-2xl font-black tracking-tight text-primary sm:text-3xl">
                         Перегляди оголошень
                     </h1>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-sm leading-6 text-tertiary">
                         Статистика відвідувачів та переглядів RBoard.
                     </p>
                 </div>
@@ -519,7 +519,7 @@ export default function AdminListingViews() {
                         type="button"
                         onClick={handleCleanUnusedViews}
                         disabled={cleaning || loading || loadingMore || refreshing}
-                        className="inline-flex items-center gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-100 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-danger-border bg-danger-soft px-4 py-2.5 text-sm font-semibold text-danger transition hover:bg-danger/15 disabled:opacity-50"
                     >
                         {cleaning ? (
                             <LoaderCircle size={16} className="animate-spin" />
@@ -534,7 +534,7 @@ export default function AdminListingViews() {
                         type="button"
                         onClick={resetData}
                         disabled={loading || loadingMore || refreshing || cleaning}
-                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                        className="inline-flex items-center gap-2 rounded-xl border border-border bg-surface px-4 py-2.5 text-sm font-semibold text-secondary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                     >
                         <RefreshCw
                             size={16}
@@ -551,22 +551,22 @@ export default function AdminListingViews() {
                         label: "Завантажено оголошень",
                         value: listings.length,
                         icon: FileText,
-                        color: "text-blue-600",
-                        background: "bg-blue-50",
+                        color: "text-accent",
+                        background: "bg-accent-soft",
                     },
                     {
                         label: "Лічильники переглядів",
                         value: totalDisplayedViews,
                         icon: Eye,
-                        color: "text-indigo-600",
-                        background: "bg-indigo-50",
+                        color: "text-indigo-600 dark:text-indigo-300",
+                        background: "bg-indigo-50 dark:bg-indigo-500/15",
                     },
                     {
                         label: "Зайві записи",
                         value: unusedCount === null ? "—" : unusedCount,
                         icon: Trash2,
-                        color: "text-red-600",
-                        background: "bg-red-50",
+                        color: "text-danger",
+                        background: "bg-danger-soft",
                     },
                 ].map((item) => {
                     const Icon = item.icon;
@@ -574,19 +574,19 @@ export default function AdminListingViews() {
                     return (
                         <div
                             key={item.label}
-                            className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm sm:p-5"
+                            className="rounded-2xl border border-border bg-surface p-4 shadow-card sm:p-5"
                         >
                             <div className={`mb-3 flex h-10 w-10 items-center justify-center rounded-xl ${item.background} ${item.color}`}>
                                 <Icon size={19} />
                             </div>
 
-                            <div className="text-2xl font-black tracking-tight text-slate-900">
+                            <div className="text-2xl font-black tracking-tight text-primary">
                                 {typeof item.value === "number"
                                     ? formatNumber(item.value)
                                     : item.value}
                             </div>
 
-                            <div className="mt-1 text-xs font-medium text-slate-500">
+                            <div className="mt-1 text-xs font-medium text-tertiary">
                                 {item.label}
                             </div>
                         </div>
@@ -594,12 +594,12 @@ export default function AdminListingViews() {
                 })}
             </div>
 
-            <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+            <div className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-6">
                 <div className="flex flex-col gap-3 sm:flex-row">
                     <div className="relative min-w-0 flex-1">
                         <Search
                             size={18}
-                            className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                            className="absolute left-4 top-1/2 -translate-y-1/2 text-tertiary"
                         />
 
                         <input
@@ -607,14 +607,14 @@ export default function AdminListingViews() {
                             value={search}
                             onChange={(event) => setSearch(event.target.value)}
                             placeholder="Пошук серед завантажених оголошень..."
-                            className="w-full rounded-xl border border-slate-200 bg-slate-50 py-3 pl-11 pr-4 text-sm text-slate-800 outline-none transition placeholder:text-slate-400 focus:border-blue-400 focus:bg-white focus:ring-4 focus:ring-blue-50"
+                            className="w-full rounded-xl border border-border bg-muted py-3 pl-11 pr-4 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:bg-input focus:ring-4 focus:ring-accent/10"
                         />
                     </div>
 
                     <select
                         value={filter}
                         onChange={(event) => setFilter(event.target.value)}
-                        className="rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-600 outline-none"
+                        className="rounded-xl border border-border bg-input px-4 py-3 text-sm font-medium text-secondary outline-none"
                     >
                         <option value="all">Усі оголошення</option>
                         <option value="viewed">З переглядами</option>
@@ -622,27 +622,27 @@ export default function AdminListingViews() {
                     </select>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-b border-slate-100 pb-4">
-                    <h2 className="text-sm font-bold text-slate-800">
+                <div className="mt-5 flex items-center justify-between border-b border-border pb-4">
+                    <h2 className="text-sm font-bold text-primary">
                         Список оголошень
                     </h2>
 
-                    <span className="text-xs font-medium text-slate-400">
+                    <span className="text-xs font-medium text-tertiary">
                         {formatNumber(filteredListings.length)} завантажено
                     </span>
                 </div>
 
                 {error && (
-                    <div className="mt-4 rounded-xl border border-red-100 bg-red-50 p-4 text-sm text-red-600">
+                    <div className="mt-4 rounded-xl border border-danger-border bg-danger-soft p-4 text-sm text-danger">
                         {error}
                     </div>
                 )}
 
                 {loading ? (
-                    <div className="flex min-h-52 items-center justify-center gap-3 text-sm text-slate-500">
+                    <div className="flex min-h-52 items-center justify-center gap-3 text-sm text-tertiary">
                         <LoaderCircle
                             size={20}
-                            className="animate-spin text-blue-600"
+                            className="animate-spin text-accent"
                         />
                         Завантажуємо оголошення...
                     </div>
@@ -659,23 +659,23 @@ export default function AdminListingViews() {
                                 return (
                                     <div
                                         key={listing.id}
-                                        className="overflow-hidden rounded-2xl border border-slate-200 transition hover:border-slate-300"
+                                        className="overflow-hidden rounded-2xl border border-border transition hover:border-border-strong"
                                     >
                                         <button
                                             type="button"
                                             onClick={() => toggleExpanded(listing.id)}
-                                            className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-slate-50"
+                                            className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-hover"
                                         >
-                                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                                            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
                                                 <FileText size={20} />
                                             </span>
 
                                             <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-bold text-slate-900">
+                                                <span className="block truncate text-sm font-bold text-primary">
                                                     {getText(listing.title, "Без назви")}
                                                 </span>
 
-                                                <span className="mt-1 block truncate text-xs text-slate-500">
+                                                <span className="mt-1 block truncate text-xs text-tertiary">
                                                     {getText(listing.category, "Інше")}
                                                     {getText(listing.city)
                                                         ? ` • ${getText(listing.city)}`
@@ -684,39 +684,39 @@ export default function AdminListingViews() {
                                             </span>
 
                                             <span className="shrink-0 text-right">
-                                                <span className="flex items-center justify-end gap-1.5 text-sm font-bold text-slate-900">
-                                                    <Eye size={15} className="text-blue-500" />
+                                                <span className="flex items-center justify-end gap-1.5 text-sm font-bold text-primary">
+                                                    <Eye size={15} className="text-accent" />
                                                     {formatNumber(
                                                         data?.counts
                                                             ? data.counts.users + data.counts.guests
                                                             : listing.views
                                                     )}
                                                 </span>
-                                                <span className="mt-1 block text-[11px] text-slate-400">
+                                                <span className="mt-1 block text-[11px] text-tertiary">
                                                     переглядів
                                                 </span>
                                             </span>
 
                                             {isExpanded ? (
-                                                <ChevronUp size={18} className="shrink-0 text-slate-400" />
+                                                <ChevronUp size={18} className="shrink-0 text-tertiary" />
                                             ) : (
-                                                <ChevronDown size={18} className="shrink-0 text-slate-400" />
+                                                <ChevronDown size={18} className="shrink-0 text-tertiary" />
                                             )}
                                         </button>
 
                                         {isExpanded && (
-                                            <div className="border-t border-slate-100 bg-slate-50/50 p-4">
+                                            <div className="border-t border-border bg-muted/50 p-4">
                                                 <div className="mb-4 flex flex-wrap gap-2">
-                                                    <span className="rounded-lg bg-blue-50 px-3 py-1.5 text-xs font-semibold text-blue-700">
+                                                    <span className="rounded-lg bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">
                                                         {formatNumber(data?.counts?.users || 0)} користувачів
                                                     </span>
-                                                    <span className="rounded-lg bg-slate-200/70 px-3 py-1.5 text-xs font-semibold text-slate-600">
+                                                    <span className="rounded-lg bg-hover/70 px-3 py-1.5 text-xs font-semibold text-secondary">
                                                         {formatNumber(data?.counts?.guests || 0)} гостей
                                                     </span>
                                                 </div>
 
                                                 {data?.error && (
-                                                    <p className="mb-3 text-xs text-red-600">
+                                                    <p className="mb-3 text-xs text-danger">
                                                         {data.error}
                                                     </p>
                                                 )}
@@ -728,7 +728,7 @@ export default function AdminListingViews() {
                                                             key={visitor.id}
                                                             to={`/dashboard/users/${encodeURIComponent(visitor.uid)}`}
                                                             title={`Переглянути профіль: ${visitor.profile?.login || "Користувач RBoard"}`}
-                                                            className="group flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3 transition duration-200 hover:border-blue-300 hover:bg-blue-50/50 hover:shadow-sm"
+                                                            className="group flex items-center gap-3 rounded-xl border border-border bg-surface p-3 transition duration-200 hover:border-accent hover:bg-accent-soft/50 hover:shadow-card"
                                                         >
                                                             {visitor.profile?.avatarUrl ? (
                                                                 <img
@@ -737,44 +737,44 @@ export default function AdminListingViews() {
                                                                     className="h-10 w-10 shrink-0 rounded-full object-cover"
                                                                 />
                                                             ) : (
-                                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600">
+                                                                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-accent-soft text-accent">
                                                                     <UserRound size={20} />
                                                                 </span>
                                                             )}
 
                                                             <div className="min-w-0 flex-1">
-                                                                <p className="truncate text-sm font-semibold text-slate-800 transition group-hover:text-blue-600">
+                                                                <p className="truncate text-sm font-semibold text-primary transition group-hover:text-accent">
                                                                     {visitor.profile?.login || "Користувач RBoard"}
                                                                 </p>
 
-                                                                <p className="mt-0.5 text-[11px] text-slate-400">
+                                                                <p className="mt-0.5 text-[11px] text-tertiary">
                                                                     Зареєстрований користувач
                                                                 </p>
                                                             </div>
 
-                                                            <span className="shrink-0 text-right text-[11px] text-slate-400">
+                                                            <span className="shrink-0 text-right text-[11px] text-tertiary">
                                                                 {formatDate(visitor.viewedAt)}
                                                             </span>
 
                                                             <ChevronRight
                                                                 size={17}
-                                                                className="shrink-0 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-600"
+                                                                className="shrink-0 text-tertiary transition group-hover:translate-x-0.5 group-hover:text-accent"
                                                             />
                                                         </Link>
                                                     ))}
 
 
                                                     {(data?.counts?.guests || 0) > 0 && (
-                                                        <div className="flex items-center gap-3 rounded-xl border border-slate-100 bg-white p-3">
-                                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+                                                        <div className="flex items-center gap-3 rounded-xl border border-border bg-surface p-3">
+                                                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted text-tertiary">
                                                                 <Users size={19} />
                                                             </span>
 
                                                             <div className="min-w-0 flex-1">
-                                                                <p className="text-sm font-semibold text-slate-800">
+                                                                <p className="text-sm font-semibold text-primary">
                                                                     +{formatNumber(data.counts.guests)} гостей
                                                                 </p>
-                                                                <p className="mt-0.5 text-[11px] text-slate-400">
+                                                                <p className="mt-0.5 text-[11px] text-tertiary">
                                                                     Анонімні відвідувачі
                                                                 </p>
                                                             </div>
@@ -784,7 +784,7 @@ export default function AdminListingViews() {
 
                                                 {data?.loading && (
                                                     <div className="flex justify-center py-5">
-                                                        <LoaderCircle size={19} className="animate-spin text-blue-600" />
+                                                        <LoaderCircle size={19} className="animate-spin text-accent" />
                                                     </div>
                                                 )}
 
@@ -793,14 +793,14 @@ export default function AdminListingViews() {
                                                         <button
                                                             type="button"
                                                             onClick={() => loadVisitors(listing.id, true)}
-                                                            className="rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-xs font-semibold text-blue-600 transition hover:bg-blue-50"
+                                                            className="rounded-xl border border-border bg-surface px-4 py-2.5 text-xs font-semibold text-accent transition hover:bg-accent-soft"
                                                         >
                                                             Завантажити ще відвідувачів
                                                         </button>
                                                     </div>
                                                 )}
 
-                                                <p className="mt-4 break-all text-[11px] text-slate-400">
+                                                <p className="mt-4 break-all text-[11px] text-tertiary">
                                                     ID оголошення: {listing.id}
                                                 </p>
                                             </div>
@@ -811,18 +811,18 @@ export default function AdminListingViews() {
                         </div>
 
                         {filteredListings.length === 0 && (
-                            <div className="py-12 text-center text-sm text-slate-400">
+                            <div className="py-12 text-center text-sm text-tertiary">
                                 Оголошень не знайдено.
                             </div>
                         )}
 
                         {hasMore && (
-                            <div className="mt-6 flex flex-col items-center gap-2 border-t border-slate-100 pt-6">
+                            <div className="mt-6 flex flex-col items-center gap-2 border-t border-border pt-6">
                                 <button
                                     type="button"
                                     onClick={() => fetchPage(false)}
                                     disabled={loadingMore || refreshing || cleaning}
-                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white transition hover:bg-blue-700 disabled:opacity-60"
+                                    className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover disabled:opacity-60"
                                 >
                                     {loadingMore ? (
                                         <LoaderCircle size={17} className="animate-spin" />
@@ -835,14 +835,14 @@ export default function AdminListingViews() {
                                         : "Завантажити ще 25"}
                                 </button>
 
-                                <span className="text-xs text-slate-400">
+                                <span className="text-xs text-tertiary">
                                     Завантажено {formatNumber(listings.length)} оголошень
                                 </span>
                             </div>
                         )}
 
                         {!hasMore && listings.length > 0 && (
-                            <p className="mt-6 border-t border-slate-100 pt-5 text-center text-xs text-slate-400">
+                            <p className="mt-6 border-t border-border pt-5 text-center text-xs text-tertiary">
                                 Усі оголошення завантажено
                             </p>
                         )}

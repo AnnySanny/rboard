@@ -10,17 +10,12 @@ import {
     updateDoc,
 } from "firebase/firestore";
 
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+
 
 import Swal from "sweetalert2";
 
-import {
-    auth,
-    db,
-} from "../../../firebase";
-
+import { db } from "../../../firebase";
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     HOME_FAVORITE_EVENT,
     readHomeFavoriteOverride,
@@ -28,29 +23,17 @@ import {
 } from "../../../utils/cache/homeListingsCache";
 const FavoriteButton = ({
     listing,
+    variant = "card",
+    theme = "dark",
+    disabled = false,
 }) => {
-    const [currentUser, setCurrentUser] =
-        useState(null);
-
-    const [authLoading, setAuthLoading] =
-        useState(true);
+    const { currentUser, status } = useCurrentUser();
 
     const [updating, setUpdating] =
         useState(false);
     const [, setFavoriteRevision] = useState(0);
 
-    useEffect(() => {
-        const unsubscribe =
-            onAuthStateChanged(
-                auth,
-                (user) => {
-                    setCurrentUser(user);
-                    setAuthLoading(false);
-                }
-            );
 
-        return unsubscribe;
-    }, []);
 
     useEffect(() => {
         const handleFavoriteChange = (event) => {
@@ -86,7 +69,7 @@ const FavoriteButton = ({
      * кнопку не показуємо.
      */
     if (
-        authLoading ||
+        status !== "ready" ||
         !currentUser
     ) {
         return null;
@@ -134,7 +117,7 @@ const FavoriteButton = ({
             event.preventDefault();
             event.stopPropagation();
 
-            if (updating) {
+            if (updating || disabled) {
                 return;
             }
 
@@ -179,6 +162,8 @@ const FavoriteButton = ({
                         timer: 1800,
                         timerProgressBar:
                             true,
+                        background: "rgb(var(--color-elevated))",
+                        color: "rgb(var(--color-primary))",
                     });
 
                     return;
@@ -214,6 +199,8 @@ const FavoriteButton = ({
                     timer: 1800,
                     timerProgressBar:
                         true,
+                    background: "rgb(var(--color-elevated))",
+                    color: "rgb(var(--color-primary))",
                 });
             } catch (error) {
                 console.error(
@@ -233,6 +220,8 @@ const FavoriteButton = ({
                     timer: 2200,
                     timerProgressBar:
                         true,
+                    background: "rgb(var(--color-elevated))",
+                    color: "rgb(var(--color-primary))",
                 });
             } finally {
                 setUpdating(false);
@@ -246,28 +235,30 @@ const FavoriteButton = ({
             onClick={
                 handleFavorite
             }
-            disabled={updating}
+            disabled={updating || disabled}
+            aria-pressed={isFavorite}
             className={`
-                absolute
-                bottom-2
-                right-1
-                z-20
-                flex
-                h-11
-                w-11
-                items-center
-                justify-center
-                transition-all
-                duration-200
-${isFavorite
-                    ? "text-[#f35179]"
-                    : "text-[#f35179] hover:text-[#f35179]"
+    flex h-11 w-11 shrink-0
+    items-center justify-center
+    text-[#f35179]
+    transition-all duration-200
+
+    ${variant === "reels"
+                    ? `rounded-full border backdrop-blur-md
+            ${theme === "dark"
+                        ? "border-white/10 bg-black/30"
+                        : "border-slate-300/60 bg-white/80"
+                    }`
+                    : "absolute bottom-2 right-1 z-20"
                 }
-                ${updating
+
+    ${updating
                     ? "cursor-wait opacity-50"
-                    : "hover:scale-110 active:scale-95"
+                    : disabled
+                        ? "cursor-not-allowed opacity-50"
+                        : "hover:scale-110 active:scale-95"
                 }
-            `}
+`}
             title={
                 isFavorite
                     ? "Видалити з обраного"

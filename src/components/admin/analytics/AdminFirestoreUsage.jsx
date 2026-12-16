@@ -49,25 +49,25 @@ const METRIC_ITEMS = [
         key: "reads",
         title: "Читання",
         Icon: BookOpen,
-        color: "text-blue-600",
-        background: "bg-blue-50",
-        progress: "bg-blue-500",
+        color: "text-accent",
+        background: "bg-accent-soft",
+        progress: "bg-accent",
     },
     {
         key: "writes",
         title: "Записи",
         Icon: Pencil,
-        color: "text-emerald-600",
-        background: "bg-emerald-50",
-        progress: "bg-emerald-500",
+        color: "text-success",
+        background: "bg-success-soft",
+        progress: "bg-success",
     },
     {
         key: "deletes",
         title: "Видалення",
         Icon: Trash2,
-        color: "text-amber-600",
-        background: "bg-amber-50",
-        progress: "bg-amber-500",
+        color: "text-warning",
+        background: "bg-warning-soft",
+        progress: "bg-warning",
     },
 ];
 
@@ -129,18 +129,18 @@ const UsageItem = ({
 
     const color =
         period === "day" && percent >= 90
-            ? "text-red-600"
+            ? "text-danger"
             : period === "day" && percent >= 70
-                ? "text-amber-600"
+                ? "text-warning"
                 : item.color;
 
     return (
 
-        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-slate-200 bg-white p-3">
+        <div className="flex min-w-0 flex-col justify-between rounded-xl border border-border bg-surface p-3">
 
             <div className="flex items-center justify-between gap-1.5">
 
-                <span className="min-w-0 text-xs font-semibold text-slate-500">
+                <span className="min-w-0 text-xs font-semibold text-tertiary">
                     {item.title}
                 </span>
 
@@ -170,7 +170,7 @@ const UsageItem = ({
 
                     {period === "day" && limit > 0 && (
 
-                        <span className="text-xs tabular-nums text-slate-400">
+                        <span className="text-xs tabular-nums text-tertiary">
 
                             /{formatCompact(limit)}
 
@@ -180,7 +180,7 @@ const UsageItem = ({
 
                 </div>
 
-                <p className="mt-1.5 text-[10px] text-slate-400">
+                <p className="mt-1.5 text-[10px] text-tertiary">
 
                     {period === "day"
                         ? `Залишок ≈ ${formatCompact(remaining)}`
@@ -417,7 +417,7 @@ const AdminFirestoreUsage = () => {
     
 return (
 
-    <section className="min-w-0 rounded-2xl border border-slate-200 bg-slate-50/70 p-3 sm:p-4">
+    <section className="min-w-0 rounded-2xl border border-border bg-muted/70 p-3 sm:p-4">
 
         {/* Заголовок */}
 
@@ -427,10 +427,10 @@ return (
 
                 <Database
                     size={18}
-                    className="text-blue-600"
+                    className="text-accent"
                 />
 
-                <h3 className="text-sm font-bold text-slate-800">
+                <h3 className="text-sm font-bold text-primary">
                     Ліміти Firestore
                 </h3>
 
@@ -440,7 +440,7 @@ return (
 
                 {/* Перемикач періоду */}
 
-                <div className="inline-flex rounded-lg border border-slate-200 bg-white p-0.5">
+                <div className="inline-flex rounded-lg border border-border bg-surface p-0.5">
 
                     {[
                         { value: "day", label: "Доба" },
@@ -454,8 +454,8 @@ return (
                             aria-pressed={period === item.value}
                             className={`rounded-md px-2.5 py-1.5 text-[11px] font-medium transition ${
                                 period === item.value
-                                    ? "bg-blue-50 text-[#2861ed]"
-                                    : "text-slate-500 hover:bg-slate-50"
+                                    ? "bg-accent-soft text-accent"
+                                    : "text-tertiary hover:bg-hover"
                             }`}
                         >
 
@@ -475,7 +475,7 @@ return (
                     disabled={loading}
                     title={`Оновлено: ${formatTime(usage?.updatedAt)}`}
                     aria-label="Оновити показники"
-                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-400 transition hover:border-blue-200 hover:bg-blue-50 hover:text-blue-600 disabled:opacity-50"
+                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-tertiary transition hover:border-accent-border hover:bg-accent-soft hover:text-accent disabled:opacity-50"
                 >
 
                     <RefreshCw
@@ -494,11 +494,11 @@ return (
 
         {loading && !usage ? (
 
-            <div className="flex min-h-[110px] items-center justify-center gap-2 text-xs text-slate-400">
+            <div className="flex min-h-[110px] items-center justify-center gap-2 text-xs text-tertiary">
 
                 <Loader2
                     size={18}
-                    className="animate-spin text-blue-600"
+                    className="animate-spin text-accent"
                 />
 
                 Завантаження...
@@ -536,7 +536,7 @@ return (
 
             <div className="flex flex-wrap items-center gap-1.5">
 
-                <span className="text-[11px] text-slate-500">
+                <span className="text-[11px] text-tertiary">
 
                     Доплата за добу (Blaze):
 
@@ -544,10 +544,10 @@ return (
 
                 <span className={`text-xs font-medium tabular-nums ${
                     estimatedCost === null
-                        ? "text-slate-400"
+                        ? "text-tertiary"
                         : estimatedCost > 0
-                            ? "text-red-600"
-                            : "text-emerald-600"
+                            ? "text-danger"
+                            : "text-success"
                 }`}>
 
                     {estimatedCost === null
@@ -562,7 +562,7 @@ return (
 
                 {estimatedCost !== null && incompleteCost && (
 
-                    <span className="text-[10px] text-amber-600">
+                    <span className="text-[10px] text-warning">
                         Неповні дані
                     </span>
 
@@ -570,7 +570,7 @@ return (
 
             </div>
 
-            <span className="text-[10px] text-slate-400">
+            <span className="text-[10px] text-tertiary">
 
                 Оновлено: {formatTime(usage?.updatedAt)}
 
@@ -583,7 +583,7 @@ return (
 
         {error && (
 
-            <p className="mt-2 text-[11px] text-red-600">
+            <p className="mt-2 text-[11px] text-danger">
 
                 {error}
 

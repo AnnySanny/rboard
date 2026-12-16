@@ -14,11 +14,11 @@ export default function BeforeAfterSlider({
     return (
         <section className="mt-6">
             <div className="mb-3">
-                <h3 className="text-lg font-black text-slate-950">
+                <h3 className="text-lg font-black text-primary">
                     Результат роботи
                 </h3>
 
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-tertiary">
                     Переміщуйте повзунок, щоб порівняти
                     фотографії до та після виконання послуги.
                 </p>

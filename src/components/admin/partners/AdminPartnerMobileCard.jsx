@@ -21,11 +21,11 @@ const AdminPartnerMobileCard = ({
     onDeletePartner,
 }) => (
 
-    <article className={`min-w-0 rounded-2xl border p-3 shadow-sm sm:p-4 ${partner.statusKey === "terminated"
-            ? "border-red-200 bg-red-50/60"
+    <article className={`min-w-0 rounded-2xl border p-3 shadow-card sm:p-4 ${partner.statusKey === "terminated"
+            ? "border-danger-border bg-danger-soft/60"
             : partner.statusKey === "paused"
-                ? "border-amber-200 bg-amber-50/50"
-                : "border-slate-200 bg-white"
+                ? "border-warning-border bg-warning-soft/50"
+                : "border-border bg-surface"
         }`}>
 
         {/* Партнер */}
@@ -46,9 +46,9 @@ const AdminPartnerMobileCard = ({
 
         <div className="mt-3 grid grid-cols-2 gap-2">
 
-            <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+            <div className="min-w-0 rounded-xl border border-border bg-muted/80 p-3">
 
-                <p className="mb-1 text-[11px] text-slate-400">
+                <p className="mb-1 text-[11px] text-tertiary">
                     Співпраця
                 </p>
 
@@ -59,13 +59,13 @@ const AdminPartnerMobileCard = ({
             </div>
 
 
-            <div className="min-w-0 rounded-xl border border-slate-100 bg-slate-50/80 p-3">
+            <div className="min-w-0 rounded-xl border border-border bg-muted/80 p-3">
 
-                <p className="mb-1 text-[11px] text-slate-400">
+                <p className="mb-1 text-[11px] text-tertiary">
                     Умови
                 </p>
 
-                <p className="text-xs font-medium text-slate-700">
+                <p className="text-xs font-medium text-secondary">
 
                     {getPartnerPaymentLabel(
                         partner
@@ -82,7 +82,7 @@ const AdminPartnerMobileCard = ({
 
         <div className="mt-3 flex items-center justify-between gap-3">
 
-            <span className="text-xs text-slate-500">
+            <span className="text-xs text-tertiary">
                 Можливості
             </span>
 
@@ -95,7 +95,7 @@ const AdminPartnerMobileCard = ({
 
         {/* Дії */}
 
-        <div className="mt-3 border-t border-slate-100 pt-3">
+        <div className="mt-3 border-t border-border pt-3">
 
             <AdminPartnerActions
                 partner={partner}

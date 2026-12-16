@@ -5,9 +5,7 @@ import {
     getFirestore,
     query,
     where,
-} from "firebase/firestore";
-
-import fs from "node:fs";
+} from "firebase/firestore/lite";
 
 const firebaseConfig = {
     apiKey: "AIzaSyC7NvuxpLtsNkH40S07-pPa2LHmlMxKlUw",
@@ -23,7 +21,7 @@ const db = getFirestore(app);
 
 const SITE_URL = "https://rboard.netlify.app";
 
-const generateSitemap = async () => {
+export const generateSitemap = async () => {
     console.log("Генерація sitemap...");
 
     const listingsQuery = query(
@@ -61,6 +59,9 @@ const staticUrls = [
     `${SITE_URL}/about`,
     `${SITE_URL}/rules`,
     `${SITE_URL}/contacts`,
+    `${SITE_URL}/partners`,
+    `${SITE_URL}/help`,
+    `${SITE_URL}/fundraisers`,
 ];
 
 const categorySlugs = [
@@ -105,23 +106,5 @@ ${urls
     .join("\n")}
 </urlset>
 `;
-
-    fs.writeFileSync(
-        "./public/sitemap.xml",
-        xml,
-        "utf8"
-    );
-
-    console.log(
-        `sitemap.xml створено. URL: ${urls.length}`
-    );
+    return xml;
 };
-
-generateSitemap().catch((error) => {
-    console.error(
-        "Помилка генерації sitemap:",
-        error
-    );
-
-    process.exit(1);
-});

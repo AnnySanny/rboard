@@ -6,7 +6,7 @@ import {
     LoaderCircle,
     AlertCircle,
 } from "lucide-react";
-
+import { useCurrentUser } from "../../../context/CurrentUserContext";
 import {
     useParams,
     useNavigate,
@@ -24,7 +24,10 @@ import Footer from "../../../components/layout/Footer";
 
 import ProductCreateForm from "../../../components/partners/retail/forms/ProductCreateForm";
 
-function EditProductListingContent({ listingId }) {
+function EditProductListingContent({
+    listingId,
+    uid,
+}) {
     const navigate = useNavigate();
 
     const [listing, setListing] = useState(null);
@@ -43,7 +46,11 @@ function EditProductListingContent({ listingId }) {
             try {
                 const user = auth.currentUser;
 
-                if (!user) {
+                if (
+                    !uid ||
+                    !user ||
+                    user.uid !== uid
+                ) {
                     throw new Error(
                         "Необхідна авторизація."
                     );
@@ -122,10 +129,10 @@ function EditProductListingContent({ listingId }) {
         return () => {
             active = false;
         };
-    }, [listingId]);
+    }, [listingId, uid]);
 
     return (
-        <div className="flex min-h-screen flex-col bg-[#f5f8ff]">
+        <div className="flex min-h-screen flex-col bg-[#f5f8ff] dark:bg-page">
 
             <Navbar />
 
@@ -140,7 +147,7 @@ function EditProductListingContent({ listingId }) {
                         onClick={() =>
                             navigate("/user/listings")
                         }
-                        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-slate-500 transition hover:text-blue-600"
+                        className="mb-6 inline-flex items-center gap-2 text-sm font-semibold text-tertiary transition hover:text-accent"
                     >
                         <ArrowLeft size={18} />
 
@@ -151,7 +158,7 @@ function EditProductListingContent({ listingId }) {
 
                     <div className="mb-8 flex items-center gap-4">
 
-                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-600/15">
+                        <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-brand text-on-brand shadow-lg shadow-brand/15">
 
                             <Pencil
                                 size={25}
@@ -162,11 +169,11 @@ function EditProductListingContent({ listingId }) {
 
                         <div className="min-w-0">
 
-                            <h1 className="text-2xl font-black text-slate-950 sm:text-3xl">
+                            <h1 className="text-2xl font-black text-primary sm:text-3xl">
                                 Редагувати товар
                             </h1>
 
-                            <p className="mt-1 break-words text-sm text-slate-500">
+                            <p className="mt-1 break-words text-sm text-tertiary">
                                 {listing?.title ||
                                     "Редагування партнерського оголошення RBoard"}
                             </p>
@@ -178,14 +185,14 @@ function EditProductListingContent({ listingId }) {
                     {/* Завантаження */}
 
                     {loading && (
-                        <div className="flex items-center justify-center gap-3 rounded-3xl border border-slate-200 bg-white p-10 shadow-sm">
+                        <div className="flex items-center justify-center gap-3 rounded-3xl border border-border bg-surface p-10 shadow-card">
 
                             <LoaderCircle
                                 size={22}
-                                className="animate-spin text-blue-600"
+                                className="animate-spin text-accent"
                             />
 
-                            <span className="text-sm font-medium text-slate-500">
+                            <span className="text-sm font-medium text-tertiary">
                                 Завантаження товару...
                             </span>
 
@@ -195,19 +202,19 @@ function EditProductListingContent({ listingId }) {
                     {/* Помилка */}
 
                     {!loading && error && (
-                        <div className="rounded-3xl border border-red-100 bg-white p-8 text-center shadow-sm">
+                        <div className="rounded-3xl border border-danger-border bg-surface p-8 text-center shadow-card">
 
-                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-500">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-danger-soft text-danger">
 
                                 <AlertCircle size={28} />
 
                             </div>
 
-                            <h2 className="mt-4 text-lg font-black text-slate-900">
+                            <h2 className="mt-4 text-lg font-black text-primary">
                                 Не вдалося відкрити товар
                             </h2>
 
-                            <p className="mt-2 text-sm leading-6 text-slate-500">
+                            <p className="mt-2 text-sm leading-6 text-tertiary">
                                 {error}
                             </p>
 
@@ -216,7 +223,7 @@ function EditProductListingContent({ listingId }) {
                                 onClick={() =>
                                     navigate("/user/listings")
                                 }
-                                className="mt-5 rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700"
+                                className="mt-5 rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover"
                             >
                                 Повернутися до оголошень
                             </button>
@@ -252,10 +259,15 @@ function EditProductListingContent({ listingId }) {
 export default function EditProductListing() {
     const { listingId } = useParams();
 
+    const { currentUser } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
     return (
         <EditProductListingContent
-            key={listingId}
+            key={`${uid || "guest"}:${listingId}`}
             listingId={listingId}
+            uid={uid}
         />
     );
 }

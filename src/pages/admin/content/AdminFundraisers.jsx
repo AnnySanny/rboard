@@ -37,7 +37,7 @@ const initialForm = {
     description: "",
 };
 
-const toast = Swal.mixin({
+const toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -274,7 +274,7 @@ const AdminFundraisers = () => {
     const handleDelete = async (fundraiser) => {
         if (saving) return;
 
-        const result = await Swal.fire({
+        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             title: "Видалити збір?",
             text: `Збір «${fundraiser.purpose}» буде видалено без можливості відновлення.`,
             icon: "warning",
@@ -319,10 +319,10 @@ const AdminFundraisers = () => {
     // ==============================
 
     const inputClass =
-        "w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 disabled:opacity-60";
+        "w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:opacity-60";
 
     const labelClass =
-        "mb-2 block text-sm font-semibold text-slate-700";
+        "mb-2 block text-sm font-semibold text-secondary";
 
     return (
         <div className="space-y-8">
@@ -333,26 +333,26 @@ const AdminFundraisers = () => {
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-blue-600">
+                    <div className="mb-2 flex items-center gap-2 text-sm font-semibold text-accent">
                         <HandCoins className="h-4 w-4" />
                         Керування зборами
                     </div>
 
-                    <h1 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                    <h1 className="text-2xl font-black tracking-tight text-primary sm:text-3xl">
                         Збори
                     </h1>
 
-                    <p className="mt-2 text-sm text-slate-500">
+                    <p className="mt-2 text-sm text-tertiary">
                         Створюйте та редагуйте благодійні збори.
                     </p>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white px-5 py-3 shadow-sm">
-                    <div className="text-xs font-medium text-slate-500">
+                <div className="rounded-2xl border border-border bg-surface px-5 py-3 shadow-card">
+                    <div className="text-xs font-medium text-tertiary">
                         Усього зборів
                     </div>
 
-                    <div className="mt-1 text-2xl font-black text-slate-900">
+                    <div className="mt-1 text-2xl font-black text-primary">
                         {fundraisers.length}
                     </div>
                 </div>
@@ -364,11 +364,11 @@ const AdminFundraisers = () => {
 
             <section
                 ref={formRef}
-                className="scroll-mt-20 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm"
+                className="scroll-mt-20 overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
             >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 px-5 py-5 sm:px-7">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-5 sm:px-7">
                     <div className="flex items-center gap-3">
-                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-blue-600">
+                        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-accent-soft text-accent">
                             {editingId ? (
                                 <Pencil className="h-5 w-5" />
                             ) : (
@@ -377,13 +377,13 @@ const AdminFundraisers = () => {
                         </div>
 
                         <div>
-                            <h2 className="text-lg font-bold text-slate-900">
+                            <h2 className="text-lg font-bold text-primary">
                                 {editingId
                                     ? "Редагувати збір"
                                     : "Додати новий збір"}
                             </h2>
 
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-tertiary">
                                 Поля із * обов'язкові
                             </p>
                         </div>
@@ -394,7 +394,7 @@ const AdminFundraisers = () => {
                             type="button"
                             onClick={resetForm}
                             disabled={saving}
-                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900 disabled:opacity-50"
+                            className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-tertiary transition hover:bg-hover hover:text-primary disabled:opacity-50"
                         >
                             <X className="h-4 w-4" />
                             Скасувати
@@ -530,7 +530,7 @@ const AdminFundraisers = () => {
                         >
                             Опис збору
 
-                            <span className="ml-2 font-normal text-slate-400">
+                            <span className="ml-2 font-normal text-tertiary">
                                 Необов'язково
                             </span>
                         </label>
@@ -554,11 +554,11 @@ const AdminFundraisers = () => {
 
                     {/* Кнопка збереження */}
 
-                    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-slate-100 pt-6">
+                    <div className="flex flex-wrap items-center justify-end gap-3 border-t border-border pt-6">
                         <button
                             type="submit"
                             disabled={saving}
-                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                            className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {saving ? (
                                 <>
@@ -588,36 +588,36 @@ const AdminFundraisers = () => {
             <section className="space-y-5">
                 <div className="flex items-center justify-between gap-3">
                     <div>
-                        <h2 className="text-xl font-bold text-slate-900">
+                        <h2 className="text-xl font-bold text-primary">
                             Додані збори
                         </h2>
 
-                        <p className="mt-1 text-sm text-slate-500">
+                        <p className="mt-1 text-sm text-tertiary">
                             Усі збори, збережені в базі даних
                         </p>
                     </div>
 
-                    <span className="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-600">
+                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-secondary">
                         {fundraisers.length}
                     </span>
                 </div>
 
                 {loading ? (
-                    <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-12 text-slate-500">
-                        <Loader2 className="h-5 w-5 animate-spin text-blue-600" />
+                    <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-12 text-tertiary">
+                        <Loader2 className="h-5 w-5 animate-spin text-accent" />
                         Завантаження зборів...
                     </div>
                 ) : fundraisers.length === 0 ? (
-                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-14 text-center">
+                        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                             <HandCoins className="h-8 w-8" />
                         </div>
 
-                        <h3 className="text-lg font-bold text-slate-900">
+                        <h3 className="text-lg font-bold text-primary">
                             Зборів поки немає
                         </h3>
 
-                        <p className="mt-2 max-w-sm text-sm text-slate-500">
+                        <p className="mt-2 max-w-sm text-sm text-tertiary">
                             Заповніть форму вище, щоб додати
                             перший збір.
                         </p>
@@ -629,22 +629,22 @@ const AdminFundraisers = () => {
                                 key={fundraiser.id}
                                 className="
                 group relative
-                rounded-2xl border border-slate-200
-                bg-white p-4 shadow-sm
+                rounded-2xl border border-border
+                bg-surface p-4 shadow-card
                 transition-all duration-200
-                hover:border-slate-300 hover:shadow-md
+                hover:border-border-strong hover:shadow-elevated
                 sm:p-5
             "
                             >
                                 {/* Верхня частина */}
                                 <div className="flex items-start justify-between gap-3">
                                     <div className="min-w-0 flex-1">
-                                        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-blue-600">
+                                        <div className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-accent">
                                             <HandCoins className="h-3.5 w-3.5" />
                                             Благодійний збір
                                         </div>
 
-                                        <h3 className="break-words text-base font-bold leading-snug text-slate-900">
+                                        <h3 className="break-words text-base font-bold leading-snug text-primary">
                                             {fundraiser.purpose}
                                         </h3>
                                     </div>
@@ -660,10 +660,10 @@ const AdminFundraisers = () => {
                                             aria-label="Редагувати збір"
                                             className="
             flex h-9 w-9 items-center justify-center
-            rounded-xl border border-blue-200
-            bg-blue-50 text-blue-600
+            rounded-xl border border-accent-border
+            bg-accent-soft text-accent
             transition-colors
-            hover:bg-blue-100
+            hover:bg-accent/20
             disabled:cursor-not-allowed disabled:opacity-50
         "
                                         >
@@ -679,10 +679,10 @@ const AdminFundraisers = () => {
                                             aria-label="Видалити збір"
                                             className="
             flex h-9 w-9 items-center justify-center
-            rounded-xl border border-red-200
-            bg-red-50 text-red-600
+            rounded-xl border border-danger-border
+            bg-danger-soft text-danger
             transition-colors
-            hover:bg-red-100
+            hover:bg-danger/15
             disabled:cursor-not-allowed disabled:opacity-50
         "
                                         >
@@ -692,41 +692,41 @@ const AdminFundraisers = () => {
                                 </div>
 
                                 {/* Для кого збір */}
-                                <p className="mt-2 break-words text-sm text-slate-500">
+                                <p className="mt-2 break-words text-sm text-tertiary">
                                     Для кого:{" "}
-                                    <span className="font-medium text-slate-700">
+                                    <span className="font-medium text-secondary">
                                         {fundraiser.recipient}
                                     </span>
                                 </p>
 
                                 {/* Сума */}
-                                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2">
-                                    <span className="text-xs font-medium text-blue-600">
+                                <div className="mt-3 inline-flex items-center gap-2 rounded-lg bg-accent-soft px-3 py-2">
+                                    <span className="text-xs font-medium text-accent">
                                         Мета:
                                     </span>
 
-                                    <span className="text-sm font-bold text-blue-700">
+                                    <span className="text-sm font-bold text-accent">
                                         {formatMoney(fundraiser.amount)}
                                     </span>
                                 </div>
 
                                 {/* Опис */}
                                 {fundraiser.description && (
-                                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-600">
+                                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-secondary">
                                         {fundraiser.description}
                                     </p>
                                 )}
 
                                 {/* Нижня частина */}
-                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3">
+                                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3">
                                     <a
                                         href={fundraiser.bankUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
                                         className="
                         inline-flex items-center gap-1.5
-                        text-xs font-semibold text-blue-600
-                        transition hover:text-blue-700
+                        text-xs font-semibold text-accent
+                        transition hover:text-accent
                     "
                                     >
                                         <ExternalLink className="h-3.5 w-3.5" />
@@ -734,7 +734,7 @@ const AdminFundraisers = () => {
                                     </a>
 
                                     {fundraiser.createdAt && (
-                                        <span className="text-xs text-slate-400">
+                                        <span className="text-xs text-tertiary">
                                             {formatDate(fundraiser.createdAt)}
                                         </span>
                                     )}

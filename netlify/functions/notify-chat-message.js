@@ -208,46 +208,11 @@ exports.handler = async (event) => {
             });
         }
 
-        // Перевіряємо, чи отримувач зараз у мережі
-        const presenceSnapshot = await db
-            .collection("userPresence")
+        // Спочатку перевіряємо отримувача.
+        const recipientSnap = await db
+            .collection("users")
             .doc(recipientUid)
             .get();
-
-        if (presenceSnapshot.exists) {
-            const presenceData = presenceSnapshot.data();
-
-            const lastSeenAt =
-                presenceData.lastSeenAt?.toMillis?.() || 0;
-
-            const timeSinceActivity = Date.now() - lastSeenAt;
-
-            const isOnline =
-                lastSeenAt > 0 &&
-                timeSinceActivity >= 0 &&
-                timeSinceActivity < ONLINE_THRESHOLD_MS;
-
-            if (isOnline) {
-                return json(200, {
-                    success: true,
-                    delivered: false,
-                    skipped: "recipient-online",
-                });
-            }
-        }
-
-        const recipientRef = db
-            .collection("users")
-            .doc(recipientUid);
-
-        const senderProfileRef = db
-            .collection("publicProfiles")
-            .doc(uid);
-
-        const [recipientSnap, senderSnap] = await Promise.all([
-            recipientRef.get(),
-            senderProfileRef.get(),
-        ]);
 
         if (!recipientSnap.exists) {
             return json(200, {
@@ -258,7 +223,7 @@ exports.handler = async (event) => {
 
         const recipient = recipientSnap.data();
 
-        // 7. Перевірка прив'язки Telegram
+        // Перевіряємо прив'язку Telegram.
         const telegramChatId = recipient.telegramChatId;
 
         if (
@@ -270,6 +235,34 @@ exports.handler = async (event) => {
             return json(200, {
                 success: true,
                 skipped: "telegram-not-connected",
+            });
+        }
+
+        // Перевіряємо наявність актуальної онлайн-сесії.
+        const now = Date.now();
+
+        const presenceSnapshot = await db
+            .collection("userPresence")
+            .doc(recipientUid)
+            .collection("sessions")
+            .where(
+                "lastSeenAt",
+                ">",
+                Timestamp.fromMillis(now - ONLINE_THRESHOLD_MS)
+            )
+            .where(
+                "lastSeenAt",
+                "<=",
+                Timestamp.fromMillis(now)
+            )
+            .limit(1)
+            .get();
+
+        if (!presenceSnapshot.empty) {
+            return json(200, {
+                success: true,
+                delivered: false,
+                skipped: "recipient-online",
             });
         }
 
@@ -299,6 +292,11 @@ exports.handler = async (event) => {
         }
 
         // 8. Отримуємо ім'я та назву оголошення
+        const senderSnap = await db
+            .collection("publicProfiles")
+            .doc(uid)
+            .get();
+
         const senderProfile = senderSnap.exists
             ? senderSnap.data()
             : {};

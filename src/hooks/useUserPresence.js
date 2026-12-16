@@ -1,121 +1,177 @@
-
 import { useEffect, useState } from "react";
-import { onAuthStateChanged } from "firebase/auth";
+
 import {
-  collection,
-  onSnapshot,
+    collection,
+    onSnapshot,
+    query,
+    orderBy,
+    limit,
 } from "firebase/firestore";
 
-import { auth, db } from "../firebase";
+import { db } from "../firebase";
+import { useCurrentUser } from "../context/CurrentUserContext";
 
 const ONLINE_TIMEOUT = 5 * 60 * 1000;
+const CHECK_INTERVAL = 30 * 1000;
 
 export default function useUserPresence(uid) {
-  const [sessions, setSessions] = useState([]);
-  const [now, setNow] = useState(Date.now());
-  const [loading, setLoading] = useState(Boolean(uid));
+    const { currentUser, status } = useCurrentUser();
 
-  useEffect(() => {
-    let active = true;
-    let unsubscribePresence = null;
+    const viewerUid = currentUser?.uid || null;
 
-    setSessions([]);
-    setLoading(Boolean(uid));
+    const canReadPresence = Boolean(
+        uid &&
+        viewerUid &&
+        status === "ready"
+    );
 
-    if (!uid) {
-      setLoading(false);
-      return undefined;
-    }
+    const presenceKey = canReadPresence
+        ? JSON.stringify([viewerUid, uid])
+        : null;
 
-    const unsubscribeAuth = onAuthStateChanged(
-      auth,
-      (user) => {
-        if (unsubscribePresence) {
-          unsubscribePresence();
-          unsubscribePresence = null;
+    const [presence, setPresence] = useState({
+        key: null,
+        lastSeenAt: null,
+        loading: false,
+    });
+
+    const [now, setNow] = useState(Date.now());
+
+    // ==========================================
+    // ОТРИМАННЯ НАЙНОВІШОЇ СЕСІЇ
+    // ==========================================
+
+    useEffect(() => {
+        if (!canReadPresence) {
+            setPresence({
+                key: null,
+                lastSeenAt: null,
+                loading: false,
+            });
+
+            return;
         }
 
-        if (!active) return;
+        let active = true;
 
-        if (!user) {
-          setSessions([]);
-          setLoading(false);
-          return;
-        }
+        setPresence({
+            key: presenceKey,
+            lastSeenAt: null,
+            loading: true,
+        });
 
-        setLoading(true);
-
-        const sessionsRef = collection(
-          db,
-          "userPresence",
-          uid,
-          "sessions"
+        const sessionsQuery = query(
+            collection(
+                db,
+                "userPresence",
+                uid,
+                "sessions"
+            ),
+            orderBy("lastSeenAt", "desc"),
+            limit(1)
         );
 
-        unsubscribePresence = onSnapshot(
-          sessionsRef,
-          (snapshot) => {
-            if (!active) return;
+        const unsubscribe = onSnapshot(
+            sessionsQuery,
 
-            const timestamps = snapshot.docs
-              .map((session) =>
-                session.data().lastSeenAt?.toMillis?.()
-              )
-              .filter((value) =>
-                Number.isFinite(value)
-              );
+            (snapshot) => {
+                if (!active) return;
 
-            setSessions(timestamps);
+                const lastSeenAt = snapshot.docs[0]
+                    ?.data({
+                        serverTimestamps: "estimate",
+                    })
+                    ?.lastSeenAt
+                    ?.toMillis?.();
+
+                setPresence({
+                    key: presenceKey,
+                    lastSeenAt: Number.isFinite(lastSeenAt)
+                        ? lastSeenAt
+                        : null,
+                    loading: false,
+                });
+
+                setNow(Date.now());
+            },
+
+            (error) => {
+                if (!active) return;
+
+                console.error(
+                    "Помилка отримання онлайн-статусу:",
+                    error
+                );
+
+                setPresence({
+                    key: presenceKey,
+                    lastSeenAt: null,
+                    loading: false,
+                });
+            }
+        );
+
+        return () => {
+            active = false;
+            unsubscribe();
+        };
+
+    }, [uid, canReadPresence, presenceKey]);
+
+    // ==========================================
+    // АКТУАЛЬНІСТЬ ОНЛАЙН-СТАТУСУ
+    // ==========================================
+
+    const lastSeenAt =
+        presence.key === presenceKey
+            ? presence.lastSeenAt
+            : null;
+
+    useEffect(() => {
+        if (!canReadPresence || lastSeenAt === null) {
+            return;
+        }
+
+        const interval = setInterval(() => {
             setNow(Date.now());
-            setLoading(false);
-          },
-          (error) => {
-            if (!active) return;
+        }, CHECK_INTERVAL);
 
-            console.error(
-              "Помилка отримання онлайн-статусу:",
-              error
-            );
+        return () => clearInterval(interval);
 
-            setSessions([]);
-            setLoading(false);
-          }
-        );
-      }
+    }, [canReadPresence, lastSeenAt]);
+
+    // ==========================================
+    // ФОРМУВАННЯ СТАТУСУ
+    // ==========================================
+
+    const loading = Boolean(
+        uid &&
+        (
+            status === "loading" ||
+            (
+                canReadPresence &&
+                (
+                    presence.key !== presenceKey ||
+                    presence.loading
+                )
+            )
+        )
     );
 
-    return () => {
-      active = false;
-      unsubscribeAuth();
-
-      if (unsubscribePresence) {
-        unsubscribePresence();
-      }
-    };
-  }, [uid]);
-
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNow(Date.now());
-    }, 30 * 1000);
-
-    return () => clearInterval(interval);
-  }, []);
-
-  const online =
-    !loading &&
-    sessions.some(
-      (lastSeenAt) =>
+    const online =
+        canReadPresence &&
+        !loading &&
+        lastSeenAt !== null &&
         now - lastSeenAt >= 0 &&
-        now - lastSeenAt < ONLINE_TIMEOUT
-    );
+        now - lastSeenAt < ONLINE_TIMEOUT;
 
-  return {
-    online,
-    text: loading
-      ? "Перевірка статусу..."
-      : online
-        ? "На платформі"
-        : "Не в мережі",
-  };
+    return {
+        online,
+
+        text: loading
+            ? "Перевірка статусу..."
+            : online
+                ? "На платформі"
+                : "Не в мережі",
+    };
 }

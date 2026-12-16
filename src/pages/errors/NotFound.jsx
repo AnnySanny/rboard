@@ -57,7 +57,7 @@ export default function NotFound() {
                             aria-hidden="true"
                             className="
                                 select-none font-black leading-none
-                                tracking-[-0.09em] text-blue-600
+                                tracking-[-0.09em] text-accent
                             "
                             style={{
                                 fontFamily: "Arial, sans-serif",
@@ -112,7 +112,7 @@ export default function NotFound() {
                                     items-center justify-center
                                     rounded-md border-2 border-dashed
                                     border-blue-200 bg-blue-50/70
-                                    text-blue-600
+                                    text-accent
 
                                     sm:my-3 sm:rounded-lg
                                     md:my-5 md:rounded-xl
@@ -159,7 +159,7 @@ export default function NotFound() {
                                 className="
                                     mt-2 flex items-center gap-1
                                     border-t border-slate-100 pt-2
-                                    text-slate-400
+                                    text-tertiary
 
                                     sm:mt-4 sm:gap-2 sm:pt-3
                                     lg:mt-6
@@ -189,7 +189,7 @@ export default function NotFound() {
                             aria-hidden="true"
                             className="
                                 select-none font-black leading-none
-                                tracking-[-0.09em] text-blue-600
+                                tracking-[-0.09em] text-accent
                             "
                             style={{
                                 fontFamily: "Arial, sans-serif",
@@ -206,7 +206,7 @@ export default function NotFound() {
                     className="
                         mt-8 max-w-[650px]
                         text-[25px] font-black leading-[1.18]
-                        tracking-tight text-slate-900
+                        tracking-tight text-primary
 
                         sm:mt-12 sm:text-3xl
                         md:mt-14 md:text-4xl
@@ -215,7 +215,7 @@ export default function NotFound() {
                 >
                     Йой, це оголошення десь
                     <br />
-                    <span className="text-blue-600">
+                    <span className="text-accent">
                         загубилося...
                     </span>
                 </h1>
@@ -224,7 +224,7 @@ export default function NotFound() {
                 <p
                     className="
                         mt-4 max-w-[360px]
-                        text-[13px] leading-6 text-slate-500
+                        text-[13px] leading-6 text-tertiary
 
                         sm:mt-5 sm:max-w-[440px]
                         sm:text-sm sm:leading-7

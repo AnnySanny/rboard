@@ -1,19 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { onAuthStateChanged } from "firebase/auth";
-
-import {
-    collection,
-    getDocs,
-    limit,
-    orderBy,
-    query,
-    Timestamp,
-    where,
-} from "firebase/firestore";
-
 import Swal from "sweetalert2";
-
 import {
     X,
     ShoppingBag,
@@ -47,8 +34,10 @@ import {
     FaWhatsapp,
     FaTiktok,
 } from "react-icons/fa";
-
-import { auth, db } from "../../../../firebase";
+import {
+    getCachedPartnerListingDocs,
+} from "../../../../utils/cache/listingDetailsCache";
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 
 import {
     CONTACT_TYPES,
@@ -168,13 +157,19 @@ const serviceLabels = {
 };
 
 const serviceStyles = {
-    telegram: "border-sky-200 bg-sky-50 text-sky-700",
-    viber: "border-violet-200 bg-violet-50 text-violet-700",
-    whatsapp: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    instagram: "border-pink-200 bg-pink-50 text-pink-700",
-    facebook: "border-blue-200 bg-blue-50 text-blue-700",
-    tiktok: "border-slate-300 bg-slate-100 text-slate-900",
-    email: "border-slate-200 bg-white text-slate-700",
+    telegram: "border-sky-200 bg-sky-50 text-sky-700 dark:border-sky-400/25 dark:bg-sky-400/10 dark:text-sky-300",
+
+    viber: "border-violet-200 bg-violet-50 text-violet-700 dark:border-violet-400/25 dark:bg-violet-400/10 dark:text-violet-400",
+
+    whatsapp: "border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-400/25 dark:bg-emerald-400/10 dark:text-emerald-400",
+
+    instagram: "border-pink-200 bg-pink-50 text-pink-700 dark:border-pink-400/25 dark:bg-pink-400/10 dark:text-pink-400",
+
+    facebook: "border-blue-200 bg-blue-50 text-blue-700 dark:border-blue-400/25 dark:bg-blue-400/10 dark:text-blue-400",
+
+    tiktok: "border-border-strong bg-muted text-primary",
+
+    email: "border-border bg-surface text-secondary",
 };
 
 const serviceIcons = {
@@ -359,12 +354,12 @@ const getContacts = (listing) => {
 
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-slate-900">
+        <h3 className="mb-3 flex items-center gap-2 text-base font-bold text-primary">
 
             <Icon
                 size={19}
                 strokeWidth={1.8}
-                className="shrink-0 text-blue-600"
+                className="shrink-0 text-accent"
             />
 
             {children}
@@ -380,6 +375,7 @@ function ProductContactPanel({
     currentUser,
     authorUid,
     onOpenChat,
+    authUnavailable,
 }) {
     const { phoneRows, socialLinks } =
         getContacts(listing);
@@ -411,6 +407,8 @@ function ProductContactPanel({
                 title: "Контакт скопійовано",
                 showConfirmButton: false,
                 timer: 1600,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
         } catch (error) {
@@ -422,9 +420,9 @@ function ProductContactPanel({
     };
 
     return (
-        <aside className="h-fit min-w-0 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
+        <aside className="h-fit min-w-0 rounded-2xl border border-border bg-muted p-4 sm:p-5">
 
-            <h3 className="text-base font-black text-slate-950">
+            <h3 className="text-base font-black text-primary">
                 Контактна інформація
             </h3>
 
@@ -435,7 +433,7 @@ function ProductContactPanel({
                 {phoneRows.length === 0 &&
                     socialLinks.length === 0 ? (
 
-                    <p className="text-xs font-semibold text-slate-600">
+                    <p className="text-xs font-semibold text-secondary">
                         Контакти не вказано
                     </p>
 
@@ -446,7 +444,7 @@ function ProductContactPanel({
                         {phoneRows.length > 0 && (
                             <div>
 
-                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-tertiary">
                                     Телефон та месенджери
                                 </p>
 
@@ -455,7 +453,7 @@ function ProductContactPanel({
                                     {phoneRows.map((row) => (
                                         <div
                                             key={row.normalized}
-                                            className="rounded-xl border border-slate-200 bg-white p-2.5"
+                                            className="rounded-xl border border-border bg-surface p-2.5"
                                         >
 
                                             <div className="flex flex-wrap gap-1.5">
@@ -463,10 +461,10 @@ function ProductContactPanel({
                                                 {row.services.map((service) => (
                                                     <span
                                                         key={service}
-                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-700"
+                                                        className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-surface px-2 py-1.5 text-[11px] font-bold text-secondary dark:bg-muted"
                                                     >
 
-                                                        <span className="text-blue-600">
+                                                        <span className="text-accent">
                                                             {getServiceIcon(service)}
                                                         </span>
 
@@ -477,9 +475,9 @@ function ProductContactPanel({
 
                                             </div>
 
-                                            <div className="mt-2 flex items-center gap-2 border-t border-slate-100 pt-2">
+                                            <div className="mt-2 flex items-center gap-2 border-t border-border pt-2">
 
-                                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-slate-900">
+                                                <span className="min-w-0 flex-1 break-all text-sm font-bold text-primary">
                                                     {row.value}
                                                 </span>
 
@@ -489,7 +487,7 @@ function ProductContactPanel({
                                                         handleCopyContact(row.value)
                                                     }
                                                     aria-label="Скопіювати номер"
-                                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-blue-600 transition hover:bg-blue-50"
+                                                    className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-accent transition hover:bg-accent-soft"
                                                 >
                                                     <Copy size={15} />
                                                 </button>
@@ -505,9 +503,9 @@ function ProductContactPanel({
                         )}
 
                         {socialLinks.length > 0 && (
-                            <div className="border-t border-slate-200 pt-3">
+                            <div className="border-t border-border pt-3">
 
-                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-400">
+                                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-tertiary">
                                     Інші способи зв'язку
                                 </p>
 
@@ -535,7 +533,7 @@ function ProductContactPanel({
                                                 }
                                                 rel="noopener noreferrer"
                                                 className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-bold transition hover:opacity-80 ${serviceStyles[contact.service] ||
-                                                    "border-slate-200 bg-white text-slate-700"
+                                                    "border-border bg-surface text-secondary"
                                                     }`}
                                             >
 
@@ -558,7 +556,7 @@ function ProductContactPanel({
                 {Array.isArray(listing.additionalLinks) &&
                     listing.additionalLinks.length > 0 && (
 
-                        <div className="border-t border-slate-200 pt-4">
+                        <div className="border-t border-border pt-4">
 
                             <ListingAdditionalLinksDisplay
                                 links={listing.additionalLinks}
@@ -577,8 +575,8 @@ function ProductContactPanel({
                             <button
                                 type="button"
                                 onClick={onOpenChat}
-                                disabled={currentUser === undefined}
-                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 disabled:opacity-60"
+                                disabled={authUnavailable}
+                                className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-4 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover disabled:opacity-60"
                             >
 
                                 <MessageCircle size={18} />
@@ -595,18 +593,15 @@ function ProductContactPanel({
                                 href={orderUrl}
                                 target="_blank"
                                 rel="noopener noreferrer nofollow sponsored"
-                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-blue-200 bg-white px-4 py-3.5 text-sm font-bold text-blue-600 transition hover:border-blue-400 hover:bg-blue-50 active:scale-[0.98]"
+                                className="flex w-full items-center justify-center gap-2 rounded-xl border border-accent-border bg-surface px-4 py-3.5 text-sm font-bold text-accent transition hover:border-accent hover:bg-accent-soft active:scale-[0.98]"
                             >
-
-                                <ShoppingBag size={18} />
-
                                 Замовити
 
                                 <ExternalLink size={14} />
 
                             </a>
 
-                            <p className="text-center text-[11px] leading-4 text-slate-400">
+                            <p className="text-center text-[11px] leading-4 text-tertiary">
 
                                 Перехід на сторінку продавця
 
@@ -650,22 +645,15 @@ function PartnerRelatedProducts({
 
         const loadRelated = async () => {
             try {
-                const snapshot = await getDocs(
-                    query(
-                        collection(db, "listings"),
-                        where("partnerUid", "==", partnerUid),
-                        where("partnerType", "==", "retail"),
-                        where("status", "==", "approved"),
-                        where("expiresAt", ">", Timestamp.now()),
-                        orderBy("expiresAt", "asc"),
-                        limit(5)
-                    )
+                const docs = await getCachedPartnerListingDocs(
+                    partnerUid,
+                    "retail"
                 );
 
                 if (!active) return;
 
                 setRelated(
-                    snapshot.docs
+                    docs
                         .map(mapListingDocument)
                         .filter(
                             (item) =>
@@ -694,7 +682,6 @@ function PartnerRelatedProducts({
         return () => {
             active = false;
         };
-
     }, [partnerUid]);
 
     const visibleRelated = related
@@ -711,7 +698,7 @@ function PartnerRelatedProducts({
     }
 
     return (
-        <section className="border-t border-slate-200 bg-slate-50/70 p-4 sm:p-7">
+        <section className="border-t border-border bg-muted/70 p-4 sm:p-7">
 
             <SectionTitle icon={ShoppingBag}>
                 Інші товари цього партнера
@@ -719,11 +706,11 @@ function PartnerRelatedProducts({
 
             {loading ? (
 
-                <div className="flex items-center gap-2 py-5 text-sm text-slate-500">
+                <div className="flex items-center gap-2 py-5 text-sm text-tertiary">
 
                     <LoaderCircle
                         size={18}
-                        className="animate-spin text-blue-600"
+                        className="animate-spin text-accent"
                     />
 
                     Завантаження товарів...
@@ -777,20 +764,16 @@ export default function ProductDetailsModal({
     }, [listing?.id]);
 
 
-    const [currentUser, setCurrentUser] =
-        useState(undefined);
+    const { currentUser, status } = useCurrentUser();
+
+    const authUnavailable =
+        status !== "ready" &&
+        status !== "guest";
 
     const [currentTime, setCurrentTime] =
         useState(Date.now());
 
-    useEffect(() => {
-        if (!listing?.id) return;
 
-        return onAuthStateChanged(auth, (user) => {
-            setCurrentUser(user);
-        });
-
-    }, [listing?.id]);
 
     useEffect(() => {
         if (!listing?.id) return;
@@ -969,7 +952,7 @@ export default function ProductDetailsModal({
     const isLongDescription =
         shortDescription.length < description.trimEnd().length;
     const handleOpenChat = async () => {
-        if (currentUser === undefined) return;
+        if (authUnavailable) return;
 
         if (!currentUser) {
             await Swal.fire({
@@ -978,6 +961,8 @@ export default function ProductDetailsModal({
                 text: "Щоб написати автору, увійдіть у свій обліковий запис RBoard.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -992,6 +977,8 @@ export default function ProductDetailsModal({
                 text: "Ви не можете написати самому собі.",
                 confirmButtonText: "Зрозуміло",
                 confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
 
             return;
@@ -1007,7 +994,7 @@ export default function ProductDetailsModal({
 
     return (
         <div
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-2 backdrop-blur-sm sm:p-4"
+            className="fixed inset-0 z-[100] flex items-center justify-center bg-overlay/60 p-2 backdrop-blur-sm sm:p-4"
             onMouseDown={onClose}
             role="presentation"
         >
@@ -1020,7 +1007,7 @@ export default function ProductDetailsModal({
                 onMouseDown={(event) =>
                     event.stopPropagation()
                 }
-                className="listing-modal-scroll relative max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-slate-200 bg-white shadow-2xl [scrollbar-gutter:stable] sm:max-h-[90vh] sm:rounded-3xl"
+                className="listing-modal-scroll relative max-h-[94vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-border bg-surface shadow-elevated [scrollbar-gutter:stable] sm:max-h-[90vh] sm:rounded-3xl"
             >
 
                 {/* Кнопка закриття */}
@@ -1029,7 +1016,7 @@ export default function ProductDetailsModal({
                     type="button"
                     onClick={onClose}
                     aria-label="Закрити вікно"
-                    className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-500 shadow-sm transition hover:bg-slate-100 sm:right-4 sm:top-4 sm:h-10 sm:w-10"
+                    className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card transition hover:bg-danger-soft hover:text-danger sm:right-4 sm:top-4 sm:h-10 sm:w-10"
                 >
 
                     <X size={19} />
@@ -1038,19 +1025,19 @@ export default function ProductDetailsModal({
 
                 {/* Шапка */}
 
-                <header className="relative overflow-hidden border-b border-slate-200 bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6 pr-16 sm:p-8 sm:pr-20">
+                <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6 pr-16 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 sm:p-8 sm:pr-20">
 
-                    <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl" />
+                    <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl dark:bg-accent/10" />
 
                     <div className="relative z-10">
 
                         <div className="flex flex-wrap items-center gap-2">
 
-                            <span className="rounded-full bg-blue-600 px-4 py-1.5 text-xs font-bold text-white shadow-sm">
+                            <span className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand shadow-card dark:bg-accent/10 dark:text-blue-300 dark:ring-1 dark:ring-inset dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                                 {listing.type || listing.category || "Продаж"}
                             </span>
 
-                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700">
+                            <span className="inline-flex items-center gap-1 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-700 dark:border-warning/40 dark:bg-warning/10 dark:text-warning dark:shadow-[0_0_10px_rgba(251,191,36,0.15)]">
 
                                 <Handshake size={14} />
 
@@ -1059,7 +1046,7 @@ export default function ProductDetailsModal({
                             </span>
 
                             {hasDiscount && (
-                                <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600">
+                                <span className="inline-flex items-center gap-1 rounded-full border border-red-200 bg-red-50 px-3 py-1.5 text-xs font-semibold text-red-600 dark:border-danger/40 dark:bg-danger/10 dark:text-danger dark:shadow-[0_0_10px_rgba(248,113,113,0.15)]">
 
                                     <Tag size={14} />
 
@@ -1068,7 +1055,7 @@ export default function ProductDetailsModal({
                                 </span>
                             )}
 
-                            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-500">
+                            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-tertiary">
 
                                 <Clock3 size={16} />
 
@@ -1080,21 +1067,21 @@ export default function ProductDetailsModal({
 
                         <h2
                             id="product-modal-title"
-                            className="mt-5 max-w-full break-words text-2xl font-black leading-tight text-slate-950 sm:text-4xl"
+                            className="mt-5 max-w-full break-words text-2xl font-black leading-tight text-primary sm:text-4xl"
                         >
 
                             {listing.title || "Товар"}
 
                         </h2>
 
-                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-slate-600">
+                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-secondary">
 
                             {/* Місцезнаходження */}
 
                             <div className="flex items-start gap-2">
 
                                 <svg
-                                    className="mt-0.5 h-5 w-5 shrink-0 text-blue-600"
+                                    className="mt-0.5 h-5 w-5 shrink-0 text-accent"
                                     viewBox="0 0 24 24"
                                     fill="currentColor"
                                     aria-hidden="true"
@@ -1114,13 +1101,13 @@ export default function ProductDetailsModal({
 
                                 <Eye
                                     size={20}
-                                    className="shrink-0 text-blue-600"
+                                    className="shrink-0 text-accent"
                                 />
 
                                 <span>
                                     Кількість переглядів:{" "}
 
-                                    <span className="font-bold text-blue-600">
+                                    <span className="font-bold text-accent">
                                         {listing.views ?? 0}
                                     </span>
                                 </span>
@@ -1134,7 +1121,7 @@ export default function ProductDetailsModal({
 
                                     <Clock3
                                         size={20}
-                                        className="shrink-0 text-blue-600"
+                                        className="shrink-0 text-accent"
                                     />
 
                                     <div className="flex flex-col gap-1 sm:block">
@@ -1145,19 +1132,19 @@ export default function ProductDetailsModal({
 
                                         <span className="block whitespace-nowrap sm:inline">
 
-                                            <span className="font-bold text-blue-600">
+                                            <span className="font-bold text-accent">
                                                 {remainingTime.days}
                                             </span>
 
                                             {" "}д,{" "}
 
-                                            <span className="font-bold text-blue-600">
+                                            <span className="font-bold text-accent">
                                                 {remainingTime.hours}
                                             </span>
 
                                             {" "}г,{" "}
 
-                                            <span className="font-bold text-blue-600">
+                                            <span className="font-bold text-accent">
                                                 {remainingTime.minutes}
                                             </span>
 
@@ -1185,14 +1172,14 @@ export default function ProductDetailsModal({
 
                         {/* Вартість товару */}
 
-                        <section className="rounded-xl border border-slate-200 bg-slate-50/70 px-3.5 py-3 sm:px-4">
+                        <section className="rounded-xl border border-border bg-muted/70 px-3.5 py-3 sm:px-4">
 
-                            <div className="flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                            <div className="flex items-center gap-1.5 text-xs font-medium text-tertiary">
 
                                 <Wallet
                                     size={15}
                                     strokeWidth={1.8}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
                                 Вартість товару
@@ -1202,9 +1189,10 @@ export default function ProductDetailsModal({
                             <div className="mt-1.5 flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
 
                                 <span className={`break-words text-2xl font-black tracking-tight sm:text-[26px] ${hasDiscount
-                                    ? "text-blue-600"
-                                    : "text-blue-700"
-                                    }`}>
+                                    ? "text-accent"
+                                    : "text-blue-700 dark:text-accent"
+                                    }`}
+                                >
 
                                     {formatPrice(finalPriceCents)}
 
@@ -1212,19 +1200,19 @@ export default function ProductDetailsModal({
 
                                 {hasDiscount && (
                                     <>
-                                        <span className="text-xs font-medium text-slate-400 line-through sm:text-sm">
+                                        <span className="text-xs font-medium text-tertiary line-through sm:text-sm">
 
                                             {formatPrice(retailPriceCents)}
 
                                         </span>
 
-                                        <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-600">
+                                        <span className="rounded-md bg-red-100 px-1.5 py-0.5 text-[11px] font-bold text-red-600 dark:bg-danger/10 dark:text-danger dark:ring-1 dark:ring-inset dark:ring-danger/30">
 
                                             -{discountPercent}%
 
                                         </span>
 
-                                        <span className="text-[11px] font-medium text-emerald-600 sm:ml-auto">
+                                        <span className="text-[11px] font-medium text-success sm:ml-auto">
 
                                             Економія: {formatPrice(
                                                 retailPriceCents - finalPriceCents
@@ -1237,21 +1225,21 @@ export default function ProductDetailsModal({
                             </div>
 
                             {wholesalePriceCents !== null && (
-                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200/80 pt-2">
+                                <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-border/80 pt-2">
 
-                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-slate-500">
+                                    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-tertiary">
 
                                         <Package
                                             size={15}
                                             strokeWidth={1.8}
-                                            className="text-blue-600"
+                                            className="text-accent"
                                         />
 
                                         Оптова ціна
 
                                     </span>
 
-                                    <span className="text-base font-bold text-blue-700">
+                                    <span className="text-base font-bold text-blue-700 dark:text-accent">
 
                                         {formatPrice(wholesalePriceCents)}
 
@@ -1273,11 +1261,11 @@ export default function ProductDetailsModal({
 
                         {/* Детальна інформація про товар */}
 
-                        <section className="min-w-0 border-t border-slate-100 pt-3">
+                        <section className="min-w-0 border-t border-border pt-3">
 
                             {/* Навігація між вкладками */}
 
-                            <div className="flex border-b border-slate-200">
+                            <div className="flex border-b border-border">
 
                                 {detailsTabs.map(({ key, label, Icon }) => (
                                     <button
@@ -1285,9 +1273,10 @@ export default function ProductDetailsModal({
                                         type="button"
                                         aria-pressed={activeDetailsTab === key}
                                         onClick={() => setActiveDetailsTab(key)}
-                                        className={`relative flex min-w-0 flex-1 items-center justify-center gap-1.5 px-1.5 py-3 text-[11px] transition sm:gap-2 sm:px-3 sm:text-sm ${activeDetailsTab === key
-                                            ? "font-semibold text-blue-600"
-                                            : "font-medium text-slate-500 hover:bg-slate-50 hover:text-blue-600"
+                                        className={`relative flex min-w-0 flex-1 items-center justify-center gap-1.5 px-1.5 py-3 text-[11px] transition sm:gap-2 sm:px-3 sm:text-sm
+${activeDetailsTab === key
+                                                ? "font-semibold text-accent"
+                                                : "font-medium text-tertiary hover:bg-muted hover:text-accent"
                                             }`}
                                     >
 
@@ -1302,7 +1291,7 @@ export default function ProductDetailsModal({
                                         </span>
 
                                         {activeDetailsTab === key && (
-                                            <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-t-full bg-blue-600" />
+                                            <span className="absolute inset-x-0 -bottom-px h-0.5 rounded-t-full bg-accent" />
                                         )}
 
                                     </button>
@@ -1321,7 +1310,7 @@ export default function ProductDetailsModal({
 
                                         {characteristics.length > 0 ? (
 
-                                            <dl className="divide-y divide-slate-100">
+                                            <dl className="divide-y divide-border">
 
                                                 {characteristics.map((item, index) => (
                                                     <div
@@ -1329,11 +1318,11 @@ export default function ProductDetailsModal({
                                                         className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-3 py-2.5 first:pt-0 last:pb-0"
                                                     >
 
-                                                        <dt className="min-w-0 break-words text-xs font-normal text-slate-500 sm:text-sm">
+                                                        <dt className="min-w-0 break-words text-xs font-normal text-tertiary sm:text-sm">
                                                             {item.name}
                                                         </dt>
 
-                                                        <dd className="min-w-0 break-words text-right text-xs font-medium text-slate-700 sm:text-sm">
+                                                        <dd className="min-w-0 break-words text-right text-xs font-medium text-secondary sm:text-sm">
                                                             {item.value}
                                                         </dd>
 
@@ -1344,7 +1333,7 @@ export default function ProductDetailsModal({
 
                                         ) : (
 
-                                            <p className="py-3 text-sm text-slate-400">
+                                            <p className="py-3 text-sm text-tertiary">
                                                 Характеристики не вказано.
                                             </p>
 
@@ -1361,7 +1350,7 @@ export default function ProductDetailsModal({
                                         {description ? (
                                             <>
 
-                                                <p className="whitespace-pre-line break-words text-sm leading-6 text-slate-600">
+                                                <p className="whitespace-pre-line break-words text-sm leading-6 text-secondary">
 
                                                     {showFullDescription || !isLongDescription
                                                         ? description
@@ -1379,7 +1368,7 @@ export default function ProductDetailsModal({
                                                                 (previous) => !previous
                                                             )
                                                         }
-                                                        className="mt-3 inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-blue-600 transition hover:text-blue-800 sm:text-sm"
+                                                        className="mt-3 inline-flex items-center gap-1.5 py-1 text-xs font-semibold text-accent transition hover:text-accent/80 sm:text-sm"
                                                     >
 
                                                         {showFullDescription ? (
@@ -1399,7 +1388,7 @@ export default function ProductDetailsModal({
 
                                             </>
                                         ) : (
-                                            <p className="py-3 text-sm text-slate-400">
+                                            <p className="py-3 text-sm text-tertiary">
 
                                                 Опис товару не вказано.
 
@@ -1415,7 +1404,7 @@ export default function ProductDetailsModal({
                                     <div>
 
                                         {availableDelivery.length > 0 ? (
-                                            <div className="divide-y divide-slate-100">
+                                            <div className="divide-y divide-border">
 
                                                 {availableDelivery.map(
                                                     ({ key, label, Icon }) => (
@@ -1427,10 +1416,10 @@ export default function ProductDetailsModal({
                                                             <Icon
                                                                 size={19}
                                                                 strokeWidth={1.7}
-                                                                className="shrink-0 text-blue-600"
+                                                                className="shrink-0 text-accent"
                                                             />
 
-                                                            <span className="min-w-0 flex-1 break-words text-sm font-medium text-slate-600">
+                                                            <span className="min-w-0 flex-1 break-words text-sm font-medium text-secondary">
 
                                                                 {label}
 
@@ -1439,7 +1428,7 @@ export default function ProductDetailsModal({
                                                             <CheckCircle2
                                                                 size={16}
                                                                 strokeWidth={1.7}
-                                                                className="shrink-0 text-emerald-500"
+                                                                className="shrink-0 text-success"
                                                             />
 
                                                         </div>
@@ -1448,7 +1437,7 @@ export default function ProductDetailsModal({
 
                                             </div>
                                         ) : (
-                                            <p className="py-2 text-sm leading-6 text-slate-500">
+                                            <p className="py-2 text-sm leading-6 text-tertiary">
 
                                                 Уточнюйте способи отримання товару
                                                 безпосередньо у продавця.
@@ -1472,6 +1461,7 @@ export default function ProductDetailsModal({
                         currentUser={currentUser}
                         authorUid={authorUid}
                         onOpenChat={handleOpenChat}
+                        authUnavailable={authUnavailable}
                     />
 
                 </div>

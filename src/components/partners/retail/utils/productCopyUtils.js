@@ -176,7 +176,7 @@ export const showProductCopyModal = async ({
 } = {}) => {
     const selected = savedFields || DEFAULT_FIELDS;
 
-    const result = await Swal.fire({
+    const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
         title: settingsMode
             ? "Налаштування копіювання"
             : "Копіювати дані товару",
@@ -184,7 +184,7 @@ export const showProductCopyModal = async ({
         html: `
             <div class="text-left">
 
-                <p class="mb-4 text-sm leading-6 text-slate-500">
+                <p class="mb-4 text-sm leading-6 text-tertiary">
                     ${
                         settingsMode
                             ? "Змініть поля для швидкого копіювання товарів."
@@ -196,13 +196,13 @@ export const showProductCopyModal = async ({
 
                     <span
                         id="productCopyCount"
-                        class="text-xs font-medium text-slate-500"
+                        class="text-xs font-medium text-tertiary"
                     ></span>
 
                     <button
                         id="productCopySelectAll"
                         type="button"
-                        class="text-xs font-semibold text-blue-600 hover:text-blue-800"
+                        class="text-xs font-semibold text-accent hover:text-accent"
                     >
                         Обрати всі
                     </button>
@@ -212,17 +212,17 @@ export const showProductCopyModal = async ({
                 <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 
                     ${PRODUCT_COPY_FIELDS.map(({ key, label }) => `
-                        <label class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3 transition hover:border-blue-200 hover:bg-blue-50">
+                        <label class="flex min-w-0 cursor-pointer items-center gap-2.5 rounded-xl border border-border bg-muted px-3 py-3 transition hover:border-accent-border hover:bg-accent-soft">
 
                             <input
                                 type="checkbox"
                                 name="productCopyField"
                                 value="${key}"
                                 ${selected.includes(key) ? "checked" : ""}
-                                class="h-4 w-4 shrink-0 accent-blue-600"
+                                class="h-4 w-4 shrink-0 accent-brand"
                             />
 
-                            <span class="text-xs font-medium text-slate-700 sm:text-sm">
+                            <span class="text-xs font-medium text-secondary sm:text-sm">
                                 ${label}
                             </span>
 
@@ -231,7 +231,7 @@ export const showProductCopyModal = async ({
 
                 </div>
 
-                <div class="mt-5 border-t border-slate-100 pt-4">
+                <div class="mt-5 border-t border-border pt-4">
 
                     <label class="flex cursor-pointer items-start gap-3">
 
@@ -239,15 +239,15 @@ export const showProductCopyModal = async ({
                             id="productCopyRemember"
                             type="checkbox"
                             ${savedFields || settingsMode ? "checked" : ""}
-                            class="mt-0.5 h-4 w-4 shrink-0 accent-blue-600"
+                            class="mt-0.5 h-4 w-4 shrink-0 accent-brand"
                         />
 
                         <span>
-                            <span class="block text-sm font-semibold text-slate-800">
+                            <span class="block text-sm font-semibold text-primary">
                                 Запам'ятати вибір
                             </span>
 
-                            <span class="mt-1 block text-xs leading-5 text-slate-500">
+                            <span class="mt-1 block text-xs leading-5 text-tertiary">
                                 Наступного разу вибрані поля копіюватимуться автоматично.
                             </span>
                         </span>
@@ -273,12 +273,12 @@ export const showProductCopyModal = async ({
         focusConfirm: false,
 
         customClass: {
-            popup: "rounded-3xl border border-slate-200 shadow-2xl",
-            title: "text-xl font-black text-slate-950",
+            popup: "rounded-3xl border border-border shadow-elevated",
+            title: "text-xl font-black text-primary",
             htmlContainer: "text-sm",
             actions: "gap-2",
-            confirmButton: "rounded-xl bg-blue-600 px-5 py-3 text-sm font-bold text-white transition hover:bg-blue-700",
-            cancelButton: "rounded-xl border border-slate-200 bg-white px-5 py-3 text-sm font-semibold text-slate-600 transition hover:bg-slate-50",
+            confirmButton: "rounded-xl bg-brand px-5 py-3 text-sm font-bold text-on-brand transition hover:bg-brand-hover",
+            cancelButton: "rounded-xl border border-border bg-surface px-5 py-3 text-sm font-semibold text-secondary transition hover:bg-hover",
         },
 
         didOpen: () => {

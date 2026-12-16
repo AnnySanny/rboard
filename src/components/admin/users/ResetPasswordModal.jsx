@@ -86,14 +86,14 @@ export default function ResetPasswordModal({
   };
 
   const inputClass = `
-    w-full rounded-xl border border-slate-200
-    bg-slate-50 py-3.5 pl-4 pr-12
-    text-sm text-slate-900
+    w-full rounded-xl border border-border
+    bg-input py-3.5 pl-4 pr-12
+    text-sm text-primary
     outline-none transition
-    placeholder:text-slate-400
-    hover:border-slate-300
-    focus:border-blue-500 focus:bg-white
-    focus:ring-4 focus:ring-blue-100
+    placeholder:text-placeholder
+    hover:border-border-strong
+    focus:border-accent focus:bg-input
+    focus:ring-4 focus:ring-accent/20
     disabled:cursor-not-allowed
     disabled:opacity-60
   `;
@@ -103,8 +103,8 @@ export default function ResetPasswordModal({
       className="
         fixed inset-0 z-[10000]
         flex items-center justify-center
-        overflow-y-auto
-        bg-slate-950/60
+        overflow-y-auto managed-listing-scroll
+        bg-overlay/60
         p-3 backdrop-blur-[3px] sm:p-6
       "
       onMouseDown={(event) => {
@@ -123,12 +123,12 @@ export default function ResetPasswordModal({
         className="
           relative my-auto w-full max-w-[470px]
           overflow-hidden rounded-[28px]
-          border border-slate-200 bg-white
-          shadow-2xl
+          border border-border bg-elevated
+          shadow-elevated
         "
       >
         {/* Верхня частина */}
-        <div className="relative border-b border-slate-100 px-6 pb-5 pt-7 sm:px-8">
+        <div className="relative border-b border-border px-6 pb-5 pt-7 sm:px-8">
           <button
             type="button"
             onClick={onClose}
@@ -138,8 +138,8 @@ export default function ResetPasswordModal({
               absolute right-5 top-5
               flex h-9 w-9 items-center
               justify-center rounded-xl
-              text-slate-400 transition
-              hover:bg-slate-100 hover:text-slate-700
+              text-tertiary transition
+              hover:bg-hover hover:text-secondary
               disabled:opacity-50
             "
           >
@@ -147,12 +147,12 @@ export default function ResetPasswordModal({
           </button>
           <h2
             id="reset-password-title"
-            className="text-2xl font-black tracking-tight text-slate-950"
+            className="text-2xl font-black tracking-tight text-primary"
           >
             Скидання пароля
           </h2>
 
-          <p className="mt-2 text-sm leading-6 text-slate-500">
+          <p className="mt-2 text-sm leading-6 text-tertiary">
             Встановіть новий пароль для обраного
             користувача.
           </p>
@@ -160,16 +160,16 @@ export default function ResetPasswordModal({
           <div
             className="
               mt-5 flex items-center gap-3
-              rounded-2xl border border-slate-200
-              bg-slate-50 p-3
+              rounded-2xl border border-border
+              bg-muted p-3
             "
           >
             <div
               className="
                 flex h-11 w-11 shrink-0
                 items-center justify-center
-                rounded-xl bg-blue-100
-                font-black text-blue-700
+                rounded-xl bg-accent-soft
+                font-black text-accent
               "
             >
               {user.login?.trim()?.[0]?.toUpperCase() ||
@@ -177,11 +177,11 @@ export default function ResetPasswordModal({
             </div>
 
             <div className="min-w-0">
-              <p className="truncate text-sm font-bold text-slate-900">
+              <p className="truncate text-sm font-bold text-primary">
                 {user.login || "Без імені"}
               </p>
 
-              <p className="mt-0.5 truncate text-xs text-slate-500">
+              <p className="mt-0.5 truncate text-xs text-tertiary">
                 {user.phone || user.email || "Користувач RBoard"}
               </p>
             </div>
@@ -194,7 +194,7 @@ export default function ResetPasswordModal({
             <div>
               <label
                 htmlFor="reset-new-password"
-                className="mb-2 block text-sm font-bold text-slate-700"
+                className="mb-2 block text-sm font-bold text-secondary"
               >
                 Новий пароль
               </label>
@@ -234,9 +234,9 @@ export default function ResetPasswordModal({
                     absolute right-3 top-1/2
                     flex h-9 w-9 -translate-y-1/2
                     items-center justify-center
-                    rounded-lg text-slate-400
-                    hover:bg-blue-50
-                    hover:text-blue-600
+                    rounded-lg text-tertiary
+                    hover:bg-accent-soft
+                    hover:text-accent
                   "
                 >
                   {showPassword ? (
@@ -247,7 +247,7 @@ export default function ResetPasswordModal({
                 </button>
               </div>
 
-              <p className="mt-2 text-xs text-slate-400">
+              <p className="mt-2 text-xs text-tertiary">
                 Мінімум 8 символів.
               </p>
             </div>
@@ -255,7 +255,7 @@ export default function ResetPasswordModal({
             <div>
               <label
                 htmlFor="reset-confirm-password"
-                className="mb-2 block text-sm font-bold text-slate-700"
+                className="mb-2 block text-sm font-bold text-secondary"
               >
                 Підтвердіть пароль
               </label>
@@ -298,9 +298,9 @@ export default function ResetPasswordModal({
                     absolute right-3 top-1/2
                     flex h-9 w-9 -translate-y-1/2
                     items-center justify-center
-                    rounded-lg text-slate-400
-                    hover:bg-blue-50
-                    hover:text-blue-600
+                    rounded-lg text-tertiary
+                    hover:bg-accent-soft
+                    hover:text-accent
                   "
                 >
                   {showConfirmPassword ? (
@@ -317,9 +317,9 @@ export default function ResetPasswordModal({
                 role="alert"
                 className="
                   flex items-start gap-2.5
-                  rounded-xl border border-red-200
-                  bg-red-50 px-4 py-3
-                  text-sm text-red-700
+                  rounded-xl border border-danger-border
+                  bg-danger-soft px-4 py-3
+                  text-sm text-danger
                 "
               >
                 <AlertTriangle
@@ -334,16 +334,16 @@ export default function ResetPasswordModal({
             <div
               className="
                 flex items-start gap-3
-                rounded-2xl border border-blue-100
-                bg-blue-50/60 p-4
+                rounded-2xl border border-accent-border
+                bg-accent-soft/60 p-4
               "
             >
               <ShieldCheck
                 size={19}
-                className="mt-0.5 shrink-0 text-blue-600"
+                className="mt-0.5 shrink-0 text-accent"
               />
 
-              <p className="text-xs leading-5 text-slate-600">
+              <p className="text-xs leading-5 text-secondary">
                 Після зміни старий пароль перестане
                 працювати. Переконайтеся, що ви
                 перевірили власника акаунта перед
@@ -356,8 +356,8 @@ export default function ResetPasswordModal({
           <div
             className="
               flex flex-col-reverse gap-3
-              border-t border-slate-100
-              bg-slate-50/70 px-6 py-5
+              border-t border-border
+              bg-muted/70 px-6 py-5
               sm:flex-row sm:px-8
             "
           >
@@ -368,10 +368,10 @@ export default function ResetPasswordModal({
               className="
                 flex min-h-12 flex-1
                 items-center justify-center
-                rounded-xl border border-slate-200
-                bg-white px-4 text-sm
-                font-bold text-slate-700
-                transition hover:bg-slate-100
+                rounded-xl border border-border
+                bg-surface px-4 text-sm
+                font-bold text-secondary
+                transition hover:bg-hover
                 disabled:opacity-50
               "
             >
@@ -384,10 +384,10 @@ export default function ResetPasswordModal({
               className="
                 flex min-h-12 flex-1
                 items-center justify-center
-                gap-2 rounded-xl bg-blue-600
+                gap-2 rounded-xl bg-brand
                 px-4 text-sm font-bold
-                text-white shadow-sm
-                transition hover:bg-blue-700
+                text-on-brand shadow-card
+                transition hover:bg-brand-hover
                 disabled:cursor-not-allowed
                 disabled:opacity-60
               "

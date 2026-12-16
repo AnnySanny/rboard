@@ -5,27 +5,27 @@ import {
 export const PARTNER_STATUSES = {
     active: {
         label: "Активне",
-        color: "text-emerald-600",
-        dot: "bg-emerald-500",
-        background: "bg-emerald-50",
+        color: "text-success",
+        dot: "bg-success",
+        background: "bg-success-soft",
     },
     paused: {
         label: "На паузі",
-        color: "text-amber-600",
-        dot: "bg-amber-500",
-        background: "bg-amber-50",
+        color: "text-warning",
+        dot: "bg-warning",
+        background: "bg-warning-soft",
     },
     terminated: {
         label: "Розірване",
-        color: "text-red-600",
-        dot: "bg-red-500",
-        background: "bg-red-50",
+        color: "text-danger",
+        dot: "bg-danger",
+        background: "bg-danger-soft",
     },
     unknown: {
         label: "Не визначено",
-        color: "text-slate-500",
-        dot: "bg-slate-400",
-        background: "bg-slate-100",
+        color: "text-tertiary",
+        dot: "bg-tertiary",
+        background: "bg-muted",
     },
 };
 

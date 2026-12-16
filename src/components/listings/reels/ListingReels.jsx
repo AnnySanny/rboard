@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import ReelDetailsPanel from "./ReelDetailsPanel";
 import { useContest } from "../../../context/ContestContext";
+import FavoriteButton from "../actions/FavoriteButton";
 const SWIPE_THRESHOLD = 55;
 const ANIMATION_DURATION = 350;
 
@@ -51,7 +52,7 @@ const ReelCard = ({
 
   return (
     <div
-      className={`absolute inset-0 overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-white" : "bg-[#E8EBF0] text-slate-900"
+      className={`absolute inset-0 overflow-hidden transition-colors duration-300 ${isDark ? "bg-black text-white" : "bg-[#E8EBF0] text-primary"
         }`}
     >
       {!showPlaceholder ? (
@@ -78,7 +79,7 @@ const ReelCard = ({
           <span
             className={`rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
               ? "bg-black/50 text-white"
-              : "border border-slate-200/70 bg-white/85 text-slate-800"
+              : "border border-slate-200/70 bg-white/85 text-primary"
               }`}
           >
             {photoIndex + 1} / {images.length}
@@ -103,9 +104,9 @@ const ReelCard = ({
       )}
 
       <div
-        className={`pointer-events-none absolute inset-0 transition-colors duration-300 ${isDark
-          ? "bg-gradient-to-b from-black/45 via-transparent to-black/90"
-          : "bg-gradient-to-b from-white/55 via-transparent to-[#E8EBF0]/95"
+        className={`pointer-events-none absolute transition-colors duration-300 ${isDark
+          ? "inset-0 bg-gradient-to-b from-black/45 via-transparent to-black/90"
+          : "inset-x-0 top-0 h-32 bg-gradient-to-b from-slate-50 via-slate-50/90 to-transparent"
           }`}
       />
 
@@ -116,44 +117,46 @@ const ReelCard = ({
             "max(48px, env(safe-area-inset-bottom))",
         }}
       >
-        {listing.type && (
-          <span
-            className={`mb-3 inline-flex rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
-              ? "bg-white/20 text-white"
-              : "border border-blue-200/70 bg-blue-50/90 text-blue-700"
-              }`}
-          >
-            {listing.type}
-          </span>
+        {/* Місто та категорія */}
+        {(listing.city || listing.location || listing.type) && (
+          <div className="mb-3 flex flex-wrap items-center gap-2">
+
+            {(listing.city || listing.location) && (
+              <span
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
+                    ? "bg-white/20 text-white"
+                    : "border border-slate-200 bg-white/95 text-secondary"
+                  }`}
+              >
+                <MapPin size={13} />
+
+                {listing.city || listing.location}
+              </span>
+            )}
+
+            {listing.type && (
+              <span
+                className={`inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold backdrop-blur-md ${isDark
+                    ? "bg-white/20 text-white"
+                    : "border border-blue-200 bg-blue-50 text-blue-700"
+                  }`}
+              >
+                {listing.type}
+              </span>
+            )}
+
+          </div>
         )}
 
+        {/* Назва оголошення */}
         <h2
-          className={`mb-3 line-clamp-2 text-2xl font-bold leading-tight ${isDark ? "text-white" : "text-slate-900"
+          className={`mb-4 line-clamp-2 text-2xl font-bold leading-tight ${isDark
+              ? "text-white"
+              : "text-[#10264c]"
             }`}
         >
           {listing.title}
         </h2>
-
-        {(listing.city || listing.location) && (
-          <div
-            className={`mb-3 flex items-center gap-1.5 text-sm ${isDark ? "text-white/85" : "text-slate-700"
-              }`}
-          >
-            <MapPin size={16} />
-            <span>
-              {listing.city || listing.location}
-            </span>
-          </div>
-        )}
-
-        {listing.description && (
-          <p
-            className={`mb-4 line-clamp-3 text-sm leading-relaxed ${isDark ? "text-white/80" : "text-slate-700"
-              }`}
-          >
-            {listing.description}
-          </p>
-        )}
 
         <div className="mt-2 flex justify-center">
           <button
@@ -164,7 +167,7 @@ const ReelCard = ({
             }}
             className={`group inline-flex items-center gap-2 rounded-full border px-5 py-2.5 text-xs font-semibold backdrop-blur-lg transition-all duration-200 active:scale-95 ${isDark
               ? "border-white/20 bg-white/10 text-white hover:bg-white/20"
-              : "border-slate-300/70 bg-white/80 text-slate-800 shadow-sm hover:bg-white"
+              : "border-blue-200 bg-white text-blue-700 shadow-sm hover:bg-blue-50"
               }`}
           >
             <span>Детальніше</span>
@@ -185,6 +188,7 @@ const ListingReels = ({
   onLoadMore,
   hasMoreListings,
   loadingMore,
+  canSeeFavorites = false,
 }) => {
   const {
     canCollectBoots,
@@ -429,7 +433,7 @@ const ListingReels = ({
     <div
       className={`fixed inset-0 z-[100] overflow-hidden transition-colors duration-300 sm:hidden ${isDark
         ? "bg-black text-white"
-        : "bg-[#E8EBF0] text-slate-900"
+        : "bg-[#E8EBF0] text-primary"
         }`}
       style={{
         height: "100dvh",
@@ -505,13 +509,13 @@ const ListingReels = ({
         <div>
           <div className="text-lg font-bold tracking-tight">
             RBoard{" "}
-            <span className="text-blue-600">
+            <span className="text-accent">
               Reels
             </span>
           </div>
 
           <p
-            className={`mt-0.5 text-xs ${isDark ? "text-white/70" : "text-slate-600"
+            className={`mt-0.5 text-xs ${isDark ? "text-white/70" : "text-secondary"
               }`}
           >
             {currentIndex + 1} / {total}
@@ -549,7 +553,7 @@ const ListingReels = ({
             title={isDark ? "Світла тема" : "Темна тема"}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 ${isDark
               ? "border-white/15 bg-black/40 text-white"
-              : "border-slate-300/60 bg-slate-100/90 text-slate-800"
+              : "border-slate-300/60 bg-slate-100/90 text-primary"
               }`}
           >
             {isDark ? <Sun size={20} /> : <Moon size={20} />}
@@ -567,7 +571,7 @@ const ListingReels = ({
             aria-label={showDetails ? "Згорнути деталі" : "Закрити Reels"}
             className={`flex h-10 w-10 items-center justify-center rounded-full border backdrop-blur-md transition active:scale-95 ${isDark
               ? "border-white/15 bg-black/40 text-white"
-              : "border-slate-300/60 bg-slate-100/90 text-slate-800"
+              : "border-slate-300/60 bg-slate-100/90 text-primary"
               }`}
           >
             <X size={23} />
@@ -599,6 +603,26 @@ const ListingReels = ({
 
       {!showDetails && (
         <div className="absolute right-4 top-1/2 z-20 flex -translate-y-1/2 flex-col gap-3">
+          {canSeeFavorites && (
+            <div
+              onTouchStart={(event) => {
+                event.stopPropagation();
+                touchStart.current = null;
+              }}
+              onTouchEnd={(event) => event.stopPropagation()}
+              onTouchCancel={() => {
+                touchStart.current = null;
+              }}
+            >
+              <FavoriteButton
+                key={listing.id}
+                listing={listing}
+                variant="reels"
+                theme={reelsTheme}
+                disabled={isAnimating}
+              />
+            </div>
+          )}
           <button
             type="button"
             onClick={goPrevious}
@@ -606,7 +630,7 @@ const ListingReels = ({
             aria-label="Попереднє оголошення"
             className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${isDark
               ? "border-white/10 bg-black/30 text-white"
-              : "border-slate-300/60 bg-white/80 text-slate-800"
+              : "border-slate-300/60 bg-white/80 text-primary"
               }`}
           >
             <ChevronUp size={22} />
@@ -622,7 +646,7 @@ const ListingReels = ({
             aria-label="Наступне оголошення"
             className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition disabled:opacity-30 ${isDark
               ? "border-white/10 bg-black/30 text-white"
-              : "border-slate-300/60 bg-white/80 text-slate-800"
+              : "border-slate-300/60 bg-white/80 text-primary"
               }`}
           >
             <ChevronDown size={22} />

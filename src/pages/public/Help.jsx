@@ -705,26 +705,26 @@ const HELP_KEYWORDS = {
         "закладки",
     ],
     "additional-links": [
-    "як додати посилання",
-    "додаткові посилання",
-    "додати сайт",
-    "посилання на вебсайт",
-    "додати ютуб",
-    "додати youtube",
-    "додати тікток",
-    "додати tiktok",
-    "додати фейсбук",
-    "додати facebook",
-    "додати linkedin",
-    "додати лінкедін",
-    "додати інстаграм",
-    "додати соцмережу",
-    "як змінити посилання",
-    "як видалити посилання",
-    "скільки посилань можна додати",
-    "іконки посилань",
-    "додати url",
-],
+        "як додати посилання",
+        "додаткові посилання",
+        "додати сайт",
+        "посилання на вебсайт",
+        "додати ютуб",
+        "додати youtube",
+        "додати тікток",
+        "додати tiktok",
+        "додати фейсбук",
+        "додати facebook",
+        "додати linkedin",
+        "додати лінкедін",
+        "додати інстаграм",
+        "додати соцмережу",
+        "як змінити посилання",
+        "як видалити посилання",
+        "скільки посилань можна додати",
+        "іконки посилань",
+        "додати url",
+    ],
 
     contacts: [
         "як додати телеграм",
@@ -1002,11 +1002,11 @@ const HolidayReels = ({ onCollect, disabled }) => {
             <div className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-10">
 
                 <div className="text-center">
-                    <h2 className="text-2xl font-black text-slate-950 sm:text-4xl">
+                    <h2 className="text-2xl font-black text-primary sm:text-4xl">
                         Святкова рулетка!
                     </h2>
 
-                    <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500 sm:text-base">
+                    <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-tertiary sm:text-base">
                         Прокручуй барабани та збери три
                         однакові сині чобітки в одному ряду!
                         Не хвилюйся, потрібна комбінація
@@ -1014,22 +1014,20 @@ const HolidayReels = ({ onCollect, disabled }) => {
                     </p>
                 </div>
 
-                <div className={`mx-auto mt-7 max-w-xl rounded-3xl border-2 p-3 transition-colors duration-500 sm:p-5 ${
-                    won
-                        ? "border-emerald-400 bg-emerald-100"
-                        : "border-blue-200 bg-slate-900"
-                }`}>
+                <div className={`mx-auto mt-7 max-w-xl rounded-3xl border-2 p-3 transition-colors duration-500 sm:p-5 ${won
+                    ? "border-emerald-400 bg-emerald-100"
+                    : "border-accent-border bg-slate-900"
+                    }`}>
 
                     <div className="grid grid-cols-3 gap-2 sm:gap-4">
 
                         {symbols.map((symbol, index) => (
                             <div
                                 key={index}
-                                className={`relative h-24 overflow-hidden rounded-2xl border-2 bg-white shadow-inner sm:h-40 ${
-                                    won
-                                        ? "border-emerald-400"
-                                        : "border-slate-200"
-                                }`}
+                                className={`relative h-24 overflow-hidden rounded-2xl border-2 bg-surface shadow-inner sm:h-40 ${won
+                                    ? "border-emerald-400"
+                                    : "border-border"
+                                    }`}
                             >
 
                                 {spinning ? (
@@ -1068,11 +1066,10 @@ const HolidayReels = ({ onCollect, disabled }) => {
                                             style={{
                                                 filter: `hue-rotate(${reelColors[symbol]}deg)`,
                                             }}
-                                            className={`h-full w-full select-none object-contain drop-shadow-md ${
-                                                won
-                                                    ? "motion-safe:animate-pulse"
-                                                    : ""
-                                            }`}
+                                            className={`h-full w-full select-none object-contain drop-shadow-md ${won
+                                                ? "motion-safe:animate-pulse"
+                                                : ""
+                                                }`}
                                         />
                                     </div>
                                 )}
@@ -1092,11 +1089,10 @@ const HolidayReels = ({ onCollect, disabled }) => {
 
                     <p
                         aria-live="polite"
-                        className={`text-center text-sm font-bold sm:text-base ${
-                            won
-                                ? "text-emerald-600"
-                                : "text-slate-600"
-                        }`}
+                        className={`text-center text-sm font-bold sm:text-base ${won
+                            ? "text-emerald-600"
+                            : "text-secondary"
+                            }`}
                     >
                         {won
                             ? "Вітаємо! Три однакові чобітки!"
@@ -1129,17 +1125,16 @@ const HolidayReels = ({ onCollect, disabled }) => {
                         </button>
                     )}
 
-                    <span className="mt-4 text-xs font-semibold text-slate-400 sm:text-sm">
+                    <span className="mt-4 text-xs font-semibold text-tertiary sm:text-sm">
                         Виконано прокруток: {spinCount}
                     </span>
 
                     <div className="mt-3 h-2 w-full max-w-xs overflow-hidden rounded-full bg-blue-100">
                         <div
-                            className={`h-full rounded-full transition-all duration-500 ${
-                                won
-                                    ? "bg-emerald-500"
-                                    : "bg-blue-600"
-                            }`}
+                            className={`h-full rounded-full transition-all duration-500 ${won
+                                ? "bg-emerald-500"
+                                : "bg-blue-600"
+                                }`}
                             style={{
                                 width: `${won ? 100 : spinCount / 20 * 100}%`,
                             }}
@@ -1154,11 +1149,11 @@ const HolidayReels = ({ onCollect, disabled }) => {
 };
 const Help = () => {
     const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-} = useContest();
+        canCollectBoots,
+        hasFound,
+        claimItem,
+        claimingBootId,
+    } = useContest();
     const [openItem, setOpenItem] =
         useState(null);
 
@@ -1243,31 +1238,31 @@ const Help = () => {
     };
 
     return (
-        <>
+        <div className="flex min-h-screen flex-col bg-muted dark:bg-page">
             <Navbar />
 
-            <main className="min-h-screen bg-slate-50">
+            <main className="flex-1">
                 {/* HEADER */}
-                <section className="border-b border-slate-200 bg-white">
+                <section className="border-b border-border bg-surface">
                     <div className="mx-auto max-w-5xl px-4 py-10 sm:px-6 sm:py-14">
                         <div className="mx-auto max-w-3xl text-center">
-                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+                            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-soft text-accent">
                                 <CircleHelp
                                     size={28}
                                     strokeWidth={2}
                                 />
                             </div>
 
-                            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-blue-600">
+                            <p className="mt-5 text-sm font-bold uppercase tracking-[0.18em] text-accent">
                                 Допомога RBoard
                             </p>
 
-                            <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                            <h1 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                 Як користуватися
                                 RBoard?
                             </h1>
 
-                            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-600 sm:text-base sm:leading-7">
+                            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-secondary sm:text-base sm:leading-7">
                                 Оберіть потрібну
                                 можливість, щоб
                                 переглянути детальну
@@ -1276,51 +1271,51 @@ const Help = () => {
                         </div>
                     </div>
                 </section>
-{canCollectBoots && !hasFound("f9k2m7v4r8") && (
-    <HolidayReels
-        onCollect={() => claimItem("f9k2m7v4r8")}
-        disabled={Boolean(claimingBootId)}
-    />
-)}
+                {canCollectBoots && !hasFound("f9k2m7v4r8") && (
+                    <HolidayReels
+                        onCollect={() => claimItem("f9k2m7v4r8")}
+                        disabled={Boolean(claimingBootId)}
+                    />
+                )}
                 <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
                     {/* ACCESS INFO */}
                     <div className="mb-8 grid gap-3 sm:grid-cols-2">
-                        <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4 sm:p-5">
+                        <div className="rounded-2xl border border-success-border bg-success-soft p-4 sm:p-5">
                             <div className="flex items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-emerald-600 shadow-sm">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-emerald-600 dark:text-success shadow-sm">
                                     <UserRound
                                         size={19}
                                     />
                                 </div>
 
                                 <div>
-                                    <h2 className="font-black text-slate-900">
+                                    <h2 className="font-black text-primary">
                                         Без
                                         реєстрації
                                     </h2>
 
-                                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                                    <p className="mt-1 text-sm leading-6 text-secondary">
                                         Гість може шукати та переглядати оголошення, користуватися Reels, переглядати профілі й відгуки, знаходити схожі пропозиції та створювати до 3 оголошень на день.
                                     </p>
                                 </div>
                             </div>
                         </div>
 
-                        <div className="rounded-2xl border border-blue-200 bg-blue-50 p-4 sm:p-5">
+                        <div className="rounded-2xl border border-accent-border bg-accent-soft p-4 sm:p-5">
                             <div className="flex items-start gap-3">
-                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-600 shadow-sm">
+                                <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-accent shadow-sm">
                                     <LockKeyhole
                                         size={19}
                                     />
                                 </div>
 
                                 <div>
-                                    <h2 className="font-black text-slate-900">
+                                    <h2 className="font-black text-primary">
                                         Після
                                         реєстрації
                                     </h2>
 
-                                    <p className="mt-1 text-sm leading-6 text-slate-600">
+                                    <p className="mt-1 text-sm leading-6 text-secondary">
                                         Користувач отримує доступ до власного профілю, керування оголошеннями, фотографіями й улюбленими, налаштувань приватності, статистики та можливості залишати відгуки.
                                     </p>
                                 </div>
@@ -1331,12 +1326,12 @@ const Help = () => {
                     {/* ACCORDION */}
                     <section>
                         <div className="mb-5">
-                            <h2 className="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+                            <h2 className="text-2xl font-black tracking-tight text-primary sm:text-3xl">
                                 Інструкція
                                 користувача
                             </h2>
 
-                            <p className="mt-2 text-sm leading-6 text-slate-500">
+                            <p className="mt-2 text-sm leading-6 text-tertiary">
                                 Натисніть на
                                 потрібний пункт, щоб
                                 побачити послідовність
@@ -1348,7 +1343,7 @@ const Help = () => {
                             <div className="relative">
                                 <Search
                                     size={20}
-                                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400"
+                                    className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-tertiary"
                                 />
 
 
@@ -1368,14 +1363,14 @@ const Help = () => {
                                     }}
                                     placeholder="Наприклад: як видалити оголошення..."
                                     autoComplete="off"
-                                    className="h-14 w-full rounded-2xl border border-slate-200 bg-white pl-12 pr-12 text-sm text-slate-900 shadow-sm outline-none transition placeholder:text-slate-400 focus:border-blue-500 focus:ring-4 focus:ring-blue-100 sm:text-base"
+                                    className="h-14 w-full rounded-2xl border border-border bg-input pl-12 pr-12 text-sm text-primary shadow-sm outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/15 sm:text-base"
                                 />
 
                                 {searchQuery && (
                                     <button
                                         type="button"
                                         onClick={clearSearch}
-                                        className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 rounded-lg p-1 text-tertiary transition hover:bg-hover hover:text-primary"
                                         title="Очистити пошук"
                                         aria-label="Очистити пошук"
                                     >
@@ -1386,10 +1381,10 @@ const Help = () => {
 
                             {/* Підказки */}
                             {showSuggestions && searchWords.length > 0 && suggestions.length > 0 && (
-                                <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-slate-200 bg-white p-2 shadow-xl">
+                                <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-border bg-elevated p-2 shadow-elevated">
 
 
-                                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-slate-400">
+                                    <p className="px-3 py-2 text-xs font-bold uppercase tracking-wider text-tertiary">
                                         Знайдені інструкції
                                     </p>
 
@@ -1406,20 +1401,20 @@ const Help = () => {
                                                 onClick={() =>
                                                     handleSuggestionClick(item)
                                                 }
-                                                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-blue-50"
+                                                className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left transition hover:bg-accent-soft"
                                             >
                                                 <Icon
                                                     size={19}
-                                                    className="shrink-0 text-blue-500"
+                                                    className="shrink-0 text-accent"
                                                 />
 
-                                                <span className="min-w-0 flex-1 text-sm font-medium text-slate-700">
+                                                <span className="min-w-0 flex-1 text-sm font-medium text-secondary">
                                                     {item.title}
                                                 </span>
 
                                                 <ChevronDown
                                                     size={16}
-                                                    className="-rotate-90 shrink-0 text-slate-400"
+                                                    className="-rotate-90 shrink-0 text-tertiary"
                                                 />
                                             </button>
                                         );
@@ -1430,24 +1425,24 @@ const Help = () => {
                         </div>
                         <div className="space-y-3">
                             {filteredHelpItems.length === 0 && (
-                                <div className="rounded-2xl border border-slate-200 bg-white px-6 py-12 text-center shadow-sm">
+                                <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center shadow-card">
                                     <Search
                                         size={30}
-                                        className="mx-auto text-slate-300"
+                                        className="mx-auto text-tertiary"
                                     />
 
-                                    <h3 className="mt-4 font-bold text-slate-900">
+                                    <h3 className="mt-4 font-bold text-primary">
                                         Інструкцій не знайдено
                                     </h3>
 
-                                    <p className="mt-2 text-sm text-slate-500">
+                                    <p className="mt-2 text-sm text-tertiary">
                                         Спробуйте змінити пошуковий запит.
                                     </p>
 
                                     <button
                                         type="button"
                                         onClick={clearSearch}
-                                        className="mt-5 text-sm font-semibold text-blue-600 hover:text-blue-700"
+                                        className="mt-5 text-sm font-semibold text-accent hover:text-brand-hover dark:hover:text-blue-300"
                                     >
                                         Показати всі інструкції
                                     </button>
@@ -1470,9 +1465,9 @@ const Help = () => {
                                         <article
                                             id={`help-$DIL1`}
                                             key={item.id}
-                                            className={`overflow-hidden rounded-2xl border bg-white shadow-sm transition ${isOpen
-                                                ? "border-blue-200 shadow-md"
-                                                : "border-slate-200"
+                                            className={`overflow-hidden rounded-2xl border bg-surface transition ${isOpen
+                                                    ? "border-accent-border shadow-elevated"
+                                                    : "border-border shadow-card"
                                                 }`}
                                         >
                                             <button
@@ -1485,12 +1480,12 @@ const Help = () => {
                                                 aria-expanded={
                                                     isOpen
                                                 }
-                                                className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-slate-50 sm:gap-4 sm:p-5"
+                                                className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-muted sm:gap-4 sm:p-5"
                                             >
                                                 <div
                                                     className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${isOpen
-                                                        ? "bg-blue-600 text-white"
-                                                        : "bg-blue-50 text-blue-600"
+                                                        ? "bg-brand text-on-brand"
+                                                        : "bg-accent-soft text-accent"
                                                         }`}
                                                 >
                                                     <Icon
@@ -1502,7 +1497,7 @@ const Help = () => {
 
                                                 <div className="min-w-0 flex-1">
                                                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-                                                        <h3 className="font-black text-slate-900 sm:text-base">
+                                                        <h3 className="font-black text-primary sm:text-base">
                                                             {
                                                                 item.title
                                                             }
@@ -1510,8 +1505,8 @@ const Help = () => {
 
                                                         <span
                                                             className={`w-fit rounded-full px-2.5 py-1 text-[11px] font-bold ${isGuest
-                                                                ? "bg-emerald-50 text-emerald-700"
-                                                                : "bg-blue-50 text-blue-700"
+                                                                ? "bg-emerald-50 text-emerald-700 dark:bg-success-soft dark:text-success"
+                                                                : "bg-accent-soft text-blue-700 dark:text-accent"
                                                                 }`}
                                                         >
                                                             {
@@ -1520,7 +1515,7 @@ const Help = () => {
                                                         </span>
                                                     </div>
 
-                                                    <p className="mt-1.5 hidden text-sm leading-5 text-slate-500 sm:block">
+                                                    <p className="mt-1.5 hidden text-sm leading-5 text-tertiary sm:block">
                                                         {
                                                             item.description
                                                         }
@@ -1529,8 +1524,8 @@ const Help = () => {
 
                                                 <div
                                                     className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${isOpen
-                                                        ? "bg-blue-50 text-blue-600"
-                                                        : "bg-slate-100 text-slate-500"
+                                                        ? "bg-accent-soft text-accent"
+                                                        : "bg-slate-100 text-tertiary dark:bg-hover"
                                                         }`}
                                                 >
                                                     <ChevronDown
@@ -1546,8 +1541,8 @@ const Help = () => {
                                             </button>
 
                                             {isOpen && (
-                                                <div className="border-t border-slate-100 px-4 py-5 sm:px-5 sm:py-6">
-                                                    <p className="mb-5 text-sm leading-6 text-slate-600 sm:hidden">
+                                                <div className="border-t border-border px-4 py-5 sm:px-5 sm:py-6">
+                                                    <p className="mb-5 text-sm leading-6 text-secondary sm:hidden">
                                                         {
                                                             item.description
                                                         }
@@ -1559,18 +1554,18 @@ const Help = () => {
                                                                 size={
                                                                     17
                                                                 }
-                                                                className="text-emerald-600"
+                                                                className="text-emerald-600 dark:text-success"
                                                             />
                                                         ) : (
                                                             <LockKeyhole
                                                                 size={
                                                                     17
                                                                 }
-                                                                className="text-blue-600"
+                                                                className="text-accent"
                                                             />
                                                         )}
 
-                                                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-slate-500">
+                                                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-tertiary">
                                                             {isGuest
                                                                 ? "Функція доступна без реєстрації"
                                                                 : "Доступно зареєстрованим користувачам"}
@@ -1585,14 +1580,14 @@ const Help = () => {
                                                             ) => (
                                                                 <div
                                                                     key={`${item.id}-${index}`}
-                                                                    className="flex items-start gap-3 rounded-xl bg-slate-50 p-3.5 sm:p-4"
+                                                                    className="flex items-start gap-3 rounded-xl bg-muted p-3.5 sm:p-4"
                                                                 >
-                                                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-sm font-black text-blue-600 shadow-sm ring-1 ring-slate-200">
+                                                                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-surface text-sm font-black text-accent shadow-sm ring-1 ring-border">
                                                                         {index +
                                                                             1}
                                                                     </div>
 
-                                                                    <p className="pt-1 text-sm leading-6 text-slate-700">
+                                                                    <p className="pt-1 text-sm leading-6 text-secondary">
                                                                         {
                                                                             step
                                                                         }
@@ -1631,7 +1626,7 @@ const Help = () => {
             </main>
 
             <Footer />
-        </>
+        </div>
     );
 };
 

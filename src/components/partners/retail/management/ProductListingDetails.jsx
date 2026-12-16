@@ -55,11 +55,11 @@ const formatPrice = (cents) => {
 function InfoItem({ label, value }) {
     return (
         <div className="min-w-0">
-            <p className="text-xs font-bold uppercase tracking-wide text-slate-400">
+            <p className="text-xs font-bold uppercase tracking-wide text-tertiary">
                 {label}
             </p>
 
-            <p className="mt-1 break-words text-sm font-semibold text-slate-800">
+            <p className="mt-1 break-words text-sm font-semibold text-primary">
                 {value || "Не вказано"}
             </p>
         </div>
@@ -149,13 +149,13 @@ export default function ProductListingDetails({
         );
 
     return (
-        <div className="min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white">
+        <div className="min-w-0 overflow-hidden rounded-2xl border border-border bg-surface">
 
             {/* Заголовок випадаючого блоку */}
 
             <div className="flex items-center gap-3 p-3 sm:p-4">
 
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-100 text-blue-600">
+                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
 
                     <ShoppingBag
                         size={21}
@@ -166,18 +166,18 @@ export default function ProductListingDetails({
 
                 <div className="min-w-0 flex-1">
 
-                    <p className="text-sm font-bold text-slate-900">
+                    <p className="text-sm font-bold text-primary">
                         Додаткова інформація про товари
                     </p>
 
-                    <p className="mt-0.5 text-xs text-slate-500">
+                    <p className="mt-0.5 text-xs text-tertiary">
                         Ціни, характеристики, доставка та посилання
                     </p>
 
                 </div>
 
                 {hasDiscount && (
-                    <span className="hidden items-center gap-1 rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-600 sm:inline-flex">
+                    <span className="hidden items-center gap-1 rounded-full bg-danger-soft px-2.5 py-1 text-xs font-bold text-danger sm:inline-flex">
 
                         <Tag size={13} />
 
@@ -190,7 +190,7 @@ export default function ProductListingDetails({
 
             {/* Вміст випадаючого блоку */}
 
-            <div className="space-y-4 border-t border-slate-100 bg-slate-50/50 p-3 sm:p-4">
+            <div className="space-y-4 border-t border-border bg-muted/50 p-3 sm:p-4">
 
                 {/* Категорія та стан */}
 
@@ -224,18 +224,18 @@ export default function ProductListingDetails({
                     : "grid-cols-1 sm:max-w-sm"
                     }`}>
 
-                    <div className={`min-w-0 rounded-xl border bg-white p-3 sm:p-4 ${hasDiscount
-                        ? "border-red-200"
-                        : "border-slate-200"
+                    <div className={`min-w-0 rounded-xl border bg-surface p-3 sm:p-4 ${hasDiscount
+                        ? "border-danger-border"
+                        : "border-border"
                         }`}>
 
-                        <p className="text-xs font-semibold text-slate-500">
+                        <p className="text-xs font-semibold text-tertiary">
                             Роздрібна ціна
                         </p>
 
                         <p className={`mt-1 break-words text-lg font-black sm:text-2xl ${hasDiscount
-                            ? "text-red-600"
-                            : "text-slate-950"
+                            ? "text-danger"
+                            : "text-primary"
                             }`}>
 
                             {formatPrice(finalPriceCents)}
@@ -245,7 +245,7 @@ export default function ProductListingDetails({
                         {hasDiscount && (
                             <div className="mt-2 flex flex-wrap items-center gap-2">
 
-                                <span className="text-xs font-medium text-slate-400 line-through sm:text-sm">
+                                <span className="text-xs font-medium text-tertiary line-through sm:text-sm">
 
                                     {formatPrice(
                                         retailPriceCents
@@ -253,7 +253,7 @@ export default function ProductListingDetails({
 
                                 </span>
 
-                                <span className="rounded-lg bg-red-50 px-2 py-1 text-xs font-bold text-red-600">
+                                <span className="rounded-lg bg-danger-soft px-2 py-1 text-xs font-bold text-danger">
 
                                     -{discountPercent}%
 
@@ -265,13 +265,13 @@ export default function ProductListingDetails({
                     </div>
 
                     {hasWholesalePrice && (
-                        <div className="min-w-0 rounded-xl border border-blue-100 bg-white p-3 sm:p-4">
+                        <div className="min-w-0 rounded-xl border border-accent-border bg-surface p-3 sm:p-4">
 
-                            <p className="text-xs font-semibold text-slate-500">
+                            <p className="text-xs font-semibold text-tertiary">
                                 Оптова ціна
                             </p>
 
-                            <p className="mt-1 break-words text-lg font-black text-blue-600 sm:text-2xl">
+                            <p className="mt-1 break-words text-lg font-black text-accent sm:text-2xl">
 
                                 {formatPrice(
                                     product.wholesalePriceCents
@@ -288,11 +288,11 @@ export default function ProductListingDetails({
                 {orderUrl && (
                     <div className="min-w-0">
 
-                        <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                        <h3 className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-tertiary">
 
                             <Link2
                                 size={17}
-                                className="text-blue-600"
+                                className="text-accent"
                             />
 
                             Посилання для замовлення
@@ -304,7 +304,7 @@ export default function ProductListingDetails({
                             target="_blank"
                             rel="noopener noreferrer nofollow"
                             title={orderUrl}
-                            className="flex min-w-0 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-xs font-medium text-blue-600 transition hover:border-blue-300 hover:bg-blue-50 sm:text-sm"
+                            className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-surface px-3 py-2.5 text-xs font-medium text-accent transition hover:border-accent hover:bg-accent-soft sm:text-sm"
                         >
 
                             <span className="min-w-0 flex-1 break-all">
@@ -327,18 +327,18 @@ export default function ProductListingDetails({
 
                         <div className="mb-3 flex items-center justify-between gap-2">
 
-                            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                            <h3 className="flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-tertiary">
 
                                 <ListChecks
                                     size={17}
-                                    className="text-blue-600"
+                                    className="text-accent"
                                 />
 
                                 Характеристики
 
                             </h3>
 
-                            <span className="text-xs font-semibold text-slate-400">
+                            <span className="text-xs font-semibold text-tertiary">
 
                                 {attributes.length}
 
@@ -346,25 +346,25 @@ export default function ProductListingDetails({
 
                         </div>
 
-                        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                        <div className="overflow-hidden rounded-xl border border-border bg-surface">
 
                             {attributes.map(
                                 (attribute, index) => (
                                     <div
                                         key={index}
                                         className={`grid grid-cols-2 gap-3 px-3 py-3 sm:px-4 ${index % 2 === 0
-                                            ? "bg-white"
-                                            : "bg-slate-50"
+                                            ? "bg-surface"
+                                            : "bg-muted"
                                             }`}
                                     >
 
-                                        <span className="min-w-0 break-words text-sm font-medium text-slate-500">
+                                        <span className="min-w-0 break-words text-sm font-medium text-tertiary">
 
                                             {attribute.name}
 
                                         </span>
 
-                                        <span className="min-w-0 break-words text-sm font-semibold text-slate-800">
+                                        <span className="min-w-0 break-words text-sm font-semibold text-primary">
 
                                             {attribute.value}
 
@@ -383,11 +383,11 @@ export default function ProductListingDetails({
 
                 <div>
 
-                    <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-slate-500">
+                    <h3 className="mb-3 flex items-center gap-2 text-xs font-bold uppercase tracking-wide text-tertiary">
 
                         <Truck
                             size={17}
-                            className="text-blue-600"
+                            className="text-accent"
                         />
 
                         Отримання та доставка
@@ -401,7 +401,7 @@ export default function ProductListingDetails({
                                 ({ key, label, Icon }) => (
                                     <span
                                         key={key}
-                                        className="inline-flex items-center gap-1.5 rounded-lg border border-blue-100 bg-white px-3 py-2 text-xs font-semibold text-blue-700"
+                                        className="inline-flex items-center gap-1.5 rounded-lg border border-accent-border bg-surface px-3 py-2 text-xs font-semibold text-accent"
                                     >
 
                                         <Icon size={15} />
@@ -414,7 +414,7 @@ export default function ProductListingDetails({
 
                         </div>
                     ) : (
-                        <p className="text-sm text-slate-400">
+                        <p className="text-sm text-tertiary">
                             Способи доставки не вказані.
                         </p>
                     )}

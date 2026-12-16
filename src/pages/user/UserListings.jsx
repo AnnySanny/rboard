@@ -8,8 +8,6 @@ import {
 } from "../../utils/cache/userListingsCache";
 import {
     collection,
-    doc,
-    getDoc,
     getDocsFromServer,
     query,
     where,
@@ -28,9 +26,7 @@ import {
     auth,
     db,
 } from "../../firebase";
-import {
-    onAuthStateChanged,
-} from "firebase/auth";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 import UserManagedListingCard from "../../components/listings/management/UserManagedListingCard";
 import UserManagedListingsTable from "../../components/listings/management/UserManagedListingsTable";
 import UserManagedListingDetailsModal from "../../components/listings/management/UserManagedListingDetailsModal";
@@ -138,6 +134,36 @@ const normalizeListing = (document) => {
 };
 const UserListings = () => {
     const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    const uid = currentUser?.uid || null;
+
+    const partnerType =
+        status === "ready" &&
+            profile?.partner === true &&
+            typeof profile?.partnerType === "string"
+            ? profile.partnerType
+            : "";
+
+    return (
+        <UserListingsContent
+            key={`${uid || "guest"}:${partnerType}`}
+            uid={uid}
+            partnerType={partnerType}
+            authStatus={status}
+        />
+    );
+};
+
+const UserListingsContent = ({
+    uid,
+    partnerType,
+    authStatus,
+}) => {
+    const {
         canCollectBoots,
         hasFound,
         claimItem,
@@ -180,20 +206,24 @@ const UserListings = () => {
 
     // АВТОРИЗАЦІЯ ТА ПАРТНЕРСТВО
 
-    const [uid, setUid] =
-        useState(null);
+    const [categoriesLoading, setCategoriesLoading] =
+        useState(Boolean(uid) && partnerType === "retail");
 
-    const [authLoading, setAuthLoading] =
-        useState(true);
-
-    const [authError, setAuthError] =
-        useState("");
-
-    const [partnerType, setPartnerType] =
+    const [categoriesError, setCategoriesError] =
         useState("");
 
     const [productCategories, setProductCategories] =
         useState([]);
+
+    const authLoading =
+        authStatus === "loading" ||
+        categoriesLoading;
+
+    const authError =
+        authStatus !== "loading" &&
+            authStatus !== "ready"
+            ? "Не вдалося визначити користувача."
+            : categoriesError;
 
 
     // ПОШУК ТА ФІЛЬТРИ
@@ -307,181 +337,74 @@ const UserListings = () => {
     };
 
 
-    // ВИЗНАЧЕННЯ ПОТОЧНОГО КОРИСТУВАЧА
+    // ЗАВАНТАЖЕННЯ КАТЕГОРІЙ ПАРТНЕРА
 
     useEffect(() => {
+        if (!uid || partnerType !== "retail") {
+            return;
+        }
 
         let active = true;
 
-        let authVersion = 0;
+        const isCurrentUser = () =>
+            active &&
+            auth.currentUser?.uid === uid;
 
-        const unsubscribeAuth =
-            onAuthStateChanged(
-                auth,
+        const loadProductCategories = async () => {
+            setCategoriesLoading(true);
+            setCategoriesError("");
 
-                async (currentUser) => {
-
-                    const version = ++authVersion;
-
-
-                    // Скидання попередньої сесії
-
-                    setUid(
-                        currentUser?.uid || null
+            try {
+                const categoriesSnapshot =
+                    await getDocsFromServer(
+                        query(
+                            collection(
+                                db,
+                                "partners",
+                                uid,
+                                "categories"
+                            ),
+                            where("active", "==", true)
+                        )
                     );
 
-                    setAuthLoading(Boolean(currentUser));
+                if (!isCurrentUser()) return;
 
-                    setAuthError(
-                        currentUser
-                            ? ""
-                            : "Не вдалося визначити користувача."
-                    );
+                setProductCategories(
+                    categoriesSnapshot.docs.map(
+                        (item) => ({
+                            id: item.id,
+                            name: item.data().name,
+                        })
+                    )
+                );
 
-                    setSearch("");
-                    setTypeFilter("Усі типи");
-                    setStatusFilter("all");
-                    setSortOrder("newest");
+            } catch (error) {
+                if (!isCurrentUser()) return;
 
-                    setPartnerType("");
-                    setProductCategories([]);
-                    setPartnerFilterValues({});
+                console.error(
+                    "Не вдалося завантажити категорії партнера:",
+                    error
+                );
 
-                    setDeletingId(null);
-                    setSelectedListingId(null);
+                setCategoriesError(
+                    "Не вдалося завантажити категорії партнера."
+                );
 
-                    setShowStatistics(false);
-                    setStatisticsData(null);
-                    setStatisticsError("");
-
-                    statisticsCacheRef.current = null;
-
-
-                    if (!currentUser) {
-                        return;
-                    }
-
-
-                    const isCurrentUser = () =>
-                        active &&
-                        version === authVersion &&
-                        auth.currentUser?.uid ===
-                        currentUser.uid;
-
-
-                    try {
-
-                        // Отримання спеціалізації
-
-                        const userSnapshot =
-                            await getDoc(
-                                doc(
-                                    db,
-                                    "users",
-                                    currentUser.uid
-                                )
-                            );
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-                        const userData =
-                            userSnapshot.data();
-
-                        const currentPartnerType =
-                            userData?.partner === true &&
-                                typeof userData?.partnerType ===
-                                "string"
-
-                                ? userData.partnerType
-
-                                : "";
-
-
-                        setPartnerType(
-                            currentPartnerType
-                        );
-
-
-                        // Категорії магазину
-
-                        if (
-                            currentPartnerType !== "retail"
-                        ) {
-                            return;
-                        }
-
-
-                        const categoriesSnapshot =
-                            await getDocsFromServer(
-                                query(
-                                    collection(
-                                        db,
-                                        "partners",
-                                        currentUser.uid,
-                                        "categories"
-                                    ),
-
-                                    where(
-                                        "active",
-                                        "==",
-                                        true
-                                    )
-                                )
-                            );
-
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-
-                        setProductCategories(
-                            categoriesSnapshot.docs.map(
-                                (item) => ({
-                                    id: item.id,
-                                    name: item.data().name,
-                                })
-                            )
-                        );
-
-                    } catch (error) {
-
-                        if (!isCurrentUser()) {
-                            return;
-                        }
-
-                        console.error(
-                            "Не вдалося завантажити дані партнерства:",
-                            error
-                        );
-
-                        setAuthError(
-                            "Не вдалося перевірити статус користувача."
-                        );
-
-                    } finally {
-
-                        if (isCurrentUser()) {
-                            setAuthLoading(false);
-                        }
-
-                    }
+            } finally {
+                if (isCurrentUser()) {
+                    setCategoriesLoading(false);
                 }
-            );
-
-
-        return () => {
-
-            active = false;
-
-            authVersion++;
-
-            unsubscribeAuth();
+            }
         };
 
-    }, []);
+        void loadProductCategories();
+
+        return () => {
+            active = false;
+        };
+
+    }, [uid, partnerType]);
 
 
     // ЗАВАНТАЖЕННЯ ОГОЛОШЕНЬ
@@ -845,24 +768,26 @@ const UserListings = () => {
     ]);
 
     const handleDelete = async (listing) => {
-    const result = await Swal.fire({
-        icon: "warning",
-        title: "Видалити оголошення?",
-        text: `Оголошення «${listing.title || "Без назви"}» буде назавжди видалено.`,
-        showCancelButton: true,
-        confirmButtonText: "Видалити",
-        cancelButtonText: "Скасувати",
-        confirmButtonColor: "#dc2626",
-        cancelButtonColor: "#64748b",
-        reverseButtons: true,
-        focusCancel: true,
-    });
+        const result = await Swal.fire({
+            icon: "warning",
+            title: "Видалити оголошення?",
+            text: `Оголошення «${listing.title || "Без назви"}» буде назавжди видалено.`,
+            showCancelButton: true,
+            confirmButtonText: "Видалити",
+            cancelButtonText: "Скасувати",
+            confirmButtonColor: "#dc2626",
+            cancelButtonColor: "#64748b",
+            reverseButtons: true,
+            focusCancel: true,
+            background: "rgb(var(--color-elevated))",
+            color: "rgb(var(--color-primary))",
+        });
 
-    if (!result.isConfirmed) {
-        return;
-    }
+        if (!result.isConfirmed) {
+            return;
+        }
 
-    setDeletingId(listing.id);
+        setDeletingId(listing.id);
 
         try {
             const currentUser = auth.currentUser;
@@ -975,6 +900,8 @@ const UserListings = () => {
                 showConfirmButton: false,
                 timer: 2500,
                 timerProgressBar: true,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } catch (error) {
             console.error(
@@ -992,6 +919,8 @@ const UserListings = () => {
                 showConfirmButton: false,
                 timer: 3000,
                 timerProgressBar: true,
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
             });
         } finally {
             setDeletingId(null);
@@ -999,25 +928,25 @@ const UserListings = () => {
     };
 
     return (
-        <div className="flex min-h-screen flex-col bg-slate-100">
+        <div className="flex min-h-screen flex-col bg-page">
             <Navbar />
 
             <main className="min-w-0 flex-1">
                 <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
                     <div className="min-w-0 space-y-6">
                         {/* Заголовок */}
-                        <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
+                        <section className="rounded-3xl border border-border bg-surface p-6 shadow-card sm:p-8">
                             <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
                                 <div>
-                                    <span className="text-sm font-bold uppercase tracking-widest text-blue-600">
+                                    <span className="text-sm font-bold uppercase tracking-widest text-accent">
                                         Особистий кабінет
                                     </span>
 
-                                    <h1 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                                    <h1 className="mt-3 text-3xl font-black tracking-tight text-primary sm:text-4xl">
                                         Мої оголошення
                                     </h1>
 
-                                    <p className="mt-3 max-w-2xl text-base leading-7 text-slate-600">
+                                    <p className="mt-3 max-w-2xl text-base leading-7 text-secondary">
                                         Переглядайте та
                                         керуйте своїми
                                         оголошеннями.
@@ -1030,9 +959,9 @@ const UserListings = () => {
 
                                             {/* Кількість оголошень */}
 
-                                            <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-3">
+                                            <div className="rounded-xl border border-border bg-muted px-4 py-3">
 
-                                                <p className="text-center text-xs text-slate-500">
+                                                <p className="text-center text-xs text-tertiary">
 
                                                     {isDefaultQuery
 
@@ -1049,7 +978,7 @@ const UserListings = () => {
 
                                                 <div className="mt-1 flex items-center justify-center gap-2">
 
-                                                    <span className="text-xl font-semibold tabular-nums text-[#2861ed]">
+                                                    <span className="text-xl font-semibold tabular-nums text-accent">
 
                                                         {visibleListings.length}
 
@@ -1095,7 +1024,7 @@ const UserListings = () => {
 
                                                 {/* Статистика */}
 
-                                                <div className="inline-flex w-full rounded-xl border border-slate-200 bg-white p-1 sm:w-auto">
+                                                <div className="inline-flex w-full rounded-xl border border-border bg-surface p-1 sm:w-auto">
 
                                                     <button
                                                         type="button"
@@ -1110,10 +1039,12 @@ const UserListings = () => {
                                                                 ? "Сховати статистику"
                                                                 : "Показати статистику"
                                                         }
-                                                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm ${showStatistics
-                                                            ? "bg-blue-50 text-[#2861ed]"
-                                                            : "text-slate-500 hover:bg-slate-50"
-                                                            }`}
+                                                        className={`inline-flex w-full items-center justify-center gap-2 rounded-lg px-3 py-2 text-xs font-medium transition sm:w-auto sm:text-sm 
+${showStatistics
+                                                                ? "bg-accent-soft text-accent"
+                                                                : "text-tertiary hover:bg-muted hover:text-accent"
+                                                            }
+                                                            `}
                                                     >
 
                                                         <svg
@@ -1147,9 +1078,9 @@ const UserListings = () => {
 
                             statisticsError ? (
 
-                                <section className="rounded-2xl border border-red-100 bg-white p-6 text-center">
+                                <section className="rounded-2xl border border-danger-border bg-surface p-6 text-center">
 
-                                    <p className="text-sm text-red-600">
+                                    <p className="text-sm text-danger">
                                         {statisticsError}
                                     </p>
 
@@ -1160,7 +1091,7 @@ const UserListings = () => {
                                                 (previous) => previous + 1
                                             )
                                         }
-                                        className="mt-3 rounded-lg bg-slate-100 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-200"
+                                        className="mt-3 rounded-lg bg-muted px-4 py-2 text-sm font-medium text-secondary transition hover:bg-hover"
                                     >
                                         Повторити
                                     </button>
@@ -1182,11 +1113,11 @@ const UserListings = () => {
 
                             ) : (
 
-                                <section className="rounded-2xl border border-slate-200 bg-white p-6">
+                                <section className="rounded-2xl border border-border bg-surface p-6">
 
-                                    <div className="flex items-center justify-center gap-2 text-sm text-slate-500">
+                                    <div className="flex items-center justify-center gap-2 text-sm text-tertiary">
 
-                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+                                        <span className="h-4 w-4 animate-spin rounded-full border-2 border-border border-t-accent" />
 
                                         Завантаження статистики...
 
@@ -1201,11 +1132,11 @@ const UserListings = () => {
                             <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-8">
 
                                 <div className="text-center">
-                                    <h2 className="text-xl font-black text-slate-950 sm:text-3xl">
+                                    <h2 className="text-xl font-black text-primary sm:text-3xl">
                                         Знайди справжній чобіток!
                                     </h2>
 
-                                    <p className="mt-2 text-sm leading-6 text-slate-500 sm:text-base">
+                                    <p className="mt-2 text-sm leading-6 text-tertiary sm:text-base">
                                         Серед цих чобітків лише один справжній.
                                         Спробуй його відшукати!
                                     </p>
@@ -1235,7 +1166,7 @@ const UserListings = () => {
                                 </div>
 
                                 <div className="mt-5 text-center">
-                                    <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-blue-600 shadow-sm sm:text-sm">
+                                    <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-accent shadow-sm sm:text-sm">
                                         Залишилося чобітків: {colorItems.length}
                                     </span>
                                 </div>
@@ -1245,7 +1176,7 @@ const UserListings = () => {
                         {/* Пошук і фільтри */}
                         {/* Пошук і фільтри */}
 
-                        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
+                        <section className="rounded-2xl border border-border bg-surface p-4 shadow-card">
 
                             <UserFilterBar
 
@@ -1322,7 +1253,7 @@ const UserListings = () => {
                             />
                             {hasShortSearch ? (
 
-                                <p className="mt-2 text-xs text-slate-400">
+                                <p className="mt-2 text-xs text-tertiary">
 
                                     Для пошуку введіть хоча б одне слово
                                     з трьох або більше символів.
@@ -1331,9 +1262,9 @@ const UserListings = () => {
 
                             ) : isSearchPending ? (
 
-                                <div className="mt-2 flex items-center gap-1.5 text-xs text-slate-400">
+                                <div className="mt-2 flex items-center gap-1.5 text-xs text-tertiary">
 
-                                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-200 border-t-[#2861ed]" />
+                                    <span className="h-3 w-3 animate-spin rounded-full border-2 border-border border-t-accent" />
 
                                     Підготовка пошуку...
 
@@ -1344,10 +1275,10 @@ const UserListings = () => {
 
                         {/* Завантаження */}
                         {loading && (
-                            <section className="rounded-3xl border border-slate-200 bg-white px-6 py-16 text-center shadow-sm">
-                                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-slate-200 border-t-blue-600" />
+                            <section className="rounded-3xl border border-border bg-surface px-6 py-16 text-center shadow-card">
+                                <div className="mx-auto h-8 w-8 animate-spin rounded-full border-4 border-border border-t-accent" />
 
-                                <p className="mt-4 text-sm font-semibold text-slate-500">
+                                <p className="mt-4 text-sm font-semibold text-tertiary">
                                     Завантаження
                                     оголошень...
                                 </p>
@@ -1357,7 +1288,7 @@ const UserListings = () => {
                         {/* Помилка */}
                         {!loading &&
                             loadError && (
-                                <section className="rounded-3xl border border-red-200 bg-red-50 px-6 py-10 text-center">
+                                <section className="rounded-3xl border border-danger-border bg-danger-soft px-6 py-10 text-center">
                                     {!authError && (
 
                                         <button
@@ -1366,7 +1297,7 @@ const UserListings = () => {
 
                                             onClick={reload}
 
-                                            className="mt-3 rounded-lg bg-white px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-100"
+                                            className="mt-3 rounded-lg border border-danger-border bg-surface px-4 py-2 text-sm font-medium text-danger transition hover:bg-danger/10"
 
                                         >
                                             Повторити
@@ -1386,9 +1317,9 @@ const UserListings = () => {
                             !isSearchPending &&
                             filteredListings.length === 0 && (
 
-                                <section className="rounded-2xl border border-dashed border-slate-200 bg-white px-6 py-12 text-center">
+                                <section className="rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-12 text-center">
 
-                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-slate-50 text-slate-400">
+                                    <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-muted text-tertiary">
 
                                         <svg
                                             className="h-7 w-7"
@@ -1406,7 +1337,7 @@ const UserListings = () => {
                                     </div>
 
 
-                                    <h2 className="mt-4 text-base font-semibold text-slate-800">
+                                    <h2 className="mt-4 text-base font-semibold text-primary">
 
                                         {hasMore
                                             ? "Поки збігів не знайдено"
@@ -1415,7 +1346,7 @@ const UserListings = () => {
                                     </h2>
 
 
-                                    <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-slate-500">
+                                    <p className="mx-auto mt-1.5 max-w-sm text-sm leading-6 text-tertiary">
 
                                         {hasMore
 
@@ -1440,7 +1371,7 @@ const UserListings = () => {
 
                                             onClick={resetFilters}
 
-                                            className="mt-4 rounded-lg bg-blue-50 px-4 py-2 text-sm font-medium text-[#2861ed] transition hover:bg-blue-100"
+                                            className="mt-4 rounded-lg bg-accent-soft px-4 py-2 text-sm font-medium text-accent transition hover:bg-accent/20"
 
                                         >
                                             Скинути фільтри
@@ -1553,7 +1484,7 @@ const UserListings = () => {
                                             isSearchPending
                                         }
 
-                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#2861ed] px-6 py-3 text-sm font-medium text-white shadow-sm transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+                                        className="inline-flex items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3 text-sm font-medium text-on-brand shadow-card transition hover:bg-brand-hover disabled:cursor-not-allowed disabled:opacity-60"
 
                                     >
 
@@ -1575,7 +1506,7 @@ const UserListings = () => {
                                     </button>
 
 
-                                    <p className="text-xs text-slate-400">
+                                    <p className="text-xs text-tertiary">
 
                                         Показано {visibleListings.length}
 
@@ -1590,7 +1521,7 @@ const UserListings = () => {
                             !hasMore &&
                             visibleListings.length > 0 && (
 
-                                <p className="py-3 text-center text-xs text-slate-400">
+                                <p className="py-3 text-center text-xs text-tertiary">
 
                                     Показано всі {visibleListings.length} оголошень
 
@@ -1602,14 +1533,14 @@ const UserListings = () => {
                         {loadMoreError && (
                             <div className="flex flex-col items-center gap-3 py-4">
 
-                                <p className="text-center text-sm text-red-600">
+                                <p className="text-center text-sm text-danger">
                                     {loadMoreError}
                                 </p>
 
                                 <button
                                     type="button"
                                     onClick={() => retry()}
-                                    className="rounded-xl bg-slate-100 px-4 py-2 text-sm font-semibold text-slate-700 transition hover:bg-slate-200"
+                                    className="rounded-xl bg-muted px-4 py-2 text-sm font-semibold text-secondary transition hover:bg-hover"
                                 >
                                     Повторити
                                 </button>

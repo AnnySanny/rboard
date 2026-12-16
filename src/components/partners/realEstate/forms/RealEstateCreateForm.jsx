@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import {
     House,
     Mountain,
@@ -13,11 +13,11 @@ import {
 } from "lucide-react";
 
 import Swal from "sweetalert2";
-import { onAuthStateChanged } from "firebase/auth";
+import { useCurrentUser } from "../../../../context/CurrentUserContext";
 import {
     collection,
     doc,
-    getDoc,
+    getDocFromServer,
     setDoc,
     serverTimestamp,
 } from "firebase/firestore";
@@ -39,7 +39,7 @@ import FacebookVideoPreview from "../video/FacebookVideoPreview";
 import { timecodeToSeconds } from "../video/VideoTimecodes";
 import { normalizeContactValue } from "../../../../utils/listings/contactUtils";
 import { parseRealEstateDescription } from "../../../../utils/partners/parseRealEstateDescription";
-const Toast = Swal.mixin({
+const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -110,17 +110,51 @@ const createInitialForm = () => ({
 
 function SectionTitle({ icon: Icon, children }) {
     return (
-        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-slate-900">
-            <Icon size={18} className="text-blue-600" />
+        <h2 className="mb-4 flex items-center gap-2 text-sm font-bold text-primary">
+            <Icon size={18} className="text-accent" />
             {children}
         </h2>
     );
 }
 
 export default function RealEstateCreateForm() {
-    const [form, setForm] = useState(createInitialForm);
+    const {
+        currentUser,
+        profile,
+        status,
+    } = useCurrentUser();
+
+    return (
+        <RealEstateCreateFormContent
+            key={currentUser?.uid || "guest"}
+            currentUser={currentUser}
+            userProfile={profile}
+            authStatus={status}
+        />
+    );
+}
+
+function RealEstateCreateFormContent({
+    currentUser,
+    userProfile,
+    authStatus,
+}) {
+    const [form, setForm] = useState(() => ({
+        ...createInitialForm(),
+
+        contact:
+            userProfile?.privacy?.hidePhone === false
+                ? userProfile.phone || ""
+                : "",
+    }));
+
     const [images, setImages] = useState([]);
-    const [profileLoading, setProfileLoading] = useState(true);
+
+    const profileLoading =
+        authStatus === "loading";
+
+
+
     const [submitting, setSubmitting] = useState(false);
     const [saveSuccess, setSaveSuccess] = useState(false);
 
@@ -134,62 +168,7 @@ export default function RealEstateCreateForm() {
         getFieldProps,
         errorId,
     } = useFormValidation();
-    // Отримуємо телефон із публічного профілю
-    useEffect(() => {
-        let active = true;
-        let requestVersion = 0;
 
-        const unsubscribe = onAuthStateChanged(
-            auth,
-            async (user) => {
-                const version = ++requestVersion;
-
-                if (!active) return;
-
-                setProfileLoading(true);
-
-                if (!user) {
-                    setForm(createInitialForm());
-                    setProfileLoading(false);
-                    return;
-                }
-
-                try {
-                    const snapshot = await getDoc(
-                        doc(db, "publicProfiles", user.uid)
-                    );
-
-                    if (!active || version !== requestVersion) {
-                        return;
-                    }
-
-                    const phone = snapshot.exists()
-                        ? snapshot.data().phone || ""
-                        : "";
-
-                    setForm((previous) => ({
-                        ...previous,
-                        contact: phone,
-                    }));
-                } catch (error) {
-                    console.error(
-                        "Помилка завантаження телефону:",
-                        error
-                    );
-                } finally {
-                    if (active && version === requestVersion) {
-                        setProfileLoading(false);
-                    }
-                }
-            }
-        );
-
-        return () => {
-            active = false;
-            requestVersion++;
-            unsubscribe();
-        };
-    }, []);
 
     const updateField = (field, value) => {
 
@@ -296,7 +275,7 @@ export default function RealEstateCreateForm() {
             return `${labels[key] || key}: ${displayValue}`;
         });
 
-        const result = await Swal.fire({
+        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "question",
             title: "Заповнити дані з опису?",
             text: [
@@ -387,7 +366,11 @@ export default function RealEstateCreateForm() {
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (
+            authStatus !== "ready" ||
+            !user ||
+            user.uid !== currentUser?.uid
+        ) {
             Toast.fire({
                 icon: "error",
                 title: "Для створення оголошення потрібно увійти в акаунт.",
@@ -400,8 +383,13 @@ export default function RealEstateCreateForm() {
         try {
             // Перевіряємо статус партнера перед завантаженням фото
             const [userSnapshot, partnerSnapshot] = await Promise.all([
-                getDoc(doc(db, "users", user.uid)),
-                getDoc(doc(db, "partners", user.uid)),
+                getDocFromServer(
+                    doc(db, "users", user.uid)
+                ),
+
+                getDocFromServer(
+                    doc(db, "partners", user.uid)
+                ),
             ]);
 
             if (!userSnapshot.exists() || !partnerSnapshot.exists()) {
@@ -439,7 +427,11 @@ export default function RealEstateCreateForm() {
                     )
                 )
                 : [];
-
+            if (auth.currentUser?.uid !== user.uid) {
+                throw new Error(
+                    "Сесія користувача змінилася."
+                );
+            }
             // Якщо основний номер порожній,
             // використовуємо другий як контакт оголошення
             const contact = (
@@ -656,20 +648,26 @@ export default function RealEstateCreateForm() {
 
     if (profileLoading) {
         return (
-            <div className="flex items-center justify-center gap-3 rounded-2xl border border-slate-200 bg-white p-10">
-                <span className="h-5 w-5 animate-spin rounded-full border-2 border-blue-600 border-t-transparent" />
-                <span className="text-sm text-slate-500">
+            <div className="flex items-center justify-center gap-3 rounded-2xl border border-border bg-surface p-10">
+                <span className="h-5 w-5 animate-spin rounded-full border-2 border-accent border-t-transparent" />
+                <span className="text-sm text-tertiary">
                     Завантаження даних...
                 </span>
             </div>
         );
     }
-
+    if (authStatus !== "ready" || !currentUser) {
+        return (
+            <div className="rounded-2xl border border-danger-border bg-danger-soft p-6 text-center text-sm font-medium text-danger">
+                Не вдалося перевірити доступ до створення оголошення.
+            </div>
+        );
+    }
     return (
         <form
             ref={formRef}
             onSubmit={handleSubmit}
-            className="space-y-6 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6"
+            className="space-y-6 rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-6"
             noValidate
         >
             {/* ТИП НЕРУХОМОСТІ */}
@@ -726,12 +724,12 @@ export default function RealEstateCreateForm() {
                                 />
 
                                 <div
-                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-blue-100 
+                                    className={`flex items-center justify-center gap-2 rounded-xl border px-3 py-3 text-sm font-semibold transition peer-focus-visible:ring-4 peer-focus-visible:ring-accent/20 
 ${errors.propertyType
-                                            ? "border-red-400 bg-red-50 text-red-600"
+                                            ? "border-danger/60 bg-danger-soft text-danger"
                                             : selected
-                                                ? "border-blue-500 bg-blue-50 text-blue-700"
-                                                : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
+                                                ? "border-accent bg-accent-soft text-accent"
+                                                : "border-border bg-surface text-secondary hover:bg-hover"
                                         }`}
                                 >
                                     <Icon size={19} />
@@ -748,7 +746,7 @@ ${errors.propertyType
             </section>
 
             {/* НАЗВА ТА АДРЕСА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={MapPin}>
                     Основна інформація
                 </SectionTitle>
@@ -757,7 +755,7 @@ ${errors.propertyType
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateTitle"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Назва оголошення *
                         </label>
@@ -799,10 +797,10 @@ ${errors.propertyType
                     <div className="min-w-0">
                         <label
                             htmlFor="realEstateStreet"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Вулиця та номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -823,10 +821,10 @@ ${errors.propertyType
                     <div className="sm:col-span-2">
                         <label
                             htmlFor="realEstateDescription"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Опис об'єкта
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -852,13 +850,13 @@ ${errors.propertyType
                                 type="button"
                                 onClick={handleAutoFillFromDescription}
                                 disabled={!form.description.trim() || submitting}
-                                className="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-700 transition hover:border-blue-300 hover:bg-blue-100 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center gap-2 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <WandSparkles size={16} />
                                 Розподілити дані
                             </button>
                         </div>
-                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-slate-400">
+                        <div className="mt-1 flex justify-between gap-3 text-[11px] text-tertiary">
                             <span>
                                 Додайте інформацію, яка допоможе покупцю.
                             </span>
@@ -873,7 +871,7 @@ ${errors.propertyType
 
             {/* ХАРАКТЕРИСТИКИ */}
 
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={House}>
                     Характеристики
                 </SectionTitle>
@@ -884,13 +882,13 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="buildingArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 {form.propertyType === "commercial"
                                     ? "Площа приміщення, м²"
                                     : "Площа будинку, м²"}
 
-                                <span className="ml-1 text-xs font-normal text-slate-400">
+                                <span className="ml-1 text-xs font-normal text-tertiary">
                                     необов'язково
                                 </span>
                             </label>
@@ -918,7 +916,7 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="floors"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Поверхів
                             </label>
@@ -945,7 +943,7 @@ ${errors.propertyType
                         <div className="col-span-2 sm:col-span-1">
                             <label
                                 htmlFor="houseLandArea"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Ділянка, сотки
                             </label>
@@ -973,7 +971,7 @@ ${errors.propertyType
                     <div className="max-w-sm">
                         <label
                             htmlFor="landArea"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Площа земельної ділянки, сотки *
                         </label>
@@ -996,7 +994,7 @@ ${errors.propertyType
                             id={errorId("landArea")}
                         />
 
-                        <p className="mt-1.5 text-xs text-slate-400">
+                        <p className="mt-1.5 text-xs text-tertiary">
                             1 сотка = 0,01 га
                         </p>
                     </div>
@@ -1004,7 +1002,7 @@ ${errors.propertyType
             </section>
 
             {/* ЦІНА */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Wallet}>
                     Вартість об'єкта
                 </SectionTitle>
@@ -1013,7 +1011,7 @@ ${errors.propertyType
                     <div className="col-span-2 sm:col-span-1">
                         <label
                             htmlFor="realEstatePrice"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Ціна *
                         </label>
@@ -1040,7 +1038,7 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="currency"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Валюта
                         </label>
@@ -1068,7 +1066,7 @@ ${errors.propertyType
                         <div>
                             <label
                                 htmlFor="priceMode"
-                                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                                className="mb-1.5 block text-sm font-semibold text-secondary"
                             >
                                 Тип ціни
                             </label>
@@ -1099,17 +1097,17 @@ ${errors.propertyType
                         name="negotiable"
                         checked={form.negotiable}
                         onChange={handleChange}
-                        className="h-4 w-4 rounded border-slate-300 accent-blue-600"
+                        className="h-4 w-4 rounded border-border-strong accent-brand"
                     />
 
-                    <span className="text-sm font-medium text-slate-700">
+                    <span className="text-sm font-medium text-secondary">
                         Можливий торг
                     </span>
                 </label>
             </section>
 
             {/* КОНТАКТИ */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Phone}>
                     Контактні телефони
                 </SectionTitle>
@@ -1118,7 +1116,7 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="realEstateContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Основний номер *
                         </label>
@@ -1143,10 +1141,10 @@ ${errors.propertyType
                     <div>
                         <label
                             htmlFor="secondContact"
-                            className="mb-1.5 block text-sm font-semibold text-slate-700"
+                            className="mb-1.5 block text-sm font-semibold text-secondary"
                         >
                             Другий номер
-                            <span className="ml-1 text-xs font-normal text-slate-400">
+                            <span className="ml-1 text-xs font-normal text-tertiary">
                                 необов'язково
                             </span>
                         </label>
@@ -1171,7 +1169,7 @@ ${errors.propertyType
             </section>
 
             {/* ФОТО */}
-            <section className="border-t border-slate-100 pt-5">
+            <section className="border-t border-border pt-5">
                 <SectionTitle icon={Images}>
                     Фотографії
                 </SectionTitle>
@@ -1182,7 +1180,7 @@ ${errors.propertyType
                     errorId={errorId("images")}
                     className={
                         errors.images
-                            ? "rounded-2xl ring-1 ring-red-400"
+                            ? "rounded-2xl ring-1 ring-danger/60"
                             : ""
                     }
                 >
@@ -1197,20 +1195,20 @@ ${errors.propertyType
             </section>
 
             {/* ВІДЕООГЛЯД */}
-            <section className="border-t border-slate-100 pt-5">
-                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-slate-200 bg-slate-50 p-4 transition hover:border-blue-200">
+            <section className="border-t border-border pt-5">
+                <label className="flex cursor-pointer items-center justify-between gap-4 rounded-xl border border-border bg-muted p-4 transition hover:border-accent-border">
                     <span className="flex items-center gap-3">
                         <Video
                             size={21}
-                            className="shrink-0 text-blue-600"
+                            className="shrink-0 text-accent"
                         />
 
                         <span>
-                            <span className="block text-sm font-bold text-slate-900">
+                            <span className="block text-sm font-bold text-primary">
                                 Є відеоогляд
                             </span>
 
-                            <span className="mt-0.5 block text-xs text-slate-500">
+                            <span className="mt-0.5 block text-xs text-tertiary">
                                 Додати відео об'єкта
                             </span>
                         </span>
@@ -1221,7 +1219,7 @@ ${errors.propertyType
                         name="hasVideoReview"
                         checked={form.hasVideoReview}
                         onChange={handleChange}
-                        className="h-5 w-5 shrink-0 accent-blue-600"
+                        className="h-5 w-5 shrink-0 accent-brand"
                     />
                 </label>
 
@@ -1230,7 +1228,7 @@ ${errors.propertyType
                     <FormField
                         name="video"
                         className={`mt-4 ${errors.video
-                            ? "rounded-2xl ring-1 ring-red-400"
+                            ? "rounded-2xl ring-1 ring-danger/60"
                             : ""
                             }`}
                     >
@@ -1256,11 +1254,11 @@ ${errors.propertyType
 
                 )}
             </section>
-            <div className="border-t border-slate-100 pt-5">
+            <div className="border-t border-border pt-5">
                 <button
                     type="submit"
                     disabled={submitting}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-brand px-6 py-3.5 text-sm font-bold text-on-brand shadow-card transition hover:bg-brand-hover active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     {submitting
                         ? "Збереження оголошення..."

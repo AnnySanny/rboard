@@ -1,52 +1,34 @@
 import { Navigate } from "react-router-dom";
-import { useEffect, useState } from "react";
-
-import { onAuthStateChanged } from "firebase/auth";
-import { doc, getDoc } from "firebase/firestore";
-
-import { auth, db } from "../../firebase";
+import { useCurrentUser } from "../../context/CurrentUserContext";
 
 export default function ProtectedAdminRoute({ children }) {
-  const [loading, setLoading] = useState(true);
-  const [isAdmin, setIsAdmin] = useState(false);
+    const { currentUser, profile, status } = useCurrentUser();
 
-  useEffect(() => {
-    const unsubscribe = onAuthStateChanged(auth, async (user) => {
-      if (!user) {
-        setLoading(false);
-        return;
-      }
+    if (status === "loading") {
+        return (
+            <div className="flex min-h-screen items-center justify-center">
+                Завантаження...
+            </div>
+        );
+    }
 
-      try {
-        const userDoc = await getDoc(doc(db, "users", user.uid));
+    const isAdmin =
+        status === "ready" &&
+        Boolean(currentUser) &&
+        profile?.role === "admin" &&
+        profile?.blocked !== true;
 
+    if (!isAdmin) {
+        // Перехід на головну вже ініційовано.
         if (
-          userDoc.exists() &&
-          userDoc.data().role === "admin"
+            status === "guest" &&
+            window.location.pathname === "/"
         ) {
-          setIsAdmin(true);
+            return null;
         }
-      } catch (error) {
-        console.error(error);
-      }
 
-      setLoading(false);
-    });
+        return <Navigate to="/403" replace />;
+    }
 
-    return unsubscribe;
-  }, []);
-
-  if (loading) {
-    return (
-      <div className="flex min-h-screen items-center justify-center">
-        Завантаження...
-      </div>
-    );
-  }
-
-  if (!isAdmin) {
-    return <Navigate to="/403" replace />;
-  }
-
-  return children;
+    return children;
 }

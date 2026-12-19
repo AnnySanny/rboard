@@ -14,7 +14,7 @@ const CreateListing = () => {
             <Navbar />
 
             <main className="px-4 py-8 sm:px-6 sm:py-12">
-                <div className="mx-auto max-w-3xl">
+                <div className="mx-auto max-w-2xl">
                     <div className="mb-7">
                         <p className="text-sm font-bold uppercase tracking-[0.18em] text-accent">
                             Нове оголошення
@@ -27,16 +27,17 @@ const CreateListing = () => {
 
                         </div>
 
-                        <p className="mt-3 max-w-2xl text-sm leading-6 text-secondary sm:text-base">
-                            Заповніть інформацію про оголошення. Після надсилання воно
-                            потрапить на перевірку адміністратору. Якщо виникли проблеми,{" "}
+                        <p className="mt-2 text-xs leading-5 text-secondary sm:text-sm">
+
+                            Виникли труднощі?{" "}
+
                             <Link
                                 to="/help"
-                                className="font-semibold text-accent transition hover:text-brand-hover dark:hover:text-blue-300 hover:underline"
+                                className="font-semibold text-accent hover:underline"
                             >
-                                перегляньте розділ допомоги
+                                Перегляньте інструкцію
                             </Link>
-                            .
+
                         </p>
                     </div>
 

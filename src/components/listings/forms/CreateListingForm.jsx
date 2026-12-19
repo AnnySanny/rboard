@@ -12,15 +12,15 @@ import {
     db,
 } from "../../../firebase";
 import {
-    isValidGuestContact,
     normalizeContactValue,
 } from "../../../utils/listings/contactUtils";
 import CityAutocomplete from "../forms/CityAutocomplete";
-import ListingImageUploader from "../media//ListingImageUploader";
+import ListingImageUploader from "../media/ListingImageUploader";
 import ListingContacts from "../details/ListingContacts";
 import ListingAdditionalLinks from "../forms/ListingAdditionalLinks";
 import useFormValidation from "../../../hooks/useFormValidation";
 import ListingDraftPreview from "./ListingDraftPreview";
+import GuestListingSuccessModal from "./GuestListingSuccessModal";
 import {
     validateListingForm,
 } from "../../../utils/validation/listingValidation";
@@ -32,7 +32,92 @@ import {
     parseAdditionalLink,
 } from "../../../utils/listings/additionalLinks";
 import GuestContactInput from "../forms/GuestContactInput";
-import ListingQualityProgress from "../forms/ListingQualityProgress";
+import {
+    FileText,
+    MapPin,
+    ContactRound,
+    ArrowLeft,
+    Info,
+    Send,
+    LoaderCircle,
+    Images,
+    Link2,
+} from "lucide-react";
+
+import useFormSteps from "../../../hooks/useFormSteps";
+
+import FormModeSwitcher from "../../ui/forms/steps/FormModeSwitcher";
+
+import FormStepper from "../../ui/forms/steps/FormStepper";
+
+import FormNavigation from "../../ui/forms/steps/FormNavigation";
+
+
+
+// =========================================
+// КРОКИ СТВОРЕННЯ ОГОЛОШЕННЯ
+// =========================================
+
+const ALL_FORM_STEPS = [
+
+    // Основна інформація
+    {
+        id: "listing",
+        title: "Оголошення",
+        icon: FileText,
+        fields: [
+            "title",
+            "type",
+            "comment",
+        ],
+    },
+
+    // Фотографії
+    {
+        id: "photos",
+        title: "Фото",
+        icon: Images,
+        authenticatedOnly: true,
+        fields: [],
+    },
+
+    // Додаткові посилання
+    {
+        id: "links",
+        title: "Посилання",
+        icon: Link2,
+        authenticatedOnly: true,
+        fields: [
+            "additionalLinks",
+        ],
+    },
+
+    // Місцезнаходження
+    {
+        id: "location",
+        title: "Місце",
+        icon: MapPin,
+        fields: [
+            "city",
+            "street",
+        ],
+    },
+
+    // Контакти
+    {
+        id: "contacts",
+        title: "Контакти",
+        icon: ContactRound,
+        fields: [
+            "authorName",
+            "contact",
+            "additionalContacts",
+        ],
+    },
+
+];
+
+
 const MAX_GUEST_LISTINGS = 3;
 const LIMIT_PERIOD_DAYS = 7;
 const CLOUDINARY_CLOUD_NAME =
@@ -234,6 +319,10 @@ export default function CreateListingForm({
 
 
     const [submitting, setSubmitting] = useState(false);
+    // Успішне створення гостьового оголошення
+
+    const [guestAttemptsLeft, setGuestAttemptsLeft] =
+        useState(null);
     const [images, setImages] = useState([]);
     const {
         currentUser,
@@ -251,6 +340,67 @@ export default function CreateListingForm({
     const isAuthenticated =
         Boolean(currentUser);
 
+    // =========================================
+    // ДОСТУПНІ КРОКИ ДЛЯ КОРИСТУВАЧА
+    // =========================================
+
+    const FORM_STEPS = ALL_FORM_STEPS.filter(
+        (step) =>
+            !step.authenticatedOnly || isAuthenticated
+    );
+
+
+    // =========================================
+    // КЕРУВАННЯ КРОКАМИ ФОРМИ
+    // =========================================
+
+    const {
+        mode,
+        changeMode,
+
+        currentStep,
+        maxVisitedStep,
+
+        isStepMode,
+        isFullMode,
+        isFirstStep,
+        isLastStep,
+
+        nextStep,
+        prevStep,
+        goToStep,
+        showStep,
+        resetSteps,
+
+        stepsRef,
+    } = useFormSteps({
+        totalSteps: FORM_STEPS.length,
+        isAuthenticated,
+    });
+    // Відображення кроку за його ID
+
+    const showFormStep = (stepId) => {
+
+        const stepIndex = FORM_STEPS.findIndex(
+            (step) => step.id === stepId
+        );
+
+        if (stepIndex === -1) {
+            return false;
+        }
+
+        return showStep(stepIndex + 1);
+
+    };
+
+
+    // =========================================
+    // ПОПЕРЕДНІЙ ПЕРЕГЛЯД
+    // =========================================
+
+    const [isPreview, setIsPreview] = useState(false);
+
+    const previewRef = useRef(null);
     useEffect(() => {
         if (status === "guest") {
             if (lastPrefilledUid.current !== null) {
@@ -323,9 +473,14 @@ export default function CreateListingForm({
         clearError("city");
     };
 
-    const validateForm = () => {
+    // =========================================
+    // ВАЛІДАЦІЯ ФОРМИ
+    // =========================================
 
-        const newErrors = validateListingForm(
+    // Отримання всіх помилок
+    const getFormErrors = () => {
+
+        return validateListingForm(
             form,
             {
                 isAuthenticated,
@@ -335,9 +490,177 @@ export default function CreateListingForm({
             }
         );
 
-        return validate(newErrors);
+    };
+
+    // Перевірка конкретного кроку
+    const validateStep = (stepNumber) => {
+
+        const allErrors = getFormErrors();
+
+        const stepFields =
+            FORM_STEPS[stepNumber - 1].fields;
+
+        const stepErrors = Object.fromEntries(
+            Object.entries(allErrors).filter(
+                ([field]) => stepFields.includes(field)
+            )
+        );
+
+        return validate(stepErrors);
 
     };
+
+    // Перевірка всієї форми перед відправленням
+    const validateForm = () => {
+
+        const allErrors = getFormErrors();
+
+        if (isStepMode) {
+
+            const invalidStepIndex = FORM_STEPS.findIndex(
+                (step) =>
+                    step.fields.some(
+                        (field) => Boolean(allErrors[field])
+                    )
+            );
+
+            if (invalidStepIndex !== -1) {
+                goToStep(invalidStepIndex + 1);
+            }
+        }
+
+        return validate(allErrors);
+
+    };
+    // =========================================
+    // НАВІГАЦІЯ МІЖ КРОКАМИ
+    // =========================================
+
+    // Наступний крок
+    const handleNextStep = () => {
+
+        if (
+            submitting ||
+            isFullMode ||
+            isLastStep
+        ) {
+            return;
+        }
+
+        if (!validateStep(currentStep)) {
+            return;
+        }
+
+        resetErrors();
+
+        nextStep();
+
+    };
+
+    // Попередній крок
+    const handlePrevStep = () => {
+
+        if (submitting) return;
+
+        resetErrors();
+
+        prevStep();
+
+    };
+
+    // Перехід через індикатор кроків
+    const handleStepChange = (step) => {
+
+        if (
+            submitting ||
+            step === currentStep ||
+            step > maxVisitedStep
+        ) {
+            return;
+        }
+
+        // При переході вперед перевіряємо поточний крок
+        if (
+            step > currentStep &&
+            !validateStep(currentStep)
+        ) {
+            return;
+        }
+
+        resetErrors();
+
+        goToStep(step);
+
+    };
+
+    // Перемикання режиму
+    const handleModeChange = (newMode) => {
+
+        if (
+            submitting ||
+            !isAuthenticated ||
+            mode === newMode
+        ) {
+            return;
+        }
+
+        resetErrors();
+
+        changeMode(newMode);
+
+    };
+
+    // =========================================
+    // КЕРУВАННЯ ПОПЕРЕДНІМ ПЕРЕГЛЯДОМ
+    // =========================================
+
+    // Відкриття перегляду
+
+    const handleOpenPreview = () => {
+
+        if (submitting) return;
+
+        setIsPreview(true);
+
+    };
+
+
+    // Повернення до редагування
+
+    const handleClosePreview = () => {
+
+        if (submitting) return;
+
+        setIsPreview(false);
+
+        requestAnimationFrame(() => {
+
+            stepsRef.current?.scrollIntoView({
+                behavior: "smooth",
+                block: "start",
+            });
+
+        });
+
+    };
+
+
+    // Прокручування до початку перегляду
+
+    useEffect(() => {
+
+        if (!isPreview) return;
+
+        previewRef.current?.focus({
+            preventScroll: true,
+        });
+
+        previewRef.current?.scrollIntoView({
+            behavior: "smooth",
+            block: "start",
+        });
+
+    }, [isPreview]);
     const handleChange = (event) => {
         const { name, value } = event.target;
 
@@ -756,46 +1079,81 @@ export default function CreateListingForm({
 
 
 
-    const showSuccessAlert = async (
-        attemptsLeft
-    ) => {
-        const attemptsMessage =
-            attemptsLeft !== null
-                ? `
-                    <p style="margin-top: 12px; line-height: 1.6;">
-                        У вас залишилося безкоштовних оголошень:
-                        <strong>${attemptsLeft}</strong>.
-                    </p>
-                `
-                : "";
+    // =========================================
+    // УСПІХ ДЛЯ АВТОРИЗОВАНИХ
+    // =========================================
+
+    const showSuccessAlert = async () => {
 
         await Swal.fire({
+
+            toast: true,
+
+            position: "top-end",
+
             icon: "success",
-            title: "Оголошення на перевірці",
-            html: `
-                <p style="line-height: 1.6;">
-                    Ваше оголошення успішно надіслано
-                    на модерацію.
-                </p>
 
-                <p style="margin-top: 8px; line-height: 1.6;">
-                    Зазвичай перевірка займає до однієї години.
-                    Після схвалення оголошення з’явиться
-                    на головній сторінці.
-                </p>
+            title: "Оголошення надіслано на перевірку",
 
-                ${attemptsMessage}
-            `,
-            confirmButtonText:
-                "Повернутися на головну",
-            confirmButtonColor: "#2563eb",
-            allowOutsideClick: false,
-            allowEscapeKey: false,
+            showConfirmButton: false,
+
+            showCloseButton: true,
+
+            timer: 2500,
+
+            timerProgressBar: true,
+
             background: "rgb(var(--color-elevated))",
+
             color: "rgb(var(--color-primary))",
+
         });
+
     };
 
+
+    // =========================================
+    // ЗАКРИТТЯ ГОСТЬОВОЇ МОДАЛКИ
+    // =========================================
+
+    const handleGuestSuccessClose = () => {
+
+        setGuestAttemptsLeft(null);
+
+        if (typeof onSuccess === "function") {
+            onSuccess();
+        }
+
+    };
+
+
+    // =========================================
+    // ПЕРЕХІД ДО РЕЄСТРАЦІЇ
+    // =========================================
+
+    const handleGuestRegister = () => {
+
+        // Закриваємо поточну модалку
+        setGuestAttemptsLeft(null);
+
+        // Відкриваємо реєстрацію після оновлення DOM
+        requestAnimationFrame(() => {
+
+            if (typeof onOpenRegister === "function") {
+
+                onOpenRegister();
+
+            } else {
+
+                window.dispatchEvent(
+                    new CustomEvent("rboard:open-register")
+                );
+
+            }
+
+        });
+
+    };
     const showLimitAlert = async (
         remainingTime
     ) => {
@@ -924,9 +1282,18 @@ export default function CreateListingForm({
             return;
         }
 
+        // На проміжних кроках не відправляємо оголошення
+        if (isStepMode && !isLastStep) {
+            handleNextStep();
+            return;
+        }
+
         const formIsValid = validateForm();
 
         if (!formIsValid) {
+
+            setIsPreview(false);
+
             return;
         }
 
@@ -963,14 +1330,34 @@ export default function CreateListingForm({
             setForm(initialForm);
             setImages([]);
             setHidePhone(false);
-            await showSuccessAlert(
-                result.attemptsLeft
-            );
 
-            if (
-                typeof onSuccess ===
-                "function"
-            ) {
+            resetSteps();
+            resetErrors();
+
+            setIsPreview(false);
+
+
+            // =========================================
+            // УСПІШНЕ СТВОРЕННЯ ОГОЛОШЕННЯ
+            // =========================================
+
+            // Гість
+
+            if (result.attemptsLeft !== null) {
+
+                setGuestAttemptsLeft(
+                    result.attemptsLeft
+                );
+
+                return;
+            }
+
+
+            // Авторизований користувач
+
+            await showSuccessAlert();
+
+            if (typeof onSuccess === "function") {
                 onSuccess();
             }
         } catch (error) {
@@ -1007,20 +1394,7 @@ export default function CreateListingForm({
         );
 
     };
-    const isProgressContactValid = (() => {
-        const contact = form.contact.trim();
 
-        if (!contact) return false;
-
-        if (isAuthenticated) {
-            return (
-                emailRegex.test(contact) ||
-                phoneRegex.test(contact)
-            );
-        }
-
-        return isValidGuestContact(contact);
-    })();
     if (authLoading) {
         return (
             <div className="flex min-h-40 items-center justify-center">
@@ -1043,363 +1417,608 @@ export default function CreateListingForm({
         );
     }
     return (
-        <form
-            ref={formRef}
-            onSubmit={handleSubmit}
-            className="space-y-6"
-            noValidate
-        >
-            <ListingQualityProgress
-                form={form}
-                images={images}
-                isAuthenticated={isAuthenticated}
-                contactValid={isProgressContactValid}
-                onOpenRegister={onOpenRegister}
-            />
-            {errors.form && (
-                <div className="rounded-2xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
-                    {errors.form}
+        <>
+            <form
+                ref={formRef}
+                onSubmit={handleSubmit}
+                className={isPreview ? "hidden" : "space-y-6"}
+                noValidate
+            >
+
+                {/* Керування режимами форми */}
+
+                <div
+                    ref={stepsRef}
+                    className="scroll-mt-24 space-y-6"
+                >
+
+                    {/* Перемикач доступний авторизованим */}
+
+                    {isAuthenticated && (
+                        <div className="flex justify-center">
+
+                            <FormModeSwitcher
+                                mode={mode}
+                                onChange={handleModeChange}
+                                disabled={submitting}
+                            />
+
+                        </div>
+                    )}
+
+                    {/* Покрокова форма */}
+
+                    {isStepMode && (
+                        <FormStepper
+                            steps={FORM_STEPS}
+                            currentStep={currentStep}
+                            maxVisitedStep={maxVisitedStep}
+                            onStepChange={handleStepChange}
+                            disabled={submitting}
+
+                            summaries={{
+
+                                listing: {
+                                    primary: form.title.trim(),
+                                    secondary: form.type,
+                                },
+
+                                photos: {
+                                    primary: `Фото: ${images.length}`,
+                                },
+
+                                links: {
+                                    primary: `Пос.: ${form.additionalLinks.filter(
+                                        (link) => link.trim()
+                                    ).length
+                                        }`,
+                                },
+
+                                location: {
+                                    primary: form.city?.name || "",
+                                    secondary: form.street.trim(),
+                                },
+
+                            }}
+                        />
+                    )}
+
+
+
+
                 </div>
-            )}
+                {errors.form && (
+                    <div className="rounded-2xl border border-danger-border bg-danger-soft px-4 py-3 text-sm font-medium text-danger">
+                        {errors.form}
+                    </div>
+                )}
 
-            <div className="grid gap-5 sm:grid-cols-2">
-                <div>
-                    <label
-                        htmlFor="authorName"
-                        className="mb-2 block text-sm font-semibold text-secondary"
-                    >
-                        Ваше ім’я{" "}
-                        <span className="text-danger">
-                            *
-                        </span>
-                    </label>
+                {/* ===================================== */}
+                {/* КРОК 1. ОГОЛОШЕННЯ */}
+                {/* ===================================== */}
 
-                    <input
-                        {...getFieldProps("authorName")}
-                        id="authorName"
-                        name="authorName"
-                        type="text"
-                        value={form.authorName}
-                        onChange={handleChange}
-                        placeholder="Наприклад: Іван"
-                        autoComplete="name"
-                        maxLength={80}
-                        className={inputClass(
-                            "authorName"
-                        )}
-                    />
+                <div
+                    className={showFormStep("listing") ? "space-y-5" : "hidden"}
+                >
+                    <div>
+                        <div className="mb-2 flex items-center justify-between gap-4">
+                            <label
+                                htmlFor="title"
+                                className="text-sm font-semibold text-secondary"
+                            >
+                                Назва оголошення{" "}
+                                <span className="text-danger">*</span>
+                            </label>
 
-                    <FieldError
-                        error={errors.authorName}
-                        id={errorId("authorName")}
-                    />
-                </div>
+                            <span className="shrink-0 text-xs text-tertiary">
+                                {form.title.length}/120
+                            </span>
+                        </div>
 
-                {isAuthenticated ? (
+                        <input
+                            {...getFieldProps("title")}
+                            id="title"
+                            name="title"
+                            type="text"
+                            value={form.title}
+                            onChange={handleChange}
+                            placeholder="Наприклад: Продам велосипед"
+                            maxLength={120}
+                            className={inputClass("title")}
+                        />
+
+                        <FieldError
+                            error={errors.title}
+                            id={errorId("title")}
+                        />
+                    </div>
+
                     <div>
                         <label
-                            htmlFor="contact"
+                            htmlFor="type"
                             className="mb-2 block text-sm font-semibold text-secondary"
                         >
-                            Зв’язок із вами{" "}
+                            Тип оголошення{" "}
                             <span className="text-danger">
                                 *
                             </span>
                         </label>
 
-                        <input
-                            {...getFieldProps("contact")}
-                            id="contact"
-                            name="contact"
-                            type="text"
-                            value={form.contact}
+                        <select
+                            {...getFieldProps("type")}
+                            id="type"
+                            name="type"
+                            value={form.type}
                             onChange={handleChange}
-                            placeholder="+380... або email@example.com"
-                            autoComplete="email"
-                            inputMode="text"
-                            maxLength={120}
-                            className={inputClass(
-                                "contact"
-                            )}
-                        />
-
-                        <FieldError
-                            error={errors.contact}
-                            id={errorId("contact")}
-                        />
-                    </div>
-                ) : (
-                    <FormField name="contact">
-
-                        <GuestContactInput
-                            value={form.contact}
-                            onChange={(value) => {
-
-                                setForm(
-                                    (previousForm) => ({
-                                        ...previousForm,
-                                        contact: value,
-                                    })
-                                );
-
-                                clearError("contact");
-
-                            }}
-                            error={errors.contact}
-                            disabled={submitting}
-                        />
-
-                    </FormField>
-                )}
-            </div>
-
-            <div>
-                <label
-                    htmlFor="title"
-                    className="mb-2 block text-sm font-semibold text-secondary"
-                >
-                    Назва оголошення{" "}
-                    <span className="text-danger">
-                        *
-                    </span>
-                </label>
-
-                <input
-                    {...getFieldProps("title")}
-                    id="title"
-                    name="title"
-                    type="text"
-                    value={form.title}
-                    onChange={handleChange}
-                    placeholder="Наприклад: Продам велосипед"
-                    maxLength={120}
-                    className={inputClass("title")}
-                />
-
-                <div className="mt-1.5 flex items-start justify-between gap-4">
-                    <div>
-                        <FieldError
-                            error={errors.title}
-                            id={errorId("title")}
-                            className="!mt-0"
-                        />
-                    </div>
-
-                    <span className="shrink-0 text-xs text-tertiary">
-                        {form.title.length}/120
-                    </span>
-                </div>
-            </div>
-
-            <div>
-                <label
-                    htmlFor="type"
-                    className="mb-2 block text-sm font-semibold text-secondary"
-                >
-                    Тип оголошення{" "}
-                    <span className="text-danger">
-                        *
-                    </span>
-                </label>
-
-                <select
-                    {...getFieldProps("type")}
-                    id="type"
-                    name="type"
-                    value={form.type}
-                    onChange={handleChange}
-                    className={inputClass("type")}
-                >
-                    <option value="">
-                        Оберіть тип оголошення
-                    </option>
-
-                    {LISTING_TYPES.map((type) => (
-                        <option
-                            key={type}
-                            value={type}
+                            className={inputClass("type")}
                         >
-                            {type}
-                        </option>
-                    ))}
-                </select>
+                            <option value="">
+                                Оберіть тип оголошення
+                            </option>
 
-                <FieldError
-                    error={errors.type}
-                    id={errorId("type")}
-                />
-            </div>
-            <FormField name="city">
+                            {LISTING_TYPES.map((type) => (
+                                <option
+                                    key={type}
+                                    value={type}
+                                >
+                                    {type}
+                                </option>
+                            ))}
+                        </select>
 
-                <CityAutocomplete
-                    value={form.city}
-                    onChange={handleCityChange}
-                    error={errors.city}
-                />
+                        <FieldError
+                            error={errors.type}
+                            id={errorId("type")}
+                        />
+                    </div>
+                    <div>
+                        <div className="mb-2 flex items-center justify-between gap-4">
+                            <label
+                                htmlFor="comment"
+                                className="text-sm font-semibold text-secondary"
+                            >
+                                Опис оголошення{" "}
+                                <span className="font-normal text-tertiary">
+                                    — необов’язково
+                                </span>
+                            </label>
 
-            </FormField>
+                            <span className="text-xs text-tertiary">
+                                {form.comment.length}/1500
+                            </span>
+                        </div>
 
-            <div>
-                <label
-                    htmlFor="street"
-                    className="mb-2 block text-sm font-semibold text-secondary"
-                >
-                    Вулиця{" "}
-                    <span className="font-normal text-tertiary">
-                        — необов’язково
-                    </span>
-                </label>
+                        <div className="relative">
+                            <textarea
+                                {...getFieldProps("comment")}
+                                id="comment"
+                                name="comment"
+                                value={form.comment}
+                                onChange={handleChange}
+                                placeholder="Опишіть товар, послугу, запитання або іншу важливу інформацію"
+                                rows={3}
+                                maxLength={1500}
+                                className={`${inputClass("comment")} block resize-y`}
+                            />
 
-                <input
-                    {...getFieldProps("street")}
-                    id="street"
-                    name="street"
-                    type="text"
-                    value={form.street}
-                    onChange={handleChange}
-                    placeholder="Наприклад: вул. Шевченка"
-                    autoComplete="street-address"
-                    maxLength={120}
-                    className={inputClass("street")}
-                />
+                        </div>
 
-                <FieldError
-                    error={errors.street}
-                    id={errorId("street")}
-                />
-            </div>
+                        <FieldError
+                            error={errors.comment}
+                            id={errorId("comment")}
+                        />
 
-            {isAuthenticated && (
-                <>
-                    <FormField
-                        name="additionalContacts"
-                        error={errors.additionalContacts}
-                        errorId={errorId("additionalContacts")}
+
+                    </div>
+                </div>
+                {/* ===================================== */}
+                {/* ФОТОГРАФІЇ */}
+                {/* ===================================== */}
+
+                {isAuthenticated && (
+
+                    <div
                         className={
-                            errors.additionalContacts
-                                ? "rounded-2xl ring-1 ring-danger/60"
-                                : ""
+                            showFormStep("photos")
+                                ? "space-y-5"
+                                : "hidden"
                         }
                     >
 
-                        <ListingContacts
-                            value={form.additionalContacts}
-                            onChange={handleAdditionalContactsChange}
-                            hidePhone={hidePhone}
-                            onHidePhoneChange={(event) =>
-                                setHidePhone(event.target.checked)
-                            }
+                        <ListingImageUploader
+                            images={images}
+                            onChange={setImages}
                             disabled={submitting}
                         />
 
-                    </FormField>
-                    <FormField name="additionalLinks">
+                    </div>
 
-                        <ListingAdditionalLinks
-                            value={form.additionalLinks}
-                            onChange={handleAdditionalLinksChange}
-                            disabled={submitting}
-                            error={errors.additionalLinks}
-                        />
-
-                    </FormField>
-                </>
-            )}
+                )}
 
 
-            {isAuthenticated && (
-                <ListingImageUploader
-                    images={images}
-                    onChange={setImages}
-                    disabled={submitting}
-                />
-            )}
-            <div>
-                <div className="mb-2 flex items-center justify-between gap-4">
-                    <label
-                        htmlFor="comment"
-                        className="text-sm font-semibold text-secondary"
+                {/* ===================================== */}
+                {/* ДОДАТКОВІ ПОСИЛАННЯ */}
+                {/* ===================================== */}
+
+                {isAuthenticated && (
+
+                    <div
+                        className={
+                            showFormStep("links")
+                                ? "space-y-5"
+                                : "hidden"
+                        }
                     >
-                        Коментар{" "}
-                        <span className="font-normal text-tertiary">
-                            — необов’язково
-                        </span>
-                    </label>
 
-                    <span className="text-xs text-tertiary">
-                        {form.comment.length}/1500
+                        <FormField name="additionalLinks">
+
+                            <ListingAdditionalLinks
+                                value={form.additionalLinks}
+                                onChange={handleAdditionalLinksChange}
+                                disabled={submitting}
+                                error={errors.additionalLinks}
+                                defaultOpen={isStepMode}
+                            />
+
+                        </FormField>
+
+                    </div>
+
+                )}
+
+
+                {/* ===================================== */}
+                {/* МІСЦЕЗНАХОДЖЕННЯ */}
+                {/* ===================================== */}
+
+                <div
+                    className={showFormStep("location") ? "space-y-5" : "hidden"}
+                >
+                    <FormField name="city">
+
+                        <CityAutocomplete
+                            value={form.city}
+                            onChange={handleCityChange}
+                            error={errors.city}
+                        />
+
+                    </FormField>
+
+                    <div>
+                        <label
+                            htmlFor="street"
+                            className="mb-2 block text-sm font-semibold text-secondary"
+                        >
+                            Вулиця{" "}
+                            <span className="font-normal text-tertiary">
+                                — необов’язково
+                            </span>
+                        </label>
+
+                        <input
+                            {...getFieldProps("street")}
+                            id="street"
+                            name="street"
+                            type="text"
+                            value={form.street}
+                            onChange={handleChange}
+                            placeholder="Наприклад: вул. Шевченка"
+                            autoComplete="street-address"
+                            maxLength={120}
+                            className={inputClass("street")}
+                        />
+
+                        <FieldError
+                            error={errors.street}
+                            id={errorId("street")}
+                        />
+                    </div>
+                </div>
+                {/* ===================================== */}
+                {/* КРОК 3. КОНТАКТИ */}
+                {/* ===================================== */}
+
+                <div
+                    className={showFormStep("contacts") ? "space-y-5" : "hidden"}
+                >
+                    <div className="grid grid-cols-1 gap-5">
+                        <div>
+                            <label
+                                htmlFor="authorName"
+                                className="mb-2 block text-sm font-semibold text-secondary"
+                            >
+                                Ваше ім’я{" "}
+                                <span className="text-danger">
+                                    *
+                                </span>
+                            </label>
+
+                            <input
+                                {...getFieldProps("authorName")}
+                                id="authorName"
+                                name="authorName"
+                                type="text"
+                                value={form.authorName}
+                                onChange={handleChange}
+                                placeholder="Наприклад: Іван"
+                                autoComplete="name"
+                                maxLength={80}
+                                className={inputClass(
+                                    "authorName"
+                                )}
+                            />
+
+                            <FieldError
+                                error={errors.authorName}
+                                id={errorId("authorName")}
+                            />
+                        </div>
+
+                        {isAuthenticated ? (
+                            <div>
+                                <label
+                                    htmlFor="contact"
+                                    className="mb-2 block text-sm font-semibold text-secondary"
+                                >
+                                    Зв’язок із вами{" "}
+                                    <span className="text-danger">
+                                        *
+                                    </span>
+                                </label>
+
+                                <input
+                                    {...getFieldProps("contact")}
+                                    id="contact"
+                                    name="contact"
+                                    type="text"
+                                    value={form.contact}
+                                    onChange={handleChange}
+                                    placeholder="+380... або email@example.com"
+                                    autoComplete="email"
+                                    inputMode="text"
+                                    maxLength={120}
+                                    className={inputClass(
+                                        "contact"
+                                    )}
+                                />
+
+                                <FieldError
+                                    error={errors.contact}
+                                    id={errorId("contact")}
+                                />
+                            </div>
+                        ) : (
+                            <FormField name="contact">
+
+                                <GuestContactInput
+                                    value={form.contact}
+                                    onChange={(value) => {
+
+                                        setForm(
+                                            (previousForm) => ({
+                                                ...previousForm,
+                                                contact: value,
+                                            })
+                                        );
+
+                                        clearError("contact");
+
+                                    }}
+                                    error={errors.contact}
+                                    disabled={submitting}
+                                />
+
+                            </FormField>
+                        )}
+                    </div>
+
+                    {/* Додаткові контакти */}
+
+                    {isAuthenticated && (
+
+                        <FormField
+                            name="additionalContacts"
+                            error={errors.additionalContacts}
+                            errorId={errorId("additionalContacts")}
+                            className={
+                                errors.additionalContacts
+                                    ? "rounded-2xl ring-1 ring-danger/60"
+                                    : ""
+                            }
+                        >
+
+                            <ListingContacts
+                                value={form.additionalContacts}
+                                onChange={handleAdditionalContactsChange}
+                                hidePhone={hidePhone}
+                                onHidePhoneChange={(event) =>
+                                    setHidePhone(event.target.checked)
+                                }
+                                disabled={submitting}
+                            />
+
+                        </FormField>
+
+                    )}
+
+                </div>
+
+                {/* Попередження про модерацію */}
+
+                <div
+                    className={`
+        mx-auto flex w-fit max-w-full items-center justify-center gap-2
+        rounded-xl border border-warning-border
+        bg-warning-soft px-3 py-2
+        text-center text-[11px] font-semibold
+        text-warning sm:text-xs
+        ${isLastStep || isFullMode
+                            ? "visible"
+                            : "invisible"
+                        }
+    `}
+                >
+                    <Info
+                        size={16}
+                        strokeWidth={2}
+                        className="shrink-0"
+                    />
+
+                    <span>
+                        Оголошення з’явиться після перевірки.
                     </span>
                 </div>
 
-                <div className="relative">
-                    <textarea
-                        {...getFieldProps("comment")}
-                        id="comment"
-                        name="comment"
-                        value={form.comment}
-                        onChange={handleChange}
-                        placeholder="Опишіть товар, послугу, запитання або іншу важливу інформацію"
-                        rows={6}
-                        maxLength={1500}
-                        className={`${inputClass("comment")} block min-h-36 resize-y`}
+                {/* ===================================== */}
+                {/* НАВІГАЦІЯ */}
+                {/* ===================================== */}
+
+                <FormNavigation
+                    isFirstStep={isFirstStep}
+                    isLastStep={isLastStep}
+                    isFullMode={isFullMode}
+                    onBack={handlePrevStep}
+                    onNext={handleNextStep}
+                    onPreview={isAuthenticated ? handleOpenPreview : undefined}
+                    submitting={submitting}
+                    submitLabel="Відправити"
+                />
+
+
+            </form>
+
+            {/* ===================================== */}
+            {/* ПОПЕРЕДНІЙ ПЕРЕГЛЯД */}
+            {/* ===================================== */}
+
+            {isPreview && (
+
+                <div
+                    ref={previewRef}
+                    tabIndex={-1}
+                    className="min-w-0 scroll-mt-24
+                    space-y-6 outline-none"
+                >
+
+                    {/* Повернення до форми */}
+
+                    <button
+                        type="button"
+                        onClick={handleClosePreview}
+                        disabled={submitting}
+                        className="inline-flex items-center
+                        gap-2 text-sm font-semibold
+                        text-accent transition
+                        hover:opacity-75
+                        disabled:cursor-not-allowed
+                        disabled:opacity-50"
+                    >
+
+                        <ArrowLeft
+                            size={18}
+                            strokeWidth={2}
+                        />
+
+                        Повернутися до редагування
+
+                    </button>
+
+
+                    {/* Перегляд оголошення */}
+
+                    <ListingDraftPreview
+                        form={form}
+                        images={images}
+                        isAuthenticated={isAuthenticated}
+                        hidePhone={hidePhone}
+                        userProfile={userProfile}
                     />
 
-                </div>
 
-                <FieldError
-                    error={errors.comment}
-                    id={errorId("comment")}
-                />
-            </div>
-            <ListingDraftPreview
-                form={form}
-                images={images}
-                isAuthenticated={isAuthenticated}
-                hidePhone={hidePhone}
-                userProfile={userProfile}
-            />
-            <div className="rounded-2xl border border-warning-border bg-warning-soft px-4 py-4">
-                <div className="flex items-start gap-3">
-                    <svg
-                        className="mt-0.5 h-5 w-5 shrink-0 text-warning"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth="2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        aria-hidden="true"
+                    {/* Інформація про модерацію */}
+
+                    <div
+                        className="mx-auto flex w-fit max-w-full
+                        items-center justify-center gap-2
+                        rounded-xl border border-warning-border
+                        bg-warning-soft px-3 py-2
+                        text-center text-[11px] font-semibold
+                        text-warning sm:text-xs"
                     >
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 8v4" />
-                        <path d="M12 16h.01" />
-                    </svg>
 
-                    <p className="text-sm leading-6 text-amber-900 dark:text-warning">
-                        Після надсилання оголошення
-                        отримає статус{" "}
-                        <strong>«На перевірці»</strong>.
-                        Воно з’явиться на головній
-                        сторінці лише після схвалення
-                        адміністратором.
-                    </p>
+                        <Info
+                            size={16}
+                            strokeWidth={2}
+                            className="shrink-0"
+                        />
+
+                        <span>
+                            Оголошення з’явиться після перевірки.
+                        </span>
+
+                    </div>
+
+
+                    {/* Відправлення оголошення */}
+
+                    <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() =>
+                            formRef.current?.requestSubmit()
+                        }
+                        className="flex h-12 w-full items-center
+                        justify-center gap-2 rounded-xl
+                        bg-brand px-5 text-sm font-bold
+                        text-on-brand transition
+                        hover:bg-brand-hover
+                        active:scale-[0.98]
+                        disabled:cursor-not-allowed
+                        disabled:opacity-60
+                        sm:h-14 sm:text-base"
+                    >
+
+                        {submitting ? (
+
+                            <>
+                                <LoaderCircle
+                                    size={19}
+                                    className="animate-spin"
+                                />
+
+                                Надсилання...
+                            </>
+
+                        ) : (
+
+                            <>
+                                <Send size={19} />
+
+                                Відправити оголошення
+                            </>
+
+                        )}
+
+                    </button>
+
                 </div>
-            </div>
 
-            <button
-                type="submit"
-                disabled={submitting}
-                className="flex w-full items-center justify-center rounded-2xl bg-brand px-6 py-4 text-base font-bold text-on-brand shadow-lg shadow-brand/20 transition hover:bg-brand-hover hover:shadow-xl dark:shadow-brand/25 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-                {submitting ? (
-                    <>
-                        <span className="mr-3 h-5 w-5 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-                        Надсилання...
-                    </>
-                ) : (
-                    "Надіслати на перевірку"
-                )}
-            </button>
-        </form>
+            )}
+
+            {/* ===================================== */}
+            {/* УСПІШНЕ СТВОРЕННЯ ДЛЯ ГОСТЯ */}
+            {/* ===================================== */}
+
+            {guestAttemptsLeft !== null && (
+
+                <GuestListingSuccessModal
+                    attemptsLeft={guestAttemptsLeft}
+                    onClose={handleGuestSuccessClose}
+                    onRegister={handleGuestRegister}
+                />
+
+            )}
+
+        </>
     );
 }

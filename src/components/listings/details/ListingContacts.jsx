@@ -159,7 +159,7 @@ export default function ListingContacts({
 
     return (
         <div
-            className={`rounded-2xl border p-4 sm:p-5 
+            className={`min-w-0 rounded-2xl border p-3 sm:p-5 
 ${variant === "partner"
                     ? "border-border bg-surface shadow-card"
                     : "border-accent-border bg-accent-soft/60 dark:bg-surface dark:border-border"
@@ -170,18 +170,18 @@ ${variant === "partner"
                 type="button"
                 onClick={() => setIsOpen((previous) => !previous)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center gap-3 text-left"
+                className="flex w-full min-w-0 items-center gap-2 text-left sm:gap-3"
             >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-accent dark:bg-accent/15">
+                <span className="flex h-9 w-9 shrink-0 sm:h-10 sm:w-10 items-center justify-center rounded-xl bg-surface text-accent dark:bg-accent/15">
                     <MessageCircle size={20} />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-primary sm:text-base">
+                    <span className="block text-[13px] font-bold text-primary sm:text-base">
                         Додатковий зв’язок із вами
                     </span>
 
-                    <span className="mt-1 block text-xs leading-5 text-tertiary">
+                    <span className="mt-0.5 block text-[11px] leading-4 text-tertiary sm:mt-1 sm:text-xs sm:leading-5">
                         {activeCount > 0
                             ? `Додано способів зв’язку: ${activeCount}`
                             : "Telegram, Viber, WhatsApp та інші"}
@@ -235,7 +235,7 @@ ${hidePhone
                                         }
                                     }}
                                     disabled={disabled}
-                                    className="h-4 w-4 shrink-0 cursor-pointer rounded border-border-strong accent-danger"
+                                    className="h-3.5 w-3.5 shrink-0 cursor-pointer rounded border-border-strong sm:h-4 sm:w-4 accent-danger"
                                 />
 
                                 <span
@@ -284,7 +284,7 @@ ${hidePhone
                         </div>
                     )}
                     {/* Додаткові контакти */}
-                    <div className="mt-3 grid items-start gap-3 sm:grid-cols-2">
+                    <div className="mt-3 grid grid-cols-2 items-start gap-2 sm:gap-3">
                         {CONTACT_TYPES.map(
                             (contact) => {
                                 const Icon =
@@ -298,13 +298,13 @@ ${hidePhone
                                 return (
                                     <Fragment key={contact.key}>
                                         <div
-                                            className={`rounded-2xl border bg-surface transition ${contactState.enabled
+                                            className={`min-w-0 rounded-xl border bg-surface transition sm:rounded-2xl ${contactState.enabled ? "col-span-2 sm:col-span-1" : ""} ${contactState.enabled
                                                 ? contact.borderActive
                                                 : "border-border"
                                                 }`}
                                         >
                                             <label
-                                                className={`flex items-center gap-3 p-4 ${disabled
+                                                className={`flex min-w-0 items-center gap-1 px-2 py-3 sm:gap-2 sm:p-4 ${disabled
                                                     ? "cursor-not-allowed opacity-60"
                                                     : "cursor-pointer"
                                                     }`}
@@ -322,16 +322,16 @@ ${hidePhone
                                                     disabled={
                                                         disabled
                                                     }
-                                                    className={`h-4 w-4 shrink-0 cursor-pointer rounded border-border-strong ${contact.checkboxColor}`}
+                                                    className={`h-3.5 w-3.5 shrink-0 cursor-pointer rounded border-border-strong sm:h-4 sm:w-4 ${contact.checkboxColor}`}
                                                 />
 
                                                 <span
-                                                    className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl transition ${contactState.enabled
+                                                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition sm:h-9 sm:w-9 sm:rounded-xl ${contactState.enabled
                                                         ? contact.iconActive
                                                         : "bg-muted text-tertiary"
                                                         }`}
                                                 >
-                                                    <Icon
+                                                    <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]"
                                                         size={
                                                             18
                                                         }
@@ -341,7 +341,7 @@ ${hidePhone
                                                     />
                                                 </span>
 
-                                                <span className="text-sm font-bold text-secondary">
+                                                <span className="min-w-0 flex-1 truncate text-[11px] font-semibold text-secondary min-[390px]:text-xs sm:text-sm sm:font-bold">
                                                     {
                                                         contact.label
                                                     }
@@ -349,7 +349,7 @@ ${hidePhone
                                             </label>
 
                                             {contactState.enabled && (
-                                                <div className="px-4 pb-4">
+                                                <div className="px-2.5 pb-3 sm:px-4 sm:pb-4">
                                                     <input
                                                         type={
                                                             contact.type
@@ -380,10 +380,10 @@ ${hidePhone
                                                         maxLength={
                                                             250
                                                         }
-                                                        className="w-full rounded-xl border border-border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-tertiary"
+                                                        className="w-full min-w-0 rounded-lg border border-border bg-input px-3 py-2.5 text-[13px] sm:rounded-xl sm:px-4 sm:py-3 sm:text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-4 focus:ring-accent/20 disabled:cursor-not-allowed disabled:bg-muted disabled:text-tertiary"
                                                     />
 
-                                                    <p className="mt-2 text-xs leading-5 text-tertiary">
+                                                    <p className="mt-1.5 break-words text-[11px] leading-4 text-tertiary sm:mt-2 sm:text-xs sm:leading-5">
                                                         {
                                                             contact.hint
                                                         }

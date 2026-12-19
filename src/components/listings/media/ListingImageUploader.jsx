@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import Swal from "sweetalert2";
+import { Info } from "lucide-react";
 const MAX_IMAGES = 10;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -252,19 +253,19 @@ export default function ListingImageUploader({
                         }
                     }
                 }}
-                className={`flex w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed px-6 py-7 text-sm font-semibold transition 
+                className={`flex w-full cursor-pointer flex-row items-center justify-center gap-2 rounded-xl border-2 border-dashed px-3 py-4 text-sm font-semibold transition sm:flex-col sm:rounded-2xl sm:px-6 sm:py-7 
               ${isDragging
                         ? "scale-[1.01] border-accent bg-accent-soft text-accent"
                         : "border-border-strong bg-muted text-secondary hover:border-accent hover:bg-accent-soft hover:text-accent"
                     }
-                    } ${disabled ||
+                    ${disabled ||
                         images.length >= MAX_IMAGES
                         ? "cursor-not-allowed opacity-60"
                         : ""
                     }`}
             >
                 <svg
-                    className={`h-7 w-7 transition 
+                    className={`h-5 w-5 shrink-0 transition sm:h-7 sm:w-7 
  ${isDragging
                             ? "text-accent"
                             : "text-accent/80"
@@ -300,23 +301,46 @@ export default function ListingImageUploader({
                         ? "Додано максимум фотографій"
                         : isDragging
                             ? "Відпустіть фотографії тут"
-                            : "Додати або перетягнути фотографії"}
+                            : (
+                                <>
+                                    <span className="sm:hidden">
+                                        Обрати фото з галереї
+                                    </span>
+
+                                    <span className="hidden sm:inline">
+                                        Додати фотографії
+                                    </span>
+                                </>
+                            )}
                 </span>
 
                 {images.length < MAX_IMAGES &&
                     !disabled && (
-                        <span className="text-xs font-normal text-tertiary">
+                        <span className="hidden text-xs font-normal text-tertiary sm:block">
                             Натисніть або перетягніть
                             файли в цю область
                         </span>
                     )}
             </div>
 
-            <p className="mt-2 text-xs leading-5 text-tertiary">
-                До 10 фотографій. JPG, PNG
-                або WebP. Максимальний розмір
-                одного файлу — 10 МБ.
-            </p>
+            <div
+                className="mx-auto mt-3 flex w-fit max-w-full
+        items-center justify-center gap-2
+        rounded-xl border border-warning-border
+        bg-warning-soft px-3 py-2
+        text-center text-[11px] font-semibold
+        text-warning sm:text-xs"
+            >
+                <Info
+                    size={16}
+                    strokeWidth={2}
+                    className="shrink-0"
+                />
+
+                <span>
+                    JPG, PNG, WebP • До 10 МБ на фото
+                </span>
+            </div>
 
             {images.length > 0 && (
                 <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">

@@ -52,11 +52,22 @@ export default function ListingAdditionalLinks({
     onChange,
     disabled = false,
     error = "",
+    defaultOpen = false,
 }) {
 
     const [isOpen, setIsOpen] = useState(
-        () => value.some((link) => link.trim())
+        () => defaultOpen || value.some(
+            (link) => link.trim()
+        )
     );
+
+    useEffect(() => {
+
+        if (defaultOpen) {
+            setIsOpen(true);
+        }
+
+    }, [defaultOpen]);
 
     useEffect(() => {
         if (error) {
@@ -111,45 +122,43 @@ export default function ListingAdditionalLinks({
 
 
     return (
-        <section className="rounded-2xl border border-border bg-surface p-4 sm:p-5">
+        <section className="rounded-xl border border-border bg-surface p-3 sm:rounded-2xl sm:p-5">
 
             {/* ЗАГОЛОВОК / ЗГОРТАННЯ */}
             <button
                 type="button"
                 onClick={() => setIsOpen((previous) => !previous)}
                 aria-expanded={isOpen}
-                className="flex w-full items-center gap-3 text-left"
+                className="flex w-full items-center gap-2 text-left sm:gap-3"
             >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-                    <Link2 size={20} />
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent sm:h-10 sm:w-10 sm:rounded-xl">
+                    <Link2 className="h-4 w-4 sm:h-5 sm:w-5" />
                 </span>
 
                 <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-bold text-primary sm:text-base">
+                    <span className="block text-[13px] font-bold text-primary sm:text-base">
                         Додаткові посилання
                     </span>
 
-                    <span className="mt-1 block text-xs text-tertiary">
+                    <span className="mt-0.5 block text-[11px] text-tertiary sm:mt-1 sm:text-xs">
                         {filledCount > 0
-                            ? `Додано посилань: ${filledCount} із ${MAX_ADDITIONAL_LINKS}`
-                            : "Вебсайти, соцмережі та інші ресурси"}
+                            ? `Додано: ${filledCount}/${MAX_ADDITIONAL_LINKS}`
+                            : "Сайти, соцмережі та інші ресурси"}
                     </span>
                 </span>
 
                 <ChevronDown
-                    size={20}
-                    className={`shrink-0 text-accent transition-transform duration-200 ${isOpen ? "rotate-180" : ""
+                    className={`h-4 w-4 shrink-0 text-accent transition-transform duration-200 sm:h-5 sm:w-5 ${isOpen ? "rotate-180" : ""
                         }`}
                 />
             </button>
 
             {/* РОЗГОРНУТИЙ ВМІСТ */}
             {isOpen && (
-                <div className="mt-5 border-t border-border pt-5">
+                <div className="mt-3 border-t border-border pt-3 sm:mt-5 sm:pt-5">
 
-                    <p className="mb-4 text-xs leading-5 text-tertiary">
-                        Додайте до 5 посилань. Тип сервісу
-                        визначається автоматично.
+                    <p className="mb-3 text-[11px] leading-4 text-tertiary sm:mb-4 sm:text-xs sm:leading-5">
+                        До 5 посилань. Сервіс визначається автоматично.
                     </p>
 
                     {/* СПИСОК ПОСИЛАНЬ */}
@@ -166,25 +175,25 @@ export default function ListingAdditionalLinks({
                                 return (
                                     <div
                                         key={index}
-                                        className="flex min-w-0 items-center gap-2 rounded-xl border border-border bg-muted p-2 transition hover:border-accent-border sm:gap-3"
+                                        className="flex min-w-0 items-center gap-1.5 rounded-lg border border-border bg-muted p-1.5 transition hover:border-accent-border sm:gap-3 sm:rounded-xl sm:p-2"
                                     >
                                         {/* НОМЕР */}
-                                        <span className="w-5 shrink-0 text-center text-xs font-bold text-tertiary">
+                                        <span className="hidden w-5 shrink-0 text-center text-xs font-bold text-tertiary sm:block">
                                             {index + 1}.
                                         </span>
 
                                         {/* ІКОНКА СЕРВІСУ */}
                                         <div
-                                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${details
-                                                    ? "bg-accent-soft text-accent"
-                                                    : "bg-surface text-tertiary"
+                                            className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg sm:h-9 sm:w-9 ${details
+                                                ? "bg-accent-soft text-accent"
+                                                : "bg-surface text-tertiary"
                                                 }`}
                                             title={
                                                 details?.label ||
                                                 "Посилання"
                                             }
                                         >
-                                            <Icon size={18} />
+                                            <Icon className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
                                         </div>
 
                                         {/* ПОЛЕ ПОСИЛАННЯ */}
@@ -207,7 +216,7 @@ export default function ListingAdditionalLinks({
                                             maxLength={500}
                                             autoComplete="off"
                                             placeholder="https://example.com"
-                                            className="h-10 min-w-0 flex-1 rounded-lg border border-border bg-input px-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60"
+                                            className="h-9 min-w-0 flex-1 rounded-lg border border-border bg-input px-2 text-[13px] text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-60 sm:h-10 sm:px-3 sm:text-sm"
                                         />
 
                                         {/* ВИДАЛЕННЯ */}
@@ -231,14 +240,14 @@ export default function ListingAdditionalLinks({
 
                     {/* КНОПКА ДОДАВАННЯ */}
                     {value.length < MAX_ADDITIONAL_LINKS && (
-                        <div className="mt-4 flex justify-center">
+                        <div className="mt-3 flex justify-center sm:mt-4">
                             <button
                                 type="button"
                                 onClick={handleAdd}
                                 disabled={disabled}
-                                className="inline-flex items-center justify-center gap-2 rounded-xl border border-accent-border bg-accent-soft px-4 py-2.5 text-sm font-semibold text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-accent-border bg-accent-soft px-3 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/15 disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:rounded-xl sm:px-4 sm:py-2.5 sm:text-sm"
                             >
-                                <Plus size={17} />
+                                <Plus className="h-4 w-4 sm:h-[17px] sm:w-[17px]" />
                                 Додати посилання
                             </button>
                         </div>

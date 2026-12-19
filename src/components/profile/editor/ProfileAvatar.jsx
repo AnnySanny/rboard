@@ -1,7 +1,6 @@
 
 
 import { useEffect, useRef, useState } from "react";
-import { useContest } from "../../../context/ContestContext";
 import {
   Camera,
   UserRound,
@@ -83,12 +82,6 @@ export default function ProfileAvatar({
   onRemove,
   disabled = false,
 }) {
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
   const inputRef = useRef(null);
 
   const [preview, setPreview] = useState("");
@@ -369,29 +362,6 @@ export default function ProfileAvatar({
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
-
-                {canCollectBoots &&
-                  !hasFound("y6n9k3r7m2") &&
-                  !claimingBootId && (
-                    <button
-                      type="button"
-                      onClick={async (event) => {
-                        event.preventDefault();
-                        event.stopPropagation();
-
-                        await claimItem("y6n9k3r7m2");
-                      }}
-                      className="h-12 w-12 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 sm:h-14 sm:w-14"
-                      aria-label="Забрати чобіток"
-                    >
-                      <img
-                        src="/images/contest-boot.png"
-                        alt=""
-                        draggable={false}
-                        className="h-full w-full object-contain drop-shadow-md"
-                      />
-                    </button>
-                  )}
 
                 <button
                   type="button"

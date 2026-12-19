@@ -1254,7 +1254,6 @@ export default function ProductDetailsModal({
                         <ListingImageGallery
                             key={listing.id}
                             images={listing.images || []}
-                            showPhotoItem={false}
                         />
 
 

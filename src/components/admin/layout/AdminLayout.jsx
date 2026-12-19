@@ -79,6 +79,14 @@ const adminPages = {
         path: "/dashboard/logs",
         title: "Логи системи",
     },
+    utilities: {
+        path: "/dashboard/utilities",
+        title: "Утиліти",
+    },
+    databaseIndexes: {
+    path: "/dashboard/database-indexes",
+    title: "Індекси БД",
+},
 };
 const getAdminPage = (pageKey) => {
     if (adminPages[pageKey]) {

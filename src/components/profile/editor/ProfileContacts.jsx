@@ -137,7 +137,6 @@ const socialHref = (key, rawValue) => {
 
 export default function ProfileContacts({
   profile,
-  afterContacts = null,
 }) {
   const contacts = profile.additionalContacts || {};
   const phone = profile.phone || "";
@@ -182,8 +181,7 @@ export default function ProfileContacts({
 
   if (
     groupedPhones.length === 0 &&
-    availableSocials.length === 0 &&
-    !afterContacts
+    availableSocials.length === 0
   ) {
     return null;
   }
@@ -312,12 +310,6 @@ export default function ProfileContacts({
           </div>
         )}
       </div>
-
-      {afterContacts && (
-        <div className="mt-3 flex items-center justify-end">
-          {afterContacts}
-        </div>
-      )}
 
     </section>
   );

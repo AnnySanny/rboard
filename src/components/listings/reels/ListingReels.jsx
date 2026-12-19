@@ -10,7 +10,6 @@ import {
   Moon,
 } from "lucide-react";
 import ReelDetailsPanel from "./ReelDetailsPanel";
-import { useContest } from "../../../context/ContestContext";
 import FavoriteButton from "../actions/FavoriteButton";
 const SWIPE_THRESHOLD = 55;
 const ANIMATION_DURATION = 350;
@@ -190,12 +189,6 @@ const ListingReels = ({
   loadingMore,
   canSeeFavorites = false,
 }) => {
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
   const [activeIndex, setActiveIndex] = useState(0);
   const [photoIndex, setPhotoIndex] = useState(0);
   const [showDetails, setShowDetails] = useState(false);
@@ -523,25 +516,6 @@ const ListingReels = ({
         </div>
 
         <div className="flex items-center gap-2">
-          {canCollectBoots && !hasFound("h2q9m6v4k1") && (
-            <button
-              type="button"
-              disabled={Boolean(claimingBootId)}
-              onClick={(event) => {
-                event.stopPropagation();
-                claimItem("h2q9m6v4k1");
-              }}
-              aria-label="Забрати чобіток"
-              className="flex h-12 w-12 shrink-0 items-center justify-center transition-transform active:scale-90 disabled:opacity-50"
-            >
-              <img
-                src="/images/contest-boot.png"
-                alt=""
-                draggable={false}
-                className="h-full w-full object-contain drop-shadow-md"
-              />
-            </button>
-          )}
           <button
             type="button"
             onClick={toggleTheme}

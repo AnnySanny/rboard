@@ -21,7 +21,6 @@ import UserListingsStatistics from "../../components/listings/management/UserLis
 import ListingsViewSwitcher from "../../components/ui/ListingsViewSwitcher";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
-import { useContest } from "../../context/ContestContext";
 import {
     auth,
     db,
@@ -163,46 +162,6 @@ const UserListingsContent = ({
     partnerType,
     authStatus,
 }) => {
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
-
-    const [colorItems, setColorItems] = useState(() => {
-        const items = Array.from({ length: 15 }, (_, index) => ({
-            id: index,
-            hue: index * 24,
-        }));
-
-        for (let i = items.length - 1; i > 0; i--) {
-            const j = Math.floor(Math.random() * (i + 1));
-
-            [items[i], items[j]] = [items[j], items[i]];
-        }
-
-        return items;
-    });
-
-    const handleColorItem = async (item) => {
-        if (
-            !canCollectBoots ||
-            hasFound("c9m4r7v2k8") ||
-            claimingBootId
-        ) {
-            return;
-        }
-
-        if (item.hue === 0) {
-            await claimItem("c9m4r7v2k8");
-            return;
-        }
-
-        setColorItems((previous) =>
-            previous.filter((element) => element.id !== item.id)
-        );
-    };
 
     // АВТОРИЗАЦІЯ ТА ПАРТНЕРСТВО
 
@@ -984,27 +943,6 @@ const UserListingsContent = ({
 
                                                     </span>
 
-                                                    {canCollectBoots && !hasFound("r2k7m4v9p6") && (
-
-                                                        <button
-                                                            type="button"
-                                                            disabled={Boolean(claimingBootId)}
-                                                            onClick={() => claimItem("r2k7m4v9p6")}
-                                                            aria-label="Забрати чобіток"
-                                                            className="h-8 w-8 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-9 sm:w-9"
-                                                        >
-
-                                                            <img
-                                                                src="/images/contest-boot.png"
-                                                                alt=""
-                                                                draggable={false}
-                                                                className="h-full w-full object-contain drop-shadow-md"
-                                                            />
-
-                                                        </button>
-
-                                                    )}
-
                                                 </div>
 
                                             </div>
@@ -1128,52 +1066,6 @@ ${showStatistics
                             )
 
                         )}
-                        {canCollectBoots && !hasFound("c9m4r7v2k8") && (
-                            <section className="overflow-hidden rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 p-5 shadow-sm sm:p-8">
-
-                                <div className="text-center">
-                                    <h2 className="text-xl font-black text-primary sm:text-3xl">
-                                        Знайди справжній чобіток!
-                                    </h2>
-
-                                    <p className="mt-2 text-sm leading-6 text-tertiary sm:text-base">
-                                        Серед цих чобітків лише один справжній.
-                                        Спробуй його відшукати!
-                                    </p>
-                                </div>
-
-                                <div className="mx-auto mt-6 grid max-w-3xl grid-cols-3 gap-3 sm:grid-cols-5 sm:gap-5">
-                                    {colorItems.map((item) => (
-                                        <button
-                                            key={item.id}
-                                            type="button"
-                                            disabled={Boolean(claimingBootId)}
-                                            onClick={() => handleColorItem(item)}
-                                            aria-label="Перевірити чобіток"
-                                            className="flex aspect-square min-w-0 cursor-pointer touch-manipulation items-center justify-center rounded-2xl border border-white bg-white/70 p-2 shadow-sm transition-all duration-300 hover:scale-105 hover:border-blue-200 hover:bg-white active:scale-90 disabled:opacity-50 sm:p-4"
-                                        >
-                                            <img
-                                                src="/images/contest-boot.png"
-                                                alt=""
-                                                draggable={false}
-                                                style={{
-                                                    filter: `hue-rotate(${item.hue}deg)`,
-                                                }}
-                                                className="pointer-events-none h-full w-full select-none object-contain drop-shadow-md"
-                                            />
-                                        </button>
-                                    ))}
-                                </div>
-
-                                <div className="mt-5 text-center">
-                                    <span className="inline-flex rounded-full bg-white px-4 py-2 text-xs font-bold text-accent shadow-sm sm:text-sm">
-                                        Залишилося чобітків: {colorItems.length}
-                                    </span>
-                                </div>
-
-                            </section>
-                        )}
-                        {/* Пошук і фільтри */}
                         {/* Пошук і фільтри */}
 
                         <section className="rounded-2xl border border-border bg-surface p-4 shadow-card">

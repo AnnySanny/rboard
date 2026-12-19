@@ -2,7 +2,6 @@
 import { useEffect } from "react";
 import { Heart } from "lucide-react";
 import AnimatedSearchInput from "./AnimatedSearchInput";
-import { useContest } from "../../context/ContestContext";
 const categories = [
   "Усі",
   "Продаж",
@@ -32,12 +31,6 @@ const SearchFilters = ({
   canSeeFavorites = false,
   favoritesRoleLoading = false,
 }) => {
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
 
   // Якщо користувач не має доступу до обраного,
   // скидаємо категорію на "Усі".
@@ -239,26 +232,6 @@ const handleResetFilters = () => {
           <span>Режим Reels</span>
         </button>
       </div>
-      {activeCategory === "Інше" &&
-        canCollectBoots &&
-        !hasFound("k8v3p6dkn4") && (
-          <div className="mt-4 flex w-full justify-center">
-            <button
-              type="button"
-              disabled={Boolean(claimingBootId)}
-              onClick={() => claimItem("k8v3p6dkn4")}
-              aria-label="Забрати чобіток"
-              className="h-24 w-24 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-32 sm:w-32"
-            >
-              <img
-                src="/images/contest-boot.png"
-                alt=""
-                draggable={false}
-                className="h-full w-full object-contain drop-shadow-lg"
-              />
-            </button>
-          </div>
-        )}
     </section>
   );
 };

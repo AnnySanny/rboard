@@ -1,6 +1,5 @@
 
 import { Fragment, useState } from "react";
-import { useContest } from "../../../context/ContestContext";
 import {
     Instagram,
     Facebook,
@@ -116,12 +115,6 @@ export default function ListingContacts({
     variant = "default",
 }) {
 
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
     const [isOpen, setIsOpen] = useState(() =>
         Boolean(hidePhone) ||
         Object.values(value || {}).some(
@@ -398,27 +391,6 @@ ${hidePhone
                                                 </div>
                                             )}
                                         </div>
-
-                                        {contact.key === "whatsapp" &&
-                                            canCollectBoots &&
-                                            !hasFound("w3p8k5n2v6") && (
-                                                <div className="flex justify-center py-2 sm:col-span-2">
-                                                    <button
-                                                        type="button"
-                                                        disabled={Boolean(claimingBootId)}
-                                                        onClick={() => claimItem("w3p8k5n2v6")}
-                                                        aria-label="Забрати чобіток"
-                                                        className="h-16 w-16 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-20 sm:w-20"
-                                                    >
-                                                        <img
-                                                            src="/images/contest-boot.png"
-                                                            alt=""
-                                                            draggable={false}
-                                                            className="h-full w-full object-contain drop-shadow-md"
-                                                        />
-                                                    </button>
-                                                </div>
-                                            )}
 
                                     </Fragment>
                                 );

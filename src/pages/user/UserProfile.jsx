@@ -33,7 +33,6 @@ import ProfileReviews from "../../components/profile/reviews/ProfileReviews";
 import { db } from "../../firebase";
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import useUserPresence from "../../hooks/useUserPresence";
-import { useContest } from "../../context/ContestContext";
 
 export default function UserProfile({
     adminView = false,
@@ -42,12 +41,6 @@ export default function UserProfile({
     const location = useLocation();
 
     const trackedProfileVisitRef = useRef(null);
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
 
 
 
@@ -458,25 +451,6 @@ export default function UserProfile({
                                                         {profile.login || "Користувач RBoard"}
                                                     </h1>
 
-                                                    {!adminView &&
-                                                        canCollectBoots &&
-                                                        !hasFound("t6n2w8k4r9") && (
-                                                            <button
-                                                                type="button"
-                                                                disabled={Boolean(claimingBootId)}
-                                                                onClick={() => claimItem("t6n2w8k4r9")}
-                                                                aria-label="Забрати чобіток"
-                                                                className="h-10 w-10 shrink-0 cursor-pointer transition-transform hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-12 sm:w-12"
-                                                            >
-                                                                <img
-                                                                    src="/images/contest-boot.png"
-                                                                    alt=""
-                                                                    draggable={false}
-                                                                    className="h-full w-full object-contain"
-                                                                />
-                                                            </button>
-                                                        )}
-
                                                 </div>
 
 
@@ -684,26 +658,6 @@ export default function UserProfile({
                                     />
 
                                     <ProfileContacts
-                                        afterContacts={
-                                            !adminView &&
-                                                canCollectBoots &&
-                                                !hasFound("q8n4v6m2k9") ? (
-                                                <button
-                                                    type="button"
-                                                    disabled={Boolean(claimingBootId)}
-                                                    onClick={() => claimItem("q8n4v6m2k9")}
-                                                    aria-label="Забрати чобіток"
-                                                    className="h-10 w-10 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-12 sm:w-12"
-                                                >
-                                                    <img
-                                                        src="/images/contest-boot.png"
-                                                        alt=""
-                                                        draggable={false}
-                                                        className="h-full w-full object-contain drop-shadow-md"
-                                                    />
-                                                </button>
-                                            ) : null
-                                        }
                                         profile={
                                             isOwner
                                                 ? {

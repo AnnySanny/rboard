@@ -77,51 +77,119 @@ exports.handler = async (event) => {
 
     const uid = decoded.uid;
 
-    // Перевіряємо користувача RBoard
-    const userSnapshot = await db
-      .collection("users")
-      .doc(uid)
-      .get();
+    const userRef = db.collection("users").doc(uid);
 
-    if (!userSnapshot.exists) {
-      return jsonResponse(404, {
-        success: false,
-        error: "Профіль користувача не знайдено.",
+    const subscribers = db.collection("telegramSubscribers");
+
+    return await db.runTransaction(async (transaction) => {
+
+      // Перевіряємо користувача RBoard
+      const userSnapshot = await transaction.get(userRef);
+
+      if (!userSnapshot.exists) {
+        return jsonResponse(404, {
+          success: false,
+          error: "Профіль користувача не знайдено.",
+        });
+      }
+
+      const userData = userSnapshot.data();
+
+      // Перевіряємо блокування
+      if (userData.blocked === true) {
+        return jsonResponse(403, {
+          success: false,
+          error: "Акаунт заблоковано.",
+        });
+      }
+
+      // Перевіряємо, чи Telegram уже підключено
+      if (userData.telegramChatId) {
+        return jsonResponse(409, {
+          success: false,
+          error: "Telegram уже підключено.",
+        });
+      }
+
+      // Шукаємо попередні запити цього користувача
+      const requestsSnapshot = await transaction.get(
+        subscribers.where("uid", "==", uid)
+      );
+
+      const now = Date.now();
+
+      // Вибираємо виключно документи прив'язки
+      const requests = requestsSnapshot.docs.filter(
+        (document) =>
+          document.get("type") === "linkRequest" &&
+          /^link_[A-Za-z0-9_-]{32}$/.test(document.id)
+      );
+
+      // Отримуємо термін дії документа
+      const getExpiry = (document) =>
+        document.get("expiresAt")?.toMillis?.() || 0;
+
+      // Шукаємо найновіше чинне посилання
+      const activeRequest = requests
+        .filter(
+          (document) => getExpiry(document) > now + 5000
+        )
+        .sort(
+          (a, b) => getExpiry(b) - getExpiry(a)
+        )[0];
+
+      // Видаляємо прострочені запити та дублікати
+      requests
+        .filter((document) => document !== activeRequest)
+        .slice(0, 400)
+        .forEach((document) => {
+          transaction.delete(document.ref);
+        });
+
+      // Якщо є чинне посилання — повертаємо його
+      if (activeRequest) {
+        return jsonResponse(200, {
+          success: true,
+          telegramUrl:
+            `https://t.me/${BOT_USERNAME}?start=${activeRequest.id}`,
+          expiresAt: getExpiry(activeRequest),
+          serverTime: now,
+        });
+      }
+
+      // Генеруємо новий токен
+      const token = randomBytes(24).toString("base64url");
+
+      const documentId = `link_${token}`;
+
+      const expiresAt = now + TOKEN_LIFETIME_MS;
+
+      // Захист від одночасного створення токенів
+      transaction.update(userRef, {
+        telegramLinkRequestedAt: Timestamp.fromMillis(now),
       });
-    }
 
-    if (userSnapshot.data().blocked === true) {
-      return jsonResponse(403, {
-        success: false,
-        error: "Акаунт заблоковано.",
-      });
-    }
+      // Створюємо новий документ
+      transaction.create(
+        subscribers.doc(documentId),
+        {
+          type: "linkRequest",
+          uid,
+          active: false,
+          createdAt: Timestamp.fromMillis(now),
+          expiresAt: Timestamp.fromMillis(expiresAt),
+        }
+      );
 
-    // Генеруємо криптографічно випадковий токен
-    const token = randomBytes(24).toString("base64url");
-
-    const now = Date.now();
-
-    // Тимчасовий запис у наявній колекції
-    await db
-      .collection("telegramSubscribers")
-      .doc(`link_${token}`)
-      .set({
-        type: "linkRequest",
-        uid,
-        active: false,
-        createdAt: Timestamp.fromMillis(now),
-        expiresAt: Timestamp.fromMillis(
-          now + TOKEN_LIFETIME_MS
-        ),
+      // Повертаємо посилання на сайт
+      return jsonResponse(200, {
+        success: true,
+        telegramUrl:
+          `https://t.me/${BOT_USERNAME}?start=${documentId}`,
+        expiresAt,
+        serverTime: now,
       });
 
-    const telegramUrl =
-      `https://t.me/${BOT_USERNAME}?start=link_${token}`;
-
-    return jsonResponse(200, {
-      success: true,
-      telegramUrl,
     });
   } catch (error) {
     console.error(

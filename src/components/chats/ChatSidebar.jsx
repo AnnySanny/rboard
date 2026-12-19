@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import Swal from "sweetalert2";
 import {
     Search,
@@ -11,12 +11,69 @@ import {
     CircleCheck,
     LoaderCircle,
 } from "lucide-react";
-import { useContest } from "../../context/ContestContext";
 
 
 import { auth } from "../../firebase";
 import { useCurrentUser } from "../../context/CurrentUserContext";
+// Налаштування підключення Telegram
+const TELEGRAM_CACHE_TIME = 10 * 60 * 1000;
+const TELEGRAM_COOLDOWN = 5000;
 
+const getTelegramCacheKey = (uid) =>
+    `rboard_telegram_link_${uid}`;
+
+
+// Видалення кешу
+const clearTelegramCache = (uid) => {
+    try {
+        localStorage.removeItem(getTelegramCacheKey(uid));
+    } catch {
+        // localStorage недоступний
+    }
+};
+
+// Перевірка збереженого посилання
+const getTelegramCache = (uid) => {
+    try {
+        const cached = JSON.parse(
+            localStorage.getItem(getTelegramCacheKey(uid))
+        );
+
+        if (!cached) return null;
+
+        const remaining = cached.expiresAt - Date.now();
+
+        if (
+            remaining > 5000 &&
+            remaining <= TELEGRAM_CACHE_TIME &&
+            typeof cached.url === "string" &&
+            /^https:\/\/t\.me\/RBoard_Rakhiv_Bot\?start=link_[A-Za-z0-9_-]{32}$/.test(cached.url)
+        ) {
+            return cached.url;
+        }
+    } catch {
+        // Пошкоджений або недоступний кеш
+    }
+
+    clearTelegramCache(uid);
+
+    return null;
+};
+
+// Збереження посилання
+const saveTelegramCache = (uid, url, expiresAt) => {
+    try {
+        localStorage.setItem(
+            getTelegramCacheKey(uid),
+            JSON.stringify({
+                url,
+                expiresAt,
+            })
+        );
+    } catch {
+        // Підключення працюватиме без кешу
+    }
+};
 const formatTime = (value) => {
     if (!value) return "";
 
@@ -51,12 +108,6 @@ export default function ChatSidebar({
     className = "",
     showTelegram = true,
 }) {
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
     // Telegram
     const {
         currentUser,
@@ -80,58 +131,130 @@ export default function ChatSidebar({
     const [telegramConnecting, setTelegramConnecting] = useState(false);
     const [telegramError, setTelegramError] = useState("");
     const [telegramDisconnecting, setTelegramDisconnecting] = useState(false);
+    const [telegramCooldown, setTelegramCooldown] = useState(false);
 
+    const telegramRequestRef = useRef(false);
+
+    // Знімаємо блокування через 5 секунд
+    useEffect(() => {
+        if (!telegramCooldown) return;
+
+        const timer = setTimeout(() => {
+            setTelegramCooldown(false);
+        }, TELEGRAM_COOLDOWN);
+
+        return () => clearTimeout(timer);
+    }, [telegramCooldown]);
+
+    // Після успішного підключення очищаємо кеш
+    useEffect(() => {
+        if (currentUser?.uid && profile?.telegramChatId) {
+            clearTelegramCache(currentUser.uid);
+        }
+    }, [currentUser?.uid, profile?.telegramChatId]);
 
     // Підключення Telegram
 
     const handleConnectTelegram = async () => {
-        if (telegramConnecting) return;
+        if (
+            telegramRequestRef.current ||
+            telegramConnecting ||
+            telegramCooldown ||
+            profile?.telegramChatId
+        ) return;
 
         const user = auth.currentUser;
 
-        if (!user) {
+        if (!user || user.uid !== currentUser?.uid) {
             setTelegramError(
                 "Для підключення Telegram потрібно увійти в акаунт."
             );
             return;
         }
 
-        setTelegramConnecting(true);
+        telegramRequestRef.current = true;
+        setTelegramCooldown(true);
         setTelegramError("");
 
+        let telegramTab;
+
         try {
-            const idToken = await user.getIdToken();
+            // Відкриваємо вкладку під час натискання
+            telegramTab = window.open("about:blank", "_blank");
 
-            const response = await fetch(
-                "/.netlify/functions/create-telegram-link",
-                {
-                    method: "POST",
-                    headers: {
-                        Authorization: `Bearer ${idToken}`,
-                    },
+            if (telegramTab) {
+                telegramTab.opener = null;
+            }
+
+            // Спочатку перевіряємо кеш
+            let telegramUrl = getTelegramCache(user.uid);
+
+            // Якщо кешу немає — звертаємося до сервера
+            if (!telegramUrl) {
+                setTelegramConnecting(true);
+
+                const idToken = await user.getIdToken();
+
+                const requestStartedAt = Date.now();
+
+                const response = await fetch(
+                    "/.netlify/functions/create-telegram-link",
+                    {
+                        method: "POST",
+                        headers: {
+                            Authorization: `Bearer ${idToken}`,
+                        },
+                    }
+                );
+
+                const result = await response.json();
+
+                if (
+                    !response.ok ||
+                    !result.success ||
+                    !result.telegramUrl
+                ) {
+                    throw new Error(
+                        result.error || "Не вдалося створити посилання."
+                    );
                 }
-            );
 
-            const result = await response.json();
+                // Перевіряємо, чи не змінився користувач
+                if (auth.currentUser?.uid !== user.uid) {
+                    telegramTab?.close();
+                    return;
+                }
 
-            if (
-                !response.ok ||
-                !result.success ||
-                !result.telegramUrl
-            ) {
-                throw new Error(
-                    result.error || "Не вдалося створити посилання."
+                telegramUrl = result.telegramUrl;
+
+                // Враховуємо термін дії токена на сервері
+                const lifetime =
+                    Number.isFinite(result.expiresAt) &&
+                        Number.isFinite(result.serverTime)
+                        ? Math.min(
+                            TELEGRAM_CACHE_TIME,
+                            result.expiresAt - result.serverTime
+                        )
+                        : TELEGRAM_CACHE_TIME;
+
+                // Зберігаємо посилання в localStorage
+                saveTelegramCache(
+                    user.uid,
+                    telegramUrl,
+                    requestStartedAt + lifetime
                 );
             }
 
-            // Відкриваємо Telegram в окремій вкладці
-            window.open(
-                result.telegramUrl,
-                "_blank",
-                "noopener,noreferrer"
-            );
+            // Відкриваємо Telegram
+            if (telegramTab && !telegramTab.closed) {
+                telegramTab.location.replace(telegramUrl);
+            } else {
+                window.location.assign(telegramUrl);
+            }
 
         } catch (error) {
+            telegramTab?.close();
+
             console.error(
                 "Помилка підключення Telegram:",
                 error
@@ -142,18 +265,18 @@ export default function ChatSidebar({
             );
 
         } finally {
-            // Завжди прибираємо індикатор завантаження
+            telegramRequestRef.current = false;
             setTelegramConnecting(false);
         }
     };
 
 
 
-
     const handleDisconnectTelegram = async () => {
         if (telegramDisconnecting) return;
 
-        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const result = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "warning",
             title: "Відв'язати Telegram?",
             html: `
@@ -177,7 +300,8 @@ export default function ChatSidebar({
 
         if (!result.isConfirmed) return;
 
-        const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const Toast = Swal.mixin({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             toast: true,
             position: "top-end",
             showConfirmButton: false,
@@ -224,6 +348,9 @@ export default function ChatSidebar({
                     data.error || "Не вдалося відв'язати Telegram."
                 );
             }
+
+            // Видаляємо старе посилання з кешу
+            clearTelegramCache(user.uid);
 
             // onSnapshot автоматично оновить статус Telegram
             await Toast.fire({
@@ -312,158 +439,143 @@ export default function ChatSidebar({
                     )}
                 </div>
             </div>
-             {/* Telegram-сповіщення */}
+            {/* Telegram-сповіщення */}
             {showTelegram && (
-            <div className="shrink-0 px-4 py-2.5 sm:px-5">
+                <div className="shrink-0 px-4 py-2.5 sm:px-5">
 
-                {telegramLoading ? (
-                    // Завантаження статусу
-                    <div className="flex items-center gap-3 rounded-xl border border-border bg-muted px-3 py-3">
-                        <LoaderCircle
-                            size={19}
-                            className="animate-spin text-tertiary"
-                        />
-
-                        <p className="text-xs text-tertiary">
-                            Перевіряємо Telegram...
-                        </p>
-                    </div>
-
-                ) : telegramStatus?.connected ? (
-                    // Telegram підключено
-                    <div className="space-y-1.5">
-
-                        {/* Зелений блок */}
-                        <div className="flex items-center gap-3 rounded-xl border border-success-border bg-success-soft/70 px-3 py-3">
-
-                            {/* Іконка */}
-                            <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
-                                <CheckCheck size={20} strokeWidth={2} />
-
-                                {canCollectBoots && !hasFound("e7m3v8k2q6") && (
-                                    <button
-                                        type="button"
-                                        disabled={Boolean(claimingBootId)}
-                                        onClick={(event) => {
-                                            event.stopPropagation();
-                                            claimItem("e7m3v8k2q6");
-                                        }}
-                                        aria-label="Забрати чобіток"
-                                        className="absolute left-1/2 top-1/2 z-10 h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-xl bg-emerald-100 transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-14 sm:w-14"
-                                    >
-                                        <img
-                                            src="/images/contest-boot.png"
-                                            alt=""
-                                            draggable={false}
-                                            className="h-full w-full object-contain drop-shadow-md"
-                                        />
-                                    </button>
-                                )}
-                            </div>
-                            {/* Текст */}
-                            <div className="min-w-0 flex-1">
-                                <p className="text-xs font-bold text-success">
-                                    Telegram підключено
-                                </p>
-
-                                <p className="mt-0.5 text-[11px] leading-4 text-success">
-                                    Сповіщення активовані
-                                </p>
-                            </div>
-
-                            {/* Статус */}
-                            <CircleCheck
+                    {telegramLoading ? (
+                        // Завантаження статусу
+                        <div className="flex items-center gap-3 rounded-xl border border-border bg-muted px-3 py-3">
+                            <LoaderCircle
                                 size={19}
-                                className="shrink-0 text-success"
+                                className="animate-spin text-tertiary"
                             />
 
+                            <p className="text-xs text-tertiary">
+                                Перевіряємо Telegram...
+                            </p>
                         </div>
 
-                        {/* Кнопка відв'язки */}
-                        <div className="flex justify-end">
-                            <button
-                                type="button"
-                                onClick={handleDisconnectTelegram}
-                                disabled={telegramDisconnecting}
-                                className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-tertiary transition hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
-                            >
-                                {telegramDisconnecting ? (
+                    ) : telegramStatus?.connected ? (
+                        // Telegram підключено
+                        <div className="space-y-1.5">
+
+                            {/* Зелений блок */}
+                            <div className="flex items-center gap-3 rounded-xl border border-success-border bg-success-soft/70 px-3 py-3">
+
+                                {/* Іконка */}
+                                <div className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-success-soft text-success">
+                                    <CheckCheck size={20} strokeWidth={2} />
+
+                                </div>
+                                {/* Текст */}
+                                <div className="min-w-0 flex-1">
+                                    <p className="text-xs font-bold text-success">
+                                        Telegram підключено
+                                    </p>
+
+                                    <p className="mt-0.5 text-[11px] leading-4 text-success">
+                                        Сповіщення активовані
+                                    </p>
+                                </div>
+
+                                {/* Статус */}
+                                <CircleCheck
+                                    size={19}
+                                    className="shrink-0 text-success"
+                                />
+
+                            </div>
+
+                            {/* Кнопка відв'язки */}
+                            <div className="flex justify-end">
+                                <button
+                                    type="button"
+                                    onClick={handleDisconnectTelegram}
+                                    disabled={telegramDisconnecting}
+                                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[11px] font-medium text-tertiary transition hover:bg-danger-soft hover:text-danger disabled:cursor-not-allowed disabled:opacity-50"
+                                >
+                                    {telegramDisconnecting ? (
+                                        <LoaderCircle
+                                            size={12}
+                                            className="animate-spin"
+                                        />
+                                    ) : (
+                                        <X size={12} />
+                                    )}
+
+                                    {telegramDisconnecting
+                                        ? "Відв'язуємо..."
+                                        : "Відв'язати Telegram"}
+                                </button>
+                            </div>
+
+                        </div>
+                    ) : (
+
+                        // Telegram не підключено
+                        <button
+                            type="button"
+                            onClick={handleConnectTelegram}
+                            disabled={
+                                telegramConnecting ||
+                                telegramCooldown ||
+                                status !== "ready" ||
+                                !currentUser
+                            }
+                            className="group flex w-full items-center gap-3 rounded-xl border border-accent-border bg-accent-soft/60 px-3 py-3 text-left transition-all duration-200 hover:border-accent-border hover:bg-accent/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+
+                            {/* Іконка */}
+                            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent/20">
+                                {telegramConnecting ? (
                                     <LoaderCircle
-                                        size={12}
+                                        size={19}
                                         className="animate-spin"
                                     />
                                 ) : (
-                                    <X size={12} />
+                                    <Send size={19} strokeWidth={1.8} />
                                 )}
+                            </div>
 
-                                {telegramDisconnecting
-                                    ? "Відв'язуємо..."
-                                    : "Відв'язати Telegram"}
-                            </button>
-                        </div>
+                            {/* Текст */}
+                            <div className="min-w-0 flex-1">
+                                <p className="text-xs font-bold text-primary">
+                                    {telegramConnecting
+                                        ? "Підключаємо Telegram..."
+                                        : "Сповіщення в Telegram"}
+                                </p>
+                                <p className="mt-0.5 text-[11px] font-medium leading-4 text-accent">
+                                    Потрібна підписка на нашого бота.
+                                </p>
+                                <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
+                                    Отримуйте повідомлення прямо в боті
+                                </p>
 
-                    </div>
-                ) : (
+                            </div>
 
-                    // Telegram не підключено
-                    <button
-                        type="button"
-                        onClick={handleConnectTelegram}
-                        disabled={
-                            telegramConnecting ||
-                            status !== "ready" ||
-                            !currentUser
-                        }
-                        className="group flex w-full items-center gap-3 rounded-xl border border-accent-border bg-accent-soft/60 px-3 py-3 text-left transition-all duration-200 hover:border-accent-border hover:bg-accent/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-
-                        {/* Іконка */}
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent transition group-hover:bg-accent/20">
-                            {telegramConnecting ? (
-                                <LoaderCircle
-                                    size={19}
-                                    className="animate-spin"
+                            {/* Стрілка */}
+                            {!telegramConnecting && (
+                                <ChevronRight
+                                    size={18}
+                                    className="shrink-0 text-accent transition-transform group-hover:translate-x-1"
                                 />
-                            ) : (
-                                <Send size={19} strokeWidth={1.8} />
                             )}
-                        </div>
 
-                        {/* Текст */}
-                        <div className="min-w-0 flex-1">
-                            <p className="text-xs font-bold text-primary">
-                                {telegramConnecting
-                                    ? "Підключаємо Telegram..."
-                                    : "Сповіщення в Telegram"}
-                            </p>
+                        </button>
+                    )}
 
-                            <p className="mt-0.5 text-[11px] leading-4 text-tertiary">
-                                Отримуйте повідомлення прямо в боті
-                            </p>
-                        </div>
+                    {/* Помилка */}
+                    {telegramError && (
+                        <p
+                            role="alert"
+                            className="mt-2 text-xs text-danger"
+                        >
+                            {telegramError}
+                        </p>
+                    )}
 
-                        {/* Стрілка */}
-                        {!telegramConnecting && (
-                            <ChevronRight
-                                size={18}
-                                className="shrink-0 text-accent transition-transform group-hover:translate-x-1"
-                            />
-                        )}
-
-                    </button>
-                )}
-
-                {/* Помилка */}
-                {telegramError && (
-                    <p
-                        role="alert"
-                        className="mt-2 text-xs text-danger"
-                    >
-                        {telegramError}
-                    </p>
-                )}
-
-            </div>
+                </div>
             )}
             <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
                 {filteredChats.length === 0 ? (

@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { useContest } from "../../../context/ContestContext";
 const particles = [
     { x: "-18px", y: "-20px", delay: "0s", size: "5px" },
     { x: "8px", y: "-25px", delay: "0.15s", size: "4px" },
@@ -29,12 +28,6 @@ const particles = [
 ];
 
 export default function AddListingButton() {
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
     return (
         <div className="mb-10 flex justify-center">
             <div className="add-listing-wrapper relative">
@@ -71,22 +64,6 @@ export default function AddListingButton() {
                         </span>
                     </Link>
 
-                    {canCollectBoots && !hasFound("b7m2q4k9r1") && (
-                        <button
-                            type="button"
-                            disabled={Boolean(claimingBootId)}
-                            onClick={() => claimItem("b7m2q4k9r1")}
-                            aria-label="Забрати чобіток"
-                            className="flex h-14 w-14 shrink-0 items-center justify-center transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-16 sm:w-16"
-                        >
-                            <img
-                                src="/images/contest-boot.png"
-                                alt=""
-                                draggable={false}
-                                className="h-full w-full object-contain drop-shadow-lg"
-                            />
-                        </button>
-                    )}
                 </div>
             </div>
         </div>

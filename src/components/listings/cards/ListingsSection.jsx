@@ -1,28 +1,13 @@
 import ListingCard from "./ListingCard";
 import RealEstateCard from "../../partners/realEstate/cards/RealEstateCard";
 import ProductCard from "../../partners/retail/cards/ProductCard";
-import { useContest } from "../../../context/ContestContext";
-import { Fragment } from "react";
 const ListingsSection = ({
   listings,
   viewMode,
   onListingClick,
   compact = false,
   canSeeFavorites = false,
-  showFavoriteItem = false,
-  showEndItem = false,
-  hasMoreListings = false,
 }) => {
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
-  const showSectionItem =
-    showEndItem &&
-    canCollectBoots &&
-    !hasFound("n6v9k4r2m8");
   if (!listings.length) {
     return (
       <div className="mt-8 rounded-2xl border border-dashed border-border-strong bg-surface px-6 py-16 text-center">
@@ -43,22 +28,6 @@ const ListingsSection = ({
             </svg>
           </div>
 
-          {canCollectBoots && !hasFound("u5m7c1q8n4") && (
-            <button
-              type="button"
-              disabled={Boolean(claimingBootId)}
-              onClick={() => claimItem("u5m7c1q8n4")}
-              aria-label="Забрати чобіток"
-              className="h-12 w-12 shrink-0 cursor-pointer transition-transform hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-14 sm:w-14"
-            >
-              <img
-                src="/images/contest-boot.png"
-                alt=""
-                draggable={false}
-                className="h-full w-full object-contain"
-              />
-            </button>
-          )}
         </div>
 
         <h2 className="mt-4 text-lg font-bold text-primary">
@@ -84,7 +53,7 @@ const ListingsSection = ({
           }`
       }
     >
-      {listings.map((listing, index) => {
+      {listings.map((listing) => {
         const isRealEstatePartner =
           listing.listingKind === "partner" &&
           listing.partnerType === "real_estate";
@@ -93,8 +62,8 @@ const ListingsSection = ({
           listing.listingKind === "partner" &&
           listing.partnerType === "retail";
 
-        const card = isRealEstatePartner ? (
-          <div className="min-w-0">
+        return isRealEstatePartner ? (
+          <div key={listing.id} className="min-w-0">
             <RealEstateCard
               listing={listing}
               onClick={() => onListingClick(listing)}
@@ -102,7 +71,7 @@ const ListingsSection = ({
             />
           </div>
         ) : isRetailPartner ? (
-          <div className="min-w-0">
+          <div key={listing.id} className="min-w-0">
             <ProductCard
               listing={listing}
               viewMode={viewMode}
@@ -113,6 +82,7 @@ const ListingsSection = ({
           </div>
         ) : (
           <ListingCard
+            key={listing.id}
             listing={listing}
             viewMode={viewMode}
             compact={compact}
@@ -120,84 +90,7 @@ const ListingsSection = ({
             canSeeFavorites={canSeeFavorites}
           />
         );
-
-        return (
-          <Fragment key={listing.id}>
-
-            {showFavoriteItem && index === 0 ? (
-              <div className="relative grid min-w-0">
-                {card}
-
-                {canCollectBoots && !hasFound("g4n7p2v8k6") && (
-                  <button
-                    type="button"
-                    disabled={Boolean(claimingBootId)}
-                    onClick={(event) => {
-                      event.preventDefault();
-                      event.stopPropagation();
-                      claimItem("g4n7p2v8k6");
-                    }}
-                    aria-label="Забрати чобіток"
-                    className="absolute right-2 top-2 z-30 h-14 w-14 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-20 sm:w-20"
-                  >
-                    <img
-                      src="/images/contest-boot.png"
-                      alt=""
-                      draggable={false}
-                      className="h-full w-full object-contain drop-shadow-lg"
-                    />
-                  </button>
-                )}
-              </div>
-            ) : (
-              card
-            )}
-
-            {showSectionItem &&
-              (index + 1) % 10 === 0 &&
-              (index + 1 < listings.length || hasMoreListings) && (
-                <div className="col-span-full flex items-center gap-3 py-3 sm:gap-5">
-                  <div className="h-px flex-1 bg-blue-200" />
-
-                  <span className="shrink-0 rounded-full border border-blue-100 bg-blue-50 px-4 py-2 text-xs font-bold text-accent sm:text-sm">
-                    Чобіток нижче ↓
-                  </span>
-
-                  <div className="h-px flex-1 bg-blue-200" />
-                </div>
-              )}
-
-          </Fragment>
-        );
       })}
-      {showSectionItem && !hasMoreListings && (
-        <div className="col-span-full flex flex-col items-center justify-center gap-3 rounded-3xl border border-blue-100 bg-gradient-to-br from-white via-blue-50 to-indigo-50 px-4 py-8 shadow-sm sm:py-12">
-
-          <h3 className="text-center text-xl font-black text-primary sm:text-2xl">
-            Ти все-таки мене знайшов!
-          </h3>
-
-          <p className="text-center text-sm text-tertiary">
-            Довгенько довелося шукати, правда? 😄
-          </p>
-
-          <button
-            type="button"
-            disabled={Boolean(claimingBootId)}
-            onClick={() => claimItem("n6v9k4r2m8")}
-            aria-label="Забрати чобіток"
-            className="mt-3 h-32 w-32 cursor-pointer touch-manipulation transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-44 sm:w-44"
-          >
-            <img
-              src="/images/contest-boot.png"
-              alt=""
-              draggable={false}
-              className="h-full w-full object-contain drop-shadow-lg"
-            />
-          </button>
-
-        </div>
-      )}
     </section>
   );
 };

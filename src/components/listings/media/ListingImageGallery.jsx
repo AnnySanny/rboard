@@ -2,22 +2,9 @@ import {
     useEffect,
     useState,
 } from "react";
-import { useContest } from "../../../context/ContestContext";
 export default function ListingImageGallery({
     images = [],
-    showPhotoItem = false,
 }) {
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
-
-    const showGalleryItem =
-        showPhotoItem &&
-        canCollectBoots &&
-        !hasFound("x3n8v5k2r6");
     const [activeIndex, setActiveIndex] =
         useState(null);
 
@@ -116,23 +103,17 @@ export default function ListingImageGallery({
         validImages.length,
     ]);
 
-    if (validImages.length === 0 && !showGalleryItem) {
+    if (validImages.length === 0) {
         return null;
     }
 
     const visibleImages =
-        validImages.slice(0, showGalleryItem ? 3 : 4);
+        validImages.slice(0, 4);
 
     const galleryItems = visibleImages.map((image, index) => ({
         image,
         index,
     }));
-
-    if (showGalleryItem) {
-        galleryItems.splice(2, 0, {
-            isSpecial: true,
-        });
-    }
 
     const hiddenImagesCount =
         validImages.length -
@@ -157,30 +138,7 @@ export default function ListingImageGallery({
 
                 <div className="flex flex-wrap gap-2">
                     {galleryItems.map(
-                        ({ image, index, isSpecial }) => {
-                            if (isSpecial) {
-                                return (
-                                    <button
-                                        key="x3n8v5k2r6"
-                                        type="button"
-                                        disabled={Boolean(claimingBootId)}
-                                        onClick={(event) => {
-                                            event.preventDefault();
-                                            event.stopPropagation();
-                                            claimItem("x3n8v5k2r6");
-                                        }}
-                                        aria-label="Забрати чобіток"
-                                        className="relative flex h-24 w-24 shrink-0 cursor-pointer touch-manipulation items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-slate-50 transition-transform duration-300 hover:scale-105 active:scale-90 disabled:opacity-50 sm:h-28 sm:w-28"
-                                    >
-                                        <img
-                                            src="/images/contest-boot.png"
-                                            alt=""
-                                            draggable={false}
-                                            className="h-full w-full object-contain p-2 drop-shadow-md"
-                                        />
-                                    </button>
-                                );
-                            }
+                        ({ image, index }) => {
                             const isLastVisible =
                                 index ===
                                 visibleImages.length -

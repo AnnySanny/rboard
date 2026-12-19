@@ -36,7 +36,6 @@ import {
   CartesianGrid,
 } from "recharts";
 
-import { useContest } from "../../../context/ContestContext";
 
 import {
   getListingDate,
@@ -421,9 +420,6 @@ const DonutChart = ({
   total,
   expanded = false,
   showLegend = true,
-  showBoot = false,
-  onClaimBoot,
-  claimingBootId,
 }) => {
 
   const chartData = data.filter(
@@ -502,52 +498,26 @@ const DonutChart = ({
 
         {/* Центральна кількість */}
 
-        {!showBoot && (
+      <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
 
-          <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
+        <span
+          className={`font-medium tabular-nums tracking-tight text-primary ${expanded
+            ? "text-4xl"
+            : "text-xl"
+            }`}
+        >
 
-            <span
-              className={`font-medium tabular-nums tracking-tight text-primary ${expanded
-                ? "text-4xl"
-                : "text-xl"
-                }`}
-            >
+          {formatNumber(total)}
 
-              {formatNumber(total)}
+        </span>
 
-            </span>
+        <span className="mt-0.5 text-[11px] text-tertiary">
 
-            <span className="mt-0.5 text-[11px] text-tertiary">
+          Оголошень
 
-              Оголошень
+        </span>
 
-            </span>
-
-          </div>
-
-        )}
-
-
-        {showBoot && (
-
-          <button
-            type="button"
-            disabled={Boolean(claimingBootId)}
-            onClick={onClaimBoot}
-            aria-label="Забрати чобіток"
-            className="absolute left-1/2 top-1/2 z-10 h-12 w-12 -translate-x-1/2 -translate-y-1/2 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-14 sm:w-14"
-          >
-
-            <img
-              src="/images/contest-boot.png"
-              alt=""
-              draggable={false}
-              className="h-full w-full object-contain drop-shadow-md"
-            />
-
-          </button>
-
-        )}
+      </div>
 
       </div>
 
@@ -1272,13 +1242,6 @@ const UserListingsStatistics = ({
   onClose,
 }) => {
 
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
-
 
   const [period, setPeriod] =
     useState(30);
@@ -1618,10 +1581,6 @@ const UserListingsStatistics = ({
 ];
 
 
-  const showBoot =
-    canCollectBoots &&
-    !hasFound("l8q3v6n2k7");
-
 
   // ======================================
   // НАЛАШТУВАННЯ МОДАЛЬНИХ ВІКОН
@@ -1750,12 +1709,6 @@ const UserListingsStatistics = ({
           <DonutChart
             data={statistics.typeData}
             total={statistics.total}
-
-            showBoot={showBoot}
-            claimingBootId={claimingBootId}
-            onClaimBoot={() =>
-              claimItem("l8q3v6n2k7")
-            }
           />
 
         </ChartCard>

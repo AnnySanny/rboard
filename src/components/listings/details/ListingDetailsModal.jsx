@@ -443,7 +443,6 @@ const ListingDetailsModal = ({
   relatedCandidates,
   onClose,
   onSelectRelated,
-  showPhotoItem = false,
   preview = false,
   previewProfile = null,
 }) => {
@@ -879,7 +878,6 @@ const ListingDetailsModal = ({
 
             <ListingImageGallery
               images={listing.images}
-              showPhotoItem={!preview && showPhotoItem}
             />
           </section>
 

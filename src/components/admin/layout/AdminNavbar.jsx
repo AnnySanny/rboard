@@ -24,6 +24,8 @@ import {
     Handshake,
     Pin,
     PinOff,
+    Wrench,
+    Database,
 } from "lucide-react";
 import AdminChatBadge from "./AdminChatBadge";
 import Swal from "sweetalert2";
@@ -127,6 +129,18 @@ const menuItems = [
         title: "Логи системи",
         icon: ScrollText,
     },
+    {
+        key: "utilities",
+        to: "/dashboard/utilities",
+        title: "Утиліти",
+        icon: Wrench,
+    },
+    {
+        key: "databaseIndexes",
+        to: "/dashboard/database-indexes",
+        title: "Індекси БД",
+        icon: Database,
+    },
 ];
 const menuGroups = [
     {
@@ -168,6 +182,13 @@ const menuGroups = [
             "statistics",
             "finances",
             "logs",
+        ],
+    },
+    {
+        title: "Утиліти",
+        items: [
+            "utilities",
+            "databaseIndexes",
         ],
     },
     {
@@ -361,22 +382,12 @@ const AdminNavbar = ({
 
             {/* Налаштування */}
 
-            <div className="border-t border-border pt-3">
+            <div className="flex w-full justify-center">
 
-                <p
-                    className={`mb-1.5 h-4 truncate px-3 text-[10px] font-semibold uppercase tracking-wider text-tertiary ${expanded ? "" : "invisible"
-                        }`}
-                >
-                    Налаштування
-                </p>
-
-                <div className="flex w-full justify-center">
-
-                    <ThemeSwitcher mobile={expanded} />
-
-                </div>
+                <ThemeSwitcher mobile={expanded} />
 
             </div>
+
 
         </div>
     );

@@ -1,6 +1,5 @@
 import { useRef, useState } from "react";
 import Swal from "sweetalert2";
-import { useContest } from "../../../context/ContestContext";
 const MAX_IMAGES = 10;
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
@@ -12,12 +11,6 @@ export default function ListingImageUploader({
     const inputRef = useRef(null);
     const [isDragging, setIsDragging] =
         useState(false);
-    const {
-        canCollectBoots,
-        hasFound,
-        claimItem,
-        claimingBootId,
-    } = useContest();
     const processImages = async (files) => {
         const selectedFiles = Array.from(
             files || []
@@ -347,27 +340,6 @@ export default function ListingImageUploader({
                                         Головне
                                     </span>
                                 )}
-                                {index === 1 &&
-                                    canCollectBoots &&
-                                    !hasFound("q7v3n9c2l6") && (
-                                        <button
-                                            type="button"
-                                            disabled={Boolean(claimingBootId)}
-                                            onClick={(event) => {
-                                                event.stopPropagation();
-                                                claimItem("q7v3n9c2l6");
-                                            }}
-                                            aria-label="Забрати чобіток"
-                                            className="absolute top-1 left-1 z-10 h-12 w-12 cursor-pointer transition-transform hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-14 sm:w-14"
-                                        >
-                                            <img
-                                                src="/images/contest-boot.png"
-                                                alt=""
-                                                draggable={false}
-                                                className="h-full w-full object-contain drop-shadow-md"
-                                            />
-                                        </button>
-                                    )}
                                 <button
                                     type="button"
                                     onClick={() =>

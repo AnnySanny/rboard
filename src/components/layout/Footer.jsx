@@ -2,17 +2,9 @@
 import { Link, useNavigate } from "react-router-dom";
 
 import { useCurrentUser } from "../../context/CurrentUserContext";
-import { useContest } from "../../context/ContestContext";
 const Footer = () => {
   const navigate = useNavigate();
 
-
-  const {
-    canCollectBoots,
-    hasFound,
-    claimItem,
-    claimingBootId,
-  } = useContest();
 
   const { status } = useCurrentUser();
 
@@ -76,22 +68,6 @@ const Footer = () => {
           >
             rakhivboardinfo@gmail.com
           </a>
-          {canCollectBoots && !hasFound("m8k4s2p9v7") && (
-            <button
-              type="button"
-              disabled={Boolean(claimingBootId)}
-              onClick={() => claimItem("m8k4s2p9v7")}
-              aria-label="Забрати чобіток"
-              className="h-7 w-7 shrink-0 cursor-pointer transition-transform duration-300 hover:scale-110 active:scale-90 disabled:opacity-50 sm:h-8 sm:w-8"
-            >
-              <img
-                src="/images/contest-boot.png"
-                alt=""
-                draggable={false}
-                className="h-full w-full object-contain drop-shadow-md"
-              />
-            </button>
-          )}
         </div>
       </div>
 

@@ -20,6 +20,7 @@ import UserAccessWatcher from "./components/system/UserAccessWatcher";
 import NetworkStatus from "./components/system/NetworkStatus";
 import AdminRealEstateEdit from "./pages/admin/listings/AdminRealEstateEdit";
 import AdminProductEdit from "./pages/admin/listings/AdminProductEdit";
+import MobileBottomNav from "./components/layout/MobileBottomNav";
 // Публічні сторінки
 const About = lazy(() =>
   import("./pages/public/About")
@@ -353,7 +354,6 @@ const App = () => {
                 }
               />
 
-
               {/* ==============================
               ЗАХИЩЕНА АДМІН-ПАНЕЛЬ
           ============================== */}
@@ -499,6 +499,7 @@ const App = () => {
               />
 
             </Routes>
+            <MobileBottomNav />
           </Suspense>
         </ChatNotificationsProvider>
       </UserAccessWatcher>

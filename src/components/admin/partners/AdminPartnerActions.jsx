@@ -6,6 +6,8 @@ import {
     Unlink,
     RotateCcw,
     Trash2,
+    Eye,
+    EyeOff,
 } from "lucide-react";
 
 
@@ -44,6 +46,7 @@ const AdminPartnerActions = ({
     onPausePartnership,
     onSettings,
     onDeletePartner,
+    onTogglePublicVisibility,
 }) => {
 
     const isPaused =
@@ -56,7 +59,7 @@ const AdminPartnerActions = ({
 
         <div className={
             mobile
-                ? "grid grid-cols-5 gap-2"
+                ? "grid grid-cols-6 gap-2"
                 : "flex items-center justify-end gap-1.5"
         }>
 
@@ -81,7 +84,26 @@ const AdminPartnerActions = ({
                 onClick={() => onSettings(partner)}
                 color="border-border bg-muted text-secondary hover:border-accent-border hover:bg-accent-soft hover:text-accent"
             />
-
+            <ActionButton
+                Icon={
+                    partner.hiddenFromPublicPartners
+                        ? Eye
+                        : EyeOff
+                }
+                title={
+                    partner.hiddenFromPublicPartners
+                        ? "Показати на сторінці партнерів"
+                        : "Приховати зі сторінки партнерів"
+                }
+                mobile={mobile}
+                disabled={!onTogglePublicVisibility}
+                onClick={() => onTogglePublicVisibility(partner)}
+                color={
+                    partner.hiddenFromPublicPartners
+                        ? "border-warning-border bg-warning-soft text-warning"
+                        : "border-border bg-muted text-secondary hover:border-accent-border hover:text-accent"
+                }
+            />
             {/* Пауза */}
 
             <ActionButton

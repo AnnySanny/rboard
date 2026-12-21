@@ -220,6 +220,10 @@ const Navbar = () => {
             : "text-secondary dark:text-primary dark:text-primary hover:bg-slate-100 dark:hover:bg-hover hover:text-accent"
         }`;
 
+    const mobileDuplicateNavLinkClass = (props) =>
+        `${mobileNavLinkClass(props)} rboard-mobile-nav-duplicate`;
+
+
     // Збори — десктопне меню
     const fundraiserNavClass = ({ isActive }) =>
         `fundraiser-link ${isActive ? "fundraiser-link--active" : ""}`;
@@ -287,15 +291,31 @@ const Navbar = () => {
             setShowRegister(true);
         };
 
+        const handleOpenLogin = () => {
+            setShowMobileMenu(false);
+            setShowRegister(false);
+            setShowLogin(true);
+        };
+
         window.addEventListener(
             "rboard:open-register",
             handleOpenRegister
+        );
+
+        window.addEventListener(
+            "rboard:open-login",
+            handleOpenLogin
         );
 
         return () => {
             window.removeEventListener(
                 "rboard:open-register",
                 handleOpenRegister
+            );
+
+            window.removeEventListener(
+                "rboard:open-login",
+                handleOpenLogin
             );
         };
     }, []);
@@ -941,7 +961,7 @@ const Navbar = () => {
                                         to="/"
                                         end
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center gap-2">
                                             <House size={17} />
@@ -952,7 +972,7 @@ const Navbar = () => {
                                     <NavLink
                                         to="/create-listing"
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center gap-2">
                                             <Plus size={17} />
@@ -963,7 +983,7 @@ const Navbar = () => {
                                     <NavLink
                                         to="/user/listings"
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center gap-2">
                                             <ClipboardList size={17} />
@@ -974,7 +994,7 @@ const Navbar = () => {
                                     <NavLink
                                         to="/user/chats"
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center justify-between gap-3">
 
@@ -1041,7 +1061,7 @@ const Navbar = () => {
                                     <NavLink
                                         to="/user/profile"
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center gap-2">
                                             <User size={17} />
@@ -1077,7 +1097,7 @@ const Navbar = () => {
                                         to="/"
                                         end
                                         onClick={closeMobileMenu}
-                                        className={mobileNavLinkClass}
+                                        className={mobileDuplicateNavLinkClass}
                                     >
                                         <span className="flex items-center gap-2">
                                             <LayoutList size={17} />

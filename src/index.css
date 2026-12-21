@@ -1,48 +1,67 @@
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 @import "yet-another-react-lightbox/styles.css";
 @import "yet-another-react-lightbox/plugins/captions.css";
 @import "yet-another-react-lightbox/plugins/thumbnails.css";
+
 body {
-  margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
-    'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
-    sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen',
+        'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue',
+        sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
 }
 
 code {
-  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
-    monospace;
+    font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+        monospace;
 }
+
 @keyframes fade-in-out {
-  0% { opacity: 0; transform: translateY(-10px) translateX(-50%); }
-  10% { opacity: 1; transform: translateY(0) translateX(-50%); }
-  90% { opacity: 1; }
-  100% { opacity: 0; transform: translateY(-10px) translateX(-50%); }
+    0% {
+        opacity: 0;
+        transform: translateY(-10px) translateX(-50%);
+    }
+
+    10% {
+        opacity: 1;
+        transform: translateY(0) translateX(-50%);
+    }
+
+    90% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translateY(-10px) translateX(-50%);
+    }
 }
 
 .animate-fade-in-out {
-  animation: fade-in-out 4s ease-in-out forwards;
+    animation: fade-in-out 4s ease-in-out forwards;
 }
+
 @keyframes flow {
-  0% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
-  100% {
-    background-position: 0% 50%;
-  }
+    0% {
+        background-position: 0% 50%;
+    }
+
+    50% {
+        background-position: 100% 50%;
+    }
+
+    100% {
+        background-position: 0% 50%;
+    }
 }
 
 .animate-flow {
-  animation: flow 15s ease-in-out infinite;
+    animation: flow 15s ease-in-out infinite;
 }
+
 /* =========================================
    ADD LISTING BUTTON — PARTICLE ANIMATION
    ========================================= */
@@ -85,18 +104,11 @@ code {
     opacity: 0;
 
     transform:
-        translate(
-            var(--particle-x),
-            var(--particle-y)
-        )
-        scale(0);
+        translate(var(--particle-x),
+            var(--particle-y)) scale(0);
 
     animation:
-        add-listing-particle-fizz
-        2.4s
-        var(--particle-delay)
-        ease-out
-        infinite;
+        add-listing-particle-fizz 2.4s var(--particle-delay) ease-out infinite;
 
     will-change:
         transform,
@@ -112,32 +124,28 @@ code {
     background: #2563eb;
 
     box-shadow:
-        0 0 8px
-        rgba(37, 99, 235, 0.25);
+        0 0 8px rgba(37, 99, 235, 0.25);
 }
 
 .particle-2 {
     background: #3b82f6;
 
     box-shadow:
-        0 0 8px
-        rgba(59, 130, 246, 0.25);
+        0 0 8px rgba(59, 130, 246, 0.25);
 }
 
 .particle-3 {
     background: #60a5fa;
 
     box-shadow:
-        0 0 8px
-        rgba(96, 165, 250, 0.25);
+        0 0 8px rgba(96, 165, 250, 0.25);
 }
 
 .particle-4 {
     background: #93c5fd;
 
     box-shadow:
-        0 0 8px
-        rgba(147, 197, 253, 0.3);
+        0 0 8px rgba(147, 197, 253, 0.3);
 }
 
 
@@ -146,87 +154,54 @@ code {
    ========================================= */
 
 @keyframes add-listing-particle-fizz {
+
     0%,
     38% {
         opacity: 0;
 
         transform:
-            translate(
-                var(--particle-x),
-                var(--particle-y)
-            )
-            scale(0);
+            translate(var(--particle-x),
+                var(--particle-y)) scale(0);
     }
 
     48% {
         opacity: 0.9;
 
         transform:
-            translate(
-                var(--particle-x),
-                var(--particle-y)
-            )
-            scale(1);
+            translate(var(--particle-x),
+                var(--particle-y)) scale(1);
     }
 
     62% {
         opacity: 0.8;
 
         transform:
-            translate(
-                calc(
-                    var(--particle-x) * 1.05
-                ),
-                calc(
-                    var(--particle-y) * 1.08
-                )
-            )
-            scale(1.12);
+            translate(calc(var(--particle-x) * 1.05),
+                calc(var(--particle-y) * 1.08)) scale(1.12);
     }
 
     72% {
         opacity: 0.55;
 
         transform:
-            translate(
-                calc(
-                    var(--particle-x) * 1.1
-                ),
-                calc(
-                    var(--particle-y) * 1.16
-                )
-            )
-            scale(0.9);
+            translate(calc(var(--particle-x) * 1.1),
+                calc(var(--particle-y) * 1.16)) scale(0.9);
     }
 
     84% {
         opacity: 0;
 
         transform:
-            translate(
-                calc(
-                    var(--particle-x) * 1.18
-                ),
-                calc(
-                    var(--particle-y) * 1.25
-                )
-            )
-            scale(0.25);
+            translate(calc(var(--particle-x) * 1.18),
+                calc(var(--particle-y) * 1.25)) scale(0.25);
     }
 
     100% {
         opacity: 0;
 
         transform:
-            translate(
-                calc(
-                    var(--particle-x) * 1.18
-                ),
-                calc(
-                    var(--particle-y) * 1.25
-                )
-            )
-            scale(0);
+            translate(calc(var(--particle-x) * 1.18),
+                calc(var(--particle-y) * 1.25)) scale(0);
     }
 }
 
@@ -250,8 +225,7 @@ code {
    ПРИ НАВЕДЕННІ ЧАСТИНКИ ЗНИКАЮТЬ
    ========================================= */
 
-.add-listing-wrapper:hover
-.add-listing-particle {
+.add-listing-wrapper:hover .add-listing-particle {
     animation-play-state: paused;
 
     opacity: 0;
@@ -276,6 +250,7 @@ code {
         transform: none;
     }
 }
+
 /* ========================================
    RBoard — кнопка благодійних зборів
 ======================================== */
@@ -329,8 +304,8 @@ code {
 
 /* Наведення — заливка піднімається знизу */
 .fundraiser-link:hover {
-color: rgb(var(--color-on-brand));
-box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
+    color: rgb(var(--color-on-brand));
+    box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 }
 
 .fundraiser-link:hover::before {
@@ -339,8 +314,8 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 
 /* Активна сторінка */
 .fundraiser-link--active {
-color: rgb(var(--color-on-brand));
-box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
+    color: rgb(var(--color-on-brand));
+    box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 }
 
 .fundraiser-link--active::before {
@@ -363,6 +338,7 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 
 /* Менше анімації за системним налаштуванням */
 @media (prefers-reduced-motion: reduce) {
+
     .fundraiser-link,
     .fundraiser-link::before {
         transition: none;
@@ -373,35 +349,35 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 /* Скролбар модального вікна оголошення */
 
 .listing-modal-scroll {
-  scrollbar-width: thin;
-  scrollbar-color: #94a3b8 transparent;
+    scrollbar-width: thin;
+    scrollbar-color: #94a3b8 transparent;
 }
 
 /* Ширина скролбара */
 .listing-modal-scroll::-webkit-scrollbar {
-  width: 6px;
+    width: 6px;
 }
 
 /* Прозора доріжка */
 .listing-modal-scroll::-webkit-scrollbar-track {
-  background: transparent;
-  margin-block: 18px;
+    background: transparent;
+    margin-block: 18px;
 }
 
 /* Повзунок */
 .listing-modal-scroll::-webkit-scrollbar-thumb {
-  background: #94a3b8;
-  border-radius: 9999px;
+    background: #94a3b8;
+    border-radius: 9999px;
 }
 
 /* При наведенні */
 .listing-modal-scroll::-webkit-scrollbar-thumb:hover {
-  background: #2563eb;
+    background: #2563eb;
 }
 
 /* Приховуємо стандартні стрілки */
 .listing-modal-scroll::-webkit-scrollbar-button {
-  display: none;
+    display: none;
 }
 
 
@@ -409,14 +385,12 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 /* Плавний синій перелив тексту партнерства */
 .partner-gradient-text {
     display: inline-block;
-    background: linear-gradient(
-        110deg,
-        #1d4ed8 0%,
-        #2563eb 25%,
-        #38bdf8 45%,
-        #2563eb 65%,
-        #1d4ed8 100%
-    );
+    background: linear-gradient(110deg,
+            #1d4ed8 0%,
+            #2563eb 25%,
+            #38bdf8 45%,
+            #2563eb 65%,
+            #1d4ed8 100%);
     background-size: 250% 100%;
     background-clip: text;
     -webkit-background-clip: text;
@@ -424,17 +398,16 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
     -webkit-text-fill-color: transparent;
     animation: partnerGradient 4s ease-in-out infinite;
 }
+
 /* Партнерство — темна тема */
 
 :root.dark .partner-gradient-text {
-    background-image: linear-gradient(
-        110deg,
-        rgb(var(--color-accent)) 0%,
-        #93c5fd 25%,
-        #38bdf8 45%,
-        #93c5fd 65%,
-        rgb(var(--color-accent)) 100%
-    );
+    background-image: linear-gradient(110deg,
+            rgb(var(--color-accent)) 0%,
+            #93c5fd 25%,
+            #38bdf8 45%,
+            #93c5fd 65%,
+            rgb(var(--color-accent)) 100%);
 }
 
 :root.dark .partner-gradient-text:hover,
@@ -443,8 +416,11 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
     color: rgb(var(--color-accent));
     -webkit-text-fill-color: rgb(var(--color-accent));
 }
+
 @keyframes partnerGradient {
-    0%, 100% {
+
+    0%,
+    100% {
         background-position: 0% 50%;
     }
 
@@ -458,6 +434,7 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
         animation: none;
     }
 }
+
 .partner-gradient-text:hover,
 .group:focus-visible .partner-gradient-text {
     animation: none;
@@ -471,26 +448,28 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 /* Прокручування довгих імен користувачів */
 
 @keyframes user-name-scroll {
-  0%, 15% {
-    transform: translateX(0);
-  }
 
-  85%, 100% {
-    transform: translateX(var(--name-overflow));
-  }
+    0%,
+    15% {
+        transform: translateX(0);
+    }
+
+    85%,
+    100% {
+        transform: translateX(var(--name-overflow));
+    }
 }
 
 .user-name-scroll {
-  animation: user-name-scroll
-    var(--name-duration, 3s)
-    ease-in-out infinite alternate;
+    animation: user-name-scroll var(--name-duration, 3s) ease-in-out infinite alternate;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .user-name-scroll {
-    animation: none;
-  }
+    .user-name-scroll {
+        animation: none;
+    }
 }
+
 /* Скролбар деталей власних оголошень — темна тема */
 
 .dark .managed-listing-scroll {
@@ -518,4 +497,57 @@ box-shadow: 0 4px 12px rgb(var(--color-brand) / 0.15);
 
 .dark .managed-listing-scroll::-webkit-scrollbar-button {
     display: none;
+}
+
+
+/* =========================================
+   MOBILE BOTTOM NAVIGATION
+   ========================================= */
+
+@media (max-width: 639px) {
+
+    .rboard-mobile-nav {
+        padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    #root:has(.rboard-mobile-nav) {
+        padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+    }
+
+    body:has([aria-modal="true"],
+        .swal2-container,
+        [data-hide-mobile-nav],
+        input:focus,
+        textarea:focus,
+        [contenteditable="true"]:focus) .rboard-mobile-nav {
+        display: none;
+    }
+
+    /* Прибираємо дублікати навігації */
+
+    body:has(.rboard-mobile-nav) .rboard-mobile-nav-duplicate {
+        display: none;
+    }
+
+    /* Піднімаємо кнопку повернення нагору */
+
+    body:has(.rboard-mobile-nav) .rboard-scroll-top {
+        bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Адаптуємо висоту списку чатів */
+
+    body:has(.rboard-mobile-nav) .rboard-mobile-chat-panel:not([data-hide-mobile-nav]) {
+        height: min(750px,
+                calc(100dvh - 214px - env(safe-area-inset-bottom, 0px)));
+
+        min-height: 0;
+    }
+
+    /* Прибираємо зайвий нижній відступ
+   у відкритому діалозі */
+
+    #root:has(.rboard-mobile-nav):has(.rboard-mobile-chat-panel[data-hide-mobile-nav]) {
+        padding-bottom: 0;
+    }
 }

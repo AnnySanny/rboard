@@ -11,6 +11,10 @@ import {
     doc,
     runTransaction,
     serverTimestamp,
+    setDoc,
+    onSnapshot,
+    arrayUnion,
+    arrayRemove,
 } from "firebase/firestore";
 import Swal from "sweetalert2";
 
@@ -69,7 +73,8 @@ import {
 
 
 const PARTNERS_PER_PAGE = 20;
-const PartnerToast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+const PartnerToast = Swal.mixin({
+    background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -207,7 +212,14 @@ const PartnerCounter = ({
 const AdminPartners = () => {
 
     const [partners, setPartners] = useState([]);
+    const [hiddenPartnerUids, setHiddenPartnerUids] =
+        useState([]);
 
+    const [visibilityReady, setVisibilityReady] =
+        useState(false);
+
+    const [visibilitySaving, setVisibilitySaving] =
+        useState(false);
     const [loading, setLoading] = useState(true);
 
     const [loadError, setLoadError] = useState("");
@@ -247,7 +259,26 @@ const AdminPartners = () => {
         useState(null);
 
     const adminUid = auth.currentUser?.uid;
+    useEffect(() => {
+        if (!adminUid) return;
 
+        setVisibilityReady(false);
+
+        return onSnapshot(
+            doc(db, "publicSettings", "partnerVisibility"),
+            (snapshot) => {
+                setHiddenPartnerUids(
+                    snapshot.data()?.hiddenPartnerUids || []
+                );
+
+                setVisibilityReady(true);
+            },
+            (error) => {
+                console.error(error);
+                setVisibilityReady(false);
+            }
+        );
+    }, [adminUid]);
 
     // =====================================
     // ЗАВАНТАЖЕННЯ ПАРТНЕРІВ
@@ -648,11 +679,16 @@ const AdminPartners = () => {
         (safePage - 1) * PARTNERS_PER_PAGE;
 
     const visiblePartners =
-        filteredPartners.slice(
-            startIndex,
-            startIndex + PARTNERS_PER_PAGE
-        );
-
+        filteredPartners
+            .slice(
+                startIndex,
+                startIndex + PARTNERS_PER_PAGE
+            )
+            .map((partner) => ({
+                ...partner,
+                hiddenFromPublicPartners:
+                    hiddenPartnerUids.includes(partner.ownerUid),
+            }));
 
     // Зміна фільтра з поверненням на першу сторінку
 
@@ -822,6 +858,42 @@ const AdminPartners = () => {
         setSelectedPartnerId(partner.id);
 
     };
+    const handleTogglePublicVisibility = async (partner) => {
+        if (!visibilityReady || visibilitySaving) return;
+
+        const isHidden = partner.hiddenFromPublicPartners;
+
+        try {
+            setVisibilitySaving(true);
+
+            await setDoc(
+                doc(db, "publicSettings", "partnerVisibility"),
+                {
+                    hiddenPartnerUids: isHidden
+                        ? arrayRemove(partner.ownerUid)
+                        : arrayUnion(partner.ownerUid),
+                },
+                { merge: true }
+            );
+
+            PartnerToast.fire({
+                icon: "success",
+                title: isHidden
+                    ? "Партнера відображено"
+                    : "Партнера приховано",
+            });
+
+        } catch (error) {
+            console.error(error);
+
+            PartnerToast.fire({
+                icon: "error",
+                title: "Не вдалося змінити видимість партнера",
+            });
+        } finally {
+            setVisibilitySaving(false);
+        }
+    };
     const handlePausePartnership = async (partner) => {
 
         if (
@@ -835,7 +907,8 @@ const AdminPartners = () => {
         const isPaused =
             partner.statusKey === "paused";
 
-        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const confirmation = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: isPaused ? "question" : "warning",
 
@@ -921,7 +994,8 @@ const AdminPartners = () => {
             return;
         }
 
-        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const confirmation = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: "warning",
 
@@ -937,9 +1011,9 @@ const AdminPartners = () => {
 
             confirmButtonColor: "#dc2626",
 
-             cancelButtonColor: "#2861ed",
+            cancelButtonColor: "#2861ed",
 
-           
+
 
         });
 
@@ -1077,7 +1151,8 @@ const AdminPartners = () => {
         const enabled =
             partner.statusKey === "terminated";
 
-        const confirmation = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const confirmation = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
 
             icon: enabled ? "question" : "warning",
 
@@ -1498,6 +1573,11 @@ const AdminPartners = () => {
                             onSettings={handlePartnerSettings}
                             onDeletePartner={handleDeletePartner}
                             onPausePartnership={handlePausePartnership}
+                            onTogglePublicVisibility={
+                                visibilityReady && !visibilitySaving
+                                    ? handleTogglePublicVisibility
+                                    : undefined
+                            }
                         />
 
 
@@ -1516,6 +1596,11 @@ const AdminPartners = () => {
                                         onSettings={handlePartnerSettings}
                                         onDeletePartner={handleDeletePartner}
                                         onPausePartnership={handlePausePartnership}
+                                        onTogglePublicVisibility={
+                                            visibilityReady && !visibilitySaving
+                                                ? handleTogglePublicVisibility
+                                                : undefined
+                                        }
                                     />
 
                                 )

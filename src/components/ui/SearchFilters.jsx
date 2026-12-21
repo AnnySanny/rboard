@@ -69,7 +69,7 @@ const handleResetFilters = () => {
 };
 
   return (
-    <section className="mt-9">
+    <section className="mt-9 scroll-mt-24 " id="home-search">
       {/* Пошук */}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         {/* Пошук */}

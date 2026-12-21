@@ -23,6 +23,7 @@ import PartnerAdministration from "../../components/partners/services/PartnerAdm
 const PARTNER_CREATE_PATHS = {
     real_estate: "/user/partner/create/real-estate",
     retail: "/user/partner/create/retail",
+    web_development: "/user/profile",
 };
 const PARTNERSHIP_STATUSES = {
     active: {
@@ -46,6 +47,7 @@ export default function PartnerDashboard({ partnerType }) {
     const navigate = useNavigate();
 
     const createPath = PARTNER_CREATE_PATHS[partnerType];
+
     const [services, setServices] = useState({});
     const [partnershipStatus, setPartnershipStatus] =
         useState(null);
@@ -133,6 +135,8 @@ export default function PartnerDashboard({ partnerType }) {
         };
 
     }, [uid, partnerType]);
+
+
     return (
 
         <div className="flex min-h-screen flex-col bg-page">
@@ -207,7 +211,7 @@ export default function PartnerDashboard({ partnerType }) {
                         </section>
 
 
-                        {/* СТВОРЕННЯ ОГОЛОШЕННЯ */}
+                        {/* СТВОРЕННЯ ОГОЛОШЕНЬ ТА ПОРТФОЛІО */}
 
                         <div className="mx-auto w-fit max-w-full">
 
@@ -221,6 +225,8 @@ export default function PartnerDashboard({ partnerType }) {
                             />
 
                         </div>
+
+
                         {/* ДОДАТКОВІ ПАРТНЕРСЬКІ ПОСЛУГИ */}
 
                         <section className="space-y-3">

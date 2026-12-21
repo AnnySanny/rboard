@@ -5,6 +5,7 @@ import {
 import {
     useNavigate,
     useParams,
+    useLocation,
 } from "react-router-dom";
 
 import ListingDetailsSkeleton from "../../components/listings/details/ListingDetailsSkeleton";
@@ -63,6 +64,10 @@ const isListingActive = (expiresAt) => {
 };
 const Home = () => {
     const navigate = useNavigate();
+    const location = useLocation();
+    const mobileNavAction = location.state?.mobileNavAction;
+
+
     const {
         listingId,
         categorySlug,
@@ -177,7 +182,56 @@ const Home = () => {
         isListingActive,
     });
 
+    useEffect(() => {
+        if (!mobileNavAction || !feedEnabled) return;
 
+        if (mobileNavAction === "reels" && loading) {
+            return;
+        }
+
+        if (mobileNavAction === "home") {
+            setActiveCategory("Усі");
+
+            window.scrollTo({
+                top: 0,
+                behavior: "smooth",
+            });
+        }
+
+        if (mobileNavAction === "search") {
+            document
+                .getElementById("home-search")
+                ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start",
+                });
+        }
+
+        if (mobileNavAction === "reels") {
+            const hasReels = listings.some(
+                (item) => item.listingKind !== "partner"
+            );
+
+            if (!loadError && hasReels) {
+                setIsReelsOpen(true);
+            }
+        }
+
+        navigate(location.pathname + location.search, {
+            replace: true,
+            state: null,
+        });
+
+    }, [
+        mobileNavAction,
+        feedEnabled,
+        loading,
+        loadError,
+        listings,
+        location.pathname,
+        location.search,
+        navigate,
+    ]);
     const {
         selectedListing,
         directListingState,

@@ -164,6 +164,145 @@ export const RAKHIV_DISTRICT_PLACES = [
         type: "село",
         community: "Ясінянська",
     },
+    // Солотвинська громада
+    {
+        id: "solotvyno",
+        name: "Солотвино",
+        type: "селище",
+        community: "Солотвинська",
+    },
+    {
+        id: "nyzhnia-apsha",
+        name: "Нижня Апша",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "bila-tserkva",
+        name: "Біла Церква",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "hlybokyi-potik",
+        name: "Глибокий Потік",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "dobrik",
+        name: "Добрік",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "pechera",
+        name: "Печера",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "podishor",
+        name: "Подішор",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "serednie-vodiane",
+        name: "Середнє Водяне",
+        type: "село",
+        community: "Солотвинська",
+    },
+    {
+        id: "topchyno",
+        name: "Топчино",
+        type: "село",
+        community: "Солотвинська",
+    },
+
+    // Тересвянська громада
+    {
+        id: "teresva",
+        name: "Тересва",
+        type: "селище",
+        community: "Тересвянська",
+    },
+    {
+        id: "hrushovo",
+        name: "Грушово",
+        type: "село",
+        community: "Тересвянська",
+    },
+    {
+        id: "kryva",
+        name: "Крива",
+        type: "село",
+        community: "Тересвянська",
+    },
+
+    // Бедевлянська громада
+    {
+        id: "bedevlia",
+        name: "Бедевля",
+        type: "село",
+        community: "Бедевлянська",
+    },
+    {
+        id: "bilovartsi",
+        name: "Біловарці",
+        type: "село",
+        community: "Бедевлянська",
+    },
+    {
+        id: "hlynianyi",
+        name: "Глиняний",
+        type: "село",
+        community: "Бедевлянська",
+    },
+    {
+        id: "dibrivka",
+        name: "Дібрівка",
+        type: "село",
+        community: "Бедевлянська",
+    },
+    {
+        id: "runia",
+        name: "Руня",
+        type: "село",
+        community: "Бедевлянська",
+    },
+
+    // Тячівська громада
+    {
+        id: "tiachiv",
+        name: "Тячів",
+        type: "місто",
+        community: "Тячівська",
+    },
+    {
+        id: "lazy",
+        name: "Лази",
+        type: "село",
+        community: "Тячівська",
+    },
+    {
+        id: "okruhla",
+        name: "Округла",
+        type: "село",
+        community: "Тячівська",
+    },
+    {
+        id: "ruske-pole",
+        name: "Руське Поле",
+        type: "село",
+        community: "Тячівська",
+    },
+    {
+        id: "tiachivka",
+        name: "Тячівка",
+        type: "село",
+        community: "Тячівська",
+    },
 ];
 
 export default function CityAutocomplete({
@@ -292,8 +431,8 @@ export default function CityAutocomplete({
                     placeholder="Наприклад: Рахів, Білин, Ясіня"
                     autoComplete="off"
                     className={`w-full rounded-xl border bg-input px-4 py-3 text-sm text-primary outline-none transition placeholder:text-placeholder focus:ring-4 ${error
-                            ? "border-danger/60 focus:border-danger focus:ring-danger/15"
-                            : "border-border focus:border-accent focus:ring-accent/20"
+                        ? "border-danger/60 focus:border-danger focus:ring-danger/15"
+                        : "border-border focus:border-accent focus:ring-accent/20"
                         }`}
                 />
             </div>

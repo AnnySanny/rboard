@@ -1843,7 +1843,12 @@ function UserChatsContent({
                         </div>
                     )}
 
-                    <div className="flex h-[min(750px,calc(100dvh-150px))] min-h-[450px] overflow-hidden rounded-2xl border border-border bg-surface shadow-card sm:rounded-3xl">
+                    <div
+                        data-hide-mobile-nav={
+                            mobileChatOpen ? "" : undefined
+                        }
+                        className="rboard-mobile-chat-panel flex h-[min(750px,calc(100dvh-150px))] min-h-[450px] overflow-hidden rounded-2xl border border-border bg-surface shadow-card sm:rounded-3xl"
+                    >
                         <ChatSidebar
                             chats={chats}
                             selectedChatId={selectedChatId}
@@ -1883,7 +1888,7 @@ function UserChatsContent({
                                 }
 
                                 loadingOlderMessages={loadingOlderMessages}
-
+                                currentUserAvatarUrl={currentProfile?.avatarUrl || null}
                                 onLoadOlderMessages={handleLoadOlderMessages}
                                 onReactMessage={handleReactMessage}
                                 onDeleteChat={

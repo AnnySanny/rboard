@@ -424,7 +424,7 @@ const ListingReels = ({
 
   return (
     <div
-      className={`fixed inset-0 z-[100] overflow-hidden transition-colors duration-300 sm:hidden ${isDark
+      className={`fixed inset-0 z-[100]  data-hide-mobile-nav overflow-hidden transition-colors duration-300 sm:hidden ${isDark
         ? "bg-black text-white"
         : "bg-[#E8EBF0] text-primary"
         }`}

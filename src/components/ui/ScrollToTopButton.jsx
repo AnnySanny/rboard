@@ -39,7 +39,7 @@ const ScrollToTopButton = () => {
             onClick={scrollToTop}
             aria-label="Повернутися наверх"
             title="Наверх"
-            className="fixed bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-on-brand shadow-elevated transition duration-200 hover:-translate-y-1 hover:shadow-elevated hover:bg-brand-hover sm:bottom-7 sm:right-7 sm:h-14 sm:w-14"
+            className="rboard-scroll-top fixed bottom-5 right-4 z-40 flex h-12 w-12 items-center justify-center rounded-full bg-brand text-on-brand shadow-elevated transition duration-200 hover:-translate-y-1 hover:shadow-elevated hover:bg-brand-hover sm:bottom-7 sm:right-7 sm:h-14 sm:w-14"
         >
             <svg
                 className="h-6 w-6"

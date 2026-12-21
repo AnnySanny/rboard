@@ -16,6 +16,8 @@ import {
     getDocs,
     query,
     where,
+    doc,
+    getDoc,
 } from "firebase/firestore";
 
 import { db } from "../../firebase";
@@ -85,16 +87,27 @@ const Partners = () => {
 
         const loadPartners = async () => {
             try {
-                const snapshot = await getDocs(
-                    query(
-                        collection(db, "publicProfiles"),
-                        where("partner", "==", true)
-                    )
-                );
+                const [snapshot, visibilitySnapshot] = await Promise.all([
+                    getDocs(
+                        query(
+                            collection(db, "publicProfiles"),
+                            where("partner", "==", true)
+                        )
+                    ),
+                    getDoc(
+                        doc(db, "publicSettings", "partnerVisibility")
+                    ),
+                ]);
+
+                const hiddenPartnerUids =
+                    visibilitySnapshot.data()?.hiddenPartnerUids || [];
 
                 if (!active) return;
 
                 const items = snapshot.docs
+                    .filter(
+                        (document) => !hiddenPartnerUids.includes(document.id)
+                    )
                     .map((document) => ({
                         ...document.data(),
                         uid: document.id,

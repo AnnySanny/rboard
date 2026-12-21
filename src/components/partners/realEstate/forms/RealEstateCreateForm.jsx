@@ -33,13 +33,19 @@ import FormField from "../../../ui/forms/FormField";
 import FieldError from "../../../ui/forms/FieldError";
 
 import PartnerListingProgressModal from "../../../ui/PartnerListingProgressModal"
-import CityAutocomplete from "../../../listings/forms/CityAutocomplete";
+import CityAutocomplete, {
+    RAKHIV_DISTRICT_PLACES,
+} from "../../../listings/forms/CityAutocomplete";
 import ListingImageUploader from "../../../listings/media/ListingImageUploader";
 import FacebookVideoPreview from "../video/FacebookVideoPreview";
 import { timecodeToSeconds } from "../video/VideoTimecodes";
 import { normalizeContactValue } from "../../../../utils/listings/contactUtils";
-import { parseRealEstateDescription } from "../../../../utils/partners/parseRealEstateDescription";
-const Toast = Swal.mixin({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+import {
+    parseRealEstateDescription,
+    parseRealEstateJson,
+} from "../../../../utils/partners/parseRealEstateDescription";
+const Toast = Swal.mixin({
+    background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
     toast: true,
     position: "top-end",
     showConfirmButton: false,
@@ -215,18 +221,39 @@ function RealEstateCreateFormContent({
         );
     };
 
-    const handleAutoFillFromDescription = async () => {
-        if (!form.description.trim()) {
+    const handleAutoFillFromDescription = async (
+        source = form.description,
+        structured = false
+    ) => {
+        if (!source.trim()) {
             Toast.fire({
                 icon: "info",
-                title: "Спочатку введіть опис об'єкта.",
+                title: "Спочатку введіть дані об'єкта.",
             });
             return;
         }
 
-        const { fields, notes } = parseRealEstateDescription(
-            form.description
-        );
+        let parsed;
+
+        try {
+            parsed = structured
+                ? parseRealEstateJson(source, {
+                    places: RAKHIV_DISTRICT_PLACES,
+                    timecodeToSeconds,
+                })
+                : parseRealEstateDescription(source);
+        } catch (error) {
+            Toast.fire({
+                icon: "error",
+                title: "Помилка імпорту",
+                text: error.message,
+            });
+
+            return;
+        }
+
+        const { fields, notes } = parsed;
+
 
         const entries = Object.entries(fields);
 
@@ -240,6 +267,12 @@ function RealEstateCreateFormContent({
         }
 
         const labels = {
+            title: "Назва",
+            description: "Опис",
+            city: "Населений пункт",
+            hasVideoReview: "Відеоогляд",
+            videoUrl: "Посилання на відео",
+            videoTimecodes: "Таймкоди",
             propertyType: "Тип об'єкта",
             buildingArea:
                 fields.propertyType === "commercial"
@@ -264,18 +297,34 @@ function RealEstateCreateFormContent({
             EUR: "EUR",
             UAH: "UAH",
             per_sotka: "За сотку",
+            total: "За весь об'єкт",
         };
 
         const preview = entries.map(([key, value]) => {
-            const displayValue =
-                typeof value === "boolean"
-                    ? value ? "Так" : "Ні"
-                    : values[value] || value;
+            let displayValue = value;
+
+            if (typeof value === "boolean") {
+                displayValue = value ? "Так" : "Ні";
+            } else if (key === "city") {
+                displayValue = value.name;
+            } else if (key === "videoTimecodes") {
+                displayValue = `${value.length} таймкодів`;
+            } else if (key === "description") {
+                displayValue =
+                    value.length > 150
+                        ? `${value.slice(0, 150)}...`
+                        : value;
+            } else if (
+                ["propertyType", "currency", "priceMode"].includes(key)
+            ) {
+                displayValue = values[value] || value;
+            }
 
             return `${labels[key] || key}: ${displayValue}`;
         });
 
-        const result = await Swal.fire({ background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
+        const result = await Swal.fire({
+            background: "rgb(var(--color-elevated))", color: "rgb(var(--color-primary))",
             icon: "question",
             title: "Заповнити дані з опису?",
             text: [
@@ -283,6 +332,9 @@ function RealEstateCreateFormContent({
                 ...preview,
                 "",
                 ...notes,
+                ...(structured
+                    ? ["Попередні значення полів форми буде замінено."]
+                    : []),
                 "",
                 "Перевірте всі значення після заповнення.",
             ].join("\n"),
@@ -297,7 +349,7 @@ function RealEstateCreateFormContent({
 
         setForm((previous) => {
             const updated = {
-                ...previous,
+                ...(structured ? createInitialForm() : previous),
                 ...fields,
             };
 
@@ -320,7 +372,36 @@ function RealEstateCreateFormContent({
             text: "Перевірте заповнені поля перед збереженням.",
         });
     };
+    const handleImportJson = async () => {
+        const result = await Swal.fire({
+            background: "rgb(var(--color-elevated))",
+            color: "rgb(var(--color-primary))",
+            title: "Імпорт даних",
+            input: "textarea",
+            inputPlaceholder: "Вставте готовий JSON...",
+            inputAttributes: {
+                rows: "12",
+                spellcheck: "false",
+            },
+            showCancelButton: true,
+            confirmButtonText: "Імпортувати",
+            cancelButtonText: "Скасувати",
+            confirmButtonColor: "#2563eb",
+            width: 680,
+            inputValidator: (value) => {
+                if (!value.trim()) {
+                    return "Вставте JSON із даними.";
+                }
+            },
+        });
 
+        if (!result.isConfirmed) return;
+
+        await handleAutoFillFromDescription(
+            result.value,
+            true
+        );
+    };
     const handlePropertyTypeChange = (propertyType) => {
 
         setForm((previous) => ({
@@ -845,15 +926,24 @@ ${errors.propertyType
                             }
                             className={`${inputClass("description")} resize-y`}
                         />
-                        <div className="mt-2 flex justify-end">
+                        <div className="mt-2 flex flex-wrap justify-end gap-2">
                             <button
                                 type="button"
-                                onClick={handleAutoFillFromDescription}
+                                onClick={() => handleAutoFillFromDescription()}
                                 disabled={!form.description.trim() || submitting}
                                 className="inline-flex items-center gap-2 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <WandSparkles size={16} />
                                 Розподілити дані
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleImportJson}
+                                disabled={submitting}
+                                className="inline-flex items-center gap-2 rounded-lg border border-accent-border bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent transition hover:border-accent hover:bg-accent/20 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                <WandSparkles size={16} />
+                                Вставити JSON
                             </button>
                         </div>
                         <div className="mt-1 flex justify-between gap-3 text-[11px] text-tertiary">

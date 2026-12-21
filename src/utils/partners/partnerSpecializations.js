@@ -8,6 +8,7 @@ export const PARTNER_SPECIALIZATIONS = [
   { value: "tourism", label: "Туризм і відпочинок" },
   { value: "construction", label: "Будівництво та ремонт" },
   { value: "services", label: "Послуги" },
+  { value: "web_development", label: "Веб-розробка" },
   { value: "other", label: "Інша діяльність" },
 ];
 

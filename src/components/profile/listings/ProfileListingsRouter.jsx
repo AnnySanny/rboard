@@ -21,7 +21,15 @@ export default function ProfileListingsRouter({
             />
         );
     }
-
+    if (partnerType === "web_development") {
+        return (
+            <ProfileListings
+                profileUid={profileUid}
+                excludePartnerListings
+                hideWhenEmpty
+            />
+        );
+    }
     const Component = partnerComponents[partnerType];
 
     return (

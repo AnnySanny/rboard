@@ -10,6 +10,7 @@ import {
   Wrench,
   BriefcaseBusiness,
   ArrowUpRight,
+  PanelsTopLeft,
 } from "lucide-react";
 
 import Swal from "sweetalert2";
@@ -51,6 +52,10 @@ const PARTNER_BUTTON_CONFIG = {
     label: "Додати партнерське оголошення",
     Icon: BriefcaseBusiness,
   },
+  web_development: {
+    label: "Керувати портфоліо",
+    Icon: PanelsTopLeft,
+  },
 };
 
 export default function PartnerCreateListingButton({
@@ -70,15 +75,15 @@ export default function PartnerCreateListingButton({
     }
 
     // Тимчасово, поки спеціальні форми не створені
-Swal.fire({
-  icon: "info",
-  title: "Форма в розробці",
-  text: `Незабаром тут можна буде створити: ${config.label.toLowerCase()}.`,
-  background: "rgb(var(--color-elevated))",
-  color: "rgb(var(--color-primary))",
-  confirmButtonText: "Зрозуміло",
-  confirmButtonColor: "#2563eb",
-});
+    Swal.fire({
+      icon: "info",
+      title: "Форма в розробці",
+      text: `Незабаром тут можна буде створити: ${config.label.toLowerCase()}.`,
+      background: "rgb(var(--color-elevated))",
+      color: "rgb(var(--color-primary))",
+      confirmButtonText: "Зрозуміло",
+      confirmButtonColor: "#2563eb",
+    });
   };
 
   return (

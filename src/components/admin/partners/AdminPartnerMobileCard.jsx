@@ -19,6 +19,7 @@ const AdminPartnerMobileCard = ({
     onPausePartnership,
     onSettings,
     onDeletePartner,
+    onTogglePublicVisibility,
 }) => (
 
     <article className={`min-w-0 rounded-2xl border p-3 shadow-card sm:p-4 ${partner.statusKey === "terminated"
@@ -105,6 +106,7 @@ const AdminPartnerMobileCard = ({
                 mobile
                 onSettings={onSettings}
                 onDeletePartner={onDeletePartner}
+                onTogglePublicVisibility={onTogglePublicVisibility}
             />
 
         </div>

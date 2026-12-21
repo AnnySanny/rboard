@@ -16,6 +16,7 @@ import {
   X,
   ShieldCheck,
   AlertTriangle,
+  CodeXml,
 } from "lucide-react";
 
 import {
@@ -31,6 +32,7 @@ const SPECIALIZATION_ICONS = {
   tourism: Mountain,
   construction: HardHat,
   services: Wrench,
+  web_development: CodeXml,
   other: BriefcaseBusiness,
 };
 
@@ -160,7 +162,7 @@ export default function PartnerSpecializationModal({
               Оберіть сферу діяльності
             </legend>
 
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
               {PARTNER_SPECIALIZATIONS.map((item) => {
                 const Icon =
                   SPECIALIZATION_ICONS[item.value] ||
@@ -184,7 +186,7 @@ export default function PartnerSpecializationModal({
                     />
 
                     <div
-                      className={`relative flex min-h-[116px] h-full flex-col items-center justify-center gap-3 rounded-2xl border-2 px-3 py-4 text-center transition-all duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-accent/25 ${
+                      className={`relative flex min-h-[96px] h-full flex-col items-center justify-center gap-2 rounded-xl border-2 px-3 py-3 text-center transition-all duration-200 peer-focus-visible:ring-4 peer-focus-visible:ring-accent/25 ${
                         isSelected
                           ? "border-accent bg-accent-soft shadow-card"
                           : "border-border bg-surface hover:border-accent-border hover:bg-hover"
@@ -197,13 +199,13 @@ export default function PartnerSpecializationModal({
                       )}
 
                       <div
-                        className={`flex h-11 w-11 items-center justify-center rounded-xl ${
+                        className={`flex h-9 w-9 items-center justify-center rounded-xl ${
                           isSelected
                             ? "bg-brand text-on-brand"
                             : "bg-muted text-tertiary"
                         }`}
                       >
-                        <Icon size={22} strokeWidth={1.8} />
+                        <Icon size={19} strokeWidth={1.8} />
                       </div>
 
                       <span

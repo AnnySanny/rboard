@@ -10,7 +10,11 @@ import {
     sum,
 } from "firebase/firestore";
 
+import PortfolioServices from "../../components/profile/portfolio/PortfolioServices";
 
+import PortfolioProjects from "../../components/profile/portfolio/PortfolioProjects";
+
+import PortfolioTestimonials from "../../components/profile/portfolio/PortfolioTestimonials";
 import ProfileSkeleton from "../../components/profile/ProfileSkeleton";
 import Skeleton from "../../components/ui/Skeleton";
 import {
@@ -348,6 +352,11 @@ export default function UserProfile({
     const handleProfileSaved = () => {
         setIsEditing(false);
     };
+    const isWebDeveloper =
+        profile?.partner === true &&
+        profile?.partnerType === "web_development";
+
+
 
     return (
         <div
@@ -649,7 +658,20 @@ export default function UserProfile({
                                             </p>
                                         </section>
                                     )}
+                                    {/* Портфоліо веброзробника */}
 
+                                    {isWebDeveloper && (
+                                        <>
+                                            <PortfolioServices
+                                                key={profileUid}
+                                                isOwner={isOwner}
+                                            />
+
+                                            <PortfolioProjects />
+
+                                            <PortfolioTestimonials />
+                                        </>
+                                    )}
                                     {/* Оголошення користувача або партнера */}
                                     <ProfileListingsRouter
                                         profileUid={profileUid}

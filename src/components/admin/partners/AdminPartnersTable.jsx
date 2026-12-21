@@ -268,11 +268,12 @@ const AdminPartnersTable = ({
     onPausePartnership,
     onSettings,
     onDeletePartner,
+    onTogglePublicVisibility,
 }) => (
 
     <div className="hidden overflow-x-auto managed-listing-scroll rounded-2xl border border-border bg-surface shadow-card xl:block">
 
-        <table className="w-full min-w-[1120px] table-fixed">
+        <table className="w-full min-w-[1200px] table-fixed">
 
             <colgroup>
                 <col style={{ width: "23%" }} />
@@ -386,6 +387,7 @@ const AdminPartnersTable = ({
                                 onPausePartnership={onPausePartnership}
                                 onSettings={onSettings}
                                 onDeletePartner={onDeletePartner}
+                                onTogglePublicVisibility={onTogglePublicVisibility}
                             />
 
                         </td>

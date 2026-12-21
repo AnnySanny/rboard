@@ -245,3 +245,248 @@ export const parseRealEstateDescription = (description) => {
 
     return { fields, notes };
 };
+export const parseRealEstateJson = (
+    input,
+    { places, timecodeToSeconds }
+) => {
+    const text = String(input || "")
+        .trim()
+        .replace(
+            /^```(?:json)?\s*([\s\S]*?)\s*```$/i,
+            "$1"
+        );
+
+    let data;
+
+    try {
+        data = JSON.parse(text);
+    } catch {
+        throw new Error("Некоректний формат JSON.");
+    }
+
+    const source = data?.fields;
+
+    if (
+        !source ||
+        typeof source !== "object" ||
+        Array.isArray(source)
+    ) {
+        throw new Error("У JSON відсутній об'єкт fields.");
+    }
+
+    const fields = {};
+
+    const notes = Array.isArray(data.notes)
+        ? data.notes.filter(
+            (note) => typeof note === "string"
+        )
+        : [];
+
+    // Тип нерухомості
+    if (
+        !["house", "land", "commercial"].includes(
+            source.propertyType
+        )
+    ) {
+        throw new Error("Некоректний тип нерухомості.");
+    }
+
+    fields.propertyType = source.propertyType;
+
+    // Текстові поля
+    const textFields = {
+        title: 120,
+        description: 3000,
+        street: 120,
+        contact: 50,
+        secondContact: 50,
+    };
+
+    Object.entries(textFields).forEach(([key, limit]) => {
+        if (source[key] == null) return;
+
+        if (
+            typeof source[key] !== "string" ||
+            source[key].trim().length > limit
+        ) {
+            throw new Error(`Некоректне поле: ${key}`);
+        }
+
+        fields[key] = source[key].trim();
+    });
+
+    // Числові поля
+    const numberFields = [
+        "buildingArea",
+        "landArea",
+        "floors",
+        "price",
+    ];
+
+    numberFields.forEach((key) => {
+        if (
+            source[key] == null ||
+            source[key] === ""
+        ) {
+            return;
+        }
+
+        let value = String(source[key]).trim();
+
+        // Спеціальний формат площі: 0.8,5 → 0.8
+        if (
+            key === "landArea" &&
+            /^\d+\.\d+,\d+$/.test(value)
+        ) {
+            value = value.split(",")[0];
+        }
+
+        value = value.replace(",", ".");
+
+        if (
+            !/^\d+(?:\.\d+)?$/.test(value) ||
+            Number(value) <= 0 ||
+            (
+                key === "floors" &&
+                !Number.isInteger(Number(value))
+            )
+        ) {
+            throw new Error(`Некоректне поле: ${key}`);
+        }
+
+        fields[key] = String(Number(value));
+    });
+
+    // Валюта
+    if (source.currency != null) {
+        if (!["USD", "EUR", "UAH"].includes(source.currency)) {
+            throw new Error("Некоректна валюта.");
+        }
+
+        fields.currency = source.currency;
+    }
+
+    // Тип ціни
+    if (source.priceMode != null) {
+        if (
+            !["total", "per_sotka"].includes(
+                source.priceMode
+            )
+        ) {
+            throw new Error("Некоректний тип ціни.");
+        }
+
+        fields.priceMode = source.priceMode;
+    }
+
+    // Торг
+    if (source.negotiable != null) {
+        if (typeof source.negotiable !== "boolean") {
+            throw new Error("Некоректне значення торгу.");
+        }
+
+        fields.negotiable = source.negotiable;
+    }
+
+    // Населений пункт
+    if (typeof source.city === "string") {
+        const cityName = source.city
+            .trim()
+            .toLocaleLowerCase("uk-UA");
+
+        const city = places.find(
+            (place) =>
+                place.name.toLocaleLowerCase("uk-UA") ===
+                cityName
+        );
+
+        if (city) {
+            fields.city = {
+                ...city,
+                district: "Рахівський район",
+                region: "Закарпатська область",
+            };
+        } else {
+            notes.push(
+                `Населений пункт "${source.city}" не знайдено. Оберіть вручну.`
+            );
+        }
+    }
+
+    // Відео
+    const videoUrl = String(source.videoUrl || "").trim();
+
+    fields.hasVideoReview = Boolean(videoUrl);
+    fields.videoUrl = videoUrl;
+    fields.videoTimecodes = [];
+
+    if (videoUrl) {
+        let url;
+
+        try {
+            url = new URL(videoUrl);
+        } catch {
+            throw new Error("Некоректне посилання на відео.");
+        }
+
+        if (
+            url.protocol !== "https:" ||
+            !(
+                url.hostname === "facebook.com" ||
+                url.hostname.endsWith(".facebook.com")
+            )
+        ) {
+            throw new Error("Потрібне посилання на Facebook.");
+        }
+    }
+
+    // Таймкоди відео
+    const timecodes =
+        source.videoTimecodes ??
+        source.videoChapters ??
+        [];
+
+    if (
+        !Array.isArray(timecodes) ||
+        timecodes.length > 15
+    ) {
+        throw new Error("Некоректний список таймкодів.");
+    }
+
+    if (timecodes.length && !videoUrl) {
+        throw new Error("Для таймкодів потрібне відео.");
+    }
+
+    const usedSeconds = new Set();
+
+    fields.videoTimecodes = timecodes.map((item, index) => {
+        const time = String(item?.time || "").trim();
+        const title = String(item?.title || "").trim();
+        const rotation = item?.rotation || "none";
+
+        const seconds = timecodeToSeconds(time);
+
+        if (
+            seconds === null ||
+            usedSeconds.has(seconds) ||
+            !title ||
+            title.length > 100 ||
+            !["none", "left", "right"].includes(rotation)
+        ) {
+            throw new Error(
+                `Некоректний таймкод №${index + 1}.`
+            );
+        }
+
+        usedSeconds.add(seconds);
+
+        return {
+            id: `import-${index}-${seconds}`,
+            time,
+            title,
+            rotation,
+        };
+    });
+
+    return { fields, notes };
+};

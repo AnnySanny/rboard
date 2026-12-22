@@ -319,8 +319,10 @@ exports.handler = async (event) => {
         const text = [
             "💬 <b>Нове повідомлення на RBoard!</b>",
             "",
-            `📦 <b>Оголошення:</b> ${escapeHtml(listingTitle)}`,
-            `👤 <b>Від:</b> ${escapeHtml(senderName)}`,
+            chat.chatType === "partner"
+                ? "💼 <b>Діалог:</b> Веброзробка"
+                : `📦 <b>Оголошення:</b> ${escapeHtml(listingTitle)}`,
+            `<b>Від:</b> ${escapeHtml(senderName)}`,
             "",
             "<b>Повідомлення:</b>",
             messagePreview,

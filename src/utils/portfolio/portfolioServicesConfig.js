@@ -23,13 +23,17 @@ export const SERVICE_LAYOUTS = [
 export const createPortfolioServices = () => ({
     title: "Послуги",
     layout: "cards",
+    defaultIconColor: "accent",
     items: [],
 });
 
-export const createPortfolioService = () => ({
+export const createPortfolioService = (
+    iconColor = "accent"
+) => ({
     id: crypto.randomUUID(),
     name: "",
     description: "",
     icon: "",
+    iconColor,
     visible: true,
 });

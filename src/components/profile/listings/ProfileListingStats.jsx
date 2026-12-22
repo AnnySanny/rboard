@@ -43,12 +43,17 @@ export default function ProfileListingStats({
     showMessageButton = false,
     adminChat = false,
     recipientProfile = null,
+    onOpenPartnerInquiry,
 }) {
     const navigate = useNavigate();
     const [stats, setStats] = useState(null);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState(false);
     const [chatSelection, setChatSelection] = useState(null);
+
+    const isWebDeveloper =
+        recipientProfile?.partner === true &&
+        recipientProfile?.partnerType === "web_development";
     useEffect(() => {
         if (!profileUid) {
             setStats(null);
@@ -195,12 +200,17 @@ export default function ProfileListingStats({
 
             return;
         }
+
+        if (isWebDeveloper) {
+            onOpenPartnerInquiry?.();
+            return;
+        }
         setChatSelection({
             profileUid,
             viewerUid: currentUser.uid,
         });
     };
-
+ 
     const handleConfirmChat = (listingId) => {
         const currentUser = auth.currentUser;
 
@@ -324,7 +334,11 @@ export default function ProfileListingStats({
                         className="flex w-full shrink-0 items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 active:scale-95 sm:ml-auto sm:w-auto"
                     >
                         <MessageCircle size={18} />
-                        {adminChat ? "Написати користувачу" : "Написати автору"}
+                        {adminChat
+                            ? "Написати користувачу"
+                            : isWebDeveloper
+                                ? "Обговорити проєкт"
+                                : "Написати автору"}
                     </button>
                 )}
             </div>
@@ -340,9 +354,8 @@ export default function ProfileListingStats({
                         onClose={() => setChatSelection(null)}
                         onConfirm={handleConfirmChat}
                     />
+
                 )}
-
-
         </div>
     );
 }

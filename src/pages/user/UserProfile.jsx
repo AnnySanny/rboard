@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, useMemo } from "react";
-import { useParams, Link, useLocation } from "react-router-dom";
+import { useParams, Link, useLocation, useNavigate } from "react-router-dom";
 
 import {
     collection,
@@ -7,6 +7,7 @@ import {
     doc,
     getAggregateFromServer,
     getDoc,
+    getDocFromServer,
     sum,
 } from "firebase/firestore";
 
@@ -34,13 +35,30 @@ import ProfileContacts from "../../components/profile/editor/ProfileContacts";
 import ProfileListingsRouter from "../../components/profile/listings/ProfileListingsRouter";
 import ProfileListingStats from "../../components/profile/listings/ProfileListingStats";
 import ProfileReviews from "../../components/profile/reviews/ProfileReviews";
-import { db } from "../../firebase";
+import { auth, db } from "../../firebase";
+import Swal from "sweetalert2";
+
+import WebDevelopmentInquiryModal from "../../components/partners/WebDevelopmentInquiryModal";
+
+import {
+    getPartnerChatId,
+    sendChatMessage,
+} from "../../utils/chats/chatService";
+
+import {
+    showChatSafetyWarning,
+    notifyChatMessage,
+} from "../../utils/chats/chatInteraction";
 import { useCurrentUser } from "../../context/CurrentUserContext";
 import useUserPresence from "../../hooks/useUserPresence";
 
 export default function UserProfile({
     adminView = false,
 }) {
+
+    const navigate = useNavigate();
+
+    const [partnerInquiry, setPartnerInquiry] = useState(null);
     const { uid } = useParams();
     const location = useLocation();
 
@@ -355,8 +373,147 @@ export default function UserProfile({
     const isWebDeveloper =
         profile?.partner === true &&
         profile?.partnerType === "web_development";
+    const adminChat =
+        status === "ready" &&
+        currentProfile?.role === "admin" &&
+        currentProfile?.blocked !== true;
 
+    const handleOpenPartnerInquiry = async (
+        referenceProject = null
+    ) => {
 
+        const viewer = auth.currentUser;
+
+        if (!isWebDeveloper || isOwner || adminChat || adminView) {
+            return;
+        }
+
+        if (!viewer) {
+
+            await Swal.fire({
+                icon: "info",
+                title: "Потрібна авторизація",
+                text: "Увійдіть у свій обліковий запис, щоб обговорити проєкт.",
+                confirmButtonText: "Зрозуміло",
+                confirmButtonColor: "#2563eb",
+                background: "rgb(var(--color-elevated))",
+                color: "rgb(var(--color-primary))",
+            });
+
+            return;
+
+        }
+
+        setPartnerInquiry({
+            profileUid,
+            viewerUid: viewer.uid,
+            referenceProject,
+        });
+
+    };
+    const handleConfirmPartnerChat = async (message) => {
+
+        const currentUser = auth.currentUser;
+
+        if (
+            !currentUser ||
+            !partnerInquiry ||
+            partnerInquiry.viewerUid !== currentUser.uid ||
+            partnerInquiry.profileUid !== profileUid ||
+            currentUser.uid === profileUid ||
+            isOwner ||
+            adminChat ||
+            !isWebDeveloper
+        ) {
+            return "Не вдалося відкрити чат.";
+        }
+
+        try {
+
+            const chatId = getPartnerChatId(
+                profileUid,
+                currentUser.uid
+            );
+
+            const safetyKey =
+                `rboard_chat_safety_v1_${currentUser.uid}`;
+
+            let warningDisabled = false;
+            let rememberChoice = false;
+
+            try {
+                warningDisabled =
+                    localStorage.getItem(safetyKey) === "true";
+            } catch {
+                // Сховище браузера недоступне.
+            }
+
+            if (!warningDisabled) {
+
+                const existingChat = await getDocFromServer(
+                    doc(db, "chats", chatId)
+                );
+
+                if (!existingChat.exists()) {
+
+                    const confirmation =
+                        await showChatSafetyWarning();
+
+                    if (!confirmation) {
+                        return false;
+                    }
+
+                    rememberChoice = confirmation.remember;
+
+                }
+            }
+
+            if (auth.currentUser?.uid !== currentUser.uid) {
+                return "Сесія змінилася. Спробуйте ще раз.";
+            }
+
+            const sentMessage = await sendChatMessage({
+                chatType: "partner",
+                partnerUid: profileUid,
+                recipientUid: profileUid,
+                senderUid: currentUser.uid,
+                text: message,
+            });
+
+            if (rememberChoice) {
+                try {
+                    localStorage.setItem(safetyKey, "true");
+                } catch {
+                    // Повідомлення вже надіслано.
+                }
+            }
+
+            void notifyChatMessage(
+                sentMessage,
+                currentUser
+            );
+
+            const params = new URLSearchParams({
+                chat: sentMessage.chatId,
+            });
+
+            navigate(`/user/chats?${params.toString()}`);
+
+            return true;
+
+        } catch (error) {
+
+            console.error(
+                "Помилка надсилання запиту партнеру:",
+                error
+            );
+
+            return error.code === "permission-denied"
+                ? "Партнерський діалог недоступний."
+                : "Не вдалося надіслати запит. Спробуйте ще раз.";
+
+        }
+    };
 
     return (
         <div
@@ -627,15 +784,12 @@ export default function UserProfile({
 
                                                 {/* Статистика оголошень користувача */}
                                                 <ProfileListingStats
+                                                    onOpenPartnerInquiry={handleOpenPartnerInquiry}
                                                     key={`${profileUid}-${isOwner}`}
                                                     profileUid={profileUid}
                                                     isOwner={isOwner}
                                                     showMessageButton={!isOwner}
-                                                    adminChat={
-                                                        status === "ready" &&
-                                                        currentProfile?.role === "admin" &&
-                                                        currentProfile?.blocked !== true
-                                                    }
+                                                    adminChat={adminChat}
                                                     recipientProfile={profile}
                                                 />
                                             </div>
@@ -663,13 +817,27 @@ export default function UserProfile({
                                     {isWebDeveloper && (
                                         <>
                                             <PortfolioServices
-                                                key={profileUid}
+                                                key={`services-${profileUid}`}
+                                                profileUid={profileUid}
                                                 isOwner={isOwner}
                                             />
 
-                                            <PortfolioProjects />
+                                            <PortfolioProjects
+                                                key={`projects-${profileUid}`}
+                                                profileUid={profileUid}
+                                                isOwner={isOwner}
+                                                onDiscussProject={
+                                                    !isOwner && !adminChat && !adminView
+                                                        ? handleOpenPartnerInquiry
+                                                        : undefined
+                                                }
+                                            />
 
-                                            <PortfolioTestimonials />
+                                            <PortfolioTestimonials
+                                                key={`testimonials-${profileUid}`}
+                                                profileUid={profileUid}
+                                                isOwner={isOwner}
+                                            />
                                         </>
                                     )}
                                     {/* Оголошення користувача або партнера */}
@@ -738,7 +906,20 @@ export default function UserProfile({
 
                 </div>
             </main>
+            {isWebDeveloper &&
+                !isOwner &&
+                !adminChat &&
+                !adminView &&
+                partnerInquiry?.profileUid === profileUid &&
+                partnerInquiry?.viewerUid === currentUser?.uid && (
 
+                    <WebDevelopmentInquiryModal
+                        referenceProject={partnerInquiry.referenceProject}
+                        onClose={() => setPartnerInquiry(null)}
+                        onConfirm={handleConfirmPartnerChat}
+                    />
+
+                )}
             {!adminView && <Footer />}
         </div>
     );

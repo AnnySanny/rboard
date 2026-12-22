@@ -137,6 +137,23 @@ export const getSupportChatId = (userUid) => {
 
     return `support_${userUid}`;
 };
+export const getPartnerChatId = (
+    partnerUid,
+    clientUid
+) => {
+
+    if (
+        !partnerUid ||
+        !clientUid ||
+        partnerUid === clientUid
+    ) {
+        throw new Error(
+            "Некоректні учасники партнерського чату."
+        );
+    }
+
+    return `partner_${partnerUid}_${clientUid}`;
+};
 export const chatTimestampToMillis = (value) => {
     if (!value) return 0;
 
@@ -304,7 +321,7 @@ export const subscribeChatMessages = (
     onData,
     onError
 ) => {
-    if (!chatId) return () => {};
+    if (!chatId) return () => { };
 
     const messagesQuery = query(
         collection(db, "chats", chatId, "messages"),
@@ -395,10 +412,13 @@ export const sendChatMessage = async ({
     replyTo = null,
     chatType = "listing",
     supportUserUid = null,
+    partnerUid = null,
 }) => {
     const messageText = String(text || "").trim();
     const isSupportChat = chatType === "support";
+    const isPartnerChat = chatType === "partner";
 
+    const isListingChat = chatType === "listing";
     if (
         !messageText ||
         messageText.length > MAX_CHAT_MESSAGE_LENGTH
@@ -408,14 +428,14 @@ export const sendChatMessage = async ({
         );
     }
 
-    if (!["listing", "support"].includes(chatType)) {
+    if (!["listing", "support", "partner"].includes(chatType)) {
         throw new Error("Невідомий тип чату.");
     }
 
     if (
         !senderUid ||
         !recipientUid ||
-        (!isSupportChat && !listingId)
+        (isListingChat && !listingId)
     ) {
         throw new Error("Недостатньо даних для надсилання.");
     }
@@ -435,15 +455,39 @@ export const sendChatMessage = async ({
             "Не визначено учасника адміністративного чату."
         );
     }
+    if (
+        isPartnerChat &&
+        (
+            !partnerUid ||
+            ![senderUid, recipientUid].includes(partnerUid) ||
+            listingId !== null
+        )
+    ) {
+        throw new Error(
+            "Некоректні дані партнерського діалогу."
+        );
+    }
 
+    const clientUid = isPartnerChat
+        ? (
+            senderUid === partnerUid
+                ? recipientUid
+                : senderUid
+        )
+        : null;
     // Визначаємо ID чату
     const chatId = isSupportChat
         ? getSupportChatId(supportUserUid)
-        : getChatId(
-            listingId,
-            senderUid,
-            recipientUid
-        );
+        : isPartnerChat
+            ? getPartnerChatId(
+                partnerUid,
+                clientUid
+            )
+            : getChatId(
+                listingId,
+                senderUid,
+                recipientUid
+            );
 
     const chatRef = doc(db, "chats", chatId);
 
@@ -508,6 +552,29 @@ export const sendChatMessage = async ({
                     chatType: "support",
                     participants: [senderUid, recipientUid],
                     listingId: null,
+                    listingTitle: null,
+                };
+
+            } else if (isPartnerChat) {
+
+                // Першим розмову розпочинає клієнт.
+
+                if (senderUid !== clientUid) {
+                    throw new Error(
+                        "Розпочати партнерський діалог може лише клієнт."
+                    );
+                }
+
+                newChatData = {
+                    chatType: "partner",
+
+                    participants: [
+                        clientUid,
+                        partnerUid,
+                    ],
+
+                    listingId: null,
+
                     listingTitle: null,
                 };
 
@@ -596,14 +663,26 @@ export const sendChatMessage = async ({
             }
 
             if (
-                !isSupportChat &&
+                isListingChat &&
                 chat.listingId !== listingId
             ) {
                 throw new Error(
                     "Оголошення не відповідає діалогу."
                 );
             }
-
+            if (
+                isPartnerChat &&
+                (
+                    chat.participants[0] !== clientUid ||
+                    chat.participants[1] !== partnerUid ||
+                    chat.listingId !== null ||
+                    chat.listingTitle !== null
+                )
+            ) {
+                throw new Error(
+                    "Некоректний партнерський діалог."
+                );
+            }
             transaction.update(chatRef, {
                 lastMessage: messageText,
                 lastMessageAt: serverTimestamp(),

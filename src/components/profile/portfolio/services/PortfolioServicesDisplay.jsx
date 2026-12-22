@@ -10,13 +10,16 @@ const SERVICE_COMPONENTS = {
 
 export default function PortfolioServicesDisplay({
     data,
+    controls = null,
 }) {
 
-    const items = (data?.items || []).filter(
-        (item) =>
-            item.visible === true &&
-            item.name?.trim()
-    );
+    const items = controls
+        ? data?.items || []
+        : (data?.items || []).filter(
+            (item) =>
+                item.visible === true &&
+                item.name?.trim()
+        );
 
     const Component =
         SERVICE_COMPONENTS[data?.layout] ||
@@ -35,9 +38,13 @@ export default function PortfolioServicesDisplay({
 
             </div>
         );
+
     }
 
     return (
-        <Component items={items} />
+        <Component
+            items={items}
+            controls={controls}
+        />
     );
 }

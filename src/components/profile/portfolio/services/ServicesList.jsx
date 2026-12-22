@@ -1,60 +1,32 @@
-import {
-    getServiceIcon,
-} from "../../../../utils/portfolio/portfolioServiceIcons";
+import PortfolioServiceEditorItem from "./PortfolioServiceEditorItem";
 
-export default function ServicesList({ items }) {
+export default function ServicesList({
+    items,
+    controls,
+}) {
+    const gridClass =
+        items.length > 5
+            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+            : items.length > 3
+                ? "grid-cols-1 sm:grid-cols-2"
+                : "grid-cols-1";
 
     return (
-        <ul className="divide-y divide-border overflow-hidden rounded-2xl border border-border">
+        <div className={`grid min-w-0 gap-2 ${gridClass}`}>
 
-            {items.map((item) => {
+            {items.map((item, index) => (
 
-                const Icon = getServiceIcon(item.icon);
+                <PortfolioServiceEditorItem
+                    key={item.id}
+                    item={item}
+                    index={index}
+                    total={items.length}
+                    layout="list"
+                    controls={controls}
+                />
 
-                return (
-                    <li
-                        key={item.id}
-                        className="flex items-start gap-3 bg-surface p-3 transition hover:bg-muted sm:gap-4 sm:p-4"
-                    >
+            ))}
 
-                        {Icon && (
-
-                            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:h-12 sm:w-12">
-
-                                <Icon
-                                    size={22}
-                                    strokeWidth={1.7}
-                                    aria-hidden="true"
-                                />
-
-                            </span>
-
-                        )}
-
-                        <div className="min-w-0 flex-1 self-center">
-
-                            <h3 className="break-words text-sm font-semibold text-primary sm:text-base">
-
-                                {item.name}
-
-                            </h3>
-
-                            {item.description && (
-
-                                <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-secondary sm:text-sm sm:leading-6">
-
-                                    {item.description}
-
-                                </p>
-
-                            )}
-
-                        </div>
-
-                    </li>
-                );
-            })}
-
-        </ul>
+        </div>
     );
 }

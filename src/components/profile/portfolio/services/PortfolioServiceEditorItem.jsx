@@ -9,7 +9,9 @@ import {
 } from "lucide-react";
 
 import ServiceIconPicker from "./ServiceIconPicker";
-
+import {
+    getServiceIconColorClasses,
+} from "../../../../utils/portfolio/portfolioServiceColors";
 import {
     getServiceIcon,
 } from "../../../../utils/portfolio/portfolioServiceIcons";
@@ -19,19 +21,21 @@ import {
 } from "../../../../utils/portfolio/portfolioServicesConfig";
 
 const ITEM_CLASSES = {
-    list: "p-3 sm:p-4",
-    cards: "rounded-2xl border border-border bg-muted p-3 sm:p-5",
-    icons: "rounded-2xl px-2 py-3 sm:px-3",
+    list: "rounded-xl border border-border bg-muted/40 px-3 py-3 transition-colors sm:px-4 sm:py-3.5",
+    cards: "group flex h-full flex-col rounded-xl border border-border bg-surface p-3.5 shadow-card transition-colors duration-200 motion-reduce:transition-none sm:p-4",
+    icons: "group h-full rounded-xl px-2 py-3 transition-colors duration-200 sm:px-3 sm:py-4",
 };
+
 
 const ICON_CLASSES = {
-    list: "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent sm:h-12 sm:w-12",
-    cards: "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent",
-    icons: "flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-accent-border bg-accent-soft text-accent sm:h-16 sm:w-16",
-};
+    list: "flex h-8 w-8 shrink-0 items-center justify-center rounded-xl sm:h-9 sm:w-9",
 
+    cards: "flex h-7 w-7 sm:h-8 sm:w-8 shrink-0 items-center justify-center rounded-lg",
+
+    icons: "flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border sm:h-11 sm:w-11",
+};
 const actionClass =
-    "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-tertiary transition hover:bg-hover hover:text-accent disabled:opacity-30";
+    "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-tertiary transition hover:bg-hover hover:text-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-30 sm:h-8 sm:w-8";
 
 export default function PortfolioServiceEditorItem({
     item,
@@ -50,10 +54,34 @@ export default function PortfolioServiceEditorItem({
         controls?.invalidIds.includes(item.id) || false;
 
     const Icon = getServiceIcon(item.icon);
+    const colorClasses = getServiceIconColorClasses(item.iconColor);
 
+    const iconClasses = `${ICON_CLASSES[layout]} ${colorClasses}`;
+
+    const hoverColorClasses = colorClasses
+        .split(/\s+/)
+        .filter((className) => /^(dark:)?text-/.test(className))
+        .join(" ");
     const isList = layout === "list";
+    const isCard = layout === "cards";
     const isIconGrid = layout === "icons";
+    const cardHoverClasses = Icon
+        ? `
+        ${hoverColorClasses}
+        [border-color:color-mix(in_srgb,currentColor_8%,rgb(var(--color-border)))]
+        [@media(hover:hover)_and_(pointer:fine)]:hover:[background-color:color-mix(in_srgb,currentColor_5%,rgb(var(--color-surface)))]
+        [@media(hover:hover)_and_(pointer:fine)]:hover:[border-color:color-mix(in_srgb,currentColor_25%,rgb(var(--color-border)))]
+        
+        
+    `
+        : "[@media(hover:hover)_and_(pointer:fine)]:hover:shadow-elevated ";
 
+    const iconHoverClasses = Icon
+        ? `
+        ${hoverColorClasses}
+        [@media(hover:hover)_and_(pointer:fine)]:hover:[background-color:color-mix(in_srgb,currentColor_3%,rgb(var(--color-surface)))]
+    `
+        : "[@media(hover:hover)_and_(pointer:fine)]:hover:bg-muted";
     return (
         <article
             draggable={isEditing && !isItemEditing}
@@ -65,22 +93,30 @@ export default function PortfolioServiceEditorItem({
             onDrop={(event) =>
                 controls?.onDrop(event, index)
             }
-            className={`min-w-0 ${ITEM_CLASSES[layout]} ${
-                isEditing && !isItemEditing
+            className={`min-w-0 ${ITEM_CLASSES[layout]} ${isList
+                ? Icon
+                    ? `${hoverColorClasses} hover:[background-color:color-mix(in_srgb,currentColor_4%,rgb(var(--color-muted)))] hover:[border-color:color-mix(in_srgb,currentColor_25%,rgb(var(--color-border)))]`
+                    : "hover:bg-muted"
+                : isCard && !isEditing
+                    ? cardHoverClasses
+                    : isIconGrid && !isEditing
+                        ? iconHoverClasses
+                        : ""
+                } ${isEditing && !isItemEditing
                     ? "cursor-grab active:cursor-grabbing"
                     : ""
-            }`}
+                }`}
         >
 
             {/* Кнопки керування */}
 
             {isEditing && (
 
-                <div className="mb-2 flex items-center justify-end gap-1">
+                <div className="mb-3 flex flex-wrap items-center justify-end gap-1">
 
                     {!item.visible && (
 
-                        <span className="mr-auto text-[10px] text-warning">
+                        <span className="mr-auto text-xs text-warning">
                             Приховано
                         </span>
 
@@ -129,13 +165,12 @@ export default function PortfolioServiceEditorItem({
 
             {/* Вміст послуги */}
 
-            <div className={`flex ${
-                isList
-                    ? "items-start gap-3"
-                    : isIconGrid
-                        ? "flex-col items-center gap-3 text-center"
-                        : "flex-col items-start gap-3"
-            }`}>
+            <div className={`flex ${isList
+                ? "items-start gap-2.5 sm:gap-3"
+                : isIconGrid
+                    ? "flex-col items-center gap-2 text-center sm:gap-2.5"
+                    : "flex-col items-start gap-1.5"
+                }`}>
 
                 {/* Іконка */}
 
@@ -143,21 +178,40 @@ export default function PortfolioServiceEditorItem({
 
                     <ServiceIconPicker
                         value={item.icon}
-                        className={ICON_CLASSES[layout]}
+                        iconColor={item.iconColor}
+                        className={iconClasses}
+
                         onChange={(icon) =>
                             controls.onChange(
                                 item.id,
                                 { icon }
                             )
                         }
+
+                        onColorChange={(iconColor) =>
+                            controls.onChange(
+                                item.id,
+                                { iconColor }
+                            )
+                        }
                     />
 
                 ) : Icon ? (
 
-                    <span className={ICON_CLASSES[layout]}>
+                    <span className={`${iconClasses} ${isCard
+                            ? "!bg-transparent !border-transparent !justify-start transition-colors duration-200 "
+                            : isIconGrid && !isEditing
+                                ? `
+                transition-colors duration-200
+                
+                motion-safe:[@media(hover:hover)_and_(pointer:fine)]:group-hover:-translate-y-1
+                [@media(hover:hover)_and_(pointer:fine)]:group-hover:[box-shadow:0_6px_20px_color-mix(in_srgb,currentColor_25%,transparent)]
+            `
+                                : ""
+                        }`}>
 
                         <Icon
-                            size={isIconGrid ? 30 : 23}
+                            size={18}
                             strokeWidth={1.7}
                             aria-hidden="true"
                         />
@@ -168,11 +222,11 @@ export default function PortfolioServiceEditorItem({
 
                 {/* Назва та опис */}
 
-                <div className="min-w-0 w-full flex-1">
+                <div className="w-full min-w-0 flex-1 self-center">
 
                     {isItemEditing ? (
 
-                        <div className="space-y-2">
+                        <div className="space-y-2.5">
 
                             <input
                                 value={item.name}
@@ -188,15 +242,13 @@ export default function PortfolioServiceEditorItem({
                                         }
                                     )
                                 }
-                                className={`h-10 w-full rounded-lg border bg-input px-2.5 text-sm text-primary outline-none placeholder:text-placeholder focus:border-accent ${
-                                    invalid
-                                        ? "border-danger"
-                                        : "border-border"
-                                } ${
-                                    isIconGrid
+                                className={`h-11 w-full rounded-xl border bg-input px-3 text-base text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/15 sm:h-10 sm:text-sm ${invalid
+                                    ? "border-danger"
+                                    : "border-border"
+                                    } ${isIconGrid
                                         ? "text-center"
                                         : ""
-                                }`}
+                                    }`}
                             />
 
                             <textarea
@@ -216,11 +268,10 @@ export default function PortfolioServiceEditorItem({
                                         }
                                     )
                                 }
-                                className={`w-full resize-y rounded-lg border border-border bg-input px-2.5 py-2 text-xs text-primary outline-none placeholder:text-placeholder focus:border-accent ${
-                                    isIconGrid
-                                        ? "text-center"
-                                        : ""
-                                }`}
+                                className={`w-full resize-y rounded-xl border border-border bg-input px-3 py-2.5 text-base leading-relaxed text-primary outline-none transition placeholder:text-placeholder focus:border-accent focus:ring-2 focus:ring-accent/15 sm:text-sm ${isIconGrid
+                                    ? "text-center"
+                                    : ""
+                                    }`}
                             />
 
                             {invalid && (
@@ -237,7 +288,10 @@ export default function PortfolioServiceEditorItem({
 
                         <>
 
-                            <h3 className="break-words text-sm font-semibold text-primary">
+                            <h3 className={`break-words text-base leading-snug ${isCard
+                                ? `font-semibold ${Icon ? hoverColorClasses || "text-primary" : "text-primary"}`
+                                : "font-semibold text-primary"
+                                }`}>
 
                                 {item.name}
 
@@ -245,7 +299,10 @@ export default function PortfolioServiceEditorItem({
 
                             {item.description && (
 
-                                <p className="mt-1 whitespace-pre-wrap break-words text-xs leading-5 text-secondary sm:text-sm">
+                                <p className={`mt-1.5 whitespace-pre-wrap break-words text-secondary ${isCard
+                                    ? "text-sm leading-relaxed"
+                                    : "text-sm leading-relaxed"
+                                    }`}>
 
                                     {item.description}
 
@@ -265,7 +322,7 @@ export default function PortfolioServiceEditorItem({
 
             {isItemEditing && (
 
-                <div className="mt-2 flex flex-wrap items-center justify-end gap-1">
+                <div className="mt-3 flex flex-wrap items-center justify-end gap-1 border-t border-border pt-2">
 
                     <button
                         type="button"

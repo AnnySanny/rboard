@@ -7,7 +7,6 @@ import {
     doc,
     getAggregateFromServer,
     getDoc,
-    getDocFromServer,
     sum,
 } from "firebase/firestore";
 
@@ -41,12 +40,10 @@ import Swal from "sweetalert2";
 import WebDevelopmentInquiryModal from "../../components/partners/WebDevelopmentInquiryModal";
 
 import {
-    getPartnerChatId,
     sendChatMessage,
 } from "../../utils/chats/chatService";
 
 import {
-    showChatSafetyWarning,
     notifyChatMessage,
 } from "../../utils/chats/chatInteraction";
 import { useCurrentUser } from "../../context/CurrentUserContext";
@@ -430,44 +427,6 @@ export default function UserProfile({
 
         try {
 
-            const chatId = getPartnerChatId(
-                profileUid,
-                currentUser.uid
-            );
-
-            const safetyKey =
-                `rboard_chat_safety_v1_${currentUser.uid}`;
-
-            let warningDisabled = false;
-            let rememberChoice = false;
-
-            try {
-                warningDisabled =
-                    localStorage.getItem(safetyKey) === "true";
-            } catch {
-                // Сховище браузера недоступне.
-            }
-
-            if (!warningDisabled) {
-
-                const existingChat = await getDocFromServer(
-                    doc(db, "chats", chatId)
-                );
-
-                if (!existingChat.exists()) {
-
-                    const confirmation =
-                        await showChatSafetyWarning();
-
-                    if (!confirmation) {
-                        return false;
-                    }
-
-                    rememberChoice = confirmation.remember;
-
-                }
-            }
-
             if (auth.currentUser?.uid !== currentUser.uid) {
                 return "Сесія змінилася. Спробуйте ще раз.";
             }
@@ -480,13 +439,6 @@ export default function UserProfile({
                 text: message,
             });
 
-            if (rememberChoice) {
-                try {
-                    localStorage.setItem(safetyKey, "true");
-                } catch {
-                    // Повідомлення вже надіслано.
-                }
-            }
 
             void notifyChatMessage(
                 sentMessage,

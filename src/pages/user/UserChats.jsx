@@ -1143,12 +1143,35 @@ function UserChatsContent({
 
             const safetyKey = `rboard_chat_safety_v1_${currentUser.uid}`;
 
-            const warningDisabled =
-                localStorage.getItem(safetyKey) === "true";
+            const partnerSafetyKey =
+                `rboard_partner_chat_safety_${currentUser.uid}_${chatId}`;
+
+            let warningDisabled = false;
+            let partnerWarningAccepted = false;
+
+            try {
+                warningDisabled =
+                    localStorage.getItem(safetyKey) === "true";
+
+                partnerWarningAccepted =
+                    localStorage.getItem(partnerSafetyKey) === "true";
+            } catch {
+                // Сховище браузера недоступне.
+            }
 
             let rememberChoice = false;
+            let partnerWarningConfirmed = false;
 
-            if (!isSupportChat && !existingChat && !warningDisabled) {
+            const shouldShowWarning =
+                !isSupportChat &&
+                !warningDisabled &&
+                (
+                    !existingChat ||
+                    (isPartnerChat && !partnerWarningAccepted)
+                );
+
+            if (shouldShowWarning) {
+
                 const confirmation = await showChatSafetyWarning();
 
                 if (!confirmation) {
@@ -1156,6 +1179,8 @@ function UserChatsContent({
                 }
 
                 rememberChoice = confirmation.remember;
+                partnerWarningConfirmed = isPartnerChat;
+
             }
 
 
@@ -1183,8 +1208,18 @@ function UserChatsContent({
             }
 
 
-            if (rememberChoice) {
-                localStorage.setItem(safetyKey, "true");
+            try {
+
+                if (rememberChoice) {
+                    localStorage.setItem(safetyKey, "true");
+                }
+
+                if (partnerWarningConfirmed) {
+                    localStorage.setItem(partnerSafetyKey, "true");
+                }
+
+            } catch {
+                // Повідомлення вже надіслано.
             }
 
             return true;

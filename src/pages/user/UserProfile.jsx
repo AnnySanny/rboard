@@ -629,7 +629,7 @@ export default function UserProfile({
                                                         <ProfileBio
                                                             key={profile.bio}
                                                             bio={profile.bio}
-                                                            limit={220}
+                                                            limit={190}
                                                             className="mt-1"
                                                         />
                                                     </div>

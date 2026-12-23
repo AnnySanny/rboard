@@ -9,8 +9,9 @@ import {
   Mail,
   MessageCircle,
 } from "lucide-react";
-
-
+import ListingModalMeta from "./ListingModalMeta";
+import useListingViewCount from "../../../hooks/useListingViewCount";
+import ListingModalActions from "../actions/ListingModalActions";
 import {
   CONTACT_TYPES,
   detectContactType,
@@ -449,7 +450,10 @@ const ListingDetailsModal = ({
   const navigate = useNavigate();
 
   const { currentUser, status } = useCurrentUser();
-
+  const views = useListingViewCount(
+    listing?.id,
+    listing?.views
+  );
   const authUnavailable =
     status !== "ready" &&
     status !== "guest";
@@ -719,37 +723,21 @@ const ListingDetailsModal = ({
         aria-labelledby="listing-modal-title"
       >
         {!preview && (
-          <button
-            type="button"
-            onClick={onClose}
-            className="absolute right-4 top-4 z-20 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card backdrop-blur transition hover:bg-danger-soft hover:text-danger"
-            aria-label="Закрити вікно"
-          >
-            <svg
-              className="h-5 w-5"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M18 6 6 18" />
-              <path d="m6 6 12 12" />
-            </svg>
-          </button>
+          <ListingModalActions
+            listing={listing}
+            onClose={onClose}
+          />
         )}
-        <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 p-6 pr-16 sm:p-8 sm:pr-20">
+        <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 p-5 sm:p-8 sm:pr-32">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 dark:bg-accent/10 blur-3xl" />
 
           <div className="relative z-10">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="flex flex-col items-start gap-2 pr-20 sm:flex-row sm:flex-wrap sm:items-center sm:pr-0">
               <span className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand shadow-card dark:bg-accent/10 dark:text-blue-300 dark:ring-1 dark:ring-inset dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                 {listing.category || "Інше"}
               </span>
 
-              <span className="inline-flex items-center gap-1.5 text-sm font-medium text-tertiary">
+              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-tertiary sm:text-sm">
                 <svg
                   className="h-4 w-4"
                   viewBox="0 0 24 24"
@@ -775,93 +763,11 @@ const ListingDetailsModal = ({
               {listing.title}
             </h2>
 
-            <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold text-secondary">
-              <div className="flex items-start gap-2">
-                <svg
-                  className="mt-0.5 h-5 w-5 shrink-0 text-accent"
-                  viewBox="0 0 24 24"
-                  fill="currentColor"
-                  aria-hidden="true"
-                >
-                  <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
-                </svg>
-
-                <span>
-                  Місце:{" "} {listing.location ||
-                    "Місце не вказано"}
-                </span>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <svg
-                  className="h-5 w-5 shrink-0 text-accent"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                >
-                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
-                  <circle cx="12" cy="12" r="3" />
-                </svg>
-
-                <span>
-                  Кількість переглядів:{" "}
-                  <span className="font-bold text-accent">
-                    {listing.views ?? 0}
-                  </span>
-                </span>
-              </div>
-              {remainingTime && (
-                <div className="flex items-center gap-2">
-                  <svg
-                    className="h-5 w-5 shrink-0 text-accent"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="12"
-                      cy="12"
-                      r="9"
-                    />
-
-                    <path d="M12 7v5l3 2" />
-                  </svg>
-
-
-                  <div className="flex flex-col gap-1 sm:block">
-                    <span className="block sm:inline">
-                      Оголошення активно ще:{" "}
-                    </span>
-
-                    <span className="block whitespace-nowrap sm:inline">
-                      <span className="font-bold text-accent">
-                        {remainingTime.days}
-                      </span>
-                      {" "}д,{" "}
-
-                      <span className="font-bold text-accent">
-                        {remainingTime.hours}
-                      </span>
-                      {" "}г,{" "}
-
-                      <span className="font-bold text-accent">
-                        {remainingTime.minutes}
-                      </span>
-                      {" "}хв.
-                    </span>
-                  </div>
-
-                </div>
-              )}
-            </div>
+            <ListingModalMeta
+              location={listing.location}
+              views={views}
+              remainingTime={remainingTime}
+            />
           </div>
         </header>
 

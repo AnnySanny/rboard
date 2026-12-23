@@ -2,6 +2,7 @@
 import FavoriteButton from "../actions//FavoriteButton";
 import { Link } from "react-router-dom";
 import useListingViewed from "../../../hooks/useListingViewed";
+import useListingViewCount from "../../../hooks/useListingViewCount";
 const formatDate = (date) => {
   if (!date) {
     return "Дата не вказана";
@@ -34,7 +35,10 @@ const ListingCard = ({
   const isViewed = useListingViewed(
     preview ? null : listing.id
   );
-
+const views = useListingViewCount(
+    preview ? null : listing.id,
+    listing.views
+);
 
   return (
     <article
@@ -165,7 +169,7 @@ const ListingCard = ({
                 <circle cx="12" cy="12" r="3" />
               </svg>
 
-              {listing.views ?? 0}
+              {views}
             </span>
           </div>
         </div>

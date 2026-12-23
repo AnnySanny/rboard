@@ -10,7 +10,7 @@ import { auth, db } from "../../firebase";
 const histories = new Map();
 const listeners = new Set();
 const emptyHistory = new Set();
-
+const viewCounts = new Map();
 const getStorageKey = (viewerId) =>
     `rboardPersonalViews_${viewerId}`;
 
@@ -213,4 +213,26 @@ export const markListingAsViewed = (
     }
 
     queueViewedListingsSync(viewerId);
+};
+export const getListingViewCount = (
+    listingId,
+    fallback = 0
+) => Math.max(
+    Number(fallback) || 0,
+    viewCounts.get(listingId) ?? 0
+);
+
+export const updateListingViewCount = (
+    listingId,
+    count
+) => {
+    if (!listingId || !Number.isFinite(count)) return;
+
+    const previous = viewCounts.get(listingId) ?? 0;
+
+    if (count <= previous) return;
+
+    viewCounts.set(listingId, count);
+
+    notify();
 };

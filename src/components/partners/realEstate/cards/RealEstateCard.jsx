@@ -13,6 +13,7 @@ import {
     Building2,
 } from "lucide-react";
 import useListingViewed from "../../../../hooks/useListingViewed";
+import useListingViewCount from "../../../../hooks/useListingViewCount";
 const numberFormatter = new Intl.NumberFormat("uk-UA", {
     maximumFractionDigits: 2,
 });
@@ -53,6 +54,10 @@ export default function RealEstateCard({
     canSeeFavorites = false,
 }) {
     const isViewed = useListingViewed(listing?.id);
+    const views = useListingViewCount(
+    listing?.id,
+    listing?.views
+);
     if (!listing) return null;
 
     const realEstate = listing.realEstate || {};
@@ -88,7 +93,7 @@ export default function RealEstateCard({
             : "";
 
     const hasVideo = Boolean(realEstate.video?.url);
-    const views = Math.max(0, Number(listing.views) || 0);
+   
 
     const Container = isClickable ? "button" : "article";
 

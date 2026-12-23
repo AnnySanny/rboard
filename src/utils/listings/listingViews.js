@@ -9,7 +9,10 @@ import {
     db,
 } from "../../firebase";
 
-
+import {
+    markListingAsViewed,
+    updateListingViewCount,
+} from "./viewedListings";
 const VISITOR_STORAGE_KEY =
     "rboardVisitorId";
 
@@ -79,7 +82,7 @@ export const registerListingView = async (
         viewerId,
         viewerType,
     } = getViewerData();
-
+    markListingAsViewed(viewerId, listingId);
     const listingRef = doc(
         db,
         "listings",
@@ -207,6 +210,8 @@ export const registerListingView = async (
 
     // Запам'ятовуємо успішний перегляд
     if (result !== null) {
+        updateListingViewCount(listingId, result);
+
         try {
             localStorage.setItem(
                 `rboardViewed_${viewId}`,

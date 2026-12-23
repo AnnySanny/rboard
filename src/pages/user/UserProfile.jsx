@@ -11,28 +11,23 @@ import {
 } from "firebase/firestore";
 
 import PortfolioServices from "../../components/profile/portfolio/PortfolioServices";
-
+import MobileProfileHeader from "../../components/profile/MobileProfileHeader";
 import PortfolioProjects from "../../components/profile/portfolio/PortfolioProjects";
-
+import ProfileHeaderMetrics from "../../components/profile/ProfileHeaderMetrics";
 import PortfolioTestimonials from "../../components/profile/portfolio/PortfolioTestimonials";
 import ProfileSkeleton from "../../components/profile/ProfileSkeleton";
-import Skeleton from "../../components/ui/Skeleton";
 import {
     UserRound,
-    MapPin,
-    CalendarDays,
     Pencil,
     ArrowLeft,
-    Star,
-    MessageSquareText,
 } from "lucide-react";
-
+import ProfileBio from "../../components/profile/ProfileBio";
 import Navbar from "../../components/layout/Navbar";
 import Footer from "../../components/layout/Footer";
 import ProfileEditor from "../../components/profile/editor/ProfileEditor";
 import ProfileContacts from "../../components/profile/editor/ProfileContacts";
 import ProfileListingsRouter from "../../components/profile/listings/ProfileListingsRouter";
-import ProfileListingStats from "../../components/profile/listings/ProfileListingStats";
+import ProfileChatButton from "../../components/profile/ProfileChatButton";
 import ProfileReviews from "../../components/profile/reviews/ProfileReviews";
 import { auth, db } from "../../firebase";
 import Swal from "sweetalert2";
@@ -311,16 +306,6 @@ export default function UserProfile({
         adminView,
         location.key,
     ]);
-    const getJoinedDate = (value) => {
-        const date = value?.toDate?.();
-
-        if (!date) return null;
-
-        return date.toLocaleDateString("uk-UA", {
-            month: "long",
-            year: "numeric",
-        });
-    };
 
     const getDaysOnRBoard = (value) => {
         if (!value) return null;
@@ -537,233 +522,175 @@ export default function UserProfile({
                                             <button
                                                 type="button"
                                                 onClick={() => setIsEditing(true)}
-                                                className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition duration-200 hover:border-accent hover:bg-accent/20 hover:text-accent active:scale-95 sm:right-6 sm:top-6"
+                                                className="absolute right-4 top-4 z-10 hidden sm:flex h-11 w-11 items-center justify-center rounded-xl border border-accent-border bg-accent-soft text-accent transition duration-200 hover:border-accent hover:bg-accent/20 hover:text-accent active:scale-95 sm:right-6 sm:top-6"
                                                 aria-label="Редагувати профіль"
                                                 title="Редагувати профіль"
                                             >
                                                 <Pencil size={21} strokeWidth={2} />
                                             </button>
                                         )}
-                                        <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
+                                        <div className="relative isolate flex flex-col gap-0 sm:flex-row sm:items-start sm:gap-6">
 
-                                            <div className="mx-auto flex h-28 w-28 shrink-0 items-center justify-center overflow-hidden rounded-full border-4 border-accent-soft bg-muted dark:border-accent/25 sm:mx-0 sm:h-32 sm:w-32">
+                                            {/* Декоративний фон ПК */}
+                                            <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 hidden h-24 overflow-hidden rounded-2xl bg-gradient-to-br from-accent-soft via-muted to-accent-soft sm:block">
 
-                                                {profile.avatarUrl ? (
-                                                    <img
-                                                        src={profile.avatarUrl}
-                                                        alt="Фото профілю"
-                                                        className="h-full w-full object-cover"
-                                                    />
-                                                ) : (
-                                                    <UserRound
-                                                        size={52}
-                                                        className="text-tertiary"
-                                                    />
+                                                <div className="absolute -left-8 -bottom-20 h-40 w-40 rounded-full bg-accent/10" />
+
+                                                <div className="absolute left-[8%] -top-16 h-40 w-40 rounded-full bg-accent/10" />
+
+                                                <div className="absolute left-[38%] -bottom-24 h-48 w-48 rounded-full bg-accent/5" />
+
+                                                <div className="absolute right-[18%] -top-28 h-56 w-56 rounded-full bg-accent/10" />
+
+                                                <div className="absolute -right-12 -bottom-20 h-44 w-44 rounded-full bg-accent/10" />
+
+                                            </div>
+
+                                            <MobileProfileHeader
+                                                profile={profile}
+                                                isOwner={isOwner}
+                                                onEdit={() => setIsEditing(true)}
+                                                showPresence={Boolean(currentUser)}
+                                                presence={presence}
+                                                reviewStats={reviewStats}
+                                                daysOnRBoard={getDaysOnRBoard(profile.createdAt)}
+                                                cityName={cityName}
+                                                showCity={showCity}
+                                            />
+
+                                            <div className="hidden w-40 shrink-0 flex-col items-center sm:flex lg:w-44">
+
+                                                <div className="h-24 w-full" />
+
+                                                {/* Аватарка */}
+                                                <div
+                                                    className={`relative z-10 -mt-12 flex h-28 w-28 items-center justify-center rounded-full border-[3px] bg-surface p-1 lg:h-32 lg:w-32 ${!currentUser ||
+                                                        presence.text === "Перевірка статусу..."
+                                                        ? "border-accent-soft"
+                                                        : presence.online
+                                                            ? "border-emerald-500 dark:border-success"
+                                                            : "border-red-400 dark:border-danger"
+                                                        }`}
+                                                >
+
+                                                    <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-full bg-muted">
+
+                                                        {profile.avatarUrl ? (
+                                                            <img
+                                                                src={profile.avatarUrl}
+                                                                alt="Фото профілю"
+                                                                className="h-full w-full object-cover"
+                                                            />
+                                                        ) : (
+                                                            <UserRound
+                                                                size={52}
+                                                                className="text-tertiary"
+                                                            />
+                                                        )}
+
+                                                    </div>
+                                                </div>
+
+                                                {/* Статус під аватаркою */}
+                                                {currentUser && (
+                                                    <span
+                                                        className={`mt-3 inline-flex items-center justify-center gap-1.5 text-xs font-semibold ${presence.text === "Перевірка статусу..."
+                                                            ? "text-tertiary"
+                                                            : presence.online
+                                                                ? "text-success"
+                                                                : "text-danger"
+                                                            }`}
+                                                    >
+
+                                                        <span
+                                                            className={`h-2 w-2 shrink-0 rounded-full ${presence.text === "Перевірка статусу..."
+                                                                ? "bg-slate-400"
+                                                                : presence.online
+                                                                    ? "bg-emerald-500"
+                                                                    : "bg-red-400"
+                                                                }`}
+                                                        />
+
+                                                        {presence.text}
+
+                                                    </span>
                                                 )}
+
                                             </div>
 
                                             <div className="min-w-0 flex-1 text-center sm:text-left">
-                                                <div className="flex items-center justify-center gap-2 sm:justify-start">
+                                                <div className="hidden sm:block">
+                                                    {/* Ім'я та опис */}
+                                                    <div className="flex min-h-24 flex-col items-start justify-center py-3 pr-14">
+                                                        <h1 className="min-w-0 break-words text-3xl font-black text-primary">
+                                                            {profile.login || "Користувач RBoard"}
+                                                        </h1>
 
-                                                    <h1 className="min-w-0 break-words text-2xl font-black text-primary sm:text-3xl">
-                                                        {profile.login || "Користувач RBoard"}
-                                                    </h1>
-
-                                                </div>
-
-
-                                                {/* Онлайн-статус бачать лише авторизовані */}
-                                                {currentUser && (
-                                                    <div className="mt-2 flex justify-center sm:justify-start">
-                                                        <span
-                                                            className={`inline-flex items-center gap-2 text-xs font-semibold 
-             ${presence.online
-                                                                    ? "text-success"
-                                                                    : presence.text === "Перевірка статусу..."
-                                                                        ? "text-tertiary"
-                                                                        : "text-danger"
-                                                                }
-                                                                `}
-                                                        >
-                                                            <span
-                                                                className={`h-2 w-2 shrink-0 rounded-full 
-                                                           ${presence.online
-                                                                        ? "bg-emerald-500 dark:bg-success dark:shadow-[0_0_8px_rgba(74,222,128,0.5)]"
-                                                                        : presence.text === "Перевірка статусу..."
-                                                                            ? "bg-slate-300 dark:bg-tertiary"
-                                                                            : "bg-red-400 dark:bg-danger"
-                                                                    }
-                                                                    
-                                                                    `}
-                                                            />
-
-                                                            {presence.text}
-                                                        </span>
-                                                    </div>
-                                                )}
-
-
-                                                {cityName && showCity && (
-                                                    <div className="mt-3 flex items-center justify-center gap-2 text-sm text-tertiary sm:justify-start">
-                                                        <MapPin size={17} />
-                                                        <span>{cityName}</span>
-                                                    </div>
-                                                )}
-
-                                                {getJoinedDate(profile.createdAt) && (
-
-
-                                                    <div className="mt-3 flex flex-col items-center gap-1.5 text-sm text-tertiary sm:mt-2 sm:flex-row sm:justify-start sm:gap-2">
-                                                        {/* Мобільна версія */}
-                                                        <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:hidden">
-                                                            <CalendarDays size={15} className="shrink-0 text-tertiary" />
-
-                                                            <span className="text-xs font-medium text-tertiary">
-                                                                На RBoard з {getJoinedDate(profile.createdAt)}
-                                                            </span>
-
-                                                            {getDaysOnRBoard(profile.createdAt) !== null && (
-                                                                <span className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold text-accent dark:bg-accent/10 dark:ring-1 dark:ring-inset dark:ring-accent/30">
-                                                                    {getDaysOnRBoard(profile.createdAt)} дн.
-                                                                </span>
-                                                            )}
-                                                        </div>
-
-                                                        {/* Версія для планшетів і комп'ютерів */}
-                                                        <div className="hidden items-center gap-2 sm:flex">
-                                                            <CalendarDays size={16} className="shrink-0" />
-
-                                                            <span>
-                                                                Реєстрація на платформі:{" "}
-                                                                {getJoinedDate(profile.createdAt)}
-
-                                                                {getDaysOnRBoard(profile.createdAt) !== null && (
-                                                                    <>
-                                                                        {" "}(
-                                                                        <span className="text-accent">
-                                                                            {getDaysOnRBoard(profile.createdAt)} дн.
-                                                                        </span>
-                                                                        )
-                                                                    </>
-                                                                )}
-                                                            </span>
-                                                        </div>
-                                                    </div>
-
-
-                                                )}
-
-
-                                                {/* Рейтинг користувача */}
-                                                <div className="mt-3 flex flex-col items-center gap-2 text-sm text-tertiary sm:items-start">
-
-                                                    {/* Середній рейтинг */}
-                                                    <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                                                        <Star
-                                                            size={16}
-                                                            className="shrink-0 text-tertiary"
+                                                        <ProfileBio
+                                                            key={profile.bio}
+                                                            bio={profile.bio}
+                                                            limit={220}
+                                                            className="mt-1"
                                                         />
-
-                                                        <span>Рейтинг:</span>
-
-                                                        {reviewStats.loading ? (
-                                                            <Skeleton className="h-4 w-28 rounded-lg" />
-                                                        ) : (
-                                                            <>
-                                                                <div className="flex items-center gap-0.5">
-                                                                    {[1, 2, 3, 4, 5].map((star) => {
-                                                                        const fillPercent = Math.max(
-                                                                            0,
-                                                                            Math.min(
-                                                                                100,
-                                                                                (reviewStats.average - (star - 1)) * 100
-                                                                            )
-                                                                        );
-
-                                                                        return (
-                                                                            <div
-                                                                                key={star}
-                                                                                className="relative h-[17px] w-[17px]"
-                                                                            >
-                                                                                <Star
-                                                                                    size={17}
-                                                                                    className="fill-slate-100 text-slate-300 dark:fill-muted dark:text-border-strong"
-                                                                                />
-
-                                                                                <div
-                                                                                    className="absolute inset-0 overflow-hidden"
-                                                                                    style={{
-                                                                                        width: `${fillPercent}%`,
-                                                                                    }}
-                                                                                >
-                                                                                    <Star
-                                                                                        size={17}
-                                                                                        className="min-w-[17px] fill-amber-400 text-amber-400 dark:fill-warning dark:text-warning"
-                                                                                    />
-                                                                                </div>
-                                                                            </div>
-                                                                        );
-                                                                    })}
-                                                                </div>
-
-                                                                <span className="font-medium text-accent">
-                                                                    {reviewStats.average
-                                                                        .toFixed(1)
-                                                                        .replace(".", ",")}
-                                                                </span>
-                                                            </>
-                                                        )}
                                                     </div>
 
-                                                    {/* Кількість відгуків */}
-                                                    {!reviewStats.loading && (
-                                                        <div className="flex items-center justify-center gap-2 sm:justify-start">
-                                                            <MessageSquareText
-                                                                size={16}
-                                                                className="shrink-0 text-tertiary"
-                                                            />
 
-                                                            <span>
-                                                                Кількість відгуків:{" "}
-                                                                <span className="font-medium text-accent">
-                                                                    {reviewStats.count}
-                                                                </span>
-                                                            </span>
-                                                        </div>
-                                                    )}
+
+                                                    {/* Основні показники */}
+                                                    <ProfileHeaderMetrics
+                                                        reviewStats={reviewStats}
+                                                        daysOnRBoard={getDaysOnRBoard(profile.createdAt)}
+                                                        cityName={cityName}
+                                                        showCity={showCity}
+                                                    />
+
                                                 </div>
+                                                <ProfileContacts
+                                                    embedded
+                                                    profile={
+                                                        isOwner
+                                                            ? {
+                                                                ...profile,
+                                                                city: profile.privacy?.hideCity
+                                                                    ? ""
+                                                                    : profile.city,
 
+                                                                phone: profile.privacy?.hidePhone
+                                                                    ? ""
+                                                                    : profile.phone,
 
-                                                {/* Статистика оголошень користувача */}
-                                                <ProfileListingStats
-                                                    onOpenPartnerInquiry={handleOpenPartnerInquiry}
-                                                    key={`${profileUid}-${isOwner}`}
-                                                    profileUid={profileUid}
-                                                    isOwner={isOwner}
-                                                    showMessageButton={!isOwner}
-                                                    adminChat={adminChat}
-                                                    recipientProfile={profile}
-                                                />
+                                                                additionalContacts:
+                                                                    profile.privacy?.hideContacts
+                                                                        ? {}
+                                                                        : Object.fromEntries(
+                                                                            Object.entries(
+                                                                                profile.additionalContacts || {}
+                                                                            ).map(([key, value]) => [
+                                                                                key,
+                                                                                typeof value === "string"
+                                                                                    ? value
+                                                                                    : value?.enabled
+                                                                                        ? value.value || ""
+                                                                                        : "",
+                                                                            ])
+                                                                        ),
+                                                            }
+                                                            : profile
+                                                    }
+                                                >
+                                                    {!isOwner && (
+                                                        <ProfileChatButton
+                                                            key={profileUid}
+                                                            profileUid={profileUid}
+                                                            adminChat={adminChat}
+                                                            recipientProfile={profile}
+                                                            onOpenPartnerInquiry={handleOpenPartnerInquiry}
+                                                        />
+                                                    )}
+                                                </ProfileContacts>
                                             </div>
                                         </div>
                                     </section>
-
-                                    {/* Інформація про користувача */}
-
-                                    {profile.bio && (
-                                        <section className="rounded-3xl border border-border bg-surface p-4 shadow-card sm:p-8">
-                                            <h2 className="flex items-center gap-2 text-base font-medium text-primary sm:text-lg">
-                                                <UserRound
-                                                    className="h-[18px] w-[18px] shrink-0 text-accent sm:h-[21px] sm:w-[21px]"
-                                                />
-                                                Про мене
-                                            </h2>
-
-                                            <p className="mt-4 whitespace-pre-wrap break-words text-sm leading-7 text-secondary">
-                                                {profile.bio}
-                                            </p>
-                                        </section>
-                                    )}
                                     {/* Портфоліо веброзробника */}
 
                                     {isWebDeveloper && (
@@ -798,38 +725,6 @@ export default function UserProfile({
                                         isPartner={profile?.partner === true}
                                         partnerType={profile?.partnerType}
                                     />
-
-                                    <ProfileContacts
-                                        profile={
-                                            isOwner
-                                                ? {
-                                                    ...profile,
-                                                    city: profile.privacy?.hideCity
-                                                        ? ""
-                                                        : profile.city,
-                                                    phone: profile.privacy?.hidePhone
-                                                        ? ""
-                                                        : profile.phone,
-                                                    additionalContacts:
-                                                        profile.privacy?.hideContacts
-                                                            ? {}
-                                                            : Object.fromEntries(
-                                                                Object.entries(
-                                                                    profile.additionalContacts || {}
-                                                                ).map(([key, value]) => [
-                                                                    key,
-                                                                    typeof value === "string"
-                                                                        ? value
-                                                                        : value?.enabled
-                                                                            ? value.value || ""
-                                                                            : "",
-                                                                ])
-                                                            ),
-                                                }
-                                                : profile
-                                        }
-                                    />
-
                                     <ProfileReviews
                                         profileUid={profileUid}
                                         currentUser={currentUser}

@@ -12,6 +12,7 @@ import {
     Tag,
 } from "lucide-react";
 import useListingViewed from "../../../../hooks/useListingViewed";
+import useListingViewCount from "../../../../hooks/useListingViewCount";
 const numberFormatter = new Intl.NumberFormat("uk-UA", {
     maximumFractionDigits: 2,
 });
@@ -96,6 +97,12 @@ export default function ProductCard({
     compact = false,
 }) {
     const isViewed = useListingViewed(listing?.id);
+
+    const views = useListingViewCount(
+        listing?.id,
+        listing?.views
+    );
+
     if (!listing) return null;
     const isList = !compact && viewMode === "list";
     const product = listing.product || {};
@@ -141,11 +148,6 @@ export default function ProductCard({
             product.categoryName.trim()
             ? product.categoryName
             : "Товар";
-
-    const views = Math.max(
-        0,
-        Number(listing.views) || 0
-    );
 
     const isClickable =
         typeof onClick === "function";

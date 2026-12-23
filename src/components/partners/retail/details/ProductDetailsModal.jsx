@@ -2,11 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import Swal from "sweetalert2";
 import {
-    X,
     ShoppingBag,
     Package,
     MapPin,
-    Eye,
     Clock3,
     Handshake,
     MessageCircle,
@@ -27,7 +25,9 @@ import {
     ChevronUp,
     ExternalLink,
 } from "lucide-react";
-
+import useListingViewCount from "../../../../hooks/useListingViewCount";
+import ListingModalActions from "../../../listings/actions/ListingModalActions";
+import ListingModalMeta from "../../../listings/details/ListingModalMeta";
 import {
     FaTelegramPlane,
     FaViber,
@@ -765,7 +765,10 @@ export default function ProductDetailsModal({
 
 
     const { currentUser, status } = useCurrentUser();
-
+    const views = useListingViewCount(
+        listing?.id,
+        listing?.views
+    );
     const authUnavailable =
         status !== "ready" &&
         status !== "guest";
@@ -1011,27 +1014,20 @@ export default function ProductDetailsModal({
             >
 
                 {/* Кнопка закриття */}
-
-                <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Закрити вікно"
-                    className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface/90 text-tertiary shadow-card transition hover:bg-danger-soft hover:text-danger sm:right-4 sm:top-4 sm:h-10 sm:w-10"
-                >
-
-                    <X size={19} />
-
-                </button>
+                <ListingModalActions
+                    listing={listing}
+                    onClose={onClose}
+                />
 
                 {/* Шапка */}
 
-                <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 p-6 pr-16 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 sm:p-8 sm:pr-20">
+                <header className="relative overflow-hidden border-b border-border bg-gradient-to-br from-blue-50 via-white to-purple-50 p-5 dark:from-accent-soft/60 dark:via-surface dark:to-purple-950/30 sm:p-8 sm:pr-32">
 
                     <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full bg-blue-200/30 blur-3xl dark:bg-accent/10" />
 
                     <div className="relative z-10">
 
-                        <div className="flex flex-wrap items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2 pr-20 sm:pr-0">
 
                             <span className="rounded-full bg-brand px-4 py-1.5 text-xs font-bold text-on-brand shadow-card dark:bg-accent/10 dark:text-blue-300 dark:ring-1 dark:ring-inset dark:ring-accent/40 dark:shadow-[0_0_10px_rgba(114,154,255,0.18)]">
                                 {listing.type || listing.category || "Продаж"}
@@ -1055,7 +1051,7 @@ export default function ProductDetailsModal({
                                 </span>
                             )}
 
-                            <span className="inline-flex items-center gap-1.5 text-sm font-medium text-tertiary">
+                            <span className="inline-flex basis-full items-center gap-1.5 text-xs font-medium text-tertiary sm:basis-auto sm:text-sm">
 
                                 <Clock3 size={16} />
 
@@ -1074,90 +1070,11 @@ export default function ProductDetailsModal({
 
                         </h2>
 
-                        <div className="mt-5 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-medium text-secondary">
-
-                            {/* Місцезнаходження */}
-
-                            <div className="flex items-start gap-2">
-
-                                <svg
-                                    className="mt-0.5 h-5 w-5 shrink-0 text-accent"
-                                    viewBox="0 0 24 24"
-                                    fill="currentColor"
-                                    aria-hidden="true"
-                                >
-                                    <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5A2.5 2.5 0 1 1 12 6a2.5 2.5 0 0 1 0 5.5Z" />
-                                </svg>
-
-                                <span>
-                                    Місце: {location}
-                                </span>
-
-                            </div>
-
-                            {/* Перегляди */}
-
-                            <div className="flex items-center gap-2">
-
-                                <Eye
-                                    size={20}
-                                    className="shrink-0 text-accent"
-                                />
-
-                                <span>
-                                    Кількість переглядів:{" "}
-
-                                    <span className="font-bold text-accent">
-                                        {listing.views ?? 0}
-                                    </span>
-                                </span>
-
-                            </div>
-
-                            {/* Термін активності */}
-
-                            {remainingTime && (
-                                <div className="flex items-center gap-2">
-
-                                    <Clock3
-                                        size={20}
-                                        className="shrink-0 text-accent"
-                                    />
-
-                                    <div className="flex flex-col gap-1 sm:block">
-
-                                        <span className="block sm:inline">
-                                            Оголошення активно ще:{" "}
-                                        </span>
-
-                                        <span className="block whitespace-nowrap sm:inline">
-
-                                            <span className="font-bold text-accent">
-                                                {remainingTime.days}
-                                            </span>
-
-                                            {" "}д,{" "}
-
-                                            <span className="font-bold text-accent">
-                                                {remainingTime.hours}
-                                            </span>
-
-                                            {" "}г,{" "}
-
-                                            <span className="font-bold text-accent">
-                                                {remainingTime.minutes}
-                                            </span>
-
-                                            {" "}хв.
-
-                                        </span>
-
-                                    </div>
-
-                                </div>
-                            )}
-
-                        </div>
+                        <ListingModalMeta
+                            location={location}
+                            views={views}
+                            remainingTime={remainingTime}
+                        />
 
                     </div>
 

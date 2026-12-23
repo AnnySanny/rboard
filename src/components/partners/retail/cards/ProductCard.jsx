@@ -11,7 +11,7 @@ import {
     Package,
     Tag,
 } from "lucide-react";
-
+import useListingViewed from "../../../../hooks/useListingViewed";
 const numberFormatter = new Intl.NumberFormat("uk-UA", {
     maximumFractionDigits: 2,
 });
@@ -95,6 +95,7 @@ export default function ProductCard({
     viewMode = "grid",
     compact = false,
 }) {
+    const isViewed = useListingViewed(listing?.id);
     if (!listing) return null;
     const isList = !compact && viewMode === "list";
     const product = listing.product || {};
@@ -211,7 +212,7 @@ export default function ProductCard({
 
                             </span>
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent sm:text-xs">
+                            <span className={`inline-flex items-center gap-1 text-[11px] font-semibold sm:text-xs ${isViewed ? "text-accent" : "text-tertiary"}`}>
 
                                 <Eye size={14} />
 

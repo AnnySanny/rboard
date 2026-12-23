@@ -837,7 +837,7 @@ export default function ProductDetailsModal({
     // Реєстрація переглядів
 
     useEffect(() => {
-        if (!listing?.id) return;
+        if (!listing?.id || authUnavailable) return;
 
         registerListingView(listing.id).catch(
             (error) => {
@@ -848,7 +848,7 @@ export default function ProductDetailsModal({
             }
         );
 
-    }, [listing?.id]);
+    }, [listing?.id, authUnavailable]);
 
     if (!listing) return null;
 

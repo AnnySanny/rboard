@@ -572,7 +572,7 @@ const ListingDetailsModal = ({
   };
   useEffect(() => {
 
-    if (preview || !listing?.id) {
+    if (preview || !listing?.id || authUnavailable) {
       return;
     }
 
@@ -594,7 +594,7 @@ const ListingDetailsModal = ({
 
     registerView();
 
-  }, [listing?.id, preview]);
+  }, [listing?.id, preview, authUnavailable]);
 
   useEffect(() => {
     if (preview || !listing) {

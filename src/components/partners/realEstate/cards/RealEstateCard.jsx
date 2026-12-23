@@ -12,7 +12,7 @@ import {
     Layers3,
     Building2,
 } from "lucide-react";
-
+import useListingViewed from "../../../../hooks/useListingViewed";
 const numberFormatter = new Intl.NumberFormat("uk-UA", {
     maximumFractionDigits: 2,
 });
@@ -52,6 +52,7 @@ export default function RealEstateCard({
     onClick,
     canSeeFavorites = false,
 }) {
+    const isViewed = useListingViewed(listing?.id);
     if (!listing) return null;
 
     const realEstate = listing.realEstate || {};
@@ -135,7 +136,7 @@ export default function RealEstateCard({
                                 {formatDate(listing.createdAt)}
                             </span>
 
-                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-accent sm:text-xs">
+                            <span className={`inline-flex items-center gap-1 text-[11px] font-semibold sm:text-xs ${isViewed ? "text-accent" : "text-tertiary"}`}>
                                 <Eye size={14} />
                                 {views}
                             </span>

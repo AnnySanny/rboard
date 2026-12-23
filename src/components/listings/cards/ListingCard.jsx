@@ -1,6 +1,7 @@
 
 import FavoriteButton from "../actions//FavoriteButton";
 import { Link } from "react-router-dom";
+import useListingViewed from "../../../hooks/useListingViewed";
 const formatDate = (date) => {
   if (!date) {
     return "Дата не вказана";
@@ -30,7 +31,9 @@ const ListingCard = ({
   preview = false,
 }) => {
   const isList = !compact && viewMode === "list";
-
+  const isViewed = useListingViewed(
+    preview ? null : listing.id
+  );
 
 
   return (
@@ -139,7 +142,7 @@ const ListingCard = ({
 
             {/* Перегляди */}
             <span
-              className={`inline-flex items-center gap-1 font-semibold text-accent ${compact
+              className={`inline-flex items-center gap-1 font-semibold ${isViewed ? "text-accent" : "text-tertiary"} ${compact
                 ? "text-[10px] sm:text-xs"
                 : "gap-1.5 text-xs"
                 }`}
@@ -262,7 +265,7 @@ const ListingCard = ({
         </div>
 
         {/* Обране — тільки для звичайних користувачів */}
-         {!preview && canSeeFavorites && (
+        {!preview && canSeeFavorites && (
           <div
             className={
               isList

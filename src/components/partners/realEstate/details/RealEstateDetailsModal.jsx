@@ -515,7 +515,7 @@ export default function RealEstateDetailsModal({
     }, [listing, onClose]);
 
     useEffect(() => {
-        if (!listing?.id) return;
+        if (!listing?.id || authUnavailable) return;
 
         const registerView = async () => {
             try {
@@ -529,7 +529,7 @@ export default function RealEstateDetailsModal({
         };
 
         registerView();
-    }, [listing?.id]);
+    }, [listing?.id, authUnavailable]);
 
     if (!listing) return null;
 

@@ -250,13 +250,6 @@ const Partners = () => {
                                                 <h2 className="break-words text-xl font-black leading-tight tracking-tight text-primary transition-colors group-hover:text-blue-700 dark:group-hover:text-accent sm:text-2xl">
                                                     {partner.login || "Без імені"}
                                                 </h2>
-
-                                                {partner.bio?.trim() && (
-                                                    <p className="mt-3 line-clamp-3 break-words text-sm leading-6 text-tertiary">
-                                                        {partner.bio}
-                                                    </p>
-                                                )}
-
                                             </div>
 
                                             {/* Перехід до профілю */}
